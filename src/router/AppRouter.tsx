@@ -212,15 +212,13 @@ const AppRouterContent: React.FC = () => {
   return (
     <>
       <ScrollToTop />
-      <AnimatePresence mode="wait">
-        {isAppLoading ? (
-          <LoadingScreen key="loading" />
-        ) : (
-          <Layout key="app">
-            <AnimatePresence mode="wait">
-              <React.Suspense fallback={<RouteLoadingFallback />}>
-                <Routes location={location} key={location.pathname}>
-                  <Route path="/" element={<PageWrapper><Home /></PageWrapper>} />
+      {isAppLoading ? (
+        <LoadingScreen key="loading" />
+      ) : (
+        <Layout key="app">
+          <React.Suspense fallback={<RouteLoadingFallback />}>
+            <Routes location={location} key={location.pathname}>
+              <Route path="/" element={<PageWrapper><Home /></PageWrapper>} />
                   <Route path="/discover" element={<PageWrapper><Discover /></PageWrapper>} />
                   <Route path="/jamspace" element={<PageWrapper><JamSpace /></PageWrapper>} />
                   <Route path="/livestream" element={<PageWrapper><LivestreamHub /></PageWrapper>} />
@@ -247,6 +245,7 @@ const AppRouterContent: React.FC = () => {
                   <Route path="/artist/:id" element={<PageWrapper><ArtistProfile /></PageWrapper>} />
                   <Route path="/artist-dashboard" element={<PageWrapper><ProtectedRoute allowedRoles={['artist', 'admin']}><ArtistDashboard /></ProtectedRoute></PageWrapper>} />
                   <Route path="/artist-studio" element={<PageWrapper><ProtectedRoute><ArtistStudio /></ProtectedRoute></PageWrapper>} />
+                  <Route path="/studio" element={<PageWrapper><ProtectedRoute><ArtistStudio /></ProtectedRoute></PageWrapper>} />
                   <Route path="/artist-analytics" element={<PageWrapper><ProtectedRoute allowedRoles={['artist', 'admin']}><ArtistAnalytics /></ProtectedRoute></PageWrapper>} />
                   <Route path="/artist-portfolio" element={<PageWrapper><ProtectedRoute allowedRoles={['artist', 'admin']}><ArtistPortfolio /></ProtectedRoute></PageWrapper>} />
                   <Route path="/artist-onboarding" element={<PageWrapper><ProtectedRoute><ArtistOnboarding /></ProtectedRoute></PageWrapper>} />
@@ -309,12 +308,11 @@ const AppRouterContent: React.FC = () => {
                   <Route path="/earn-tj" element={<PageWrapper><ProtectedRoute><Tasks /></ProtectedRoute></PageWrapper>} />
                   <Route path="/partnerships" element={<PageWrapper><Partnerships /></PageWrapper>} />
                   <Route path="/partners" element={<PageWrapper><Partnerships /></PageWrapper>} />
+                  <Route path="*" element={<PageWrapper><Home /></PageWrapper>} />
                 </Routes>
               </React.Suspense>
-            </AnimatePresence>
-          </Layout>
-        )}
-      </AnimatePresence>
+        </Layout>
+      )}
     </>
   );
 };

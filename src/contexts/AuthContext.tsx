@@ -218,17 +218,32 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   useEffect(() => {
+    let isMounted = true;
+    const loadingFallbackTimer = setTimeout(() => {
+      if (isMounted) {
+        setLoading(false);
+      }
+    }, 1500);
+
     const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
+      if (!isMounted) return;
       setUser(currentUser);
       if (currentUser) {
         await fetchProfile(currentUser.uid);
       } else {
         setUserProfile(null);
       }
-      setLoading(false);
+      clearTimeout(loadingFallbackTimer);
+      if (isMounted) {
+        setLoading(false);
+      }
     });
 
-    return () => unsubscribe();
+    return () => {
+      isMounted = false;
+      clearTimeout(loadingFallbackTimer);
+      unsubscribe();
+    };
   }, []);
 
   // Sync user's bookmarked posts from Firestore to My Library and JamSpace view in real-time

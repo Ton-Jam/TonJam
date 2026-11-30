@@ -3609,7 +3609,10 @@ async function startServer() {
     if (process.env.NODE_ENV === 'production') {
         const distPath = path.join(process.cwd(), 'dist');
         app.use(express.static(distPath));
-        app.get('*', (req, res) => {
+        app.get('/{*splat}', (req, res, next) => {
+            if (req.path.startsWith('/api/') || req.path.startsWith('/uploads/')) {
+                return next();
+            }
             res.sendFile(path.join(distPath, 'index.html'));
         });
     } else if (!isVercel) {
@@ -3622,10 +3625,19 @@ async function startServer() {
             try {
                 const transformed = await vite.transformRequest('/@vite/client');
                 if (transformed?.code) {
-                    const patched = transformed.code.replace(
-                        'transport.connect(createHMRHandler(handleMessage));',
-                        'transport.send = async () => {}; transport.invoke = async () => undefined; /* HMR disabled: WebSocket transport disabled */'
-                    );
+                    const patched = transformed.code
+                        .replace(
+                            'transport.connect(createHMRHandler(handleMessage));',
+                            'transport.send = async () => {}; transport.invoke = async () => undefined; /* HMR disabled: WebSocket transport disabled */'
+                        )
+                        .replace(
+                            'throw new Error("send was called before connect");',
+                            'return; /* HMR disabled */'
+                        )
+                        .replace(
+                            'throw new Error("invoke was called before connect");',
+                            'return undefined; /* HMR disabled */'
+                        );
                     res.status(200).type('application/javascript').send(patched);
                     return;
                 }

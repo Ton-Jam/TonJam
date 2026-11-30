@@ -1,6 +1,8 @@
 @import url("https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap");
 @import "./styles/tonjam-tokens.css";
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
 
 @layer utilities {
   .scrollbar-hide::-webkit-scrollbar {
@@ -102,8 +104,6 @@
     opacity: 1;
   }
 }
-@import "tw-animate-css";
-@import "shadcn/tailwind.css";
 
 @source "none";
 @source "./**/*.{ts,tsx}";
@@ -883,8 +883,7 @@
   .dark [class~="bg-[#040812]"],
   .dark [class~="bg-[#050608]"],
   .dark [class~="bg-[#0a0e2e]"],
-  .dark .bg-zinc-950,
-  .dark .bg-black {
+  .dark .bg-zinc-950 {
     background: transparent !important;
   }
 
@@ -1005,22 +1004,15 @@
   }
 
   .page-container,
-  .page-container > div,
-  main > div {
-    padding-left: 0px !important;
-    padding-right: 0px !important;
+  .page-container > div {
     max-width: 100% !important;
     width: 100% !important;
   }
 
-  /* Make sure all section containers, cards, and interactive elements fit edge-to-edge across all screens */
+  /* Make sure section containers span full width without stripping intentional horizontal padding */
   .section-container,
   section.section-container,
   main section {
-    margin-left: 0px !important;
-    margin-right: 0px !important;
-    padding-left: 0px !important;
-    padding-right: 0px !important;
     max-width: 100% !important;
     width: 100% !important;
   }
@@ -1411,8 +1403,10 @@ body,
 html,
 body {
   width: 100%;
-  height: 100%;
-  overflow-x: hidden;
+  height: auto;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow-x: clip;
 }
 
 @keyframes subtle-glow {

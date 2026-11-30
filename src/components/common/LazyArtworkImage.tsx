@@ -94,7 +94,7 @@ export const LazyArtworkImage = React.forwardRef<HTMLImageElement, LazyArtworkIm
   const activeSrc = isInView ? (currentSrc || placeholderSrc || fallbackSrc || TRANSPARENT_PIXEL) : (placeholderSrc || TRANSPARENT_PIXEL);
 
   return (
-    <div className={cn("relative overflow-hidden bg-muted/20", containerClassName)}>
+    <div className={cn("relative w-full h-full overflow-hidden bg-muted/20", containerClassName)}>
       {/* Blur-up placeholder or gradient skeleton */}
       {placeholderSrc && !isLoaded && isInView && (
         <img

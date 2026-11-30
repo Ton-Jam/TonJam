@@ -986,7 +986,7 @@ const SidebarContent = ({ user, userProfile, signOut, onNavigate, onOpenTestnetM
         <div className="pt-2 flex items-center justify-between">
           <div>
             <p className="text-[8px] font-bold text-muted-foreground uppercase tracking-widest">{t('nav.your_balance')}</p>
-            <p className="text-sm font-bold text-blue-500 tracking-tighter">{parseFloat(String(userProfile.jamBalance || '0')).toLocaleString()} JAM</p>
+            <p className="text-sm font-bold text-blue-500 tracking-tighter">{parseFloat(String(userProfile?.jamBalance || '0')).toLocaleString()} JAM</p>
           </div>
           <Link to="/wallet" className="p-3 rounded-full bg-blue-500/10 text-blue-500 hover:bg-blue-500/20 transition-colors">
             <PlusCircleIcon className="h-3.5 w-3.5" />
