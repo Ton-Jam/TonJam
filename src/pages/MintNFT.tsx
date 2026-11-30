@@ -73,7 +73,7 @@ export const MintNFT: React.FC = () => {
   const [editions, setEditions] = useState(preselectedTrack?.editions || '100');
   const [lyrics, setLyrics] = useState(preselectedTrack?.lyrics || '');
   const [secondaryRoyalty, setSecondaryRoyalty] = useState('5'); // 0 - 15%
-  const [blockchain, setBlockchain] = useState<'ton-mainnet' | 'ton-testnet'>('ton-testnet');
+  const [blockchain, setBlockchain] = useState<'ton-testnet'>('ton-testnet');
   const [termsConfirmed, setTermsConfirmed] = useState(false);
   const [metadataViewMode, setMetadataViewMode] = useState<'preview' | 'json'>('preview');
 
@@ -138,7 +138,7 @@ export const MintNFT: React.FC = () => {
 
   // Process Audio File
   const handleAudioFile = (file: File) => {
-    const validation = validateFile(file, 'audio', 100);
+    const validation = validateFile(file, 'audio', 50);
     if (!validation.isValid) {
       toast.error(validation.error || 'Invalid audio file');
       return;
@@ -171,7 +171,7 @@ export const MintNFT: React.FC = () => {
 
   // Process Cover Image File
   const handleCoverFile = (file: File) => {
-    const validation = validateFile(file, 'image', 15);
+    const validation = validateFile(file, 'image', 10);
     if (!validation.isValid) {
       toast.error(validation.error || 'Invalid image file');
       return;
@@ -268,7 +268,7 @@ export const MintNFT: React.FC = () => {
     { trait_type: 'Audio Master Quality', value: audioQuality },
     { trait_type: 'Rarity Tier', value: rarityTier },
     { trait_type: 'Secondary Royalty', value: `${secondaryRoyalty}%` },
-    { trait_type: 'Network', value: blockchain === 'ton-mainnet' ? 'TON Mainnet' : 'TON Testnet' },
+    { trait_type: 'Network', value: 'TON Testnet (-3)' },
     ...customTraits,
     ...(lyrics ? [{ trait_type: 'Lyrics Included', value: 'Yes' }] : []),
     ...(hasExclusive ? [{ trait_type: 'Exclusive Perk', value: exclusiveTitle }] : [])
@@ -451,7 +451,7 @@ export const MintNFT: React.FC = () => {
         duration: audioDuration,
         genre: genre,
         isNFT: true,
-        artistVerified: true,
+        artistVerified: Boolean(userProfile?.isVerifiedArtist || userProfile?.verified),
         price: price,
         editions: editions,
         royaltySplits: royaltySplits.map(s => ({ ...s, percentage: s.percentage / 100 })),
@@ -1537,24 +1537,13 @@ export const MintNFT: React.FC = () => {
                 {/* Target Blockchain */}
                 <div className="space-y-1.5 pt-1">
                   <label className="text-[11px] font-bold text-slate-300">Target Blockchain Network</label>
-                  <div className="grid grid-cols-2 gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setBlockchain('ton-mainnet')}
-                      className={`min-h-[44px] p-2 rounded-xl text-xs font-bold transition-all border-none cursor-pointer ${
-                        blockchain === 'ton-mainnet' ? 'bg-[#0052FF] text-white' : 'bg-white/[0.04] text-slate-400'
-                      }`}
-                    >
-                      TON Mainnet (Live)
-                    </button>
+                  <div className="grid grid-cols-1 gap-2">
                     <button
                       type="button"
                       onClick={() => setBlockchain('ton-testnet')}
-                      className={`min-h-[44px] p-2 rounded-xl text-xs font-bold transition-all border-none cursor-pointer ${
-                        blockchain === 'ton-testnet' ? 'bg-[#0052FF] text-white' : 'bg-white/[0.04] text-slate-400'
-                      }`}
+                      className="min-h-[44px] p-2 rounded-xl text-xs font-bold transition-all border-none cursor-pointer bg-[#0052FF] text-white"
                     >
-                      TON Testnet (Sandbox)
+                      TON Testnet (-3 Sandbox)
                     </button>
                   </div>
                 </div>

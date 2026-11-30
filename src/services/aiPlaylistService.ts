@@ -1,6 +1,7 @@
 import { Playlist, Track } from "../types";
 import { db, handleFirestoreError, OperationType } from "@/lib/firebase";
 import { collection, getDocs, limit, query } from "firebase/firestore";
+import { authFetch } from "@/lib/apiClient";
 
 export interface GenerateAIPlaylistResult {
   playlist: Playlist;
@@ -38,7 +39,7 @@ export async function generateAIPlaylist(
   }));
 
   try {
-    const response = await fetch("/api/gemini/generate-playlist", {
+    const response = await authFetch("/api/gemini/generate-playlist", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ userContext, availableTracks }),

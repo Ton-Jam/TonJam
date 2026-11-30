@@ -50,11 +50,41 @@ tuple $Listing$_as_optional((slice, int) v) inline;
 ;; $Listing$_load_opt
 tuple $Listing$_load_opt(cell cl) inline;
 
+;; $Auction$_store
+builder $Auction$_store(builder build_0, (slice, slice, int, int) v) inline;
+
+;; $Auction$_store_cell
+cell $Auction$_store_cell((slice, slice, int, int) v, builder b) inline;
+
+;; $Auction$_not_null
+((slice, slice, int, int)) $Auction$_not_null(tuple v) inline;
+
+;; $Auction$_store_opt
+cell $Auction$_store_opt(tuple v, builder b) inline;
+
+;; $Auction$_load
+(slice, ((slice, slice, int, int))) $Auction$_load(slice sc_0) inline;
+
+;; $Auction$_as_optional
+tuple $Auction$_as_optional((slice, slice, int, int) v) inline;
+
+;; $Auction$_load_opt
+tuple $Auction$_load_opt(cell cl) inline;
+
 ;; $NFTHistory$_store
 builder $NFTHistory$_store(builder build_0, (slice, cell) v) inline;
 
 ;; $NFTHistory$_store_cell
 cell $NFTHistory$_store_cell((slice, cell) v, builder b) inline;
+
+;; $NFTHistory$_load
+(slice, ((slice, cell))) $NFTHistory$_load(slice sc_0) inline;
+
+;; $NFTHistory$_as_optional
+tuple $NFTHistory$_as_optional((slice, cell) v) inline;
+
+;; $NFTHistory$_load_opt
+tuple $NFTHistory$_load_opt(cell cl) inline;
 
 ;; $Transfer$_store
 builder $Transfer$_store(builder build_0, (int, slice, slice, cell, int, slice) v) inline;
@@ -63,10 +93,10 @@ builder $Transfer$_store(builder build_0, (int, slice, slice, cell, int, slice) 
 cell $Transfer$_store_cell((int, slice, slice, cell, int, slice) v, builder b) inline;
 
 ;; $TonJamMarketplace$_store
-builder $TonJamMarketplace$_store(builder build_0, (slice, slice, int, cell, cell) v) inline;
+builder $TonJamMarketplace$_store(builder build_0, (slice, slice, int, cell, cell, cell) v) inline;
 
 ;; $TonJamMarketplace$_load
-(slice, ((slice, slice, int, cell, cell))) $TonJamMarketplace$_load(slice sc_0) inline;
+(slice, ((slice, slice, int, cell, cell, cell))) $TonJamMarketplace$_load(slice sc_0) inline;
 
 ;; $Context$_get_value
 _ $Context$_get_value((int, slice, int, slice) v) inline;
@@ -80,29 +110,32 @@ tuple $Listing$_to_opt_tuple(tuple v) inline;
 ;; $Listing$_to_opt_external
 tuple $Listing$_to_opt_external(tuple v) inline;
 
+;; $NFTHistory$_not_null
+((slice, cell)) $NFTHistory$_not_null(tuple v) inline;
+
 ;; $TonJamMarketplace$init$_load
 (slice, ((slice, slice, int))) $TonJamMarketplace$init$_load(slice sc_0) inline;
 
 ;; $TonJamMarketplace$_contract_init
-(slice, slice, int, cell, cell) $TonJamMarketplace$_contract_init(slice $owner, slice $fee_destination, int $fee_percentage) impure inline;
+(slice, slice, int, cell, cell, cell) $TonJamMarketplace$_contract_init(slice $owner, slice $fee_destination, int $fee_percentage) impure inline;
 
 ;; $TonJamMarketplace$_contract_load
-(slice, slice, int, cell, cell) $TonJamMarketplace$_contract_load() impure inline;
+(slice, slice, int, cell, cell, cell) $TonJamMarketplace$_contract_load() impure inline;
 
 ;; $TonJamMarketplace$_contract_store
-() $TonJamMarketplace$_contract_store((slice, slice, int, cell, cell) v) impure inline;
+() $TonJamMarketplace$_contract_store((slice, slice, int, cell, cell, cell) v) impure inline;
 
 ;; $TonJamMarketplace$_fun_get_listing
-((slice, slice, int, cell, cell), tuple) $TonJamMarketplace$_fun_get_listing((slice, slice, int, cell, cell) $self, slice $nft_address) impure inline_ref;
+((slice, slice, int, cell, cell, cell), tuple) $TonJamMarketplace$_fun_get_listing((slice, slice, int, cell, cell, cell) $self, slice $nft_address) impure inline_ref;
 
 ;; $TonJamMarketplace$_fun_get_marketplace_data
-((slice, slice, int, cell, cell), cell) $TonJamMarketplace$_fun_get_marketplace_data((slice, slice, int, cell, cell) $self) impure inline_ref;
+((slice, slice, int, cell, cell, cell), cell) $TonJamMarketplace$_fun_get_marketplace_data((slice, slice, int, cell, cell, cell) $self) impure inline_ref;
 
 ;; $MessageParameters$_constructor_bounce_to_value_mode_body
 ((int, cell, int, slice, int)) $MessageParameters$_constructor_bounce_to_value_mode_body(int $bounce, slice $to, int $value, int $mode, cell $body) inline;
 
 ;; $TonJamMarketplace$_fun_notify
-((slice, slice, int, cell, cell), ()) $TonJamMarketplace$_fun_notify((slice, slice, int, cell, cell) $self, cell $body) impure inline;
+((slice, slice, int, cell, cell, cell), ()) $TonJamMarketplace$_fun_notify((slice, slice, int, cell, cell, cell) $self, cell $body) impure inline;
 
 ;; $NFTHistory$_constructor_previous_owner_forward_payload
 ((slice, cell)) $NFTHistory$_constructor_previous_owner_forward_payload(slice $previous_owner, cell $forward_payload) inline;
@@ -119,6 +152,9 @@ tuple $Listing$_to_opt_external(tuple v) inline;
 ;; $SendParameters$_constructor_to_value_mode
 ((int, cell, cell, cell, int, slice, int)) $SendParameters$_constructor_to_value_mode(slice $to, int $value, int $mode) inline;
 
+;; $Auction$_constructor_seller_highestBidder_highestBid_endTime
+((slice, slice, int, int)) $Auction$_constructor_seller_highestBidder_highestBid_endTime(slice $seller, slice $highestBidder, int $highestBid, int $endTime) inline;
+
 ;; $DeployOk$_constructor_queryId
 ((int)) $DeployOk$_constructor_queryId(int $queryId) inline;
 
@@ -128,6 +164,18 @@ global (int, slice, int, slice) __tact_context;
 global slice __tact_context_sender;
 global cell __tact_child_contract_codes;
 global int __tact_randomized;
+
+(slice, slice) __tact_load_address_opt(slice cs) asm """
+
+            b{00} SDBEGINSQ
+            IF:<{
+              PUSHNULL
+            }>ELSE<{
+              LDMSGADDR
+              SWAP
+            }>
+
+""";
 
 builder __tact_store_addr_none(builder b) asm "b{00} STSLICECONST";
 
@@ -165,6 +213,14 @@ forall X0, X1 -> tuple __tact_tuple_create_2((X0, X1) v) asm """
 
 forall X0, X1 -> (X0, X1) __tact_tuple_destroy_2(tuple v) asm """
     2 UNTUPLE
+""";
+
+forall X0, X1, X2, X3 -> tuple __tact_tuple_create_4((X0, X1, X2, X3) v) asm """
+    4 TUPLE
+""";
+
+forall X0, X1, X2, X3 -> (X0, X1, X2, X3) __tact_tuple_destroy_4(tuple v) asm """
+    4 UNTUPLE
 """;
 
 cell __tact_dict_get_slice_cell(cell d, int kl, slice k) inline {
@@ -296,6 +352,10 @@ int $global_myBalance() impure asm """
     SENDRAWMSG // https://github.com/tact-lang/tact/issues/1558
 """;
 
+int $global_now() impure asm """
+    NOW
+""";
+
 builder $Builder$_fun_storeSlice(builder $self, slice $slice) impure asm """
     STSLICER
 """;
@@ -316,8 +376,8 @@ int $Slice$_fun_bits(slice $self) impure asm """
     SBITS
 """;
 
-((slice, slice, int, cell, cell), ()) $TonJamMarketplace$_fun_notify((slice, slice, int, cell, cell) $self, cell $body) impure inline {
-    var (($self'owner, $self'fee_destination, $self'fee_percentage, $self'listings, $self'nft_histories)) = $self;
+((slice, slice, int, cell, cell, cell), ()) $TonJamMarketplace$_fun_notify((slice, slice, int, cell, cell, cell) $self, cell $body) impure inline {
+    var (($self'owner, $self'fee_destination, $self'fee_percentage, $self'listings, $self'auctions, $self'nft_histories)) = $self;
     slice $to = __tact_context_get_sender();
     int $bounce = false;
     if (false) {
@@ -326,11 +386,11 @@ int $Slice$_fun_bits(slice $self) impure asm """
         if (($balanceBeforeMessage < 0)) {
             $global_nativeReserve(0, 0);
             $global_message($MessageParameters$_constructor_bounce_to_value_mode_body($bounce, $to, 0, 130, $body));
-            return (($self'owner, $self'fee_destination, $self'fee_percentage, $self'listings, $self'nft_histories), ());
+            return (($self'owner, $self'fee_destination, $self'fee_percentage, $self'listings, $self'auctions, $self'nft_histories), ());
         }
     }
     $global_message($MessageParameters$_constructor_bounce_to_value_mode_body($bounce, $to, 0, 66, $body));
-    return (($self'owner, $self'fee_destination, $self'fee_percentage, $self'listings, $self'nft_histories), ());
+    return (($self'owner, $self'fee_destination, $self'fee_percentage, $self'listings, $self'auctions, $self'nft_histories), ());
 }
 
 ;; TonJamMarketplace_TonJamMarketplace.storage.fc
@@ -458,6 +518,61 @@ tuple $Listing$_to_opt_external(tuple v) inline {
 }
 
 ;;
+;; Type: Auction
+;; TLB: _ seller:address highestBidder:address highestBid:coins endTime:uint64 = Auction
+;;
+
+builder $Auction$_store(builder build_0, (slice, slice, int, int) v) inline {
+    var (v'seller, v'highestBidder, v'highestBid, v'endTime) = v;
+    build_0 = build_0.store_slice(v'seller);
+    build_0 = __tact_store_address_opt(build_0, v'highestBidder);
+    build_0 = build_0.store_varuint16(v'highestBid);
+    build_0 = build_0.store_uint(v'endTime, 64);
+    return build_0;
+}
+
+cell $Auction$_store_cell((slice, slice, int, int) v, builder b) inline {
+    return $Auction$_store(b, v).end_cell();
+}
+
+((slice, slice, int, int)) $Auction$_not_null(tuple v) inline {
+    var (slice vvv'seller, slice vvv'highestBidder, int vvv'highestBid, int vvv'endTime) = __tact_tuple_destroy_4(v);
+    return (vvv'seller, vvv'highestBidder, vvv'highestBid, vvv'endTime);
+}
+
+cell $Auction$_store_opt(tuple v, builder b) inline {
+    if (null?(v)) {
+        return null();
+    }
+    return $Auction$_store_cell($Auction$_not_null(v), b);
+}
+
+(slice, ((slice, slice, int, int))) $Auction$_load(slice sc_0) inline {
+    var v'seller = sc_0~load_msg_addr();
+    var v'highestBidder = sc_0~__tact_load_address_opt();
+    var v'highestBid = sc_0~load_varuint16();
+    var v'endTime = sc_0~load_uint(64);
+    return (sc_0, (v'seller, v'highestBidder, v'highestBid, v'endTime));
+}
+
+tuple $Auction$_as_optional((slice, slice, int, int) v) inline {
+    var (v'seller, v'highestBidder, v'highestBid, v'endTime) = v;
+    return __tact_tuple_create_4(v'seller, v'highestBidder, v'highestBid, v'endTime);
+}
+
+tuple $Auction$_load_opt(cell cl) inline {
+    if (null?(cl)) {
+        return null();
+    }
+    var sc = cl.begin_parse();
+    return $Auction$_as_optional(sc~$Auction$_load());
+}
+
+((slice, slice, int, int)) $Auction$_constructor_seller_highestBidder_highestBid_endTime(slice $seller, slice $highestBidder, int $highestBid, int $endTime) inline {
+    return ($seller, $highestBidder, $highestBid, $endTime);
+}
+
+;;
 ;; Type: NFTHistory
 ;; TLB: _ previous_owner:address forward_payload:^cell = NFTHistory
 ;;
@@ -471,6 +586,30 @@ builder $NFTHistory$_store(builder build_0, (slice, cell) v) inline {
 
 cell $NFTHistory$_store_cell((slice, cell) v, builder b) inline {
     return $NFTHistory$_store(b, v).end_cell();
+}
+
+(slice, ((slice, cell))) $NFTHistory$_load(slice sc_0) inline {
+    var v'previous_owner = sc_0~load_msg_addr();
+    var v'forward_payload = sc_0~load_ref();
+    return (sc_0, (v'previous_owner, v'forward_payload));
+}
+
+tuple $NFTHistory$_as_optional((slice, cell) v) inline {
+    var (v'previous_owner, v'forward_payload) = v;
+    return __tact_tuple_create_2(v'previous_owner, v'forward_payload);
+}
+
+tuple $NFTHistory$_load_opt(cell cl) inline {
+    if (null?(cl)) {
+        return null();
+    }
+    var sc = cl.begin_parse();
+    return $NFTHistory$_as_optional(sc~$NFTHistory$_load());
+}
+
+((slice, cell)) $NFTHistory$_not_null(tuple v) inline {
+    var (slice vvv'previous_owner, cell vvv'forward_payload) = __tact_tuple_destroy_2(v);
+    return (vvv'previous_owner, vvv'forward_payload);
 }
 
 ((slice, cell)) $NFTHistory$_constructor_previous_owner_forward_payload(slice $previous_owner, cell $forward_payload) inline {
@@ -505,26 +644,31 @@ cell $Transfer$_store_cell((int, slice, slice, cell, int, slice) v, builder b) i
 
 ;;
 ;; Type: TonJamMarketplace
-;; TLB: _ owner:address fee_destination:address fee_percentage:uint16 listings:dict<address, ^Listing{owner:address,price:coins}> nft_histories:dict<address, ^NFTHistory{previous_owner:address,forward_payload:^cell}> = TonJamMarketplace
+;; TLB: _ owner:address fee_destination:address fee_percentage:uint16 listings:dict<address, ^Listing{owner:address,price:coins}> auctions:dict<address, ^Auction{seller:address,highestBidder:address,highestBid:coins,endTime:uint64}> nft_histories:dict<address, ^NFTHistory{previous_owner:address,forward_payload:^cell}> = TonJamMarketplace
 ;;
 
-builder $TonJamMarketplace$_store(builder build_0, (slice, slice, int, cell, cell) v) inline {
-    var (v'owner, v'fee_destination, v'fee_percentage, v'listings, v'nft_histories) = v;
+builder $TonJamMarketplace$_store(builder build_0, (slice, slice, int, cell, cell, cell) v) inline {
+    var (v'owner, v'fee_destination, v'fee_percentage, v'listings, v'auctions, v'nft_histories) = v;
     build_0 = build_0.store_slice(v'owner);
     build_0 = build_0.store_slice(v'fee_destination);
     build_0 = build_0.store_uint(v'fee_percentage, 16);
     build_0 = build_0.store_dict(v'listings);
-    build_0 = build_0.store_dict(v'nft_histories);
+    var build_1 = begin_cell();
+    build_1 = build_1.store_dict(v'auctions);
+    build_1 = build_1.store_dict(v'nft_histories);
+    build_0 = store_builder_ref(build_0, build_1);
     return build_0;
 }
 
-(slice, ((slice, slice, int, cell, cell))) $TonJamMarketplace$_load(slice sc_0) inline {
+(slice, ((slice, slice, int, cell, cell, cell))) $TonJamMarketplace$_load(slice sc_0) inline {
     var v'owner = sc_0~load_msg_addr();
     var v'fee_destination = sc_0~load_msg_addr();
     var v'fee_percentage = sc_0~load_uint(16);
     var v'listings = sc_0~load_dict();
-    var v'nft_histories = sc_0~load_dict();
-    return (sc_0, (v'owner, v'fee_destination, v'fee_percentage, v'listings, v'nft_histories));
+    slice sc_1 = sc_0~load_ref().begin_parse();
+    var v'auctions = sc_1~load_dict();
+    var v'nft_histories = sc_1~load_dict();
+    return (sc_0, (v'owner, v'fee_destination, v'fee_percentage, v'listings, v'auctions, v'nft_histories));
 }
 
 (slice, ((slice, slice, int))) $TonJamMarketplace$init$_load(slice sc_0) inline {
@@ -534,7 +678,7 @@ builder $TonJamMarketplace$_store(builder build_0, (slice, slice, int, cell, cel
     return (sc_0, (v'owner, v'fee_destination, v'fee_percentage));
 }
 
-(slice, slice, int, cell, cell) $TonJamMarketplace$_contract_load() impure inline {
+(slice, slice, int, cell, cell, cell) $TonJamMarketplace$_contract_load() impure inline {
     slice $sc = get_data().begin_parse();
     int $loaded = $sc~load_int(1);
     if ($loaded) {
@@ -547,7 +691,7 @@ builder $TonJamMarketplace$_store(builder build_0, (slice, slice, int, cell, cel
     }
 }
 
-() $TonJamMarketplace$_contract_store((slice, slice, int, cell, cell) v) impure inline {
+() $TonJamMarketplace$_contract_store((slice, slice, int, cell, cell, cell) v) impure inline {
     builder b = begin_cell();
     b = b.store_int(true, 1);
     b = $TonJamMarketplace$_store(b, v);
@@ -558,24 +702,25 @@ builder $TonJamMarketplace$_store(builder build_0, (slice, slice, int, cell, cel
 ;; Contract TonJamMarketplace functions
 ;;
 
-(slice, slice, int, cell, cell) $TonJamMarketplace$_contract_init(slice $owner, slice $fee_destination, int $fee_percentage) impure inline {
-    var (($self'owner, $self'fee_destination, $self'fee_percentage, $self'listings, $self'nft_histories)) = (null(), null(), null(), null(), null());
+(slice, slice, int, cell, cell, cell) $TonJamMarketplace$_contract_init(slice $owner, slice $fee_destination, int $fee_percentage) impure inline {
+    var (($self'owner, $self'fee_destination, $self'fee_percentage, $self'listings, $self'auctions, $self'nft_histories)) = (null(), null(), null(), null(), null(), null());
+    throw_unless(47304, ($fee_percentage <= 1000));
     $self'owner = $owner;
     $self'fee_destination = $fee_destination;
-    $self'fee_percentage = $fee_percentage;
-    return ($self'owner, $self'fee_destination, $self'fee_percentage, $self'listings, $self'nft_histories);
+    $self'fee_percentage = (($fee_percentage > 0) ? $fee_percentage : 500);
+    return ($self'owner, $self'fee_destination, $self'fee_percentage, $self'listings, $self'auctions, $self'nft_histories);
 }
 
-((slice, slice, int, cell, cell), tuple) $TonJamMarketplace$_fun_get_listing((slice, slice, int, cell, cell) $self, slice $nft_address) impure inline_ref {
-    var (($self'owner, $self'fee_destination, $self'fee_percentage, $self'listings, $self'nft_histories)) = $self;
-    var $fresh$ret_10 = $Listing$_load_opt(__tact_dict_get_slice_cell($self'listings, 267, $nft_address));
-    return (($self'owner, $self'fee_destination, $self'fee_percentage, $self'listings, $self'nft_histories), $fresh$ret_10);
+((slice, slice, int, cell, cell, cell), tuple) $TonJamMarketplace$_fun_get_listing((slice, slice, int, cell, cell, cell) $self, slice $nft_address) impure inline_ref {
+    var (($self'owner, $self'fee_destination, $self'fee_percentage, $self'listings, $self'auctions, $self'nft_histories)) = $self;
+    var $fresh$ret_12 = $Listing$_load_opt(__tact_dict_get_slice_cell($self'listings, 267, $nft_address));
+    return (($self'owner, $self'fee_destination, $self'fee_percentage, $self'listings, $self'auctions, $self'nft_histories), $fresh$ret_12);
 }
 
-((slice, slice, int, cell, cell), cell) $TonJamMarketplace$_fun_get_marketplace_data((slice, slice, int, cell, cell) $self) impure inline_ref {
-    var (($self'owner, $self'fee_destination, $self'fee_percentage, $self'listings, $self'nft_histories)) = $self;
-    var $fresh$ret_11 = $Builder$_fun_endCell(store_uint($Builder$_fun_storeAddress($Builder$_fun_storeAddress($global_beginCell(), $self'owner), $self'fee_destination), $self'fee_percentage, 16));
-    return (($self'owner, $self'fee_destination, $self'fee_percentage, $self'listings, $self'nft_histories), $fresh$ret_11);
+((slice, slice, int, cell, cell, cell), cell) $TonJamMarketplace$_fun_get_marketplace_data((slice, slice, int, cell, cell, cell) $self) impure inline_ref {
+    var (($self'owner, $self'fee_destination, $self'fee_percentage, $self'listings, $self'auctions, $self'nft_histories)) = $self;
+    var $fresh$ret_13 = $Builder$_fun_endCell(store_uint($Builder$_fun_storeAddress($Builder$_fun_storeAddress($global_beginCell(), $self'owner), $self'fee_destination), $self'fee_percentage, 16));
+    return (($self'owner, $self'fee_destination, $self'fee_percentage, $self'listings, $self'auctions, $self'nft_histories), $fresh$ret_13);
 }
 
 ;;
@@ -615,7 +760,7 @@ _ %get_marketplace_data() method_id(72560) {
     __tact_context_sender = msg_sender_addr;
     
     ;; Load contract data
-    var ($self'owner, $self'fee_destination, $self'fee_percentage, $self'listings, $self'nft_histories) = $TonJamMarketplace$_contract_load();
+    var ($self'owner, $self'fee_destination, $self'fee_percentage, $self'listings, $self'auctions, $self'nft_histories) = $TonJamMarketplace$_contract_load();
     
     ;; Handle bounced messages
     if (msg_bounced) { return (); }
@@ -635,7 +780,7 @@ _ %get_marketplace_data() method_id(72560) {
         } else {
             $global_send($SendParameters$_constructor_to_value_mode_body($nft_address, 0, 64, $Transfer$_store_cell($Transfer$_constructor_query_id_new_owner_response_destination_custom_payload_forward_amount_forward_payload($msg'query_id, $msg'prev_owner, $msg'prev_owner, null(), 0, $global_emptySlice()), begin_cell())));
         }
-        $TonJamMarketplace$_contract_store(($self'owner, $self'fee_destination, $self'fee_percentage, $self'listings, $self'nft_histories));
+        $TonJamMarketplace$_contract_store(($self'owner, $self'fee_destination, $self'fee_percentage, $self'listings, $self'auctions, $self'nft_histories));
         return ();
     }
     
@@ -647,14 +792,18 @@ _ %get_marketplace_data() method_id(72560) {
         tuple $listing = $Listing$_load_opt(__tact_dict_get_slice_cell($self'listings, 267, $msg'nft_address));
         throw_unless(53381, (~ null?($listing)));
         var ($l'owner, $l'price) = $Listing$_not_null($listing);
-        throw_unless(51754, ($ctx'value >= $l'price));
-        int $fee = (($l'price * $self'fee_percentage) / 10000);
-        int $seller_amount = ($l'price - $fee);
+        throw_unless(4056, ( ~ equal_slices_bits($ctx'sender, $l'owner) ));
+        throw_unless(6165, ($l'price > 0));
+        throw_unless(10831, ($ctx'value >= $l'price));
+        int $platform_fee = (($l'price * $self'fee_percentage) / 10000);
+        int $seller_amount = ($l'price - $platform_fee);
         $global_send($SendParameters$_constructor_to_value_mode($l'owner, $seller_amount, 1));
-        $global_send($SendParameters$_constructor_to_value_mode($self'fee_destination, $fee, 1));
+        if (($platform_fee > 0)) {
+            $global_send($SendParameters$_constructor_to_value_mode($self'fee_destination, $platform_fee, 1));
+        }
         $global_send($SendParameters$_constructor_to_value_mode_body($msg'nft_address, 0, 64, $Transfer$_store_cell($Transfer$_constructor_query_id_new_owner_response_destination_custom_payload_forward_amount_forward_payload($msg'query_id, $ctx'sender, $ctx'sender, null(), 0, $global_emptySlice()), begin_cell())));
         $self'listings~__tact_dict_set_slice_cell(267, $msg'nft_address, $Listing$_store_opt(null(), begin_cell()));
-        $TonJamMarketplace$_contract_store(($self'owner, $self'fee_destination, $self'fee_percentage, $self'listings, $self'nft_histories));
+        $TonJamMarketplace$_contract_store(($self'owner, $self'fee_destination, $self'fee_percentage, $self'listings, $self'auctions, $self'nft_histories));
         return ();
     }
     
@@ -669,15 +818,80 @@ _ %get_marketplace_data() method_id(72560) {
         throw_unless(49729, ( (( equal_slices_bits($ctx'sender, $l'owner) )) ? (true) : (( equal_slices_bits($ctx'sender, $self'owner) )) ));
         $global_send($SendParameters$_constructor_to_value_mode_body($msg'nft_address, 0, 64, $Transfer$_store_cell($Transfer$_constructor_query_id_new_owner_response_destination_custom_payload_forward_amount_forward_payload($msg'query_id, $l'owner, $l'owner, null(), 0, $global_emptySlice()), begin_cell())));
         $self'listings~__tact_dict_set_slice_cell(267, $msg'nft_address, $Listing$_store_opt(null(), begin_cell()));
-        $TonJamMarketplace$_contract_store(($self'owner, $self'fee_destination, $self'fee_percentage, $self'listings, $self'nft_histories));
+        $TonJamMarketplace$_contract_store(($self'owner, $self'fee_destination, $self'fee_percentage, $self'listings, $self'auctions, $self'nft_histories));
+        return ();
+    }
+    
+    ;; Receive StartAuction message
+    if (op == 1977799680) {
+        var $msg'query_id = in_msg~load_uint(64);
+        var $msg'nft_address = in_msg~load_msg_addr();
+        var $msg'startPrice = in_msg~load_varuint16();
+        var $msg'duration = in_msg~load_uint(64);
+        var ($ctx'bounceable, $ctx'sender, $ctx'value, $ctx'raw) = __tact_context_get();
+        tuple $history = $NFTHistory$_load_opt(__tact_dict_get_slice_cell($self'nft_histories, 267, $msg'nft_address));
+        throw_unless(33943, (~ null?($history)));
+        throw_unless(2385, null?($Listing$_load_opt(__tact_dict_get_slice_cell($self'listings, 267, $msg'nft_address))));
+        throw_unless(7501, null?($Auction$_load_opt(__tact_dict_get_slice_cell($self'auctions, 267, $msg'nft_address))));
+        var ($h'previous_owner, $h'forward_payload) = $NFTHistory$_not_null($history);
+        throw_unless(49729, ( (( equal_slices_bits($ctx'sender, $h'previous_owner) )) ? (true) : (( equal_slices_bits($ctx'sender, $self'owner) )) ));
+        throw_unless(56895, ($msg'startPrice > 0));
+        throw_unless(4318, ($msg'duration >= 60));
+        $self'auctions~__tact_dict_set_slice_cell(267, $msg'nft_address, $Auction$_store_cell($Auction$_constructor_seller_highestBidder_highestBid_endTime($h'previous_owner, null(), $msg'startPrice, ($global_now() + $msg'duration)), begin_cell()));
+        $TonJamMarketplace$_contract_store(($self'owner, $self'fee_destination, $self'fee_percentage, $self'listings, $self'auctions, $self'nft_histories));
+        return ();
+    }
+    
+    ;; Receive PlaceBid message
+    if (op == 605255914) {
+        var $msg'query_id = in_msg~load_uint(64);
+        var $msg'nft_address = in_msg~load_msg_addr();
+        var ($ctx'bounceable, $ctx'sender, $ctx'value, $ctx'raw) = __tact_context_get();
+        tuple $auction = $Auction$_load_opt(__tact_dict_get_slice_cell($self'auctions, 267, $msg'nft_address));
+        throw_unless(1260, (~ null?($auction)));
+        var ($a'seller, $a'highestBidder, $a'highestBid, $a'endTime) = $Auction$_not_null($auction);
+        throw_unless(28600, ( ~ equal_slices_bits($ctx'sender, $a'seller) ));
+        throw_unless(46984, ($global_now() < $a'endTime));
+        throw_unless(59839, ($ctx'value > $a'highestBid));
+        if ((~ null?($a'highestBidder))) {
+            $global_send($SendParameters$_constructor_to_value_mode($a'highestBidder, $a'highestBid, 1));
+        }
+        $self'auctions~__tact_dict_set_slice_cell(267, $msg'nft_address, $Auction$_store_cell($Auction$_constructor_seller_highestBidder_highestBid_endTime($a'seller, $ctx'sender, $ctx'value, $a'endTime), begin_cell()));
+        $TonJamMarketplace$_contract_store(($self'owner, $self'fee_destination, $self'fee_percentage, $self'listings, $self'auctions, $self'nft_histories));
+        return ();
+    }
+    
+    ;; Receive ResolveAuction message
+    if (op == 267764034) {
+        var $msg'query_id = in_msg~load_uint(64);
+        var $msg'nft_address = in_msg~load_msg_addr();
+        var ($ctx'bounceable, $ctx'sender, $ctx'value, $ctx'raw) = __tact_context_get();
+        tuple $auction = $Auction$_load_opt(__tact_dict_get_slice_cell($self'auctions, 267, $msg'nft_address));
+        throw_unless(1260, (~ null?($auction)));
+        var ($a'seller, $a'highestBidder, $a'highestBid, $a'endTime) = $Auction$_not_null($auction);
+        throw_unless(51754, ($global_now() >= $a'endTime));
+        if (null?($a'highestBidder)) {
+            $global_send($SendParameters$_constructor_to_value_mode_body($msg'nft_address, 0, 64, $Transfer$_store_cell($Transfer$_constructor_query_id_new_owner_response_destination_custom_payload_forward_amount_forward_payload($msg'query_id, $a'seller, $a'seller, null(), 0, $global_emptySlice()), begin_cell())));
+        } else {
+            slice $b = $a'highestBidder;
+            int $platform_fee = (($a'highestBid * $self'fee_percentage) / 10000);
+            int $seller_amount = ($a'highestBid - $platform_fee);
+            $global_send($SendParameters$_constructor_to_value_mode($a'seller, $seller_amount, 1));
+            if (($platform_fee > 0)) {
+                $global_send($SendParameters$_constructor_to_value_mode($self'fee_destination, $platform_fee, 1));
+            }
+            $global_send($SendParameters$_constructor_to_value_mode_body($msg'nft_address, 0, 64, $Transfer$_store_cell($Transfer$_constructor_query_id_new_owner_response_destination_custom_payload_forward_amount_forward_payload($msg'query_id, $b, $b, null(), 0, $global_emptySlice()), begin_cell())));
+        }
+        $self'auctions~__tact_dict_set_slice_cell(267, $msg'nft_address, $Auction$_store_opt(null(), begin_cell()));
+        $TonJamMarketplace$_contract_store(($self'owner, $self'fee_destination, $self'fee_percentage, $self'listings, $self'auctions, $self'nft_histories));
         return ();
     }
     
     ;; Receive Deploy message
     if (op == 0x946a98b6) {
         var $deploy'queryId = in_msg~load_uint(64);
-        ($self'owner, $self'fee_destination, $self'fee_percentage, $self'listings, $self'nft_histories)~$TonJamMarketplace$_fun_notify($DeployOk$_store_cell($DeployOk$_constructor_queryId($deploy'queryId), begin_cell()));
-        $TonJamMarketplace$_contract_store(($self'owner, $self'fee_destination, $self'fee_percentage, $self'listings, $self'nft_histories));
+        ($self'owner, $self'fee_destination, $self'fee_percentage, $self'listings, $self'auctions, $self'nft_histories)~$TonJamMarketplace$_fun_notify($DeployOk$_store_cell($DeployOk$_constructor_queryId($deploy'queryId), begin_cell()));
+        $TonJamMarketplace$_contract_store(($self'owner, $self'fee_destination, $self'fee_percentage, $self'listings, $self'auctions, $self'nft_histories));
         return ();
     }
     

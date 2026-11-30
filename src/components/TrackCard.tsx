@@ -6,7 +6,6 @@ import { useAudio } from '@/contexts/AudioContext';
 import { TJ_COIN_ICON } from '@/constants';
 import { cn, getPlaceholderImage, shareContent, formatNumber } from '@/lib/utils';
 import { triggerHaptic } from '@/lib/haptics';
-import confetti from 'canvas-confetti';
 import { useTonConnectUI } from '@tonconnect/ui-react';
 import SkeletonCard from './SkeletonCard';
 import { useTokenGating } from '@/hooks/useTokenGating';
@@ -148,12 +147,6 @@ export const TrackCard: React.FC<TrackCardProps> = ({
     setIsHyped(prev => !prev);
     if (!isHyped) {
       addNotification(`Frequency aligned! Pre-saved '${track.title}'. Launch alert synchronized.`, 'success');
-      confetti({
-        particleCount: 80,
-        spread: 80,
-        origin: { y: 0.8 },
-        colors: ['#FFB703', '#F1C40F', '#E67E22']
-      });
     } else {
       addNotification(`Pre-save telemetry reset for '${track.title}'.`, 'info');
     }
@@ -189,11 +182,6 @@ export const TrackCard: React.FC<TrackCardProps> = ({
     e?.stopPropagation();
     if (isComingSoon) {
       addNotification(`'${track.title}' is unreleased! Pre-save and align frequency telemetry to build hype.`, 'info');
-      confetti({
-        particleCount: 50,
-        spread: 65,
-        origin: { y: 0.8 }
-      });
       return;
     }
     if (track.tokenGating?.enabled && !hasAccess) {
@@ -316,29 +304,29 @@ export const TrackCard: React.FC<TrackCardProps> = ({
   );
 
   const ContextMenuContentRefined = () => (
-    <ContextMenuContent className="bg-[#121824] border-0 text-white shadow-2xl min-w-[200px] p-1 rounded-xl backdrop-blur-3xl">
+    <ContextMenuContent className="bg-[#0B1628] border border-[rgba(192,199,212,0.2)] text-white min-w-[200px] p-1 rounded-[2px] backdrop-blur-none">
       <ContextMenuLabel className="text-[9px] font-bold uppercase tracking-[0.2em] text-muted-foreground/50 py-3 px-4">Actions</ContextMenuLabel>
       <ContextMenuSeparator className="bg-white/5" />
-      <ContextMenuItem onClick={handlePlay} className="flex items-center gap-3 py-3 px-4 cursor-pointer focus:bg-blue-600 rounded-lg">
+      <ContextMenuItem onClick={handlePlay} className="flex items-center gap-3 py-3 px-4 cursor-pointer focus:bg-blue-600 rounded-[2px]">
         {isActive && isPlaying ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
         <span className="text-[10px] font-bold uppercase tracking-widest">Play Track</span>
       </ContextMenuItem>
       <ContextMenuSeparator className="bg-white/5" />
-      <ContextMenuItem onClick={handleAddToQueue} className="flex items-center gap-3 py-3 px-4 cursor-pointer focus:bg-blue-600 rounded-lg">
+      <ContextMenuItem onClick={handleAddToQueue} className="flex items-center gap-3 py-3 px-4 cursor-pointer focus:bg-blue-600 rounded-[2px]">
         <ListMusic className="h-4 w-4" />
         <span className="text-[10px] font-black uppercase tracking-widest">Add to Queue</span>
       </ContextMenuItem>
-      <ContextMenuItem onClick={handleAddToPlaylist} className="flex items-center gap-3 py-3 px-4 cursor-pointer focus:bg-blue-600 rounded-lg">
+      <ContextMenuItem onClick={handleAddToPlaylist} className="flex items-center gap-3 py-3 px-4 cursor-pointer focus:bg-blue-600 rounded-[2px]">
         <Plus className="h-4 w-4" />
         <span className="text-[10px] font-black uppercase tracking-widest">Add to Playlist</span>
       </ContextMenuItem>
       <ContextMenuSeparator className="bg-white/5" />
-      <ContextMenuItem onClick={handleViewArtist} className="flex items-center gap-3 py-3 px-4 cursor-pointer focus:bg-blue-600 rounded-lg">
+      <ContextMenuItem onClick={handleViewArtist} className="flex items-center gap-3 py-3 px-4 cursor-pointer focus:bg-blue-600 rounded-[2px]">
         <User className="h-4 w-4" />
         <span className="text-[10px] font-bold uppercase tracking-widest">View Artist</span>
       </ContextMenuItem>
       <ContextMenuSeparator className="bg-white/5" />
-      <ContextMenuItem onClick={handleShare} className="flex items-center gap-3 py-3 px-4 cursor-pointer focus:bg-blue-600 rounded-lg">
+      <ContextMenuItem onClick={handleShare} className="flex items-center gap-3 py-3 px-4 cursor-pointer focus:bg-blue-600 rounded-[2px]">
         <Share2 className="h-4 w-4" />
         <span className="text-[10px] font-bold uppercase tracking-widest">Share Track</span>
       </ContextMenuItem>
@@ -349,7 +337,7 @@ export const TrackCard: React.FC<TrackCardProps> = ({
     <button 
       onClick={handleOptions}
       style={{ width: cardTokens.track.actionIconSize, height: cardTokens.track.actionIconSize }}
-      className="p-1 rounded-xl transition-all hover:bg-white/10 text-foreground hover:text-blue-400 flex-shrink-0 active:scale-90 flex items-center justify-center"
+      className="p-1 rounded-[2px] transition-colors hover:bg-white/10 text-foreground hover:text-[#229ED9] flex-shrink-0 active:scale-90 flex items-center justify-center"
       aria-label="Track options"
     >
       <MoreVertical style={{ width: cardTokens.track.actionIconSize, height: cardTokens.track.actionIconSize }} strokeWidth={3} />
@@ -394,13 +382,13 @@ export const TrackCard: React.FC<TrackCardProps> = ({
                 }
               }
             } : {})}
-            className={`group flex items-center gap-3 p-1.5 rounded-lg bg-transparent transition-all cursor-pointer w-full outline-none select-none ${className}`}
+            className={`group flex items-center gap-3 p-1.5 rounded-[2px] bg-transparent transition-colors cursor-pointer w-full outline-none select-none ${className}`}
             onClick={handleCardClickInner}
             onKeyDown={(e) => handleKeyDown(e, () => handleCardClickInner(e as any))}
             role="button"
             tabIndex={0}
           >
-            <div className="relative w-11 h-11 rounded-lg overflow-hidden flex-shrink-0 bg-neutral-900">
+            <div className="relative w-11 h-11 rounded-[2px] overflow-hidden flex-shrink-0 bg-neutral-900">
               <LazyArtworkImage 
                 src={track.coverUrl || getPlaceholderImage(`track-${track.id}`)} 
                 fallbackSrc={getPlaceholderImage(`track-${track.id}`)}
@@ -461,7 +449,7 @@ export const TrackCard: React.FC<TrackCardProps> = ({
                 }
               }
             } : {})}
-            className={`flex items-center gap-3.5 p-1.5 rounded-lg group/row bg-transparent transition-colors cursor-pointer w-full select-none ${className}`}
+            className={`flex items-center gap-3 p-1.5 rounded-[2px] group/row bg-transparent transition-colors cursor-pointer w-full select-none ${className}`}
             onClick={handleCardClickInner}
             onKeyDown={(e) => handleKeyDown(e, () => handleCardClickInner(e as any))}
             role="button"
@@ -475,7 +463,7 @@ export const TrackCard: React.FC<TrackCardProps> = ({
             )}
 
             <div 
-              className="relative w-12 h-12 rounded-lg overflow-hidden flex-shrink-0 bg-neutral-900"
+              className="relative w-12 h-12 rounded-[2px] overflow-hidden flex-shrink-0 bg-neutral-900"
               onClick={(e) => { e.stopPropagation(); handlePlay(e); }}
             >
               <LazyArtworkImage 
@@ -557,7 +545,7 @@ export const TrackCard: React.FC<TrackCardProps> = ({
                   : "opacity-0 translate-y-1.5 group-hover:opacity-100 group-hover:translate-y-0"
               )}>
                 <button 
-                  className="w-9 h-9 rounded-full bg-blue-600 hover:bg-blue-500 text-white flex items-center justify-center shadow-lg shadow-blue-600/40 hover:scale-105 active:scale-95 transition-all"
+                  className="w-9 h-9 rounded-full bg-[#229ED9] hover:bg-[#1E8EC4] text-white flex items-center justify-center hover:scale-105 active:scale-95 transition-transform"
                   onClick={handlePlay}
                   aria-label={isActive && isPlaying ? "Pause track" : "Play track"}
                 >

@@ -126,7 +126,7 @@ export const PlaylistCard: React.FC<PlaylistCardProps> = ({
           whileHover={{ x: 2 }}
           whileTap={{ scale: 0.98 }}
           onClick={handleCardClick} 
-          className={`group flex items-center gap-3 p-1.5 rounded-lg bg-transparent hover:bg-white/[0.04] transition-all cursor-pointer w-full select-none ${className}`}
+          className={`group flex items-center gap-3 py-1.5 px-1 rounded-[2px] bg-transparent transition-all cursor-pointer w-full select-none ${className}`}
           role="button"
           tabIndex={0}
         >
@@ -207,7 +207,7 @@ export const PlaylistCard: React.FC<PlaylistCardProps> = ({
             )}>
               <button 
                 type="button"
-                className="w-9 h-9 rounded-full bg-blue-600 hover:bg-blue-500 text-white flex items-center justify-center shadow-lg shadow-blue-600/40 hover:scale-105 active:scale-95 transition-all cursor-pointer border-none"
+                className="w-9 h-9 rounded-full bg-[#229ED9] hover:bg-[#21C2E8] text-white flex items-center justify-center hover:scale-105 active:scale-95 transition-all cursor-pointer border-none"
                 onClick={handlePlay}
                 aria-label={isPlaylistPlaying ? `Pause ${playlist.title}` : `Play ${playlist.title}`}
               >

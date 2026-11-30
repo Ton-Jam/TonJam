@@ -38,15 +38,14 @@ const FeaturedArtistCardContent: React.FC<FeaturedArtistCardProps> = ({ artistId
   if (!artist) return null;
 
   return (
-    <motion.div
-      whileHover={{ y: -3 }}
+    <div
       onClick={() => navigate(`/artist/${artist.uid}`)}
-      className={`bg-white/[0.03] hover:bg-white/[0.06] rounded-2xl p-5 sm:p-6 cursor-pointer transition-all flex flex-col justify-between space-y-4 select-none ${className}`}
+      className={`bg-transparent border-0 p-0 shadow-none cursor-pointer transition-colors flex flex-col justify-between space-y-4 select-none ${className}`}
     >
       {/* Top Header: Avatar & Info */}
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-3.5 min-w-0">
-          <div className="relative h-14 w-14 sm:h-16 sm:w-16 rounded-2xl overflow-hidden bg-zinc-900 shrink-0 shadow-xl">
+          <div className="relative h-14 w-14 sm:h-16 sm:w-16 rounded-full overflow-hidden bg-zinc-900 shrink-0">
             <img 
               src={artist.avatarUrl || getPlaceholderImage(artist.name)} 
               alt={artist.name} 
@@ -57,11 +56,11 @@ const FeaturedArtistCardContent: React.FC<FeaturedArtistCardProps> = ({ artistId
 
           <div className="min-w-0">
             <div className="flex items-center gap-1.5">
-              <h3 className="text-sm sm:text-base font-black text-white truncate hover:text-cyan-400 transition-colors">
+              <h3 className="text-sm sm:text-base font-bold text-white truncate hover:text-[#38BDF8] transition-colors">
                 {artist.name}
               </h3>
               {(artist.verified || artist.isVerifiedArtist) && (
-                <CheckCircle2 className="w-4 h-4 text-cyan-400 shrink-0" />
+                <CheckCircle2 className="w-4 h-4 text-[#229ED9] shrink-0" />
               )}
             </div>
             <p className="text-[11px] text-zinc-400 truncate mt-0.5 font-medium">
@@ -78,10 +77,10 @@ const FeaturedArtistCardContent: React.FC<FeaturedArtistCardProps> = ({ artistId
             e.stopPropagation();
             toggleFollowUser(artist.uid);
           }}
-          className={`px-3.5 py-1.5 rounded-xl text-xs font-black uppercase tracking-wider transition-all cursor-pointer flex items-center gap-1.5 shrink-0 ${
+          className={`px-3.5 py-1.5 rounded-[2px] text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer flex items-center gap-1.5 shrink-0 border-0 ${
             isFollowing 
               ? 'bg-white/10 text-white hover:bg-white/20' 
-              : 'bg-cyan-500 text-black hover:bg-cyan-400 shadow-md'
+              : 'bg-[#229ED9] text-white hover:bg-[#21C2E8]'
           }`}
         >
           {isFollowing ? <UserCheck className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" />}
@@ -90,19 +89,19 @@ const FeaturedArtistCardContent: React.FC<FeaturedArtistCardProps> = ({ artistId
       </div>
 
       {/* Mini-Stat Visualization of Top Track Recent Performance */}
-      <div className="bg-black/30 p-3.5 sm:p-4 rounded-xl space-y-3">
+      <div className="bg-transparent py-2 space-y-3">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2 min-w-0">
-            <Disc className="w-4 h-4 text-cyan-400 animate-spin" style={{ animationDuration: '6s' }} />
+            <Disc className="w-4 h-4 text-[#229ED9] animate-spin" style={{ animationDuration: '6s' }} />
             <div className="min-w-0">
-              <span className="text-[9px] font-black uppercase tracking-widest text-zinc-500 block">Top Track</span>
-              <span className="text-xs font-black text-white truncate block">{topTrack?.title || 'No tracks yet'}</span>
+              <span className="text-[9px] font-bold uppercase tracking-widest text-zinc-500 block">Top Track</span>
+              <span className="text-xs font-bold text-white truncate block">{topTrack?.title || 'No tracks yet'}</span>
             </div>
           </div>
 
           <div className="text-right shrink-0">
             {topTrack && typeof topTrack.trend === 'number' && (
-              <span className="text-xs font-black text-emerald-400 flex items-center justify-end gap-1">
+              <span className="text-xs font-bold text-emerald-400 flex items-center justify-end gap-1">
                 <TrendingUp className="w-3 h-3" /> {topTrack.trend >= 0 ? '+' : ''}{topTrack.trend}%
               </span>
             )}
@@ -132,7 +131,7 @@ const FeaturedArtistCardContent: React.FC<FeaturedArtistCardProps> = ({ artistId
           </ResponsiveContainer>
         </div>
       </div>
-    </motion.div>
+    </div>
   );
 };
 

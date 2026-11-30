@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'motion/react';
+import { authFetch } from '@/lib/apiClient';
 import { 
   Search, 
   X, 
@@ -38,6 +39,9 @@ import { useTrendingSearches } from '@/hooks/useTrendingSearches';
 import { ArtistLeaderboard } from '@/components/ArtistLeaderboard';
 import { FeaturedArtistCard } from '@/components/FeaturedArtistCard';
 import { DISCOVER_CATEGORIES, DiscoverCategory } from '@/constants/genres';
+import { HorizontalShelf } from '@/components/common/HorizontalShelf';
+import { MusicCard } from '@/components/common/MusicCard';
+import PlaylistCard from '@/components/PlaylistCard';
 
 const FILTER_PILLS = [
   { id: 'all', label: 'All' },
@@ -48,26 +52,26 @@ const FILTER_PILLS = [
 ];
 
 const GENRE_DISCOVERY_CHIPS = [
-  { label: 'Afrobeats', query: 'Afro-TON' },
-  { label: 'Amapiano', query: 'Amapiano' },
-  { label: 'Hip-hop', query: 'Hip Hop' },
-  { label: 'Gospel', query: 'Gospel' }
+  { label: 'Pop', query: 'Pop' },
+  { label: 'Hip-Hop', query: 'Hip Hop' },
+  { label: 'Electronic', query: 'Electronic' },
+  { label: 'R&B / Soul', query: 'Soul' }
 ];
 
 const TRENDING_SEARCHES = [
-  { label: 'New Afrobeats', query: 'New' },
-  { label: 'TON music NFTs', query: 'NFT' }
+  { label: 'Global Charts', query: 'Top' },
+  { label: 'TON Music NFTs', query: 'NFT' }
 ];
 
 const QUICK_VIBES = [
-  { label: 'Afrobeats', query: 'Afro-TON' },
-  { label: 'Amapiano', query: 'Amapiano' },
-  { label: 'Hip-hop', query: 'Hip Hop' },
-  { label: 'Gospel', query: 'Gospel' },
-  { label: 'New Afrobeats', query: 'New' },
-  { label: 'TON music NFTs', query: 'NFT' },
-  { label: 'Phonk Drift', query: 'Phonk' },
-  { label: 'Chill & Lo-Fi', query: 'Ambient' }
+  { label: 'Pop', query: 'Pop' },
+  { label: 'Hip-Hop', query: 'Hip Hop' },
+  { label: 'Electronic', query: 'Electronic' },
+  { label: 'R&B / Soul', query: 'Soul' },
+  { label: 'Music NFTs', query: 'NFT' },
+  { label: 'Lo-Fi & Chill', query: 'Ambient' },
+  { label: 'Rock', query: 'Rock' },
+  { label: 'Jazz', query: 'Jazz' }
 ];
 
 export const Discover: React.FC = () => {
@@ -135,7 +139,7 @@ export const Discover: React.FC = () => {
         tags: (t as any).tags || []
       }));
 
-      const response = await fetch('/api/gemini/discover-feed', {
+      const response = await authFetch('/api/gemini/discover-feed', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json'
@@ -337,7 +341,7 @@ export const Discover: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-transparent text-white pb-32 relative select-none w-full max-w-full overflow-x-hidden">
-      <PageHeader title="Discover Music" showBack={true} />
+      <PageHeader title="Discover Music" showBack={false} />
       
       {/* Search Content Input Area */}
       <div className="pt-2 pb-3 px-3 space-y-4 w-full">
@@ -406,7 +410,7 @@ export const Discover: React.FC = () => {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -6 }}
                 transition={{ duration: 0.18 }}
-                className="absolute left-0 right-0 top-full mt-2 z-50 bg-[var(--tj-color-surface-elevated,#111F36)] rounded-[var(--tj-radius-md,8px)] p-4 shadow-lg space-y-4 max-h-[75vh] overflow-y-auto"
+                className="absolute left-0 right-0 top-full mt-2 z-50 bg-[var(--tj-color-surface-elevated,#111F36)] rounded-[2px] border-2 border-[rgba(192,199,212,0.22)] p-3.5 sm:p-4 space-y-4 max-h-[75vh] overflow-y-auto"
                 onMouseDown={(e) => e.preventDefault()}
               >
                 {/* 1. Recently Searched / Played Tracks */}
@@ -438,7 +442,7 @@ export const Discover: React.FC = () => {
                               playTrack(track);
                               setIsFocused(false);
                             }}
-                            className="flex items-center gap-3 p-2 rounded-[var(--tj-radius-sm,6px)] bg-[var(--tj-color-surface-default,#0D1628)] hover:bg-[var(--tj-color-surface-hover,#132B49)] cursor-pointer transition-all group"
+                            className="flex items-center gap-3 p-1.5 rounded-[2px] bg-transparent cursor-pointer transition-colors group"
                           >
                             <div className="relative w-10 h-10 rounded-[var(--tj-radius-xs,4px)] overflow-hidden bg-zinc-900 shrink-0">
                               <img
@@ -545,9 +549,9 @@ export const Discover: React.FC = () => {
       </div>
 
       {/* Main Canvas Body */}
-      <div className="w-full max-w-full px-0 pt-3 sm:pt-4 space-y-8 sm:space-y-10">
+      <div className="w-full max-w-full px-0 pt-2 sm:pt-3 space-y-7 sm:space-y-9">
 
-        {/* CONDITIONAL CONTENT: Search Results VS Spotify Search Home */}
+        {/* CONDITIONAL CONTENT: Search Results VS Discovery Home */}
         {query.trim() !== '' ? (
           (query !== debouncedQuery || isLoading) ? (
             <motion.div
@@ -555,7 +559,7 @@ export const Discover: React.FC = () => {
               initial={{ opacity: 0, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.2 }}
-              className="px-2"
+              className="px-0 sm:px-2"
             >
               <SearchResultsSkeleton activeFilter={activeFilter} />
             </motion.div>
@@ -565,7 +569,7 @@ export const Discover: React.FC = () => {
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.25, ease: "easeOut" }}
-              className="px-2"
+              className="px-0 sm:px-2"
             >
               <SearchResults
                 query={debouncedQuery}
@@ -585,81 +589,72 @@ export const Discover: React.FC = () => {
         ) : (isLoading && allTracks.length === 0) ? (
           <FullDiscoverSkeleton />
         ) : (
-          <div className="space-y-10 w-full">
-            {/* 1. Browse All Categories */}
-            <section className="space-y-3.5 w-full">
+          <div className="space-y-8 w-full">
+            {/* 1. Browse All Genres — Full-Bleed Image Tiles */}
+            <section className="space-y-3 w-full">
               <h3 className="text-base sm:text-lg font-bold text-white tracking-tight px-3">Explore All Genres</h3>
 
-              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2 sm:gap-3 px-2 w-full">
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-1.5 sm:gap-2.5 px-1.5 sm:px-3 w-full">
                 {DISCOVER_CATEGORIES.map((category) => (
                   <motion.div
                     key={category.id}
-                    whileHover={{ scale: 1.02 }}
+                    whileHover={{ scale: 1.015 }}
                     whileTap={{ scale: 0.98 }}
                     onClick={() => handleSelectSearchTerm(category.query)}
-                    className={`relative ${category.gradient} rounded-[var(--tj-radius-md,8px)] p-3.5 sm:p-4 overflow-hidden aspect-[16/10] cursor-pointer shadow-sm group transition-all select-none`}
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        handleSelectSearchTerm(category.query);
+                      }
+                    }}
+                    className={`relative ${category.gradient} rounded-[2px] overflow-hidden aspect-[16/10] cursor-pointer group transition-transform select-none border-0`}
                   >
-                    <h4 className="text-sm sm:text-base font-black text-white tracking-tight uppercase max-w-[70%] leading-tight z-10 relative">
-                      {category.title}
-                    </h4>
-
-                    {/* Rotated angled artwork preview on bottom right corner */}
                     <img
                       src={category.imgUrl}
                       alt={category.title}
-                      className="absolute bottom-0 right-0 w-20 h-20 sm:w-24 sm:h-24 object-cover rounded-[var(--tj-radius-xs,4px)] shadow-md translate-x-2.5 translate-y-2.5 rotate-[18deg] group-hover:scale-105 group-hover:rotate-[14deg] transition-all duration-300 pointer-events-none"
+                      loading="lazy"
+                      referrerPolicy="no-referrer"
+                      onError={(e) => {
+                        (e.target as HTMLImageElement).style.display = 'none';
+                      }}
+                      className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 pointer-events-none"
                     />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#061426]/90 via-[#061426]/45 to-[#061426]/20 pointer-events-none" />
+                    <div className="relative z-10 h-full w-full p-2.5 sm:p-3 flex items-end">
+                      <h4 className="text-xs sm:text-sm font-bold text-white tracking-tight leading-tight line-clamp-2">
+                        {category.title}
+                      </h4>
+                    </div>
                   </motion.div>
                 ))}
               </div>
             </section>
 
-            {/* 3. Recommended For You ("Made For You") */}
+            {/* 3. Recommended For You */}
             {recommendedTracks.length > 0 && (
-              <section className="space-y-3.5 w-full">
-                <div className="flex items-center justify-between px-3">
-                  <div>
-                    <h3 className="text-base sm:text-lg font-bold text-white tracking-tight">Recommended for You</h3>
-                  </div>
-                  <button
-                    onClick={() => navigate('/explore/tracks?title=Recommended+for+You&filter=recommended')}
-                    className="text-xs font-bold text-[#00B4D8] hover:text-[#00B4D8]/80 transition-colors flex items-center gap-1 cursor-pointer"
-                  >
-                    More <ChevronRight className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-
-                <div className="flex gap-3 sm:gap-4 overflow-x-auto no-scrollbar pb-2 px-2 scroll-smooth w-full">
-                  {recommendedTracks.map((track) => (
-                    <motion.div
-                      key={`rec-track-${track.id}`}
-                      whileHover={{ y: -3 }}
-                      onClick={() => playTrack(track)}
-                      className="w-[145px] sm:w-[155px] shrink-0 bg-white/[0.03] hover:bg-white/[0.06] rounded-[var(--tj-radius-md,8px)] p-3 flex flex-col justify-between cursor-pointer group transition-all select-none"
-                    >
-                      <div className="relative aspect-square rounded-[var(--tj-radius-sm,6px)] overflow-hidden bg-zinc-900 mb-2.5">
-                        <img
-                          src={track.coverUrl || getPlaceholderImage(track.title)}
-                          alt={track.title}
-                          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                        />
-                        <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-all">
-                          <div className="w-10 h-10 rounded-full bg-[#00B4D8] text-black flex items-center justify-center pl-0.5 shadow-md transform scale-90 group-hover:scale-100 transition-all">
-                            <Play className="w-5 h-5 fill-current" />
-                          </div>
-                        </div>
-                      </div>
-
-                      <div className="truncate">
-                        <h4 className="text-xs font-bold text-white truncate group-hover:text-[#00B4D8] transition-colors">
-                          {track.title}
-                        </h4>
-                        <p className="text-[10px] text-zinc-400 truncate mt-0.5">{track.artist}</p>
-                      </div>
-                    </motion.div>
-                  ))}
-                </div>
-              </section>
+              <HorizontalShelf
+                title="Recommended for You"
+                onSeeAll={() => navigate('/explore/tracks?title=Recommended+for+You&filter=recommended')}
+                seeAllLabel="More"
+              >
+                {recommendedTracks.map((track) => (
+                  <MusicCard
+                    key={`rec-track-${track.id}`}
+                    id={track.id}
+                    title={track.title}
+                    artist={track.artist}
+                    artistVerified={Boolean((track as any).artistVerified || (track as any).verified)}
+                    imageUrl={track.coverUrl || getPlaceholderImage(track.title)}
+                    type="track"
+                    layout="shelf"
+                    isPlaying={currentTrack?.id === track.id && isPlaying}
+                    onPlay={() => playTrack(track)}
+                    onClick={() => playTrack(track)}
+                  />
+                ))}
+              </HorizontalShelf>
             )}
 
             {/* AI-Powered Discovery Feed Section */}
@@ -681,10 +676,10 @@ export const Discover: React.FC = () => {
                 </div>
 
                 {isLoadingAi ? (
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4 px-2">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4 px-3">
                     {[1, 2, 3, 4].map((i) => (
-                      <div key={i} className="animate-pulse bg-white/[0.03] rounded-[var(--tj-radius-md,8px)] p-4 h-24 flex gap-3.5">
-                        <div className="w-16 h-16 bg-white/5 rounded-[var(--tj-radius-sm,6px)] shrink-0" />
+                      <div key={i} className="animate-pulse bg-transparent py-1.5 flex gap-3.5">
+                        <div className="w-16 h-16 bg-white/5 rounded-[2px] shrink-0" />
                         <div className="flex-1 space-y-2 py-1">
                           <div className="h-3.5 bg-white/5 rounded w-1/3" />
                           <div className="h-2.5 bg-white/5 rounded w-1/4" />
@@ -694,22 +689,21 @@ export const Discover: React.FC = () => {
                     ))}
                   </div>
                 ) : (
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4 px-2">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4 px-3">
                     {recommendedTracksWithAi.map((track) => (
-                      <motion.div
+                      <div
                         key={`ai-rec-${track.id}`}
-                        whileHover={{ y: -2 }}
                         onClick={() => playTrack(track)}
-                        className="bg-white/[0.03] hover:bg-white/[0.06] rounded-[var(--tj-radius-md,8px)] p-3.5 sm:p-4 flex gap-3.5 cursor-pointer group transition-all select-none"
+                        className="bg-transparent border-0 p-0 shadow-none flex gap-3.5 cursor-pointer group transition-colors select-none"
                       >
-                        <div className="relative w-16 h-16 rounded-[var(--tj-radius-sm,6px)] overflow-hidden bg-zinc-900 shrink-0">
+                        <div className="relative w-16 h-16 rounded-[2px] overflow-hidden bg-zinc-900 shrink-0">
                           <img
                             src={track.coverUrl || getPlaceholderImage(track.title)}
                             alt={track.title}
-                            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                            className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
                           />
-                          <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-all">
-                            <div className="w-8 h-8 rounded-full bg-[#00B4D8] text-black flex items-center justify-center pl-0.5 shadow-md">
+                          <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
+                            <div className="w-8 h-8 rounded-full bg-[#229ED9] text-white flex items-center justify-center pl-0.5">
                               <Play className="w-4 h-4 fill-current" />
                             </div>
                           </div>
@@ -717,7 +711,7 @@ export const Discover: React.FC = () => {
 
                         <div className="flex-1 min-w-0 flex flex-col justify-between">
                           <div>
-                            <h4 className="text-xs sm:text-sm font-bold text-white truncate group-hover:text-[#00B4D8] transition-colors">
+                            <h4 className="text-xs sm:text-sm font-bold text-white truncate group-hover:text-[#38BDF8] transition-colors">
                               {track.title}
                             </h4>
                             <p className="text-[11px] text-zinc-400 truncate mt-0.5">{track.artist}</p>
@@ -728,7 +722,7 @@ export const Discover: React.FC = () => {
                             </p>
                           )}
                         </div>
-                      </motion.div>
+                      </div>
                     ))}
                   </div>
                 )}
@@ -751,25 +745,24 @@ export const Discover: React.FC = () => {
                   </button>
                 </div>
 
-                <div className="space-y-1.5 sm:space-y-2 px-2">
+                <div className="space-y-1.5 px-3">
                   {topTrendingTracks.map((track, idx) => {
                     const isLiked = likedTrackIds.includes(track.id);
                     const isCurrentPlaying = currentTrack?.id === track.id && isPlaying;
                     return (
-                      <motion.div
+                      <div
                         key={`top-chart-${track.id}`}
-                        whileHover={{ x: 2 }}
                         onClick={() => playTrack(track)}
-                        className={`p-2.5 sm:p-3 rounded-[var(--tj-radius-md,8px)] ${isCurrentPlaying ? 'bg-[#00B4D8]/10' : 'bg-white/[0.03]'} hover:bg-white/[0.06] flex items-center justify-between cursor-pointer group transition-all select-none`}
+                        className={`py-1.5 px-1 rounded-[2px] ${isCurrentPlaying ? 'bg-[#00B4D8]/10' : 'bg-transparent'} border-0 shadow-none flex items-center justify-between cursor-pointer group transition-colors select-none`}
                       >
                         <div className="flex items-center gap-3 sm:gap-4 min-w-0">
-                          <span className={`text-xs sm:text-sm font-extrabold w-4 sm:w-5 text-center shrink-0 ${
+                          <span className={`text-xs sm:text-sm font-extrabold w-4 sm:w-5 text-center shrink-0 flex items-center justify-center ${
                             isCurrentPlaying ? 'text-[#00B4D8]' : idx === 0 ? 'text-amber-400 font-black' : idx === 1 ? 'text-zinc-300' : idx === 2 ? 'text-amber-600' : 'text-zinc-500'
                           }`}>
-                            {isCurrentPlaying ? '▶' : `#${idx + 1}`}
+                            {isCurrentPlaying ? <Play className="w-3.5 h-3.5 fill-current" /> : `#${idx + 1}`}
                           </span>
 
-                          <div className="relative w-10 h-10 sm:w-12 sm:h-12 rounded-[var(--tj-radius-sm,6px)] overflow-hidden shrink-0 bg-zinc-900">
+                          <div className="relative w-10 h-10 sm:w-12 sm:h-12 rounded-[2px] overflow-hidden shrink-0 bg-zinc-900">
                             <img
                               src={track.coverUrl || getPlaceholderImage(track.title)}
                               alt={track.title}
@@ -808,7 +801,7 @@ export const Discover: React.FC = () => {
                             <MoreVertical className="w-4 h-4" />
                           </button>
                         </div>
-                      </motion.div>
+                      </div>
                     );
                   })}
                 </div>
@@ -827,7 +820,6 @@ export const Discover: React.FC = () => {
                 limit={10} 
                 artists={artists} 
                 title="Artist Leaderboard" 
-                description="Top performing creators ranked by NFT sales volume and streaming activity" 
               />
             </section>
 
@@ -844,32 +836,14 @@ export const Discover: React.FC = () => {
                   </button>
                 </div>
 
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3 px-2">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 px-3">
                   {allUserPlaylists.slice(0, 4).map((playlist) => (
-                    <motion.div
+                    <PlaylistCard
                       key={`feat-playlist-${playlist.id}`}
-                      whileHover={{ y: -3 }}
-                      onClick={() => navigate(`/playlist/${playlist.id}`)}
-                      className="bg-white/[0.03] hover:bg-white/[0.06] rounded-[var(--tj-radius-md,8px)] p-3 sm:p-3.5 cursor-pointer group transition-all select-none"
-                    >
-                      <div className="relative aspect-square rounded-[var(--tj-radius-sm,6px)] overflow-hidden bg-zinc-900 mb-2.5">
-                        <img
-                          src={playlist.coverUrl || getPlaceholderImage(playlist.title)}
-                          alt={playlist.title}
-                          className="w-full h-full object-cover group-hover:scale-105 transition-all duration-500"
-                        />
-                        <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-all">
-                          <div className="w-10 h-10 rounded-full bg-[#00B4D8] text-black flex items-center justify-center pl-0.5 shadow-md transform scale-90 group-hover:scale-100 transition-all">
-                            <Play className="w-5 h-5 fill-current" />
-                          </div>
-                        </div>
-                      </div>
-
-                      <h4 className="text-xs font-bold text-white truncate group-hover:text-[#00B4D8] transition-colors">
-                        {playlist.title}
-                      </h4>
-                      <p className="text-[10px] text-zinc-400 truncate mt-0.5">by {playlist.creator}</p>
-                    </motion.div>
+                      playlist={playlist}
+                      variant="default"
+                      className="w-full"
+                    />
                   ))}
                 </div>
               </section>

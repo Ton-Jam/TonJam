@@ -112,7 +112,7 @@ const BuyTJModal: React.FC<BuyTJModalProps> = ({ onClose, onSuccess }) => {
                       {jamAmount.toLocaleString()}
                     </div>
                     <div className="absolute right-5 top-1/2 -translate-y-1/2 flex items-center gap-2">
-                      <img src={TJ_COIN_ICON} className="w-6 h-6 object-contain" alt="" />
+                      <img src={TJ_COIN_ICON} className="w-8 h-8 object-contain filter drop-shadow-[0_2px_6px_rgba(0,0,0,0.6)]" alt="" />
                       <span className="text-sm font-black text-blue-400">JAM</span>
                     </div>
                   </div>

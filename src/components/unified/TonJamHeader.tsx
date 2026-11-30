@@ -40,11 +40,6 @@ export const TonJamHeader: React.FC<TonJamHeaderProps> = ({
           <h1 className="text-xl font-bold tracking-tight text-[#F5F7FB] truncate">
             {title}
           </h1>
-          {subtitle && (
-            <p className="text-xs font-medium text-[#91A8C5] truncate mt-0.5">
-              {subtitle}
-            </p>
-          )}
         </div>
       </div>
 

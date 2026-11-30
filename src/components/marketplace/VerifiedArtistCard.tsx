@@ -44,17 +44,17 @@ export const VerifiedArtistCard: React.FC<VerifiedArtistCardProps> = ({
         }
       }}
       className={cn(
-        "group flex flex-col justify-between bg-[var(--tj-color-surface-default,#0B1424)] hover:bg-[var(--tj-color-surface-hover,#132B49)] backdrop-blur-none",
-        "rounded-[8px] border-2 border-[rgba(192,192,192,0.22)] hover:border-[rgba(192,192,192,0.35)] p-2.5 sm:p-3",
+        "group flex flex-col justify-between bg-transparent backdrop-blur-none",
+        "rounded-[2px] border-0 p-0 shadow-none",
         "cursor-pointer transition-colors duration-150 select-none text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#229ED9]",
         layout === "shelf"
-          ? "w-[164px] sm:w-[184px] shrink-0 snap-start"
+          ? "w-[138px] sm:w-[156px] md:w-[168px] shrink-0 snap-start"
           : "w-full min-w-0",
         className
       )}
     >
       <div>
-        <div className="relative aspect-square w-full rounded-[8px] overflow-hidden bg-[var(--tj-color-surface-elevated,#111C30)]">
+        <div className="relative aspect-square w-full rounded-[2px] overflow-hidden bg-[#0B1424]/40">
           <ProgressiveImage
             src={artist.avatar || getPlaceholderImage(`artist-${artist.id}`)}
             fallbackSrc={getPlaceholderImage(`artist-${artist.id}`)}
@@ -62,7 +62,7 @@ export const VerifiedArtistCard: React.FC<VerifiedArtistCardProps> = ({
             className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
           />
 
-          <span className="absolute top-1.5 left-1.5 z-10 inline-flex items-center gap-1 px-1.5 py-0.5 rounded-[8px] bg-[#07182B]/90 text-[9px] font-semibold uppercase tracking-wider text-[var(--tj-color-brand-primary,#229ED9)]">
+          <span className="absolute top-1.5 left-1.5 z-10 inline-flex items-center gap-1 px-1.5 py-0.5 rounded-[2px] bg-[#07182B]/90 text-[9px] font-semibold uppercase tracking-wider text-[var(--tj-color-brand-primary,#229ED9)]">
             <Sparkles className="w-2.5 h-2.5" />
             <span>Verified</span>
           </span>

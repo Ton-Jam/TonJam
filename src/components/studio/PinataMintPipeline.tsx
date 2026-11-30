@@ -261,8 +261,8 @@ export const PinataMintPipeline: React.FC<PinataMintPipelineProps> = ({
                 {telemetry.confirmationUpdate?.phase === 'confirmed'
                   ? 'TON Block Confirmed'
                   : telemetry.confirmationUpdate
-                  ? `Verifying on ${network === 'mainnet' ? 'TON Mainnet' : 'TON Testnet'} (${telemetry.confirmationUpdate.attempt}/${telemetry.confirmationUpdate.maxAttempts})`
-                  : 'Transaction broadcast to TON network...'}
+                  ? `Verifying on TON Testnet (${telemetry.confirmationUpdate.attempt}/${telemetry.confirmationUpdate.maxAttempts})`
+                  : 'Transaction broadcast to TON Testnet...'}
               </span>
             </span>
             <a
@@ -415,8 +415,8 @@ export const PinataMintPipeline: React.FC<PinataMintPipelineProps> = ({
               <Sparkles className="w-4 h-4" />
               <span>
                 {telemetry.confirmationUpdate?.phase === 'confirmed'
-                  ? `Confirmed on ${network === 'mainnet' ? 'TON Mainnet' : 'TON Testnet'}`
-                  : `Broadcast to ${network === 'mainnet' ? 'TON Mainnet' : 'TON Testnet'}`}
+                  ? 'Confirmed on TON Testnet'
+                  : 'Broadcast to TON Testnet'}
               </span>
             </span>
             {telemetry.elapsedSeconds > 0 && (

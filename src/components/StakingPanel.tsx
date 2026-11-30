@@ -212,7 +212,7 @@ const StakingPanel: React.FC<StakingPanelProps> = ({ balance, onStake, onBuyTJ }
               </div>
               <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/50 mb-2">Staked Balance</p>
               <div className="flex items-center gap-2">
-                <img src={TJ_COIN_ICON} className="w-8 h-8 object-contain" alt="" />
+                <img src={TJ_COIN_ICON} className="w-10 h-10 object-contain filter drop-shadow-[0_2px_8px_rgba(0,0,0,0.6)]" alt="" />
                 <p className="text-[26px] font-black text-foreground tracking-tighter"><AnimatedNumber value={stakedBalance} /> JAM</p>
               </div>
               <div className="mt-2 flex items-center justify-between">
@@ -235,7 +235,7 @@ const StakingPanel: React.FC<StakingPanelProps> = ({ balance, onStake, onBuyTJ }
               </div>
               <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/50 mb-2">Pending Rewards</p>
               <div className="flex items-center gap-2">
-                <img src={TJ_COIN_ICON} className="w-8 h-8 object-contain" alt="" />
+                <img src={TJ_COIN_ICON} className="w-10 h-10 object-contain filter drop-shadow-[0_2px_8px_rgba(0,0,0,0.6)]" alt="" />
                 <p className="text-[26px] font-black text-amber-500 tracking-tighter">{rewards.toFixed(1)} JAM</p>
               </div>
               <button 

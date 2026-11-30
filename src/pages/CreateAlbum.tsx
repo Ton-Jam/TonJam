@@ -69,7 +69,7 @@ export const CreateAlbum: React.FC = () => {
     price: '5.0',
     editions: '500',
     secondaryRoyalty: '5',
-    blockchain: 'ton-testnet' as 'ton-mainnet' | 'ton-testnet' | 'ton-miniapp'
+    blockchain: 'ton-testnet' as 'ton-testnet' | 'ton-miniapp'
   });
 
   // Tracklist State
@@ -695,7 +695,8 @@ export const CreateAlbum: React.FC = () => {
                         setIsGeneratingAiCover(true);
                         try {
                           addNotification("Synthesizing AI cover image...", "info");
-                          const response = await fetch('/api/gemini/generate-image', {
+                          const { authFetch } = await import('@/lib/apiClient');
+                          const response = await authFetch('/api/gemini/generate-image', {
                             method: 'POST',
                             headers: { 'Content-Type': 'application/json' },
                             body: JSON.stringify({
@@ -1072,10 +1073,9 @@ export const CreateAlbum: React.FC = () => {
                   <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest">
                     Target Blockchain Network
                   </label>
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     {[
-                      { id: 'ton-mainnet', title: 'TON Mainnet', badge: 'Recommended', fee: '~0.05 TON' },
-                      { id: 'ton-testnet', title: 'TON Testnet', badge: 'Sandbox', fee: 'Free (Test)' },
+                      { id: 'ton-testnet', title: 'TON Testnet (-3)', badge: 'Active', fee: 'Free (Test)' },
                       { id: 'ton-miniapp', title: 'Mini App Storage', badge: 'Instant', fee: '~0.02 TON' },
                     ].map(net => (
                       <div

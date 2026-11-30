@@ -367,9 +367,6 @@ export const ArtistSpotlightSection: React.FC = () => {
           >
             Artist Spotlight
           </h2>
-          <p className="text-xs text-[#94A3B8]">
-            Featured creator, top releases & official channels
-          </p>
         </div>
 
         <div className="flex items-center gap-1.5 shrink-0">

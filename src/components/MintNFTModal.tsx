@@ -14,6 +14,7 @@ import { uploadToPinata, uploadJSONToPinata } from '@/services/storageService';
 import { mintTonJamNFT, TONJAM_COLLECTION_ADDRESS } from '@/services/tonService';
 import { createActivityPost } from '@/services/socialService';
 import { validateFile, compressImageForNFT } from '@/lib/utils';
+import { authFetch } from '@/lib/apiClient';
 import { 
   Dialog, 
   DialogContent, 
@@ -66,7 +67,7 @@ export const MintNFTModal: React.FC<MintNFTModalProps> = ({
   const [editions, setEditions] = useState(preselectedTrack?.editions || '100');
   const [lyrics, setLyrics] = useState(preselectedTrack?.lyrics || '');
   const [secondaryRoyalty, setSecondaryRoyalty] = useState('5'); // 0 - 15%
-  const [blockchain, setBlockchain] = useState<'ton-mainnet' | 'ton-testnet' | 'ton-miniapp'>('ton-testnet');
+  const [blockchain, setBlockchain] = useState<'ton-testnet' | 'ton-miniapp'>('ton-testnet');
   const [termsConfirmed, setTermsConfirmed] = useState(false);
 
   // Inspector mode in Step 2: Form vs JSON Metadata
@@ -403,7 +404,7 @@ export const MintNFTModal: React.FC<MintNFTModalProps> = ({
         duration: preselectedTrack?.duration || 180,
         genre: genre,
         isNFT: true,
-        artistVerified: true,
+        artistVerified: Boolean(userProfile?.isVerifiedArtist || userProfile?.verified),
         price: price,
         editions: editions,
         royaltySplits: formattedRoyaltySplits,
@@ -682,7 +683,7 @@ export const MintNFTModal: React.FC<MintNFTModalProps> = ({
                               setIsGeneratingAiCover(true);
                               try {
                                 addNotification("Synthesizing AI cover image...", "info");
-                                const response = await fetch('/api/gemini/generate-image', {
+                                const response = await authFetch('/api/gemini/generate-image', {
                                   method: 'POST',
                                   headers: { 'Content-Type': 'application/json' },
                                   body: JSON.stringify({
@@ -879,7 +880,8 @@ export const MintNFTModal: React.FC<MintNFTModalProps> = ({
                             setIsGeneratingAiLore(true);
                             try {
                               addNotification("Generating track lore with Gemini...", "info");
-                              const response = await fetch('/api/gemini/generate-lore', {
+                              const { authFetch } = await import('@/lib/apiClient');
+                              const response = await authFetch('/api/gemini/nft-lore', {
                                 method: 'POST',
                                 headers: { 'Content-Type': 'application/json' },
                                 body: JSON.stringify({ title, artistName, genre })
@@ -1140,10 +1142,9 @@ export const MintNFTModal: React.FC<MintNFTModalProps> = ({
                     <label className="block text-[9px] font-black text-slate-400 uppercase tracking-widest">
                       Select Target Network
                     </label>
-                    <div className="grid grid-cols-3 gap-2">
+                    <div className="grid grid-cols-2 gap-2">
                       {[
-                        { id: 'ton-mainnet', title: 'TON Mainnet', label: 'Production', fee: '~0.05 TON' },
-                        { id: 'ton-testnet', title: 'TON Testnet', label: 'Sandbox', fee: 'Free Testnet' },
+                        { id: 'ton-testnet', title: 'TON Testnet (-3)', label: 'Active', fee: 'Free Testnet' },
                         { id: 'ton-miniapp', title: 'Mini App Node', label: 'Instant', fee: '~0.02 TON' },
                       ].map((net) => (
                         <div

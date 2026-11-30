@@ -1,12 +1,11 @@
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect } from 'vitest';
 import { 
   getActiveTonNetwork,
   validateTonAddress,
-  validateMainnetAddress,
+  validateTestnetAddress,
   getTonEndpoint,
   getTonViewerUrl,
   getTonScanUrl,
-  TON_MAINNET_CONFIG,
   TON_TESTNET_CONFIG,
   PARTNERSHIP_TREASURY_MAINNET,
   PARTNERSHIP_TREASURY_TESTNET,
@@ -15,37 +14,32 @@ import {
   createTransactionLifecycleRecord,
   updateTransactionLifecycleState
 } from '../services/tonService';
+import { rejectMainnetChain, assertTestnetMode, TON_TESTNET_CHAIN_ID, TON_MAINNET_CHAIN_ID } from '../lib/tonConfig';
 import { PLATFORM_FEE_PERCENTAGE, calculatePlatformFee, calculateArtistRoyalty } from '../services/royaltyService';
 import { Cell, toNano, beginCell } from '@ton/ton';
 
 describe('TON Production Integration Phase 2 Unit Tests', () => {
-  describe('1. TON Network Configuration & Separation', () => {
-    it('provides distinct configurations for Mainnet and Testnet', () => {
-      expect(TON_MAINNET_CONFIG.chainId).toBe(-239);
+  describe('1. TON Testnet (-3) Network Configuration & Mainnet Blocking', () => {
+    it('configures TON Testnet (-3) exclusively and blocks Mainnet (-239)', () => {
+      expect(getActiveTonNetwork()).toBe('testnet');
       expect(TON_TESTNET_CONFIG.chainId).toBe(-3);
-      
-      expect(TON_MAINNET_CONFIG.treasuryAddress).toBe(PARTNERSHIP_TREASURY_MAINNET);
-      expect(TON_TESTNET_CONFIG.treasuryAddress).toBe(PARTNERSHIP_TREASURY_TESTNET);
-      expect(TON_MAINNET_CONFIG.treasuryAddress).not.toBe(TON_TESTNET_CONFIG.treasuryAddress);
+      expect(TON_TESTNET_CHAIN_ID).toBe('-3');
+      expect(TON_MAINNET_CHAIN_ID).toBe('-239');
 
-      expect(TON_MAINNET_CONFIG.explorerUrl).toBe('https://tonviewer.com');
+      expect(TON_TESTNET_CONFIG.treasuryAddress).toBe(PARTNERSHIP_TREASURY_TESTNET);
+      expect(TON_TESTNET_CONFIG.treasuryAddress).not.toBe(PARTNERSHIP_TREASURY_MAINNET);
       expect(TON_TESTNET_CONFIG.explorerUrl).toBe('https://testnet.tonviewer.com');
-      
-      expect(TON_MAINNET_CONFIG.endpoint).toContain('toncenter.com/api/v2/jsonRPC');
       expect(TON_TESTNET_CONFIG.endpoint).toContain('testnet.toncenter.com/api/v2/jsonRPC');
+      expect(getTonEndpoint('testnet')).toContain('testnet.toncenter.com/api/v2/jsonRPC');
+
+      expect(() => rejectMainnetChain('-239')).toThrow(/Mainnet/i);
+      expect(() => assertTestnetMode('mainnet')).toThrow(/blocked/i);
     });
 
-    it('generates correct explorer URLs for addresses and transactions per network', () => {
-      const mockAddr = 'EQB3ncyBUTjZUA5EnFKR5_EnOMI9V1tTEAAPaiU71gc4TiUt';
+    it('generates correct Testnet explorer URLs for addresses and transactions', () => {
+      const mockAddr = 'kQB3ncyBUTjZUA5EnFKR5_EnOMI9V1tTEAAPaiU71gc4Tp6n';
       const mockTx = 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855';
 
-      // Mainnet
-      expect(getTonViewerUrl(mockAddr, false, 'mainnet')).toBe(`https://tonviewer.com/${mockAddr}`);
-      expect(getTonViewerUrl(mockTx, true, 'mainnet')).toBe(`https://tonviewer.com/transaction/${mockTx}`);
-      expect(getTonScanUrl(mockAddr, false, 'mainnet')).toBe(`https://tonscan.org/address/${mockAddr}`);
-      expect(getTonScanUrl(mockTx, true, 'mainnet')).toBe(`https://tonscan.org/tx/${mockTx}`);
-
-      // Testnet
       expect(getTonViewerUrl(mockAddr, false, 'testnet')).toBe(`https://testnet.tonviewer.com/${mockAddr}`);
       expect(getTonViewerUrl(mockTx, true, 'testnet')).toBe(`https://testnet.tonviewer.com/transaction/${mockTx}`);
       expect(getTonScanUrl(mockAddr, false, 'testnet')).toBe(`https://testnet.tonscan.org/address/${mockAddr}`);
@@ -54,10 +48,14 @@ describe('TON Production Integration Phase 2 Unit Tests', () => {
   });
 
   describe('2. Address Validation', () => {
-    it('validates standard TON addresses', () => {
-      const validAddress = 'EQB3ncyBUTjZUA5EnFKR5_EnOMI9V1tTEAAPaiU71gc4TiUt';
-      expect(validateTonAddress(validAddress)).toBe(true);
-      expect(validateMainnetAddress(validAddress)).toBe(true);
+    it('validates TON Testnet addresses and rejects Mainnet-only addresses', () => {
+      const validTestnet = 'kQB3ncyBUTjZUA5EnFKR5_EnOMI9V1tTEAAPaiU71gc4Tp6n';
+      const mainnetOnly = 'EQB3ncyBUTjZUA5EnFKR5_EnOMI9V1tTEAAPaiU71gc4TiUt';
+      expect(validateTonAddress(validTestnet)).toBe(true);
+      expect(validateTestnetAddress(validTestnet)).toBe(true);
+      expect(validateTestnetAddress(PARTNERSHIP_TREASURY_TESTNET)).toBe(true);
+      expect(validateTestnetAddress(PARTNERSHIP_TREASURY_MAINNET)).toBe(false);
+      expect(validateTestnetAddress(mainnetOnly)).toBe(false);
     });
 
     it('rejects invalid or empty address strings safely without throwing', () => {
@@ -70,15 +68,12 @@ describe('TON Production Integration Phase 2 Unit Tests', () => {
 
   describe('3. Transaction Hash Extraction from Signed BOC', () => {
     it('correctly calculates 64-character hex transaction hash from Cell BOC', () => {
-      // Build a realistic test cell to simulate signed transaction BOC
       const testCell = beginCell()
         .storeUint(0x12345678, 32)
         .storeUint(100, 64)
         .endCell();
       
       const bocBase64 = testCell.toBoc().toString('base64');
-      
-      // Parse BOC root Cell and derive hash
       const parsedCell = Cell.fromBase64(bocBase64);
       const txHash = parsedCell.hash().toString('hex');
 
@@ -130,28 +125,23 @@ describe('TON Production Integration Phase 2 Unit Tests', () => {
   });
 
   describe('6. Wallet Network Mismatch Guards', () => {
-    it('rejects Mainnet wallet when app is in Testnet mode', () => {
+    it('rejects Mainnet (-239) wallet when app is locked to Testnet (-3)', () => {
       const mockMainnetTonConnect: any = {
         wallet: { account: { address: 'EQB3ncyBUTjZUA5EnFKR5_EnOMI9V1tTEAAPaiU71gc4TiUt', chain: '-239' } }
       };
-      expect(() => verifyWalletNetwork(mockMainnetTonConnect, 'testnet')).toThrow(/Network mismatch.*Testnet/);
+      expect(() => verifyWalletNetwork(mockMainnetTonConnect, 'testnet')).toThrow(/Network mismatch/i);
     });
 
-    it('rejects Testnet wallet when app is in Mainnet mode', () => {
+    it('rejects any requested mainnet verification mode', () => {
       const mockTestnetTonConnect: any = {
-        wallet: { account: { address: 'kQB3ncyBUTjZUA5EnFKR5_EnOMI9V1tTEAAPaiU71gc4TiU_', chain: '-3' } }
+        wallet: { account: { address: 'kQB3ncyBUTjZUA5EnFKR5_EnOMI9V1tTEAAPaiU71gc4Tp6n', chain: '-3' } }
       };
-      expect(() => verifyWalletNetwork(mockTestnetTonConnect, 'mainnet')).toThrow(/Network mismatch.*Mainnet/);
+      expect(() => verifyWalletNetwork(mockTestnetTonConnect, 'mainnet' as any)).toThrow(/blocked/i);
     });
 
-    it('passes when wallet chain matches expected network mode', () => {
-      const mockMainnetTonConnect: any = {
-        wallet: { account: { address: 'EQB3ncyBUTjZUA5EnFKR5_EnOMI9V1tTEAAPaiU71gc4TiUt', chain: '-239' } }
-      };
-      expect(() => verifyWalletNetwork(mockMainnetTonConnect, 'mainnet')).not.toThrow();
-
+    it('passes when wallet chain matches TON Testnet (-3)', () => {
       const mockTestnetTonConnect: any = {
-        wallet: { account: { address: 'kQB3ncyBUTjZUA5EnFKR5_EnOMI9V1tTEAAPaiU71gc4TiU_', chain: '-3' } }
+        wallet: { account: { address: 'kQB3ncyBUTjZUA5EnFKR5_EnOMI9V1tTEAAPaiU71gc4Tp6n', chain: '-3' } }
       };
       expect(() => verifyWalletNetwork(mockTestnetTonConnect, 'testnet')).not.toThrow();
     });
@@ -176,7 +166,7 @@ describe('TON Production Integration Phase 2 Unit Tests', () => {
     it('creates record with initial "created" state and preserves attributes', () => {
       const record = createTransactionLifecycleRecord('nft_mint', {
         amount: '1.5',
-        recipientAddress: 'EQB3ncyBUTjZUA5EnFKR5_EnOMI9V1tTEAAPaiU71gc4TiUt'
+        recipientAddress: 'kQB3ncyBUTjZUA5EnFKR5_EnOMI9V1tTEAAPaiU71gc4Tp6n'
       });
 
       expect(record.status).toBe('created');

@@ -135,18 +135,18 @@ export const AuctionCard: React.FC<AuctionCardProps> = ({
         }
       }}
       className={cn(
-        "flex flex-col justify-between bg-[var(--tj-color-surface-default,#0B1424)] hover:bg-[var(--tj-color-surface-hover,#132B49)] backdrop-blur-none",
-        "rounded-[8px] border-2 border-[rgba(192,192,192,0.22)] hover:border-[rgba(192,192,192,0.35)] p-2.5 sm:p-3",
+        "group flex flex-col justify-between bg-transparent backdrop-blur-none",
+        "rounded-[2px] border-0 p-0 shadow-none",
         "cursor-pointer transition-colors duration-150 select-none text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#229ED9]",
         layout === "shelf"
-          ? "w-[224px] sm:w-[252px] shrink-0 snap-start"
+          ? "w-[180px] sm:w-[216px] shrink-0 snap-start"
           : "w-full min-w-0",
         className
       )}
     >
       <div>
         {/* Square Artwork */}
-        <div className="relative aspect-square w-full rounded-[8px] overflow-hidden bg-[var(--tj-color-surface-elevated,#111C30)] group">
+        <div className="relative aspect-square w-full rounded-[2px] overflow-hidden bg-[#0B1424]/40">
           <ProgressiveImage
             src={auction.imageUrl || getPlaceholderImage(`auction-${auction.id}`)}
             fallbackSrc={getPlaceholderImage(`auction-${auction.id}`)}
@@ -157,7 +157,7 @@ export const AuctionCard: React.FC<AuctionCardProps> = ({
           {/* Auction Status Label */}
           <div
             className={cn(
-              "absolute top-1.5 left-1.5 flex items-center px-2 py-0.5 rounded-[8px] text-[10px] font-semibold uppercase tracking-wider",
+              "absolute top-1.5 left-1.5 flex items-center px-2 py-0.5 rounded-[2px] text-[10px] font-semibold uppercase tracking-wider",
               statusMeta.badgeClass.replace(/border-[^\s]+/g, "")
             )}
           >
@@ -165,12 +165,12 @@ export const AuctionCard: React.FC<AuctionCardProps> = ({
           </div>
 
           {/* Bid Count */}
-          <div className="absolute top-1.5 right-1.5 px-2 py-0.5 rounded-[8px] text-[10px] font-mono font-semibold tabular-nums bg-[#07182B]/85 text-[var(--tj-color-text-secondary,#A8B7CC)]">
+          <div className="absolute top-1.5 right-1.5 px-2 py-0.5 rounded-[2px] text-[10px] font-mono font-semibold tabular-nums bg-[#07182B]/85 text-[var(--tj-color-text-secondary,#A8B7CC)]">
             {auction.bidsCount} {auction.bidsCount === 1 ? "bid" : "bids"}
           </div>
 
           {/* Real Countdown or Explicit End Timestamp */}
-          <div className="absolute bottom-1.5 left-1.5 right-1.5 flex items-center justify-between gap-2 px-2 py-1 rounded-[8px] bg-[#07182B]/85 text-[10px]">
+          <div className="absolute bottom-1.5 left-1.5 right-1.5 flex items-center justify-between gap-2 px-2 py-1 rounded-[2px] bg-[#07182B]/85 text-[10px]">
             <div className="flex items-center gap-1 text-[var(--tj-color-text-secondary,#A8B7CC)] shrink-0">
               <Clock className="w-3 h-3 text-[var(--tj-color-brand-primary,#229ED9)]" />
               <span className="uppercase tracking-wider">
@@ -249,7 +249,7 @@ export const AuctionCard: React.FC<AuctionCardProps> = ({
           type="button"
           onClick={handlePlaceBid}
           className={cn(
-            "min-h-[34px] px-3 py-1 rounded-[8px] text-[10px] font-semibold inline-flex items-center gap-1 cursor-pointer transition-colors shrink-0 whitespace-nowrap",
+            "min-h-[34px] px-3 py-1 rounded-[2px] text-[10px] font-semibold inline-flex items-center gap-1 cursor-pointer transition-colors shrink-0 whitespace-nowrap",
             auction.status === "active"
               ? "bg-[var(--tj-color-brand-primary,#229ED9)] hover:bg-[var(--tj-color-brand-hover,#21C2E8)] text-[var(--tj-color-text-primary,#F8FAFC)]"
               : "bg-[var(--tj-color-surface-elevated,#111C30)] hover:bg-[var(--tj-color-surface-hover,#132B49)] text-[var(--tj-color-text-primary,#F8FAFC)]"

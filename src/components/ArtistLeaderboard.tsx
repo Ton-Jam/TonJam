@@ -48,7 +48,7 @@ type TimePeriod = 'all_time' | 'this_month' | 'this_week';
 export const ArtistLeaderboard: React.FC<ArtistLeaderboardProps> = ({
   artists: propArtists,
   title = "Artist Leaderboard",
-  description = "Top performing artists ranked by NFT sales volume and streaming activity from Firestore",
+  description = "",
   className = "",
   limit,
   compact = false
@@ -207,16 +207,13 @@ export const ArtistLeaderboard: React.FC<ArtistLeaderboardProps> = ({
   return (
     <div className={`space-y-5 text-left ${className}`}>
       {!compact && (
-        <div className="space-y-4 bg-white/[0.02] p-4 sm:p-5 rounded-2xl backdrop-blur-md">
+        <div className="space-y-4 bg-transparent py-1 px-0 border-0 shadow-none">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <div className="flex items-center gap-2">
                 <Crown className="w-5 h-5 text-amber-400 animate-pulse" />
                 <h2 className="text-lg sm:text-xl font-black text-white tracking-tight">{title}</h2>
               </div>
-              {description && (
-                <p className="text-xs text-zinc-400 mt-1">{description}</p>
-              )}
             </div>
 
             <div className="flex items-center gap-2">
@@ -303,11 +300,10 @@ export const ArtistLeaderboard: React.FC<ArtistLeaderboardProps> = ({
             const rankLabel = rank === 1 ? '1ST PLACE' : rank === 2 ? '2ND PLACE' : '3RD PLACE';
 
             return (
-              <motion.div
+              <div
                 key={`podium-${artist.uid}`}
-                whileHover={{ y: -3 }}
                 onClick={() => navigate(`/artist/${artist.uid}`)}
-                className="relative p-4 bg-white/[0.03] hover:bg-white/[0.06] rounded-2xl cursor-pointer transition-all flex flex-col justify-between space-y-3"
+                className="relative py-2 px-0 bg-transparent border-0 shadow-none cursor-pointer transition-colors flex flex-col justify-between space-y-3 group"
               >
                 <div className="flex items-start justify-between">
                   <div className="flex items-center gap-3">
@@ -336,7 +332,7 @@ export const ArtistLeaderboard: React.FC<ArtistLeaderboardProps> = ({
                   </span>
                 </div>
 
-                <div className="grid grid-cols-2 gap-2 bg-black/20 p-2.5 rounded-xl">
+                <div className="grid grid-cols-2 gap-2 bg-transparent py-1">
                   <div>
                     <span className="text-[10px] uppercase tracking-wider text-zinc-500 font-bold block">NFT Volume</span>
                     <span className="text-xs font-black text-emerald-400 flex items-center gap-1">
@@ -367,7 +363,7 @@ export const ArtistLeaderboard: React.FC<ArtistLeaderboardProps> = ({
                     {isFollowed ? 'Following' : 'Follow'}
                   </Button>
                 </div>
-              </motion.div>
+              </div>
             );
           })}
         </div>
@@ -399,7 +395,7 @@ export const ArtistLeaderboard: React.FC<ArtistLeaderboardProps> = ({
                   exit={{ opacity: 0, scale: 0.98 }}
                   transition={{ duration: 0.2, delay: Math.min(index * 0.02, 0.3) }}
                   onClick={() => navigate(`/artist/${artist.uid}`)}
-                  className="flex items-center justify-between p-3.5 bg-white/[0.02] hover:bg-white/[0.06] rounded-xl cursor-pointer transition-all group"
+                  className="flex items-center justify-between py-2 px-1 bg-transparent border-0 shadow-none rounded-[2px] cursor-pointer transition-colors group"
                 >
                   <div className="flex items-center gap-3 sm:gap-4 min-w-0">
                     <div className="w-7 text-center shrink-0">

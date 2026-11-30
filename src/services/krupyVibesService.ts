@@ -1,11 +1,12 @@
 import { Track } from "@/types";
+import { authFetch } from "@/lib/apiClient";
 
 export const krupyVibesSearch = async (
   moodQuery: string,
   allTracks: any[]
 ) => {
   try {
-    const response = await fetch('/api/gemini/semantic-search', {
+    const response = await authFetch('/api/gemini/semantic-search', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ query: moodQuery, allTracks })

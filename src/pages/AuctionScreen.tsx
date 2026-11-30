@@ -108,9 +108,6 @@ const ActiveAuctionLeaderboard: React.FC<{ auctions: NFTItem[] }> = ({ auctions 
           <h2 className="text-xl font-black uppercase tracking-tighter mt-1">
             Top Bidders Arena
           </h2>
-          <p className="text-[11px] text-muted-foreground font-bold uppercase mt-0.5">
-            Real-time battle for premium frequencies
-          </p>
         </div>
 
         {/* Dropdown to select auction to view leaderboard for */}
@@ -635,7 +632,6 @@ const AuctionScreen: React.FC = () => {
           
           <SectionHeader 
             title="Premium Selections" 
-            subtitle="Curated picks from our top curators"
           />
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mt-8">

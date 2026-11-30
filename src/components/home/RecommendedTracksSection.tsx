@@ -35,16 +35,11 @@ export const RecommendedTracksSection: React.FC = () => {
     <>
       <section className="space-y-3 text-left w-full">
         <div className="flex items-center justify-between px-3">
-          <div>
-            <div className="flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-[#38BDF8]" />
-              <h2 className="text-section-title font-bold text-white tracking-tight">
-                Recommended Tracks
-              </h2>
-            </div>
-            <p className="text-xs text-slate-400 mt-0.5">
-              Selected from your listening activity and preferred genres
-            </p>
+          <div className="flex items-center gap-2">
+            <Sparkles className="w-4 h-4 text-[#38BDF8]" />
+            <h2 className="text-section-title font-bold text-white tracking-tight">
+              Recommended Tracks
+            </h2>
           </div>
 
           <div className="flex items-center gap-3">

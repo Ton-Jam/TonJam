@@ -1,9 +1,9 @@
 # Tact compilation report
 Contract: TonJamCollection
-BoC Size: 1551 bytes
+BoC Size: 1962 bytes
 
 ## Structures (Structs and Messages)
-Total structures: 26
+Total structures: 30
 
 ### DataSize
 TL-B: `_ cells:int257 bits:int257 refs:int257 = DataSize`
@@ -93,6 +93,22 @@ Signature: `ReportStaticData{query_id:uint64,index_id:uint256,collection:address
 TL-B: `mint#3e82d43d query_id:uint64 receiver:address content:^cell = Mint`
 Signature: `Mint{query_id:uint64,receiver:address,content:^cell}`
 
+### StakeNFT
+TL-B: `stake_nft#5a2d67ef query_id:uint64 lock_period:uint32 = StakeNFT`
+Signature: `StakeNFT{query_id:uint64,lock_period:uint32}`
+
+### UnstakeNFT
+TL-B: `unstake_nft#738d22ef query_id:uint64 = UnstakeNFT`
+Signature: `UnstakeNFT{query_id:uint64}`
+
+### ClaimStakingRewards
+TL-B: `claim_staking_rewards#3a19e8fc query_id:uint64 = ClaimStakingRewards`
+Signature: `ClaimStakingRewards{query_id:uint64}`
+
+### StakingInfo
+TL-B: `_ is_staked:bool staked_at:int257 lock_period:int257 staked_owner:address = StakingInfo`
+Signature: `StakingInfo{is_staked:bool,staked_at:int257,lock_period:int257,staked_owner:address}`
+
 ### CollectionData
 TL-B: `_ next_item_index:int257 collection_content:^cell owner_address:address = CollectionData`
 Signature: `CollectionData{next_item_index:int257,collection_content:^cell,owner_address:address}`
@@ -106,8 +122,8 @@ TL-B: `_ owner:address next_item_index:uint64 content:^cell royalty_params:Royal
 Signature: `TonJamCollection{owner:address,next_item_index:uint64,content:^cell,royalty_params:RoyaltyParams{numerator:uint16,denominator:uint16,destination:address}}`
 
 ### TonJamNFTItem$Data
-TL-B: `_ owner:address original_owner:address previous_owner:address collection_address:address item_index:uint64 content:^cell is_initialized:bool = TonJamNFTItem`
-Signature: `TonJamNFTItem{owner:address,original_owner:address,previous_owner:address,collection_address:address,item_index:uint64,content:^cell,is_initialized:bool}`
+TL-B: `_ owner:address original_owner:address previous_owner:address collection_address:address item_index:uint64 content:^cell is_initialized:bool is_staked:bool staked_at:uint64 lock_period:uint32 staked_owner:address = TonJamNFTItem`
+Signature: `TonJamNFTItem{owner:address,original_owner:address,previous_owner:address,collection_address:address,item_index:uint64,content:^cell,is_initialized:bool,is_staked:bool,staked_at:uint64,lock_period:uint32,staked_owner:address}`
 
 ## Get methods
 Total get methods: 3
@@ -158,8 +174,12 @@ No arguments
 * 135: Code of a contract was not found
 * 136: Invalid standard address
 * 138: Not a basechain address
+* 7729: Only staker can unstake
 * 12308: Only collection can initialize
+* 20356: NFT is not staked
 * 36952: Only owner can transfer
+* 50559: NFT is already staked
+* 54066: Only owner can stake NFT
 * 57579: Only owner can mint
 
 ## Trait inheritance diagram

@@ -151,7 +151,7 @@ export const JamTokenPriceTrendsWidget: React.FC<JamTokenPriceTrendsWidgetProps>
             <img 
               src={TJ_COIN_ICON} 
               alt="JAM Token" 
-              className="w-11 h-11 object-contain rounded-full bg-[#07111F]/80 p-0.5 shadow-lg shadow-[#0088CC]/10" 
+              className="w-13 h-13 object-contain rounded-full bg-[#07111F]/80 p-0.5 shadow-lg shadow-[#0088CC]/10 filter drop-shadow-[0_2px_8px_rgba(0,0,0,0.6)]" 
             />
             <span className="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-[#0088CC] flex items-center justify-center text-[9px] font-black text-white">
               TJ

@@ -1,4 +1,6 @@
 import { Task, TaskStatus } from '@/components/earn/types';
+import { auth } from '@/lib/firebase';
+import { authFetch } from '@/lib/apiClient';
 
 export type TaskEventType =
   | 'TASK_STATUS_UPDATE_FAILED'
@@ -209,26 +211,15 @@ export function reportTaskError(payload: TaskErrorPayload): StructuredTaskErrorR
  * Sends structured error payload to the server monitoring endpoint
  */
 async function sendToMonitoringService(record: StructuredTaskErrorRecord): Promise<void> {
-  if (typeof window === 'undefined' || typeof fetch === 'undefined') {
+  if (typeof window === 'undefined' || typeof fetch === 'undefined' || !auth.currentUser) {
     return;
   }
 
   const endpoint = '/api/monitoring/task-errors';
   const bodyString = JSON.stringify(record);
 
-  // Try sendBeacon first if browser supports it
-  if (typeof navigator !== 'undefined' && typeof navigator.sendBeacon === 'function') {
-    try {
-      const blob = new Blob([bodyString], { type: 'application/json' });
-      const queued = navigator.sendBeacon(endpoint, blob);
-      if (queued) return;
-    } catch {
-      // Fallback to fetch
-    }
-  }
-
   try {
-    await fetch(endpoint, {
+    await authFetch(endpoint, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -236,7 +227,7 @@ async function sendToMonitoringService(record: StructuredTaskErrorRecord): Promi
       body: bodyString,
       keepalive: true,
     });
-  } catch (netErr) {
+  } catch {
     // Server might be in static mode or offline; log notice once without crashing
     if (!(window as any)._taskMonitoringServiceNotice) {
       console.info('[TaskMonitor] Remote monitoring service unreachable; logs stored locally in session.');

@@ -15,7 +15,6 @@ import { doc, setDoc } from 'firebase/firestore';
 import { db, handleFirestoreError, OperationType } from '@/lib/firebase';
 import {
   TonNetwork,
-  TON_MAINNET_CONFIG,
   TON_TESTNET_CONFIG,
   validateTonAddress,
   getTonViewerUrl,
@@ -71,12 +70,13 @@ export const CollectionContractPanel: React.FC<CollectionContractPanelProps> = (
   const [isDeploying, setIsDeploying] = useState(false);
   const [deployStage, setDeployStage] = useState<string | null>(null);
 
-  const protocolConfig = network === 'mainnet' ? TON_MAINNET_CONFIG : TON_TESTNET_CONFIG;
+  const activeNetwork: TonNetwork = 'testnet';
+  const protocolConfig = TON_TESTNET_CONFIG;
   const protocolContract: StudioCollectionContract = {
-    id: `protocol-${network}`,
-    name: `TonJam Protocol Collection (${network === 'mainnet' ? 'Mainnet' : 'Testnet'})`,
+    id: `protocol-${activeNetwork}`,
+    name: `TonJam Protocol Collection (Testnet -3)`,
     contractAddress: protocolConfig.collectionAddress,
-    network,
+    network: activeNetwork,
     description: 'Configured platform Tact TonJamCollection contract ready for instant NFT minting.',
     isProtocolDefault: true,
   };
@@ -84,7 +84,7 @@ export const CollectionContractPanel: React.FC<CollectionContractPanelProps> = (
   const compatibleCollections = artistCollections.filter(
     (c) =>
       Boolean(c.contractAddress) &&
-      (c.network === 'all' || c.network === network || !c.network)
+      (c.network === 'all' || c.network === activeNetwork || !c.network)
   );
 
   const handleCopy = (addr: string) => {
@@ -96,13 +96,13 @@ export const CollectionContractPanel: React.FC<CollectionContractPanelProps> = (
 
   const handleApplyCustomAddress = () => {
     const trimmed = customAddressInput.trim();
-    if (!validateTonAddress(trimmed, network)) {
-      toast.error(`Please enter a valid TON ${network} collection contract address`);
+    if (!validateTonAddress(trimmed, activeNetwork)) {
+      toast.error('Please enter a valid TON Testnet (-3) collection contract address');
       return;
     }
     onSelectAddress(trimmed);
     setCustomMode(false);
-    toast.success('Custom TON collection contract selected');
+    toast.success('Custom TON Testnet collection contract selected');
   };
 
   const handleDeployCollection = async (e: React.FormEvent) => {
@@ -129,7 +129,7 @@ export const CollectionContractPanel: React.FC<CollectionContractPanelProps> = (
           `${colName.trim()} music NFT collection curated by ${artistName} on TonJam.`,
         seller_fee_basis_points: royaltyBps,
         fee_recipient: walletAddress,
-        network: network === 'mainnet' ? 'TON Mainnet' : 'TON Testnet',
+        network: 'TON Testnet',
         created_by: artistName,
       };
 
@@ -137,7 +137,7 @@ export const CollectionContractPanel: React.FC<CollectionContractPanelProps> = (
 
       setDeployStage('Confirm contract deployment in your TON wallet...');
       const deployedAddress = await deployTonJamCollection(tonConnectUI, walletAddress, metadataUrl, {
-        network,
+        network: activeNetwork,
         royaltyNumerator: royaltyBps,
       });
 
@@ -151,7 +151,7 @@ export const CollectionContractPanel: React.FC<CollectionContractPanelProps> = (
         artistName,
         ownerId: userUid || 'anonymous',
         contractAddress: deployedAddress,
-        network,
+        network: activeNetwork,
         royaltyBps,
         metadataUrl,
         coverUrl: '',
@@ -172,7 +172,7 @@ export const CollectionContractPanel: React.FC<CollectionContractPanelProps> = (
         id: newCollectionId,
         name: colName.trim(),
         contractAddress: deployedAddress,
-        network,
+        network: activeNetwork,
         description: collectionMetadata.description,
         royaltyBps,
         metadataUrl,
@@ -194,7 +194,7 @@ export const CollectionContractPanel: React.FC<CollectionContractPanelProps> = (
     }
   };
 
-  const isSelectedValid = Boolean(selectedAddress && validateTonAddress(selectedAddress, network));
+  const isSelectedValid = Boolean(selectedAddress && validateTonAddress(selectedAddress, activeNetwork));
 
   return (
     <div className="bg-[#121824] rounded-2xl p-5 sm:p-6 space-y-5 shadow-xl shadow-black/25">
@@ -297,7 +297,7 @@ export const CollectionContractPanel: React.FC<CollectionContractPanelProps> = (
                   )}
                 </button>
                 <a
-                  href={getTonViewerUrl(col.contractAddress, false, network)}
+                  href={getTonViewerUrl(col.contractAddress, false, activeNetwork)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="p-2 rounded-lg bg-white/[0.05] hover:bg-white/[0.12] text-slate-300 hover:text-white transition-colors"
@@ -315,14 +315,14 @@ export const CollectionContractPanel: React.FC<CollectionContractPanelProps> = (
       {customMode && (
         <div className="p-4 rounded-xl bg-[#0D131F] space-y-3">
           <label className="block text-xs font-semibold text-slate-300">
-            Enter Existing {network === 'mainnet' ? 'Mainnet' : 'Testnet'} Collection Contract Address
+            Enter Existing Testnet Collection Contract Address
           </label>
           <div className="flex flex-col sm:flex-row gap-2">
             <input
               type="text"
               value={customAddressInput}
               onChange={(e) => setCustomAddressInput(e.target.value)}
-              placeholder={network === 'mainnet' ? 'EQ...' : 'kQ...'}
+              placeholder="kQ..."
               className="flex-1 px-3.5 py-2.5 rounded-xl bg-[#182032] text-xs font-mono text-white placeholder:text-slate-500 border-0 outline-none"
             />
             <button
@@ -343,7 +343,7 @@ export const CollectionContractPanel: React.FC<CollectionContractPanelProps> = (
             <div className="flex items-center gap-2">
               <Sparkles className="w-4 h-4 text-[#38BDF8]" />
               <span className="text-xs font-bold text-white">
-                Deploy Dedicated TON Collection Contract ({network === 'mainnet' ? 'Mainnet' : 'Testnet'})
+                Deploy Dedicated TON Collection Contract (Testnet)
               </span>
             </div>
             <span className="text-[11px] font-mono tabular-nums text-slate-400">~0.1 TON gas</span>
@@ -448,7 +448,7 @@ export const CollectionContractPanel: React.FC<CollectionContractPanelProps> = (
             }`}
           />
           {isSelectedValid
-            ? `Active Contract Verified (${network === 'mainnet' ? 'Mainnet -239' : 'Testnet -3'})`
+            ? 'Active Contract Verified (Testnet -3)'
             : 'Invalid or unselected contract address'}
         </span>
         {selectedAddress && !protocolContract.contractAddress.includes(selectedAddress) && !compatibleCollections.some(c => c.contractAddress === selectedAddress) && (

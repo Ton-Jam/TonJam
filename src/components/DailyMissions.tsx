@@ -140,7 +140,7 @@ export const DailyMissions: React.FC<DailyMissionsProps> = ({
                     <img
                       src={TJ_COIN_ICON}
                       alt="TJ"
-                      className="w-3.5 h-3.5 object-contain"
+                      className="w-5 h-5 object-contain shrink-0 filter drop-shadow-[0_1px_4px_rgba(0,0,0,0.5)]"
                     />
                     <span>+{safeReward} TJ</span>
                   </span>

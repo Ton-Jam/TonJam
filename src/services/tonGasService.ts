@@ -58,12 +58,12 @@ let lastPriceFetchTime = 0;
 export async function getActiveTonEndpoint(): Promise<string> {
   if (cachedEndpoint) return cachedEndpoint;
   try {
-    const endpoint = await getHttpEndpoint({ network: 'mainnet' });
+    const endpoint = await getHttpEndpoint({ network: 'testnet' });
     cachedEndpoint = endpoint;
     return endpoint;
   } catch (err) {
-    console.warn('[tonGasService] Orbs access endpoint fallback to toncenter:', err);
-    return 'https://toncenter.com/api/v2/jsonRPC';
+    console.warn('[tonGasService] Orbs access Testnet endpoint fallback to testnet.toncenter:', err);
+    return 'https://testnet.toncenter.com/api/v2/jsonRPC';
   }
 }
 
@@ -153,9 +153,9 @@ export async function fetchNetworkCongestion(): Promise<NetworkCongestionData> {
       }
     }
   } catch {
-    // Secondary probe using toncenter direct REST endpoint
+    // Secondary probe using testnet toncenter direct REST endpoint
     try {
-      const backupRes = await fetch('https://toncenter.com/api/v2/getMasterchainInfo');
+      const backupRes = await fetch('https://testnet.toncenter.com/api/v2/getMasterchainInfo');
       const roundTrip = Math.round(performance.now() - startTime);
       latencyMs = roundTrip;
       if (backupRes.ok) {

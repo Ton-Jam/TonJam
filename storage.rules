@@ -16,27 +16,30 @@ service firebase.storage {
     }
 
     function isValidAudioMime() {
-      return request.resource.contentType.matches('audio/.*') ||
-             request.resource.contentType in [
+      return request.resource.contentType in [
                'audio/mpeg',
                'audio/mp3',
                'audio/wav',
                'audio/x-wav',
+               'audio/wave',
                'audio/flac',
+               'audio/x-flac',
                'audio/ogg',
                'audio/aac',
                'audio/x-m4a',
-               'audio/mp4'
+               'audio/mp4',
+               'audio/webm'
              ];
     }
 
     function isValidImageMime() {
-      return request.resource.contentType.matches('image/.*') ||
-             request.resource.contentType in [
+      return request.resource.contentType in [
                'image/jpeg',
+               'image/jpg',
                'image/png',
                'image/webp',
-               'image/gif'
+               'image/gif',
+               'image/avif'
              ];
     }
 
@@ -102,7 +105,7 @@ service firebase.storage {
       allow read: if true;
       allow create, update: if isOwner(userId) && (
         (isValidImageMime() && isValidImageSize()) ||
-        (request.resource.contentType.matches('video/.*') && isValidPostMediaSize()) ||
+        (request.resource.contentType in ['video/mp4', 'video/webm', 'video/quicktime'] && isValidPostMediaSize()) ||
         (isValidAudioMime() && isValidAudioSize())
       );
       allow delete: if isOwner(userId);

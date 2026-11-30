@@ -1,9 +1,9 @@
 # Tact compilation report
 Contract: TonJamMarketplace
-BoC Size: 1258 bytes
+BoC Size: 2500 bytes
 
 ## Structures (Structs and Messages)
-Total structures: 21
+Total structures: 25
 
 ### DataSize
 TL-B: `_ cells:int257 bits:int257 refs:int257 = DataSize`
@@ -61,6 +61,10 @@ Signature: `FactoryDeploy{queryId:uint64,cashback:address}`
 TL-B: `_ owner:address price:coins = Listing`
 Signature: `Listing{owner:address,price:coins}`
 
+### Auction
+TL-B: `_ seller:address highestBidder:address highestBid:coins endTime:uint64 = Auction`
+Signature: `Auction{seller:address,highestBidder:address,highestBid:coins,endTime:uint64}`
+
 ### NFTHistory
 TL-B: `_ previous_owner:address forward_payload:^cell = NFTHistory`
 Signature: `NFTHistory{previous_owner:address,forward_payload:^cell}`
@@ -77,6 +81,18 @@ Signature: `BuyNFT{query_id:uint64,nft_address:address}`
 TL-B: `cancel_sale#530c881d query_id:uint64 nft_address:address = CancelSale`
 Signature: `CancelSale{query_id:uint64,nft_address:address}`
 
+### StartAuction
+TL-B: `start_auction#75e2d400 query_id:uint64 nft_address:address startPrice:coins duration:uint64 = StartAuction`
+Signature: `StartAuction{query_id:uint64,nft_address:address,startPrice:coins,duration:uint64}`
+
+### PlaceBid
+TL-B: `place_bid#241378ea query_id:uint64 nft_address:address = PlaceBid`
+Signature: `PlaceBid{query_id:uint64,nft_address:address}`
+
+### ResolveAuction
+TL-B: `resolve_auction#0ff5c142 query_id:uint64 nft_address:address = ResolveAuction`
+Signature: `ResolveAuction{query_id:uint64,nft_address:address}`
+
 ### OwnershipAssigned
 TL-B: `ownership_assigned#e1cbed05 query_id:uint64 prev_owner:address forward_payload:remainder<slice> = OwnershipAssigned`
 Signature: `OwnershipAssigned{query_id:uint64,prev_owner:address,forward_payload:remainder<slice>}`
@@ -86,8 +102,8 @@ TL-B: `transfer#4e33fd18 query_id:uint64 new_owner:address response_destination:
 Signature: `Transfer{query_id:uint64,new_owner:address,response_destination:address,custom_payload:Maybe ^cell,forward_amount:coins,forward_payload:remainder<slice>}`
 
 ### TonJamMarketplace$Data
-TL-B: `_ owner:address fee_destination:address fee_percentage:uint16 listings:dict<address, ^Listing{owner:address,price:coins}> nft_histories:dict<address, ^NFTHistory{previous_owner:address,forward_payload:^cell}> = TonJamMarketplace`
-Signature: `TonJamMarketplace{owner:address,fee_destination:address,fee_percentage:uint16,listings:dict<address, ^Listing{owner:address,price:coins}>,nft_histories:dict<address, ^NFTHistory{previous_owner:address,forward_payload:^cell}>}`
+TL-B: `_ owner:address fee_destination:address fee_percentage:uint16 listings:dict<address, ^Listing{owner:address,price:coins}> auctions:dict<address, ^Auction{seller:address,highestBidder:address,highestBid:coins,endTime:uint64}> nft_histories:dict<address, ^NFTHistory{previous_owner:address,forward_payload:^cell}> = TonJamMarketplace`
+Signature: `TonJamMarketplace{owner:address,fee_destination:address,fee_percentage:uint16,listings:dict<address, ^Listing{owner:address,price:coins}>,auctions:dict<address, ^Auction{seller:address,highestBidder:address,highestBid:coins,endTime:uint64}>,nft_histories:dict<address, ^NFTHistory{previous_owner:address,forward_payload:^cell}>}`
 
 ## Get methods
 Total get methods: 2
@@ -135,9 +151,22 @@ No arguments
 * 135: Code of a contract was not found
 * 136: Invalid standard address
 * 138: Not a basechain address
+* 1260: Auction not found
+* 2385: NFT already listed for sale
+* 4056: Seller cannot buy own NFT
+* 4318: Auction duration too short
+* 6165: Invalid listing price
+* 7501: NFT already in auction
+* 10831: Insufficient payment amount
+* 28600: Seller cannot bid on own auction
+* 33943: NFT not held by marketplace
+* 46984: Auction ended
+* 47304: Platform fee cannot exceed 10%
 * 49729: Unauthorized
-* 51754: Insufficient funds
+* 51754: Auction not ended
 * 53381: NFT not listed
+* 56895: Start price must be positive
+* 59839: Bid too low
 
 ## Trait inheritance diagram
 

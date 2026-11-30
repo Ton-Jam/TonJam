@@ -68,15 +68,14 @@ export const ArtistCard: React.FC<ArtistCardProps> = ({
   if (variant === 'row' || variant === 'compact') {
     return (
       <motion.div 
-        whileHover={{ scale: 1.01 }}
         whileTap={{ scale: 0.99 }}
         onClick={handleCardClick}
         className={cn(
-          "group flex items-center gap-3 p-2.5 rounded-2xl bg-[#111C30] hover:bg-[#17243A] cursor-pointer transition-all duration-200 select-none shadow-md shadow-black/20 w-full",
+          "group flex items-center gap-3 py-1.5 px-1 rounded-[2px] bg-transparent border-0 shadow-none cursor-pointer transition-colors duration-200 select-none w-full",
           className
         )}
       >
-        <div className="relative w-11 h-11 rounded-full overflow-hidden shrink-0 bg-neutral-900 shadow-md">
+        <div className="relative w-12 h-12 rounded-full overflow-hidden shrink-0 bg-neutral-900">
           <LazyArtworkImage 
             src={artist.avatarUrl || getPlaceholderImage(`artist-${artist.uid}`)} 
             fallbackSrc={getPlaceholderImage(`artist-${artist.uid}`)}
@@ -87,7 +86,7 @@ export const ArtistCard: React.FC<ArtistCardProps> = ({
 
         <div className="flex-1 min-w-0 text-left">
           <div className="flex items-center gap-1.5 min-w-0">
-            <h3 className="font-bold text-xs text-white truncate leading-tight">
+            <h3 className="font-semibold text-xs text-white group-hover:text-[#38BDF8] truncate leading-tight transition-colors">
               {artist.name}
             </h3>
             <VerifiedArtistBadge 
@@ -97,7 +96,7 @@ export const ArtistCard: React.FC<ArtistCardProps> = ({
               size="xs" 
             />
           </div>
-          <p className="text-[10px] text-[#94A3B8] truncate mt-0.5 font-medium">
+          <p className="text-[11px] text-[#94A3B8] truncate mt-0.5 font-normal">
             {followerText}
           </p>
         </div>
@@ -107,10 +106,10 @@ export const ArtistCard: React.FC<ArtistCardProps> = ({
             type="button"
             onClick={handleFollowClick} 
             className={cn(
-              "px-3.5 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-wider transition-all duration-200 cursor-pointer border-none outline-none shadow-sm",
+              "px-3.5 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-wider transition-colors duration-200 cursor-pointer border-0 outline-none",
               isFollowing 
                 ? "bg-white/10 hover:bg-white/20 text-[#94A3B8] hover:text-white" 
-                : "bg-[#229ED9] hover:bg-[#168AC4] text-white shadow-[#229ED9]/25 active:scale-95"
+                : "bg-[#229ED9] hover:bg-[#168AC4] text-white active:scale-95"
             )}
             aria-label={isFollowing ? `Unfollow ${artist.name}` : `Follow ${artist.name}`}
           >
@@ -121,7 +120,7 @@ export const ArtistCard: React.FC<ArtistCardProps> = ({
             <button
               type="button"
               onClick={handleMoreClick}
-              className="p-1.5 text-[#94A3B8] hover:text-white rounded-full hover:bg-white/10 transition-colors"
+              className="p-1.5 text-[#94A3B8] hover:text-white rounded-full transition-colors border-0 bg-transparent"
               aria-label="More options"
             >
               <MoreHorizontal className="w-4 h-4" />
@@ -132,18 +131,17 @@ export const ArtistCard: React.FC<ArtistCardProps> = ({
     );
   }
 
-  // Grid / Vertical Card Variant
+  // Grid / Vertical Card Variant (Spotify-style circular free-floating artist item)
   return (
     <motion.div
-      whileHover={{ y: -3 }}
       whileTap={{ scale: 0.98 }}
       onClick={handleCardClick}
       className={cn(
-        "group flex flex-col items-center text-center p-3 sm:p-3.5 rounded-[2px] bg-transparent hover:bg-white/[0.03] cursor-pointer transition-all duration-200 select-none w-[130px] sm:w-[140px] shrink-0",
+        "group flex flex-col items-center text-center p-0 bg-transparent border-0 shadow-none cursor-pointer transition-colors duration-200 select-none w-[124px] sm:w-[138px] shrink-0",
         className
       )}
     >
-      <div className="relative w-14 h-14 sm:w-16 sm:h-16 rounded-full overflow-hidden bg-neutral-900 transition-all mb-2 shrink-0 shadow-md shadow-black/40">
+      <div className="relative w-24 h-24 sm:w-28 sm:h-28 rounded-full overflow-hidden bg-neutral-900 mb-2.5 shrink-0">
         <LazyArtworkImage 
           src={artist.avatarUrl || getPlaceholderImage(`artist-${artist.uid}`)} 
           fallbackSrc={getPlaceholderImage(`artist-${artist.uid}`)}
@@ -153,7 +151,7 @@ export const ArtistCard: React.FC<ArtistCardProps> = ({
         {onMoreClick && (
           <button
             type="button"
-            className="absolute top-1 right-1 p-1 bg-black/60 rounded-full text-white/80 hover:text-white transition-all border-none shadow-sm"
+            className="absolute top-1.5 right-1.5 p-1 bg-black/60 rounded-full text-white/80 hover:text-white transition-all border-0"
             onClick={handleMoreClick}
             aria-label="More options"
           >
@@ -162,9 +160,9 @@ export const ArtistCard: React.FC<ArtistCardProps> = ({
         )}
       </div>
 
-      <div className="w-full flex flex-col items-center gap-1">
+      <div className="w-full flex flex-col items-center gap-0.5 min-w-0">
         <div className="flex items-center gap-1 justify-center max-w-full">
-          <h3 className="text-xs font-bold text-white truncate max-w-[95px] leading-tight">
+          <h3 className="text-[13px] font-semibold text-white group-hover:text-[#38BDF8] truncate max-w-[105px] leading-tight transition-colors">
             {artist.name}
           </h3>
           <VerifiedArtistBadge 
@@ -175,7 +173,7 @@ export const ArtistCard: React.FC<ArtistCardProps> = ({
           />
         </div>
         
-        <p className="text-[10px] text-[#94A3B8] truncate font-medium">
+        <p className="text-[11px] text-[#94A3B8] truncate font-normal">
           {followerText}
         </p>
 
@@ -183,10 +181,10 @@ export const ArtistCard: React.FC<ArtistCardProps> = ({
           type="button"
           onClick={handleFollowClick}
           className={cn(
-            "mt-1.5 w-full py-1.5 rounded-full text-[9px] font-bold uppercase tracking-wider transition-all duration-200 cursor-pointer border-none outline-none shadow-sm",
+            "mt-1.5 px-4 py-1 rounded-full text-[10px] font-semibold transition-colors duration-200 cursor-pointer border-0 outline-none",
             isFollowing 
-              ? "bg-white/10 hover:bg-white/20 text-[#94A3B8] hover:text-white" 
-              : "bg-[#229ED9] hover:bg-[#168AC4] text-white shadow-[#229ED9]/25 active:scale-95"
+              ? "bg-white/10 hover:bg-white/20 text-[#CBD5E1] hover:text-white" 
+              : "bg-[#229ED9] hover:bg-[#168AC4] text-white active:scale-95"
           )}
           aria-label={isFollowing ? `Unfollow ${artist.name}` : `Follow ${artist.name}`}
         >

@@ -6,6 +6,7 @@
  */
 
 import { auth } from './firebase';
+import { authFetch } from './apiClient';
 import { reportTaskError, TaskEventType, TaskSeverity } from '../utils/taskErrorMonitor';
 
 // Re-export base console filters and logger utilities
@@ -112,20 +113,13 @@ async function transmitToExternalMonitoring(payload: FormattedErrorPayload): Pro
     }
   }
 
-  // 3. Asynchronously transmit to production monitoring endpoint
-  if (typeof window !== 'undefined' && typeof fetch !== 'undefined') {
+  // 3. Asynchronously transmit to authenticated monitoring endpoint when user is signed in
+  if (typeof window !== 'undefined' && typeof fetch !== 'undefined' && auth.currentUser) {
     const endpoint = '/api/monitoring/task-errors';
     const bodyStr = JSON.stringify(payload);
 
     try {
-      if (typeof navigator !== 'undefined' && typeof navigator.sendBeacon === 'function') {
-        const blob = new Blob([bodyStr], { type: 'application/json' });
-        if (navigator.sendBeacon(endpoint, blob)) {
-          return;
-        }
-      }
-
-      await fetch(endpoint, {
+      await authFetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: bodyStr,

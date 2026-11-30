@@ -27,10 +27,38 @@ import { useTonConnectUI, useTonAddress } from '@tonconnect/ui-react';
 import { deployTonJamCollection, deployTonJamMarketplace, TONJAM_COLLECTION_ADDRESS, TONJAM_MARKETPLACE_ADDRESS } from '@/services/tonService';
 import { toast } from 'sonner';
 import { db, handleFirestoreError, OperationType } from '@/lib/firebase';
+import { authFetch } from '@/lib/apiClient';
 import { SponsoredContent, UserProfile, TreasuryStats, GrantAllocation } from '@/types';
-import { doc, updateDoc, setDoc, deleteDoc, getDocs, collection, onSnapshot, query, orderBy, writeBatch } from 'firebase/firestore';
+import { collection, onSnapshot, query, orderBy } from 'firebase/firestore';
 import { governanceService } from '@/services/governanceService';
 import { treasuryService } from '@/services/treasuryService';
+
+function normalizeAdminSocialLinks(req: any): Array<{ platform: string; url: string }> {
+  const result: Array<{ platform: string; url: string }> = [];
+  const raw = req?.socialLinks;
+  if (Array.isArray(raw)) {
+    for (const item of raw) {
+      if (item && typeof item.url === 'string' && item.url.trim()) {
+        result.push({ platform: String(item.platform || 'link'), url: item.url.trim() });
+      }
+    }
+  } else if (raw && typeof raw === 'object') {
+    for (const [platform, url] of Object.entries(raw)) {
+      if (typeof url === 'string' && url.trim()) {
+        result.push({ platform, url: url.trim() });
+      }
+    }
+  }
+  const fallbackMap = req?.socialLinksMap || req?.socialsMap;
+  if (result.length === 0 && fallbackMap && typeof fallbackMap === 'object') {
+    for (const [platform, url] of Object.entries(fallbackMap)) {
+      if (typeof url === 'string' && url.trim()) {
+        result.push({ platform, url: url.trim() });
+      }
+    }
+  }
+  return result;
+}
 
 const AdminDashboard: React.FC = () => {
   const navigate = useNavigate();
@@ -146,112 +174,70 @@ const AdminDashboard: React.FC = () => {
     };
   }, []);
 
-  const handleApproveVerification = async (request: any) => {
+  const submitVerificationDecision = async (
+    request: any,
+    decision: 'approved' | 'needs_revision' | 'rejected',
+    defaultNotes: string
+  ) => {
     setIsVerifying(request.id);
-    const notes = reviewerNotesMap[request.id]?.trim() || 'Verified by administrator';
+    const notes = reviewerNotesMap[request.id]?.trim() || defaultNotes;
     try {
-      const batch = writeBatch(db);
-      
-      // 1. Update user profile to verified artist
-      const userRef = doc(db, 'users', request.userId);
-      batch.update(userRef, {
-        isVerified: true,
-        isVerifiedArtist: true,
-        role: 'artist',
-        verificationStatus: 'verified',
-        bio: request.metadata?.bio || request.bio || '',
-        genre: request.metadata?.genre || request.genre || '',
-        socials: {
-          x: request.socialLinks?.find((s: any) => s.platform === 'twitter')?.url || request.socialsMap?.x || '',
-          instagram: request.socialLinks?.find((s: any) => s.platform === 'instagram')?.url || request.socialsMap?.instagram || '',
-          website: request.portfolioUrl || request.socialsMap?.website || '',
-          spotify: request.socialLinks?.find((s: any) => s.platform === 'spotify')?.url || request.socialsMap?.spotify || ''
-        }
+      const res = await authFetch(`/api/admin/verifications/${encodeURIComponent(request.id)}/decision`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ decision, feedback: notes }),
       });
-
-      // 2. Update the verification request status
-      const requestRef = doc(db, 'verificationRequests', request.id);
-      batch.update(requestRef, { 
-        status: 'approved',
-        reviewerNotes: notes,
-        resolvedAt: new Date().toISOString()
-      });
-
-      await batch.commit();
-      toast.success(`Artist ${request.artistName} verified!`);
-    } catch (error) {
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data?.error || `Failed to update verification (${decision})`);
+      }
+      if (decision === 'approved') {
+        toast.success(`Artist ${request.artistName} verified!`);
+      } else if (decision === 'needs_revision') {
+        toast.success(`Revision requested for ${request.artistName}`);
+      } else {
+        toast.success('Verification rejected');
+      }
+    } catch (error: any) {
       console.error(error);
-      toast.error('Failed to approve verification');
+      toast.error(error?.message || 'Failed to update verification decision');
     } finally {
       setIsVerifying(null);
     }
+  };
+
+  const handleApproveVerification = async (request: any) => {
+    await submitVerificationDecision(request, 'approved', 'Verified by administrator');
   };
 
   const handleRequestRevision = async (request: any) => {
-    setIsVerifying(request.id);
-    const notes = reviewerNotesMap[request.id]?.trim() || 'Please update your social links and resubmit for verification.';
-    try {
-      const batch = writeBatch(db);
-      
-      const userRef = doc(db, 'users', request.userId);
-      batch.update(userRef, { verificationStatus: 'needs_revision' });
-
-      const requestRef = doc(db, 'verificationRequests', request.id);
-      batch.update(requestRef, { 
-        status: 'needs_revision',
-        reviewerNotes: notes,
-        resolvedAt: new Date().toISOString()
-      });
-
-      await batch.commit();
-      toast.success(`Revision requested for ${request.artistName}`);
-    } catch (error) {
-      console.error(error);
-      toast.error('Failed to request revision');
-    } finally {
-      setIsVerifying(null);
-    }
+    await submitVerificationDecision(
+      request,
+      'needs_revision',
+      'Please update your social links and resubmit for verification.'
+    );
   };
 
   const handleRejectVerification = async (request: any) => {
-    setIsVerifying(request.id);
-    const notes = reviewerNotesMap[request.id]?.trim() || 'Verification request declined';
-    try {
-      const batch = writeBatch(db);
-      
-      const userRef = doc(db, 'users', request.userId);
-      batch.update(userRef, { verificationStatus: 'rejected' });
-
-      const requestRef = doc(db, 'verificationRequests', request.id);
-      batch.update(requestRef, { 
-        status: 'rejected',
-        reviewerNotes: notes,
-        resolvedAt: new Date().toISOString()
-      });
-
-      await batch.commit();
-      toast.success('Verification rejected');
-    } catch (error) {
-      console.error(error);
-      toast.error('Failed to reject verification');
-    } finally {
-      setIsVerifying(null);
-    }
+    await submitVerificationDecision(request, 'rejected', 'Verification request declined');
   };
 
   const handleRoleChange = async (userId: string, newRole: string) => {
     setUpdatingUserUid(userId);
     try {
-      await updateDoc(doc(db, 'users', userId), { role: newRole });
-      if (newRole === 'admin') {
-        await setDoc(doc(db, 'admins', userId), { assignedAt: new Date().toISOString() });
-      } else {
-        await deleteDoc(doc(db, 'admins', userId));
+      const res = await authFetch(`/api/admin/users/${encodeURIComponent(userId)}/role`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ role: newRole }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data?.error || 'Failed to update user role');
       }
       toast.success(`Role updated successfully to ${newRole}`);
-    } catch (error) {
+    } catch (error: any) {
       console.error(error);
-      toast.error('Failed to update user role');
+      toast.error(error?.message || 'Failed to update user role');
     } finally {
       setUpdatingUserUid(null);
     }
@@ -434,7 +420,6 @@ const AdminDashboard: React.FC = () => {
             <div className="flex items-center justify-between mb-4">
               <div>
                 <h3 className="text-xs font-bold text-foreground uppercase tracking-widest">NFT Collection Contract</h3>
-                <p className="text-[8px] font-bold text-muted-foreground/50 uppercase tracking-[0.4em] mt-2">Core NFT logic & minting</p>
               </div>
               <Rocket className="h-4 w-4 text-muted-foreground/30" />
             </div>
@@ -469,7 +454,6 @@ const AdminDashboard: React.FC = () => {
             <div className="flex items-center justify-between mb-4">
               <div>
                 <h3 className="text-xs font-bold text-foreground uppercase tracking-widest">Marketplace Contract</h3>
-                <p className="text-[8px] font-bold text-muted-foreground/50 uppercase tracking-[0.4em] mt-2">Listing, buying & fees</p>
               </div>
               <SettingsIcon className="h-4 w-4 text-muted-foreground/30" />
             </div>
@@ -523,7 +507,6 @@ const AdminDashboard: React.FC = () => {
             <div className="flex items-center justify-between mb-6">
               <div>
                 <h2 className="text-sm font-bold text-foreground uppercase tracking-widest">Sponsored Content Management</h2>
-                <p className="text-[10px] text-muted-foreground mt-1">Review and approve artist sponsorship requests.</p>
               </div>
               <div className="flex items-center gap-2">
                 <div className="px-3 py-1 bg-blue-500/10 text-blue-500 rounded-full text-[10px] font-bold uppercase tracking-widest">
@@ -700,7 +683,6 @@ const AdminDashboard: React.FC = () => {
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
               <div>
                 <h2 className="text-sm font-bold text-foreground uppercase tracking-widest">Artist Verification Requests</h2>
-                <p className="text-[10px] text-muted-foreground mt-1">Review and manage pending artist verification submissions.</p>
               </div>
               <div className="flex items-center gap-2">
                 <div className="px-3 py-1 bg-amber-500/10 text-amber-500 rounded-full text-[10px] font-bold uppercase tracking-widest flex items-center gap-1.5">
@@ -739,7 +721,7 @@ const AdminDashboard: React.FC = () => {
                            </p>
                          )}
                          <div className="flex flex-wrap gap-3 pt-1">
-                           {req.socialLinks?.map((s: any, sIdx: number) => s.url && (
+                           {normalizeAdminSocialLinks(req).map((s, sIdx) => (
                              <a key={sIdx} href={s.url} target="_blank" rel="noreferrer" className="text-[10px] text-blue-400 hover:underline flex items-center gap-1 uppercase font-bold">
                                {s.platform} <ExternalLink className="w-2.5 h-2.5" />
                              </a>
@@ -752,10 +734,10 @@ const AdminDashboard: React.FC = () => {
                          </div>
                       </div>
 
-                      {req.reviewerNotes && (
+                      {(req.reviewerNotes || req.feedback) && (
                         <div className="p-2.5 rounded-lg bg-black/20 text-[10px] text-zinc-300 md:max-w-xs">
                           <span className="font-bold text-zinc-400 uppercase tracking-wider block">Reviewer Note:</span>
-                          "{req.reviewerNotes}"
+                          "{req.reviewerNotes || req.feedback}"
                         </div>
                       )}
                     </div>
@@ -884,7 +866,6 @@ const AdminDashboard: React.FC = () => {
           <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-4">
             <div>
               <h3 className="text-xs font-bold text-foreground uppercase tracking-widest">Global Transaction Ledger</h3>
-              <p className="text-[8px] font-bold text-muted-foreground/50 uppercase tracking-[0.4em] mt-4">Real-time auditable blockchain events</p>
             </div>
             
             <div className="flex items-center gap-4 w-full md:w-auto">

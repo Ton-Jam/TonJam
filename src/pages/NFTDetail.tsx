@@ -28,6 +28,7 @@ import { useTokenGating } from "@/hooks/useTokenGating";
 import { NFTItem, Track, NFTOffer } from "@/types";
 import { fetchNFTMetadata } from "@/services/nftService";
 import { sendTransactionSafe, getTonScanUrl, TON_NETWORK_MODE } from "@/services/tonService";
+import { rejectMainnetChain, validateTestnetAddress, TON_TESTNET_CHAIN_ID } from "@/lib/tonConfig";
 import { priceAlertService } from "@/services/priceAlertService";
 import { db } from "@/lib/firebase";
 import { doc, onSnapshot, updateDoc, increment } from "firebase/firestore";
@@ -55,10 +56,8 @@ import ReportNFTModal from "@/components/ReportNFTModal";
 import PriceAlertModal from "@/components/PriceAlertModal";
 import ConfirmationModal from "@/components/ConfirmationModal";
 import CommentsSection from "@/components/CommentsSection";
-import confetti from "canvas-confetti";
 import { getPlaceholderImage, cn } from "@/lib/utils";
 import { RecentBidsList } from "@/components/RecentBidsList";
-import { useNftColorPalette } from "@/hooks/useNftColorPalette";
 
 const formatShortAddress = (addr?: string) => {
   if (!addr) return "Unknown";
@@ -197,9 +196,6 @@ const NFTDetail: React.FC = () => {
       (Boolean(userProfile?.uid) && effectiveNft.owner === userProfile?.uid)
     );
   }, [effectiveNft, userAddress, userProfile]);
-
-  const { primaryColor, secondaryColor, accentColor, radialGradient } =
-    useNftColorPalette(effectiveNft);
 
   useEffect(() => {
     if (
@@ -476,6 +472,13 @@ const NFTDetail: React.FC = () => {
       return;
     }
 
+    try {
+      rejectMainnetChain(tonConnectUI?.account?.chain);
+    } catch (err: any) {
+      addNotification(err?.message || "Switch wallet to TON Testnet (-3).", "error");
+      return;
+    }
+
     const creatorArtist = artists.find(
       (a) =>
         a.uid === effectiveNft?.artistId ||
@@ -485,27 +488,34 @@ const NFTDetail: React.FC = () => {
       (effectiveNft as any)?.creatorAddress || creatorArtist?.walletAddress;
 
     if (!recipient) {
-      addNotification("Creator has not connected a TON wallet yet.", "warning");
+      addNotification("Creator has not connected a TON Testnet wallet yet.", "warning");
+      return;
+    }
+    if (!validateTestnetAddress(recipient)) {
+      addNotification("Creator wallet is not a valid TON Testnet (-3) address.", "error");
+      return;
+    }
+    if (userAddress && recipient.toLowerCase() === userAddress.toLowerCase()) {
+      addNotification("You cannot send a tip to your own wallet.", "warning");
       return;
     }
 
-    addNotification(`Sending ${amount} TON to ${effectiveNft?.creator}...`, "info");
+    addNotification(`Sending ${amount} TON (Testnet) to ${effectiveNft?.creator}...`, "info");
     try {
-      await sendTransactionSafe(tonConnectUI, {
-        validUntil: Math.floor(Date.now() / 1000) + 120,
-        messages: [
-          {
-            address: recipient,
-            amount: BigInt(Math.round(amount * 1e9)).toString(),
-          },
-        ],
-      });
-      confetti({
-        particleCount: 140,
-        spread: 75,
-        origin: { y: 0.6 },
-        colors: ["#0088cc", "#ffffff", "#38bdf8"],
-      });
+      await sendTransactionSafe(
+        tonConnectUI,
+        {
+          validUntil: Math.floor(Date.now() / 1000) + 120,
+          network: TON_TESTNET_CHAIN_ID,
+          messages: [
+            {
+              address: recipient,
+              amount: BigInt(Math.round(amount * 1e9)).toString(),
+            },
+          ],
+        },
+        "testnet"
+      );
       addNotification(
         `Successfully sent ${amount} TON tip to ${effectiveNft?.creator}!`,
         "success"
@@ -573,24 +583,12 @@ const NFTDetail: React.FC = () => {
 
   const confirmAcceptOffer = async () => {
     if (!offerToAccept || !effectiveNft) return;
-
-    addNotification(`Accepting offer from ${formatShortAddress(offerToAccept.offerer)}...`, "info");
-
-    try {
-      await updateNFT(effectiveNft.id, {
-        owner: offerToAccept.offerer,
-        listingType: undefined,
-        price: offerToAccept.price,
-        offers: [],
-      });
-
-      addNotification("Ownership transfer completed.", "success");
-      setOfferToAccept(null);
-      navigate("/profile");
-    } catch (err) {
-      console.error("Failed to accept offer:", err);
-      addNotification("Failed to accept offer.", "error");
+    if (userAddress && offerToAccept.offerer.toLowerCase() === userAddress.toLowerCase()) {
+      addNotification("You cannot accept an offer from your own wallet.", "warning");
+      return;
     }
+    addNotification("On-chain offer escrow settlement is required before transferring ownership.", "info");
+    setOfferToAccept(null);
   };
 
   const confirmDeclineOffer = () => {
@@ -674,27 +672,7 @@ const NFTDetail: React.FC = () => {
   const isFavourited = likedTrackIds.includes(effectiveNft.trackId || effectiveNft.id);
 
   return (
-    <div className="relative min-h-screen pb-24 bg-[var(--tj-color-bg-primary,#091220)] overflow-x-hidden text-white">
-      {/* Subtle Ambient Backdrop */}
-      <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
-        <div
-          className="absolute -top-36 left-1/2 -translate-x-1/2 w-[900px] h-[620px] rounded-full blur-[150px] transition-all duration-1000"
-          style={{ backgroundColor: primaryColor, opacity: 0.08 }}
-        />
-        <div
-          className="absolute top-1/3 -right-24 w-[600px] h-[600px] rounded-full blur-[160px] transition-all duration-1000"
-          style={{ backgroundColor: secondaryColor, opacity: 0.06 }}
-        />
-        <div
-          className="absolute -bottom-24 -left-24 w-[600px] h-[600px] rounded-full blur-[150px] transition-all duration-1000"
-          style={{ backgroundColor: accentColor, opacity: 0.06 }}
-        />
-        <div
-          className="absolute inset-0 transition-all duration-1000"
-          style={{ background: radialGradient }}
-        />
-      </div>
-
+    <div className="relative min-h-screen pb-28 bg-[var(--tj-color-bg-primary,#091220)] overflow-x-hidden text-white">
       <PageHeader
         title="NFT Details"
         showBack={true}
@@ -704,7 +682,7 @@ const NFTDetail: React.FC = () => {
               <button
                 type="button"
                 onClick={() => toggleLikeTrack(effectiveNft.trackId || effectiveNft.id)}
-                className="min-w-[40px] min-h-[40px] p-2 rounded-[var(--tj-radius-xs,4px)] text-[var(--tj-color-brand-primary,#00B4D8)] hover:text-white hover:bg-white/10 active:scale-95 transition-all flex items-center justify-center cursor-pointer border-0 outline-none"
+                className="min-w-[40px] min-h-[40px] p-2 rounded-[2px] text-[var(--tj-color-brand-primary,#00B4D8)] hover:text-white hover:bg-white/10 active:scale-95 transition-all flex items-center justify-center cursor-pointer border-0 outline-none"
                 title={isFavourited ? "Remove from Favorites" : "Add to Favorites"}
                 aria-label={isFavourited ? "Remove from Favorites" : "Add to Favorites"}
               >
@@ -720,7 +698,7 @@ const NFTDetail: React.FC = () => {
             <button
               type="button"
               onClick={() => setShowPriceAlertModal(true)}
-              className="min-w-[40px] min-h-[40px] p-2 rounded-[var(--tj-radius-xs,4px)] text-[var(--tj-color-brand-primary,#00B4D8)] hover:text-white hover:bg-white/10 active:scale-95 transition-all flex items-center justify-center cursor-pointer border-0 outline-none"
+              className="min-w-[40px] min-h-[40px] p-2 rounded-[2px] text-[var(--tj-color-brand-primary,#00B4D8)] hover:text-white hover:bg-white/10 active:scale-95 transition-all flex items-center justify-center cursor-pointer border-0 outline-none"
               title="Set Price Alert"
               aria-label="Set Price Alert"
             >
@@ -729,7 +707,7 @@ const NFTDetail: React.FC = () => {
             <button
               type="button"
               onClick={handleShare}
-              className="min-w-[40px] min-h-[40px] p-2 rounded-[var(--tj-radius-xs,4px)] text-[var(--tj-color-brand-primary,#00B4D8)] hover:text-white hover:bg-white/10 active:scale-95 transition-all flex items-center justify-center cursor-pointer border-0 outline-none"
+              className="min-w-[40px] min-h-[40px] p-2 rounded-[2px] text-[var(--tj-color-brand-primary,#00B4D8)] hover:text-white hover:bg-white/10 active:scale-95 transition-all flex items-center justify-center cursor-pointer border-0 outline-none"
               title="Share NFT"
               aria-label="Share NFT"
             >
@@ -739,7 +717,7 @@ const NFTDetail: React.FC = () => {
         }
       />
 
-      <div className="relative z-10 w-full max-w-full px-2 pt-3">
+      <div className="relative z-10 w-full max-w-full px-2.5 sm:px-4 pt-3">
         {/* Hero */}
         <NFTDetailHero
           nft={effectiveNft}
@@ -779,7 +757,7 @@ const NFTDetail: React.FC = () => {
         </div>
 
         {/* Borderless Navigation Tabs */}
-        <div className="flex items-center gap-1.5 p-1.5 bg-[var(--tj-color-surface-default,#0D1628)] border-0 rounded-[var(--tj-radius-md,8px)] mb-5 overflow-x-auto no-scrollbar">
+        <div className="flex items-center gap-1 p-1 bg-[var(--tj-color-surface-default,#0D1628)] border-0 rounded-[2px] mb-5 overflow-x-auto no-scrollbar">
           {visibleTabs.map((tab) => {
             const label =
               tab === "exclusive"
@@ -793,7 +771,7 @@ const NFTDetail: React.FC = () => {
                 type="button"
                 onClick={() => setActiveTab(tab as any)}
                 className={cn(
-                  "px-3.5 py-2 rounded-[var(--tj-radius-sm,6px)] text-xs font-bold whitespace-nowrap transition-colors border-0 cursor-pointer",
+                  "px-2.5 sm:px-3.5 py-2 rounded-[2px] text-xs font-bold whitespace-nowrap transition-colors border-0 cursor-pointer shrink-0",
                   activeTab === tab
                     ? "bg-[var(--tj-color-brand-primary,#00B4D8)] text-white"
                     : "bg-transparent text-[var(--tj-color-text-secondary,#C2C7CD)] hover:text-white hover:bg-[var(--tj-color-surface-elevated,#111F36)]"
@@ -1303,9 +1281,6 @@ const NFTDetail: React.FC = () => {
                 <h2 className="text-lg font-bold text-white">
                   More from {effectiveNft.creator}
                 </h2>
-                <p className="text-xs text-[var(--tj-color-text-secondary,#C2C7CD)]">
-                  Other releases by this artist
-                </p>
               </div>
               {resolvedCreatorId && (
                 <button
@@ -1333,9 +1308,6 @@ const NFTDetail: React.FC = () => {
                 <h2 className="text-lg font-bold text-white">
                   Related {associatedTrack?.genre} NFTs
                 </h2>
-                <p className="text-xs text-[var(--tj-color-text-secondary,#C2C7CD)]">
-                  Similar sonic collectibles
-                </p>
               </div>
               <div className="flex items-center gap-2 flex-wrap">
                 <div className="flex bg-[var(--tj-color-surface-default,#0D1628)] rounded-[var(--tj-radius-sm,6px)] p-1 items-center gap-1">
@@ -1389,7 +1361,7 @@ const NFTDetail: React.FC = () => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4"
+            className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4"
             onClick={() => setIsTipping(false)}
           >
             <motion.div
@@ -1397,7 +1369,7 @@ const NFTDetail: React.FC = () => {
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.95, opacity: 0 }}
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-sm bg-[var(--tj-color-surface-default,#0D1628)] rounded-[var(--tj-radius-lg,10px)] p-6 shadow-xl space-y-5 border-0"
+              className="w-full max-w-sm bg-[var(--tj-color-surface-default,#0D1628)] border-2 border-[rgba(192,199,212,0.22)] rounded-[4px] p-5 space-y-5"
             >
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2.5">

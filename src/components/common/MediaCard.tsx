@@ -47,13 +47,13 @@ export const MediaCard = React.forwardRef<HTMLDivElement, MediaCardProps>(
         onClick={onClick}
         className={cn(
           "group relative cursor-pointer flex flex-col shrink-0 select-none",
-          "w-[168px] p-[8px] rounded-[2px] bg-transparent hover:bg-white/[0.03] transition-colors duration-200",
+          "w-[138px] sm:w-[156px] md:w-[168px] p-0 rounded-[2px] bg-transparent border-0 shadow-none transition-transform duration-200",
           className
         )}
         style={{
-          width: 'var(--card-width, 168px)',
+          width: 'var(--card-width, 156px)',
           borderRadius: 'var(--card-radius, 2px)',
-          padding: 'var(--card-padding, 8px)',
+          padding: '0px',
           ...motionProps.style,
         }}
         {...motionProps}

@@ -56,9 +56,9 @@
         "email": { "type": "string", "format": "email" },
         "bio": { "type": "string" },
         "statement": { "type": "string", "description": "Brief artist statement" },
-        "socialLinks": { "type": "object" },
+        "socialLinks": { "type": "array" },
         "portfolioUrls": { "type": "array" },
-        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "status": { "type": "string", "enum": ["pending", "needs_revision", "approved", "rejected"] },
         "submittedAt": { "type": "string", "format": "date-time" },
         "reviewedAt": { "type": "string", "format": "date-time" },
         "reviewerNotes": { "type": "string" }
@@ -631,6 +631,9 @@
         "treasuryAddress": { "type": "string" },
         "txHash": { "type": "string" },
         "status": { "type": "string", "enum": ["submitted", "pending", "verified", "failed"] },
+        "verified": { "type": "boolean" },
+        "network": { "type": "string", "enum": ["testnet"] },
+        "chainId": { "type": "number" },
         "website": { "type": "string" },
         "message": { "type": "string" },
         "createdAt": { "type": "string", "format": "date-time" },
@@ -873,6 +876,10 @@
     "/liveStreams/{streamId}/songRequests/{requestId}": {
       "schema": "LiveStreamSongRequest",
       "description": "Song requests from viewers"
+    },
+    "/verifiedTonTransactions/{txHash}": {
+      "schema": "Transaction",
+      "description": "Server-side replay-locked TON Testnet (-3) verified transactions"
     }
   }
 }

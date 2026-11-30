@@ -7,6 +7,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAudio } from '@/contexts/AudioContext';
 import axios from 'axios';
 import { toast } from 'sonner';
+import { getAuthHeaders } from '@/lib/apiClient';
 
 interface AIRecommendation {
   name: string;
@@ -30,10 +31,11 @@ export const ArtistDiscoveryAI: React.FC = () => {
       // Gather some play history context. We map recently played tracks to their artist names.
       const playHistoryContext = recentlyPlayed.map(track => track.artist).slice(0, 20);
       
+      const headers = await getAuthHeaders();
       const response = await axios.post('/api/gemini/artist-discovery', {
         playHistory: playHistoryContext,
         allArtists: artists.map(a => ({ name: a.name, uid: a.uid }))
-      });
+      }, { headers });
       
       setRecommendations(response.data.recommendations || []);
     } catch (error) {

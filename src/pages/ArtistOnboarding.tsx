@@ -277,7 +277,6 @@ const ArtistOnboarding: React.FC = () => {
                   </div>
                   <div className="flex-1">
                     <h3 className="text-sm font-bold uppercase tracking-tight">Profile Visuals</h3>
-                    <p className="text-[10px] text-muted-foreground uppercase tracking-widest">Upload your artist avatar and banner</p>
                   </div>
                 </div>
               </div>

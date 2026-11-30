@@ -555,7 +555,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
       <div 
         className="fixed inset-0 z-0 pointer-events-none overflow-hidden" 
         style={{
-          background: "radial-gradient(circle at 50% -10%, rgba(0, 180, 216, 0.22), transparent 50%), linear-gradient(180deg, #0e285a 0%, #071533 100%)"
+          background: "linear-gradient(180deg, #07132A 0%, #050E22 100%)"
         }}
       />
 
@@ -574,8 +574,8 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
           )}
           style={{
             background: isScrolled
-              ? "rgba(11, 20, 36, 0.78)"
-              : "rgba(14, 40, 90, 0.56)",
+              ? "rgba(5, 14, 34, 0.86)"
+              : "rgba(7, 19, 42, 0.72)",
             backdropFilter: "blur(18px) saturate(160%)",
             WebkitBackdropFilter: "blur(18px) saturate(160%)",
           }}
@@ -635,7 +635,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
                     alt="$TJ"
                     animate={isTjPulsing ? { rotate: [0, -15, 15, -8, 0], scale: [1, 1.25, 1] } : {}}
                     transition={{ duration: 0.8, ease: "easeInOut" }}
-                    className="w-[17px] h-[17px] sm:w-[19px] sm:h-[19px] object-contain shrink-0"
+                    className="w-5 h-5 sm:w-6 sm:h-6 object-contain shrink-0 filter drop-shadow-[0_2px_4px_rgba(0,0,0,0.6)]"
                   />
                   <span className={cn(
                     "font-mono font-bold tracking-tight text-xs sm:text-sm transition-colors duration-300",
@@ -972,7 +972,7 @@ const SidebarContent = ({ user, userProfile, signOut, onNavigate, onOpenTestnetM
       <div className="mt-2 p-2 rounded-[4px] bg-muted/50 border-0 space-y-2" role="complementary" aria-label="Token Price Info">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <img src={TJ_COIN_ICON} alt="JAM Token" className="w-[31px] h-[31px] object-contain" />
+            <img src={TJ_COIN_ICON} alt="JAM Token" className="w-9 h-9 object-contain filter drop-shadow-[0_2px_6px_rgba(0,0,0,0.6)]" />
             <div>
               <p className="text-[8px] font-bold text-muted-foreground uppercase tracking-widest">{t('nav.jam_price')}</p>
               <p className="text-sm font-bold text-foreground tracking-tighter">${JAM_PRICE_USD.toFixed(3)}</p>

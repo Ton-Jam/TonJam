@@ -93,10 +93,9 @@ describe('Real-Time Gas Fee Estimator Component & Service', () => {
 
     await waitFor(() => {
       expect(screen.getByText('Gas Fee Estimator')).toBeDefined();
+      expect(screen.getByText('Optimal Conditions')).toBeDefined();
+      expect(screen.getByText(/Network traffic is clear/i)).toBeDefined();
     });
-
-    expect(screen.getByText('Optimal Conditions')).toBeDefined();
-    expect(screen.getByText(/Network traffic is clear/i)).toBeDefined();
   });
 
   it('displays estimated transaction costs for NFT minting with active Fast tier', async () => {

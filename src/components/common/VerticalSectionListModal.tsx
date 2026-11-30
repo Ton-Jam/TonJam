@@ -37,9 +37,6 @@ export const VerticalSectionListModal: React.FC<VerticalSectionListModalProps> =
               <h2 className="text-base sm:text-lg font-extrabold uppercase tracking-tight text-white">
                 {title}
               </h2>
-              {subtitle && (
-                <p className="text-xs text-[var(--tj-color-text-secondary,#A8B7CC)] mt-0.5">{subtitle}</p>
-              )}
             </div>
             <button
               type="button"

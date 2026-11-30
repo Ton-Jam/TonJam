@@ -2,8 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { BadgeCheck, Music, Twitter, Instagram, ShieldCheck, Sparkles, CheckCircle2, Loader2, ArrowRight, X, ExternalLink, Lock } from 'lucide-react';
 import { useAudio } from '@/contexts/AudioContext';
 import { useAuth } from '@/contexts/AuthContext';
-import { db, cleanUpdateData } from '@/lib/firebase';
-import { doc, updateDoc } from 'firebase/firestore';
+import { authFetch } from '@/lib/apiClient';
 import { motion, AnimatePresence } from 'motion/react';
 import { useTonAddress, useTonConnectUI } from '@tonconnect/ui-react';
 
@@ -42,6 +41,7 @@ export const ArtistVerificationBadge: React.FC<ArtistVerificationBadgeProps> = (
   const [oracleLogs, setOracleLogs] = useState<string[]>([]);
   const [oracleProgress, setOracleProgress] = useState(0);
   const [isOracleRunning, setIsOracleRunning] = useState(false);
+  const [oauthProofs, setOauthProofs] = useState<{ spotify?: string; twitter?: string; instagram?: string }>({});
 
   const isVerified = propsIsVerified ?? (userProfile?.isVerifiedArtist || userProfile?.verified);
   const isOwnProfile = !artistUid || artistUid === user?.uid || artistUid === userProfile?.uid;
@@ -51,20 +51,23 @@ export const ArtistVerificationBadge: React.FC<ArtistVerificationBadgeProps> = (
   // Listen for OAuth postMessage callbacks from Spotify, Twitter, and Instagram popups
   useEffect(() => {
     const handleOAuthMessage = (event: MessageEvent) => {
-      if (!event.origin.endsWith('.run.app') && !event.origin.includes('localhost')) return;
+      if (event.origin !== window.location.origin && !event.origin.endsWith('.run.app') && !event.origin.includes('localhost')) return;
 
-      const { type, provider } = event.data || {};
+      const { type, provider, oauthProof } = event.data || {};
       if (type === 'OAUTH_AUTH_SUCCESS' || type === 'SPOTIFY_VERIFIED') {
         if (provider === 'spotify' || type === 'SPOTIFY_VERIFIED') {
           setSpotifyConnected(true);
+          if (typeof oauthProof === 'string' && oauthProof) setOauthProofs(prev => ({ ...prev, spotify: oauthProof }));
           setIsConnecting(null);
           addNotification("Spotify account authenticated via OAuth!", "success");
         } else if (provider === 'twitter' || provider === 'x') {
           setTwitterConnected(true);
+          if (typeof oauthProof === 'string' && oauthProof) setOauthProofs(prev => ({ ...prev, twitter: oauthProof }));
           setIsConnecting(null);
           addNotification("Twitter (X) account authenticated via OAuth!", "success");
         } else if (provider === 'instagram') {
           setInstagramConnected(true);
+          if (typeof oauthProof === 'string' && oauthProof) setOauthProofs(prev => ({ ...prev, instagram: oauthProof }));
           setIsConnecting(null);
           addNotification("Instagram account authenticated!", "success");
         }
@@ -84,7 +87,7 @@ export const ArtistVerificationBadge: React.FC<ArtistVerificationBadgeProps> = (
   const handleOAuthConnect = async (provider: 'spotify' | 'twitter' | 'instagram') => {
     setIsConnecting(provider);
     try {
-      const res = await fetch(`/api/auth/${provider}/url`);
+      const res = await authFetch(`/api/auth/${provider}/url`);
       if (res.ok) {
         const { url } = await res.json();
         const width = 600;
@@ -118,42 +121,45 @@ export const ArtistVerificationBadge: React.FC<ArtistVerificationBadgeProps> = (
     }
     setIsOracleRunning(true);
     setCurrentStep(4);
-    setOracleProgress(25);
+    setOracleProgress(35);
     setOracleLogs([
-      '[ORACLE] Initializing Multi-Step Verification Protocol...',
-      '[TON] Confirming connected wallet & OAuth credentials...'
+      '[ORACLE] Initializing Verification Submission Protocol...',
+      '[TON] Packaging connected wallet & signed OAuth proofs for server validation...'
     ]);
 
     try {
-      const userRef = doc(db, 'users', user.uid);
-      await updateDoc(userRef, cleanUpdateData({
-        isVerifiedArtist: true,
-        verified: true,
-        isSpotifyVerified: spotifyConnected,
-        isTwitterVerified: twitterConnected,
-        isInstagramVerified: instagramConnected,
-        verificationStatus: 'verified',
-        role: 'artist'
-      }));
-      setUserProfile({
-        ...userProfile,
-        isVerifiedArtist: true,
-        verified: true,
-        isSpotifyVerified: spotifyConnected,
-        isTwitterVerified: twitterConnected,
-        isInstagramVerified: instagramConnected,
-        verificationStatus: 'verified',
-        role: 'artist'
-      } as any);
+      const res = await authFetch('/api/verification/submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          artistName: artistName || userProfile?.name || userProfile?.username || 'Artist',
+          bio: userProfile?.bio || '',
+          genre: userProfile?.genre || 'Electronic',
+          socialLinks: userProfile?.socials || {},
+          oauthProofs,
+          notes: `Wallet payload ${payloadHash}`,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data?.error || 'Verification submission failed');
+      }
+
+      if (setUserProfile && userProfile) {
+        setUserProfile({
+          ...userProfile,
+          verificationStatus: 'pending',
+        } as any);
+      }
       setOracleProgress(100);
-      setOracleLogs(prev => [...prev, '[ORACLE] Verification status recorded in Firestore.']);
+      setOracleLogs(prev => [...prev, '[ORACLE] Verification application queued for admin approval.']);
       setCurrentStep(5);
-      addNotification("Artist identity verified! Verified Badge active.", "success");
+      addNotification("Verification application submitted for admin review!", "success");
       if (onVerificationComplete) onVerificationComplete();
-    } catch (err) {
-      console.error('Error persisting verification:', err);
-      setOracleLogs(prev => [...prev, '[ORACLE] Verification update requires admin approval or elevated permissions.']);
-      addNotification("Verification requires admin review or updated permissions.", "error");
+    } catch (err: any) {
+      console.error('Error submitting verification:', err);
+      setOracleLogs(prev => [...prev, `[ORACLE] Submission failed: ${err?.message || 'Error'}`]);
+      addNotification(err?.message || "Failed to submit verification request.", "error");
       setCurrentStep(3);
     } finally {
       setIsOracleRunning(false);
@@ -500,9 +506,9 @@ export const ArtistVerificationBadge: React.FC<ArtistVerificationBadgeProps> = (
                     </div>
 
                     <div className="space-y-2">
-                      <h4 className="text-xl font-black uppercase tracking-tight">Verified Artist Badge Unlocked!</h4>
+                      <h4 className="text-xl font-black uppercase tracking-tight">Verification Request Submitted</h4>
                       <p className="text-xs text-slate-300 max-w-xs mx-auto leading-relaxed">
-                        Congratulations {artistName}! Your Twitter, Instagram, and Spotify authentications hold verified status. Your profile badge is now live across the platform.
+                        Thank you {artistName}! Your OAuth proofs and wallet signature have been sent to TonJam administrators for final verification approval.
                       </p>
                     </div>
 

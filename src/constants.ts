@@ -12,8 +12,8 @@ export const DJ_KRUPY_AVATAR = "https://i.postimg.cc/K8QgMBjt/grok-image-1777930
 export const JAM_PRICE_USD = 0.052;
 export const JAM_JETTON_MASTER = "EQCxE6mNZ_9MvS_88888888888888888888888888888";
 
-// Official Configured TonJam Treasury Receiving Wallet Address
-export const TONJAM_TREASURY_ADDRESS = (import.meta.env.VITE_TONJAM_TREASURY_ADDRESS as string) || "UQD_VZD-zU7IQ4nLBDPssEzApiFbWpV6lSmkmybWxgzLFkEr";
+// Official Configured TonJam Testnet Treasury Receiving Wallet Address (-3)
+export const TONJAM_TREASURY_ADDRESS = (import.meta.env.VITE_TON_TESTNET_TREASURY as string) || (import.meta.env.VITE_TONJAM_TREASURY_ADDRESS as string) || "kQD_VZD-zU7IQ4nLBDPssEzApiFbWpV6lSmkmybWxgzLFqdk";
 
 export const MOODS = [
   { id: 'chill', name: 'Chill', color: 'from-blue-400 to-indigo-500' },

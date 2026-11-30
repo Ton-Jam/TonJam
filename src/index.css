@@ -48,7 +48,7 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    background-color: rgba(7, 17, 31, 0.7);
+    background-color: rgba(6, 17, 38, 0.85);
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
     user-select: none;
@@ -123,7 +123,7 @@
      Source of truth aligned with Figma
      ========================================================= */
   /* Semantic Tokens */
-  --tj-color-bg-primary: #0e285a;
+  --tj-color-bg-primary: #061126;
   --tj-color-bg-secondary: #0D1628;
   --tj-color-surface-default: #0D1628;
   --tj-color-surface-elevated: #111F36;
@@ -173,7 +173,7 @@
   --tj-surface-pressed: var(--tj-color-surface-pressed, #193657);
   --tj-surface-active: var(--tj-color-surface-pressed, #193657);
   --tj-surface-overlay: var(--tj-color-surface-overlay, #07182BCC);
-  --tj-bg-deep: #0e285a;
+  --tj-bg-deep: #061126;
   --tj-bg-card: rgba(10, 22, 40, 0.85);
   --tj-bg-glass: var(--tj-color-overlay-glass);
   --tj-bg-hover: rgba(255, 255, 255, 0.05);
@@ -248,7 +248,7 @@
   /* Consistent subtle component radii */
   --button-radius: var(--tj-radius-sm, 8px);
   --button-border: transparent;
-  --card-radius: var(--tj-radius-md, 10px);
+  --card-radius: 2px;
 
   /* Semantic Spacing Scale */
   --tj-space-1: var(--tj-spacing-4);
@@ -267,12 +267,12 @@
   --tj-nav-height: 64px;
 
   /* Card dimensions */
-  --card-width: 168px;
-  --card-image-radius: var(--tj-radius-sm, 8px);
+  --card-width: 164px;
+  --card-image-radius: 2px;
 
   /* Spacing */
   --card-gap: var(--tj-space-3);
-  --card-padding: 10px;
+  --card-padding: 8px;
   --card-content-gap: 6px;
 
   /* Image */
@@ -280,14 +280,14 @@
   --card-image-ratio: 1 / 1;
 
   /* Typography */
-  --card-title-size: 14px;
-  --card-title-line-height: 20px;
-  --card-meta-size: 12px;
-  --card-meta-line-height: 17px;
+  --card-title-size: 12px;
+  --card-title-line-height: 16px;
+  --card-meta-size: 10px;
+  --card-meta-line-height: 14px;
 
   /* Actions */
   --card-action-height: 34px;
-  --card-action-radius: var(--tj-radius-sm, 8px);
+  --card-action-radius: 2px;
 
   /* Borders */
   --card-border-width: 1px;
@@ -607,7 +607,7 @@
     border-top: none !important;
   }
 
-  /* Borderless mobile nav bar; bottom navigation keeps subtle 1px silver top separator */
+  /* Borderless mobile nav bar; bottom navigation keeps subtle 2px silver top separator directly below MiniPlayer */
   #tonjam-mobile-nav-bar {
     border: none !important;
     border-top: none !important;
@@ -616,7 +616,7 @@
     border-left: none !important;
     border-right: none !important;
     border-bottom: none !important;
-    border-top: 1px solid rgba(192, 199, 212, 0.28) !important;
+    border-top: 2px solid rgba(192, 199, 212, 0.26) !important;
   }
 
   /* Borderless design for standalone inputs, textareas, and select elements */
@@ -812,8 +812,8 @@
 
   html {
     @apply font-sans;
-    background-color: #0e285a !important;
-    background: radial-gradient(circle at 50% -10%, rgba(0, 180, 216, 0.22), transparent 50%), linear-gradient(180deg, #0e285a 0%, #071533 100%) !important;
+    background-color: #061126 !important;
+    background: linear-gradient(180deg, #07132A 0%, #050E22 100%) !important;
     min-height: 100vh;
     min-height: 100dvh;
     width: 100%;
@@ -823,8 +823,8 @@
   }
 
   body {
-    background-color: #0e285a !important;
-    background: radial-gradient(circle at 50% -10%, rgba(0, 180, 216, 0.22), transparent 50%), linear-gradient(180deg, #0e285a 0%, #071533 100%) !important;
+    background-color: #061126 !important;
+    background: linear-gradient(180deg, #07132A 0%, #050E22 100%) !important;
     background-attachment: fixed;
     color: var(--tj-text-primary);
     min-height: 100vh;
@@ -854,10 +854,10 @@
     width: 100% !important;
   }
 
-  /* TonJam Dark UI Theme for entire App */
+  /* TonJam Dark Navy Blue UI Theme for entire App */
   .dark {
-    background: radial-gradient(circle at 50% -10%, rgba(0, 180, 216, 0.22), transparent 50%), linear-gradient(180deg, #0e285a 0%, #071533 100%) !important;
-    background-color: #0e285a !important;
+    background: linear-gradient(180deg, #07132A 0%, #050E22 100%) !important;
+    background-color: #061126 !important;
   }
   .dark body,
   .dark .bg-background,
@@ -874,6 +874,15 @@
   .dark [class*="bg-[#030b17]"],
   .dark [class*="bg-[#070D20]"],
   .dark [class*="bg-[#070d20]"],
+  .dark [class~="bg-[#07091E]"],
+  .dark [class~="bg-[#070B14]"],
+  .dark [class~="bg-[#070B18]"],
+  .dark [class~="bg-[#0A113A]"],
+  .dark [class~="bg-[#07111F]"],
+  .dark [class~="bg-[#0B0F17]"],
+  .dark [class~="bg-[#040812]"],
+  .dark [class~="bg-[#050608]"],
+  .dark [class~="bg-[#0a0e2e]"],
   .dark .bg-zinc-950,
   .dark .bg-black {
     background: transparent !important;
@@ -898,8 +907,8 @@
   .dark [class*="bg-white/[0.05]"]:hover,
   .dark [class*="bg-white/[0.06]"]:hover,
   .dark [class*="bg-white/[0.08]"]:hover {
-    background-color: #050505 !important;
-    background: #050505 !important;
+    background-color: var(--tj-color-surface-hover, #132B49) !important;
+    background: var(--tj-color-surface-hover, #132B49) !important;
   }
 
   /* Neon Primary and accents for active interactives */
@@ -951,7 +960,7 @@
   .dark select:focus {
     border: none !important;
     border-color: transparent !important;
-    background-color: #000000 !important;
+    background-color: var(--tj-color-input-background, #0B1F36) !important;
   }
 
   /* Solid Black Mobile Navigation bar, headers, and mini player */
@@ -959,8 +968,8 @@
   .dark .mobile-nav-opaque,
   .mobile-nav-opaque,
   .mini-player-opaque {
-    background-color: #000000 !important;
-    background: #000000 !important;
+    background-color: #061426 !important;
+    background: #061426 !important;
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
     border-top: none !important;
@@ -1016,19 +1025,15 @@
     width: 100% !important;
   }
 
-  /* Specific borderless / gapless override for discover-page sections as requested */
+  /* Edge-to-edge section container reset for Discover without wiping card radii */
   .discover-page .section-container,
   .discover-page section.section-container,
   .discover-page main section,
-  .discover-page section,
-  .discover-page .w-full {
+  .discover-page section {
     margin-top: 0px !important;
     margin-bottom: 0px !important;
-    padding-top: 0px !important;
-    padding-bottom: 0px !important;
     padding-left: 0px !important;
     padding-right: 0px !important;
-    border-radius: 0px !important;
   }
 
   /* Edge-to-edge sliders / carousels inside pages */
@@ -1574,7 +1579,7 @@ button,
 }
 
 .dark {
-  --background: hsl(228 86% 5%);
+  --background: #061126;
   --foreground: hsl(210 40% 98%);
   --primary: hsl(210 40% 98%);
   --primary-foreground: hsl(222.2 47.4% 11.2%);
@@ -1773,8 +1778,8 @@ button,
 .cn-toast,
 [data-sonner-toast],
 .toast {
-  background-color: #000000 !important;
-  background: #000000 !important;
+  background-color: #07152B !important;
+  background: #07152B !important;
   border-color: transparent !important;
   border: none !important;
 }
@@ -1814,8 +1819,8 @@ button,
 [role="alertdialog"]:not([data-tonjam-modal="true"]).bg-card,
 [role="alertdialog"]:not([data-tonjam-modal="true"]) .bg-background,
 [role="alertdialog"]:not([data-tonjam-modal="true"]).bg-background {
-  background-color: #000000 !important;
-  background: #000000 !important;
+  background-color: #07152B !important;
+  background: #07152B !important;
   border-color: transparent !important;
   border: none !important;
 }
@@ -1842,7 +1847,7 @@ button,
   border-left: none !important;
   border-right: none !important;
   border-bottom: none !important;
-  border-top: 1px solid rgba(192, 199, 212, 0.28) !important;
+  border-top: 2px solid rgba(192, 199, 212, 0.26) !important;
 }
 
 #tonjam-mobile-nav-bar {

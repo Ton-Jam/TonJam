@@ -71,15 +71,16 @@ message Transfer {
 contract TonJamMarketplace with Deployable {
     owner: Address;
     fee_destination: Address;
-    fee_percentage: Int as uint16; // e.g., 250 for 2.5%
+    fee_percentage: Int as uint16; // Standardized 500 = 5% (500 bps)
     listings: map<Address, Listing>;
     auctions: map<Address, Auction>;
     nft_histories: map<Address, NFTHistory>;
 
     init(owner: Address, fee_destination: Address, fee_percentage: Int) {
+        require(fee_percentage <= 1000, "Platform fee cannot exceed 10%");
         self.owner = owner;
         self.fee_destination = fee_destination;
-        self.fee_percentage = fee_percentage;
+        self.fee_percentage = fee_percentage > 0 ? fee_percentage : 500;
     }
 
     // Custodial listing: NFT is transferred to the marketplace
@@ -117,30 +118,29 @@ contract TonJamMarketplace with Deployable {
         let listing: Listing? = self.listings.get(msg.nft_address);
         require(listing != null, "NFT not listed");
         let l: Listing = listing!!;
-        
-        // Base Price P = l.price
-        // Buyer pays P + 5% = P * 105 / 100
-        let required_value: Int = (l.price * 105) / 100;
-        require(ctx.value >= required_value, "Insufficient funds including buyer fee");
-        
-        // Platform gets 10% (5% from buyer + 5% from seller)
-        let platform_fee: Int = (l.price * 10) / 100;
-        // Seller gets 95% (Price - 5% fee)
-        let seller_amount: Int = (l.price * 95) / 100;
+        require(ctx.sender != l.owner, "Seller cannot buy own NFT");
+        require(l.price > 0, "Invalid listing price");
+        require(ctx.value >= l.price, "Insufficient payment amount");
 
-        // Transfer funds to seller
+        // Standardized 5% platform fee (fee_percentage bps out of 10000) deducted once from gross price
+        let platform_fee: Int = (l.price * self.fee_percentage) / 10000;
+        let seller_amount: Int = l.price - platform_fee;
+
+        // Transfer net proceeds to seller
         send(SendParameters{
             to: l.owner,
             value: seller_amount,
             mode: SendPayGasSeparately
         });
 
-        // Transfer fee to platform
-        send(SendParameters{
-            to: self.fee_destination,
-            value: platform_fee,
-            mode: SendPayGasSeparately
-        });
+        // Transfer 5% platform fee to treasury
+        if (platform_fee > 0) {
+            send(SendParameters{
+                to: self.fee_destination,
+                value: platform_fee,
+                mode: SendPayGasSeparately
+            });
+        }
 
         // Transfer NFT to buyer
         send(SendParameters{
@@ -157,7 +157,7 @@ contract TonJamMarketplace with Deployable {
             }.toCell()
         });
         
-        // Remove listing
+        // Remove listing atomically
         self.listings.set(msg.nft_address, null);
     }
 
@@ -200,6 +200,8 @@ contract TonJamMarketplace with Deployable {
 
         let h: NFTHistory = history!!;
         require(ctx.sender == h.previous_owner || ctx.sender == self.owner, "Unauthorized");
+        require(msg.startPrice > 0, "Start price must be positive");
+        require(msg.duration >= 60, "Auction duration too short");
 
         self.auctions.set(msg.nft_address, Auction{
             seller: h.previous_owner,
@@ -214,6 +216,7 @@ contract TonJamMarketplace with Deployable {
         let auction: Auction? = self.auctions.get(msg.nft_address);
         require(auction != null, "Auction not found");
         let a: Auction = auction!!;
+        require(ctx.sender != a.seller, "Seller cannot bid on own auction");
         require(now() < a.endTime, "Auction ended");
         require(ctx.value > a.highestBid, "Bid too low");
 
@@ -258,31 +261,23 @@ contract TonJamMarketplace with Deployable {
                 }.toCell()
             });
         } else {
-            // Transfer to winner
+            // Transfer to winner with single 5% platform fee (fee_percentage bps out of 10000)
             let b: Address = a.highestBidder!!;
-            
-            // For auctions, the highestBid is what the winner sent (including buyer fee if we treated it that way)
-            // But usually the bidder sends exactly what they bid.
-            // If bid = 100, we want 10 to platform and 90 to seller? No, prompt says 5% + 5% = 10%.
-            // Let's stick to the same ratio.
-            // If highestBid is T (Total), then Base P = T / 1.05
-            // platform_fee = P * 0.10
-            // seller_amount = P * 0.95
-            
-            let base_price: Int = (a.highestBid * 100) / 105;
-            let platform_fee: Int = (base_price * 10) / 100;
-            let seller_amount: Int = a.highestBid - platform_fee; 
+            let platform_fee: Int = (a.highestBid * self.fee_percentage) / 10000;
+            let seller_amount: Int = a.highestBid - platform_fee;
 
             send(SendParameters{
                 to: a.seller,
                 value: seller_amount,
                 mode: SendPayGasSeparately
             });
-            send(SendParameters{
-                to: self.fee_destination,
-                value: platform_fee,
-                mode: SendPayGasSeparately
-            });
+            if (platform_fee > 0) {
+                send(SendParameters{
+                    to: self.fee_destination,
+                    value: platform_fee,
+                    mode: SendPayGasSeparately
+                });
+            }
             
             send(SendParameters{
                 to: msg.nft_address,

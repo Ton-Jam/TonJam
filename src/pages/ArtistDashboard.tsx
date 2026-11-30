@@ -770,13 +770,10 @@ export default function ArtistDashboard() {
         
         {/* Banner Section */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white/[0.02] p-4 sm:p-6 rounded-2xl shadow-[inset_0_0_20px_rgba(255,255,255,0.02)]">
-          <div className="space-y-0.5">
+          <div>
             <h1 className="text-xl font-black uppercase tracking-tight flex items-center gap-2">
               Artist Hub <Sparkles className="w-4 h-4 text-cyan-400 animate-pulse" />
             </h1>
-            <p className="text-[9px] font-black text-zinc-500 uppercase tracking-widest">
-              Manage tracks, sales & fans
-            </p>
           </div>
           <div className="flex items-center gap-2">
             <button
@@ -1750,9 +1747,8 @@ export default function ArtistDashboard() {
             {activeTab === "analytics" && (
               <div className="space-y-6">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <div className="space-y-1">
+                  <div>
                     <h3 className="text-sm font-black uppercase tracking-wider">Protocol Insights & Metrics</h3>
-                    <p className="text-[10px] font-black text-zinc-500 uppercase tracking-widest">Real-time stats of streaming activity, demand scales and engagement</p>
                   </div>
 
                   {/* Dark / Neon Theme Toggle */}
@@ -1863,11 +1859,10 @@ export default function ArtistDashboard() {
               <div className="space-y-4">
                 <div className="bg-white/[0.02] p-6 rounded-2xl border border-white/5 space-y-6">
                   <div className="flex items-center justify-between">
-                    <div className="space-y-1">
+                    <div>
                       <h3 className="text-sm font-black uppercase tracking-tight flex items-center gap-2">
                          Portfolio Showcase <Sparkles className="w-4 h-4 text-amber-400" />
                       </h3>
-                      <p className="text-[10px] font-black text-zinc-500 uppercase tracking-widest">Preview how your profile appears to collectors and the community</p>
                     </div>
                     <button 
                       onClick={() => navigate('/artist-portfolio')}
@@ -2175,11 +2170,10 @@ export default function ArtistDashboard() {
 
                 {/* Gated Exclusive Content Drops Form */}
                 <div className="bg-white/[0.02] p-6 rounded-[4px] shadow-lg space-y-6">
-                  <div className="space-y-1">
+                  <div>
                     <h3 className="text-sm font-black uppercase tracking-wider flex items-center gap-1.5">
                       <Lock className="w-4 h-4 text-purple-400 animate-pulse" /> Launch Exclusive drop (Perks)
                     </h3>
-                    <p className="text-[10px] font-black text-zinc-500 uppercase tracking-widest">Provide cryptographic gating to incentivize fan subscription club & NFT purchases</p>
                   </div>
 
                   <form onSubmit={handlePostDrop} className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -2266,13 +2260,10 @@ export default function ArtistDashboard() {
                 
                 {/* Embedded dynamic metrics overview */}
                 <div className="p-6 rounded-3xl bg-white/[0.02] space-y-4">
-                  <div className="space-y-1">
+                  <div>
                     <h3 className="text-sm font-black uppercase tracking-wider flex items-center gap-2">
                       <Sparkles className="w-4 h-4 text-yellow-500 animate-pulse" /> Platform Loyalty Ecosystem
                     </h3>
-                    <p className="text-[10px] font-black text-zinc-500 uppercase tracking-widest">
-                      Your decentralized credentials, active nodes & unlocked curation badges
-                    </p>
                   </div>
                   
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 py-2">

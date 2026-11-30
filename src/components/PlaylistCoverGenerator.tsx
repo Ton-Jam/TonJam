@@ -4,6 +4,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, Di
 import { Button } from '@/components/ui/button';
 import { Playlist, Track } from '@/types';
 import { useAudio } from '@/contexts/AudioContext';
+import { authFetch } from '@/lib/apiClient';
 
 interface PlaylistCoverGeneratorProps {
   isOpen: boolean;
@@ -23,7 +24,7 @@ const PlaylistCoverGenerator: React.FC<PlaylistCoverGeneratorProps> = ({ isOpen,
     setGenerationType('ai');
     try {
       const trackInfo = tracks.slice(0, 10).map(t => `${t.title} by ${t.artist} (${t.genre})`).join(', ');
-      const response = await fetch('/api/gemini/generate-image', {
+      const response = await authFetch('/api/gemini/generate-image', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ title: playlist.title, trackInfo })

@@ -70,7 +70,7 @@ export function CardSmall({ onClick }: { onClick?: () => void }) {
           </div>
           <ArrowRight className="w-3.5 h-3.5 text-blue-500/40" />
           <div className="flex items-center gap-1.5">
-            <img src={TJ_COIN_ICON} alt="JAM" className="w-5 h-5 object-contain" />
+            <img src={TJ_COIN_ICON} alt="JAM" className="w-6 h-6 object-contain filter drop-shadow-[0_2px_4px_rgba(0,0,0,0.6)]" />
             <span className="text-[10px] font-black text-blue-400">100 JAM</span>
           </div>
         </div>

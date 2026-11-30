@@ -28,7 +28,7 @@ try {
 } catch (mountErr: any) {
   console.error('[TonJam Boot] Critical mount failure:', mountErr);
   rootElement.innerHTML = `
-    <div style="min-height:100vh;background:#07111F;color:#ffffff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;font-family:sans-serif;text-align:center;">
+    <div style="min-height:100vh;background:#061126;color:#ffffff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;font-family:sans-serif;text-align:center;">
       <div style="max-width:500px;background:rgba(10,22,40,0.85);border:1px solid rgba(255,255,255,0.12);padding:32px;border-radius:12px;">
         <div style="font-size:36px;margin-bottom:12px;">⚠️</div>
         <h2 style="font-size:18px;font-weight:800;margin-bottom:8px;text-transform:uppercase;letter-spacing:1px;">TonJam Runtime Mount Error</h2>

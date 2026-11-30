@@ -21,7 +21,8 @@ import { buyNFT, getActiveListingForNFT } from '@/services/marketplaceService';
 import { updateEngagementScore } from '@/services/engagementService';
 import { GasFeeDisplay } from '@/components/GasFeeDisplay';
 import { toast } from 'sonner';
-import { monitorTransaction } from '@/services/tonService';
+import { rejectMainnetChain } from '@/services/tonService';
+import { calculateDisplaySaleBreakdown } from '@/lib/fees';
 import {
   Dialog,
   DialogContent,
@@ -79,9 +80,11 @@ const BuyNFTModal: React.FC<BuyNFTModalProps> = ({ nft, onClose }) => {
   }, [userAddress, txState]);
 
   const price = parseFloat(String(nft.price || '0').replace(/[^\d.]/g, '')) || 0;
-  const platformFeeFromBuyer = price * 0.05;
+  const breakdown = price > 0 ? calculateDisplaySaleBreakdown(price, nft.royalty ?? 5) : null;
+  const platformFeeIncluded = breakdown?.platformFeeTon ?? 0;
+  const creatorRoyaltyIncluded = breakdown?.creatorRoyaltyTon ?? 0;
   const gasFee = 0.05;
-  const total = (price + platformFeeFromBuyer + gasFee).toFixed(2);
+  const total = (price + gasFee).toFixed(2);
   const royaltySplits = nft.royaltySplits || [];
 
   const handleConnectWallet = () => {
@@ -95,9 +98,22 @@ const BuyNFTModal: React.FC<BuyNFTModalProps> = ({ nft, onClose }) => {
   const handlePurchase = () => {
     if (!userAddress) {
       setTxState('connect_wallet');
-      toast.warning('Please connect your TON wallet to purchase this NFT.');
-      addNotification('Connect your TON wallet to continue.', 'warning');
+      toast.warning('Please connect your TON Testnet wallet to purchase this NFT.');
+      addNotification('Connect your TON Testnet wallet to continue.', 'warning');
       handleConnectWallet();
+      return;
+    }
+    try {
+      rejectMainnetChain(tonConnectUI?.account?.chain);
+    } catch (err: any) {
+      toast.error(err?.message || 'Mainnet wallet detected. Please switch to TON Testnet (-3).');
+      return;
+    }
+    if (
+      (nft.ownerId && userProfile?.uid && nft.ownerId === userProfile.uid) ||
+      (nft.owner && nft.owner === userAddress)
+    ) {
+      toast.error('You cannot purchase your own NFT.');
       return;
     }
     setErrorMessage(null);
@@ -112,10 +128,11 @@ const BuyNFTModal: React.FC<BuyNFTModalProps> = ({ nft, onClose }) => {
     setErrorMessage(null);
     addNotification('Requesting wallet confirmation...', 'info');
     const toastId = toast.loading('Transaction Pending...', {
-      description: 'Broadcasting payment instruction to TON network...',
+      description: 'Broadcasting payment instruction to TON Testnet (-3)...',
     });
 
     try {
+      rejectMainnetChain(tonConnectUI?.account?.chain);
       const listing = await getActiveListingForNFT(nft.id);
 
       if (!listing) {
@@ -125,29 +142,10 @@ const BuyNFTModal: React.FC<BuyNFTModalProps> = ({ nft, onClose }) => {
       const txId = await buyNFT(tonConnectUI, listing, nft);
       setConfirmedTxId(txId || '');
 
-      const confirmed = await monitorTransaction(txId, (status) => {
-        if (status === 'pending') {
-          toast.loading('Transaction Pending...', {
-            id: toastId,
-            description: 'Broadcasting payment instruction to TON network...',
-          });
-        } else if (status === 'confirming') {
-          toast.loading('Confirming on TON...', {
-            id: toastId,
-            description: 'Waiting for blockchain confirmation...',
-          });
-        } else if (status === 'failed') {
-          toast.error('Transaction failed on the TON network.', { id: toastId });
-        }
-      });
-
-      if (!confirmed) {
-        throw new Error('Transaction could not be confirmed on the TON blockchain.');
-      }
-
       const updatedNFT = {
         ...nft,
         owner: userAddress,
+        ownerId: userProfile?.uid || nft.ownerId,
         listingType: undefined,
         listingStatus: 'sold',
         price: nft.price,
@@ -157,6 +155,7 @@ const BuyNFTModal: React.FC<BuyNFTModalProps> = ({ nft, onClose }) => {
         nft.id,
         {
           owner: userAddress,
+          ownerId: userProfile?.uid || nft.ownerId,
           listingType: undefined,
         },
         true
@@ -378,9 +377,16 @@ const BuyNFTModal: React.FC<BuyNFTModalProps> = ({ nft, onClose }) => {
                     </div>
 
                     <div className="flex justify-between items-center text-[#A8B7CC]">
-                      <span>Platform Fee (5%)</span>
+                      <span>Platform Fee (5% included)</span>
                       <span className="font-mono font-semibold text-[#229ED9]">
-                        +{platformFeeFromBuyer.toFixed(2)} TON
+                        {platformFeeIncluded.toFixed(4)} TON
+                      </span>
+                    </div>
+
+                    <div className="flex justify-between items-center text-[#A8B7CC]">
+                      <span>Creator Royalty ({((nft.royalty ?? 5)).toFixed(0)}% included)</span>
+                      <span className="font-mono font-semibold text-[#34D399]">
+                        {creatorRoyaltyIncluded.toFixed(4)} TON
                       </span>
                     </div>
 

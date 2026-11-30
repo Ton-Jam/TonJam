@@ -25,7 +25,7 @@ export interface CollectionGalleryProps {
 export const CollectionGallery: React.FC<CollectionGalleryProps> = ({
   items,
   title = "Music NFT Collection Gallery",
-  subtitle = "Explore verified audio NFTs, lossless master stems, and decentralized digital vinyls",
+  subtitle,
   onNftClick,
   className = ""
 }) => {
@@ -196,15 +196,10 @@ export const CollectionGallery: React.FC<CollectionGalleryProps> = ({
       
       {/* Header Section */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2 mb-1">
-            <span className="p-1.5 rounded-xl bg-blue-500/10 text-blue-400">
-              <Gem className="w-4 h-4" />
-            </span>
-            <span className="text-[10px] font-black uppercase tracking-widest text-cyan-400">
-              NFT Collection Gallery
-            </span>
-          </div>
+        <div className="flex items-center gap-2">
+          <span className="p-1.5 rounded-xl bg-blue-500/10 text-blue-400">
+            <Gem className="w-4 h-4" />
+          </span>
           <h2 className="text-xl sm:text-2xl font-black text-white tracking-tight">
             {title}
           </h2>

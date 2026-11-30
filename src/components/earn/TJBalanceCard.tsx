@@ -65,12 +65,12 @@ export const TJRewardsCard: React.FC<TJRewardsCardProps> = ({
         <motion.div
           animate={{ rotate: [0, 4, -4, 0] }}
           transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}
-          className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-white/[0.06] border border-white/10 p-1.5 flex items-center justify-center shrink-0 shadow-lg"
+          className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-white/[0.06] border border-white/10 p-1.5 flex items-center justify-center shrink-0 shadow-lg"
         >
           <img
             src={TJ_COIN_ICON}
             alt="TJ Points"
-            className="w-full h-full object-contain"
+            className="w-full h-full object-contain filter drop-shadow-[0_3px_10px_rgba(0,0,0,0.6)]"
           />
         </motion.div>
       </div>

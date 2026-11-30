@@ -290,7 +290,7 @@ export const PlaylistDetail: React.FC = () => {
             style={{ backgroundImage: `url(${playlist.coverUrl})` }}
           />
         )}
-        <div className="absolute inset-0 bg-gradient-to-b from-[#0e285a]/40 via-[#0e285a]/80 to-[#0e285a]" />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#07132A]/40 via-[#061126]/80 to-[#061126]" />
       </div>
 
       <PageHeader
@@ -337,7 +337,7 @@ export const PlaylistDetail: React.FC = () => {
         <div className="flex flex-col md:flex-row gap-6 md:gap-8 items-center md:items-end mb-8 pt-2">
           
           {/* Cover Artwork Container */}
-          <div className="relative group w-48 h-48 sm:w-56 sm:h-56 md:w-64 md:h-64 shrink-0 rounded-[var(--tj-radius-lg,10px)] overflow-hidden bg-black/40 shadow-[0_20px_50px_rgba(0,0,0,0.6)]">
+          <div className="relative group w-48 h-48 sm:w-56 sm:h-56 md:w-64 md:h-64 shrink-0 rounded-[2px] overflow-hidden bg-black/40">
             {playlist.coverUrl ? (
               <img 
                 src={playlist.coverUrl} 
@@ -370,7 +370,7 @@ export const PlaylistDetail: React.FC = () => {
                 </button>
                 <button 
                   onClick={(e) => { e.stopPropagation(); setIsGeneratorOpen(true); }}
-                  className="w-full max-w-[160px] py-2 px-3 rounded-xl bg-[#00B4D8] hover:bg-[#0098EA] active:scale-95 text-white text-xs font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer border-none shadow-lg shadow-[#00B4D8]/30"
+                  className="w-full max-w-[160px] py-2 px-3 rounded-xl bg-[#00B4D8] hover:bg-[#0098EA] active:scale-95 text-white text-xs font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer border-none"
                 >
                   <Sparkles className="w-4 h-4" />
                   <span>AI Generate</span>
@@ -408,7 +408,7 @@ export const PlaylistDetail: React.FC = () => {
                 <div className="flex gap-2.5 justify-center md:justify-start pt-1">
                   <button 
                     onClick={saveEditing} 
-                    className="flex items-center gap-2 px-6 py-2.5 bg-[#00B4D8] hover:bg-[#0098EA] active:scale-95 text-white rounded-full font-bold text-xs uppercase tracking-wider transition-all cursor-pointer border-none shadow-md shadow-[#00B4D8]/30"
+                    className="flex items-center gap-2 px-6 py-2.5 bg-[#00B4D8] hover:bg-[#0098EA] active:scale-95 text-white rounded-full font-bold text-xs uppercase tracking-wider transition-all cursor-pointer border-none"
                   >
                     <Check className="h-4 w-4" /> 
                     <span>Save</span>
@@ -475,7 +475,7 @@ export const PlaylistDetail: React.FC = () => {
                 {/* Large Vibrant Play Button */}
                 <button 
                   onClick={handlePlayAll} 
-                  className="w-14 h-14 flex items-center justify-center bg-[#00B4D8] hover:bg-[#0098EA] active:scale-95 text-white rounded-full transition-all shadow-[0_8px_28px_rgba(0,180,216,0.4)] cursor-pointer border-none"
+                  className="w-14 h-14 flex items-center justify-center bg-[#00B4D8] hover:bg-[#0098EA] active:scale-95 text-white rounded-full transition-colors cursor-pointer border-none"
                   title={isPlaylistPlaying ? "Pause" : "Play Playlist"}
                   aria-label={isPlaylistPlaying ? "Pause Playlist" : "Play Playlist"}
                 >
@@ -604,8 +604,8 @@ export const PlaylistDetail: React.FC = () => {
                 key={`${track.id}-${index}`}
                 onClick={() => handleTrackClick(track)}
                 className={cn(
-                  "flex items-center gap-3 sm:gap-4 p-2.5 sm:px-4 sm:py-3 rounded-2xl transition-all group cursor-pointer border-none",
-                  isTrackActive ? "bg-white/[0.1]" : "hover:bg-white/[0.05] bg-transparent"
+                  "flex items-center gap-3 sm:gap-4 py-1.5 px-1 sm:px-2 sm:py-2 rounded-[2px] transition-colors group cursor-pointer border-none",
+                  isTrackActive ? "bg-white/[0.08]" : "bg-transparent"
                 )}
               >
                 {/* Index / Play indicator */}
@@ -635,7 +635,7 @@ export const PlaylistDetail: React.FC = () => {
                 <img 
                   src={track.coverUrl || getPlaceholderImage(`track-${track.id}`)} 
                   alt={track.title} 
-                  className="w-11 h-11 rounded-xl object-cover shrink-0 shadow-sm"
+                  className="w-11 h-11 rounded-[2px] object-cover shrink-0"
                 />
 
                 {/* Title & Artist */}
@@ -708,7 +708,7 @@ export const PlaylistDetail: React.FC = () => {
           })}
 
           {filteredPlaylistTracks.length === 0 && (
-            <div className="py-14 px-6 text-center bg-white/[0.03] rounded-[var(--tj-radius-lg,10px)] mt-4 space-y-3">
+            <div className="py-14 px-6 text-center bg-transparent rounded-[2px] mt-4 space-y-3">
               <Music2 className="w-10 h-10 text-[#00B4D8] mx-auto opacity-70" />
               <p className="text-sm font-bold text-white">
                 {playlistSearchQuery ? `No tracks matching "${playlistSearchQuery}"` : 'No tracks in this playlist yet'}
@@ -719,7 +719,7 @@ export const PlaylistDetail: React.FC = () => {
               {id !== 'liked-songs' && !playlistSearchQuery && (
                 <button
                   onClick={() => setIsAddTracksOpen(true)}
-                  className="px-6 py-2.5 bg-[#00B4D8] hover:bg-[#0098EA] active:scale-95 text-white rounded-full text-xs font-bold uppercase tracking-wider transition-all cursor-pointer border-none shadow-md shadow-[#00B4D8]/30"
+                  className="px-6 py-2.5 bg-[#00B4D8] hover:bg-[#0098EA] active:scale-95 text-white rounded-full text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer border-none"
                 >
                   Add Songs to Playlist
                 </button>
@@ -739,7 +739,6 @@ export const PlaylistDetail: React.FC = () => {
             <div className="p-5 flex items-center justify-between pb-3">
               <div>
                 <h3 className="text-base font-bold text-white">Add Songs to "{playlist.title}"</h3>
-                <p className="text-xs text-slate-400 mt-0.5">Explore your library and catalog tracks</p>
               </div>
               <button
                 onClick={() => setIsAddTracksOpen(false)}

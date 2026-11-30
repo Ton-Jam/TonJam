@@ -54,6 +54,7 @@ import { uploadAvatar } from '@/services/storageService';
 import RoyaltySplitManager from '@/components/RoyaltySplitManager';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { CollaboratorManager } from '@/components/CollaboratorManager';
+import { PWAInstallButton } from '@/components/pwa/PWAInstallButton';
 import { useTonAddress } from '@tonconnect/ui-react';
 
 // UI components
@@ -306,7 +307,8 @@ const Settings: React.FC = () => {
   const generateAICover = async () => {
     setAiLoading(true);
     try {
-      const response = await fetch('/api/gemini/generate-image', {
+      const { authFetch } = await import('@/lib/apiClient');
+      const response = await authFetch('/api/gemini/generate-image', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -332,7 +334,8 @@ const Settings: React.FC = () => {
   const generateAIBio = async () => {
     setAiLoading(true);
     try {
-      const response = await fetch('/api/gemini/generate-bio', {
+      const { authFetch } = await import('@/lib/apiClient');
+      const response = await authFetch('/api/gemini/generate-bio', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ name: profile.name, username: profile.username }),
@@ -1260,7 +1263,7 @@ const Settings: React.FC = () => {
                                 Network
                               </span>
                               <span className="text-sm font-bold text-[#229ED9] uppercase">
-                                {walletCtx?.network || 'mainnet'}
+                                {walletCtx?.network || 'testnet'}
                               </span>
                             </div>
                           </div>
@@ -1368,11 +1371,8 @@ const Settings: React.FC = () => {
                       <div className="w-12 h-12 rounded-[var(--tj-radius-md,10px)] bg-[#229ED9]/15 flex items-center justify-center text-[#229ED9] shrink-0">
                         <ShieldCheck className="w-6 h-6" />
                       </div>
-                      <div className="space-y-1">
+                      <div>
                         <h2 className="text-base font-bold text-white">Artist Verification</h2>
-                        <p className="text-xs text-[var(--tj-text-secondary,#A8B7CC)] max-w-lg">
-                          Unlock verified creator badge status, NFT marketplace publishing, and featured discovery placement.
-                        </p>
                       </div>
                     </div>
                     <div className="flex flex-wrap items-center gap-2.5 shrink-0">
@@ -1478,6 +1478,8 @@ const Settings: React.FC = () => {
                       >
                         <span className="text-xs font-semibold text-emerald-400">Active</span>
                       </SettingRow>
+
+                      <PWAInstallButton className="w-full justify-center min-h-[44px]" />
 
                       <div className="pt-3">
                         <Button

@@ -35,6 +35,7 @@ import DrawerSection from './DrawerSection';
 import DrawerWalletStatus from './DrawerWalletStatus';
 import DrawerFooter from './DrawerFooter';
 import SignOutConfirmationDialog from './SignOutConfirmationDialog';
+import { PWAInstallButton } from '@/components/pwa/PWAInstallButton';
 
 interface SideDrawerProps {
   isOpen: boolean;
@@ -128,11 +129,11 @@ export const SideDrawer: React.FC<SideDrawerProps> = ({ isOpen, onClose }) => {
               aria-label="Side Navigation Drawer"
             >
               {/* DRAWER TOP BAR: BRAND LOGO + CLOSE BUTTON */}
-              <div className="flex items-center justify-between px-4 pt-4 pb-2 shrink-0">
+              <div className="flex items-center justify-between px-4 pt-[max(env(safe-area-inset-top,16px),16px)] pb-2 shrink-0">
                 <button
                   type="button"
                   onClick={() => handleNavigate('/')}
-                  className="flex items-center gap-2.5 cursor-pointer outline-none group"
+                  className="flex items-center gap-2.5 min-h-[44px] cursor-pointer outline-none group"
                 >
                   <img
                     src={APP_LOGO}
@@ -152,7 +153,7 @@ export const SideDrawer: React.FC<SideDrawerProps> = ({ isOpen, onClose }) => {
                 <button
                   type="button"
                   onClick={onClose}
-                  className="w-8 h-8 rounded-full bg-white/[0.06] hover:bg-white/[0.12] text-slate-400 hover:text-white flex items-center justify-center transition-colors cursor-pointer outline-none"
+                  className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-full bg-white/[0.06] hover:bg-white/[0.12] text-slate-400 hover:text-white flex items-center justify-center transition-colors cursor-pointer outline-none"
                   aria-label="Close navigation drawer"
                 >
                   <X className="w-4 h-4" />
@@ -160,7 +161,7 @@ export const SideDrawer: React.FC<SideDrawerProps> = ({ isOpen, onClose }) => {
               </div>
 
               {/* DRAWER SCROLLABLE CONTENT */}
-              <div className="flex-1 overflow-y-auto px-3 py-2 flex flex-col gap-4 text-left">
+              <div className="flex-1 overflow-y-auto px-3 py-2 pb-[calc(env(safe-area-inset-bottom,12px)+12px)] flex flex-col gap-4 text-left">
                 {/* PROFILE HEADER / GUEST STATE */}
                 {user ? (
                   <DrawerProfileHeader
@@ -178,6 +179,9 @@ export const SideDrawer: React.FC<SideDrawerProps> = ({ isOpen, onClose }) => {
                   tjBalance={userProfile?.tjBalance ?? userProfile?.jamBalance}
                   onNavigate={handleNavigate}
                 />
+
+                {/* MOBILE / iOS PWA INSTALL ACTION */}
+                <PWAInstallButton className="w-full justify-center min-h-[44px] py-2.5" />
 
                 {/* PRIMARY NAVIGATION DESTINATIONS */}
                 <DrawerSection title="Explore & Connect">

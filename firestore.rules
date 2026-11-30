@@ -160,21 +160,29 @@ service cloud.firestore {
     match /listings/{listingId} {
       allow read: if true;
       allow create: if isSignedIn() && isValidListing(incoming()) && (
-        !incoming().keys().contains('sellerId') ||
-        incoming().sellerId == request.auth.uid ||
-        isAdmin()
+        isAdmin() || (
+          (!incoming().keys().contains('sellerId') || incoming().sellerId == request.auth.uid) &&
+          (!incoming().keys().contains('status') || incoming().status == 'active') &&
+          !incoming().keys().contains('buyerId') &&
+          !incoming().keys().contains('settlementStatus')
+        )
       );
       allow update: if isSignedIn() && isValidListing(incoming()) && (
         isAdmin() ||
         request.resource.data.diff(resource.data).affectedKeys().hasOnly(['views', 'likes']) ||
         (
-          !incoming().diff(existing()).affectedKeys().hasAny(['sellerId', 'nftId', 'nftAddress']) && (
-            ('sellerId' in existing() && isOwner(existing().sellerId)) ||
-            (
-              request.resource.data.diff(resource.data).affectedKeys().hasOnly(['views', 'likes', 'bids', 'highestBid', 'highestBidder', 'status']) &&
-              isValidBidUpdate()
-            )
-          )
+          !incoming().diff(existing()).affectedKeys().hasAny([
+            'sellerId',
+            'nftId',
+            'nftAddress',
+            'buyerId',
+            'soldAt',
+            'txHash',
+            'settlementStatus',
+            'settledAt'
+          ]) &&
+          (!incoming().keys().contains('status') || incoming().status != 'sold') &&
+          ('sellerId' in existing() && isOwner(existing().sellerId))
         )
       );
       allow delete: if isAdmin() || (isSignedIn() && 'sellerId' in existing() && isOwner(existing().sellerId));
@@ -185,17 +193,26 @@ service cloud.firestore {
       allow read: if true;
       allow create: if isSignedIn() && (isOwner(userId) || isAdmin()) && (
         isAdmin() || (
-          (!incoming().keys().contains('role') || incoming().role == 'collector') &&
+          (!incoming().keys().contains('role') || incoming().role == 'collector' || incoming().role == 'listener') &&
           (!incoming().keys().contains('isAdmin') || incoming().isAdmin == false) &&
           (!incoming().keys().contains('isVerified') || incoming().isVerified == false) &&
           (!incoming().keys().contains('isVerifiedArtist') || incoming().isVerifiedArtist == false) &&
           (!incoming().keys().contains('verified') || incoming().verified == false) &&
           (!incoming().keys().contains('verificationStatus') || incoming().verificationStatus == 'unverified' || incoming().verificationStatus == 'pending') &&
+          (!incoming().keys().contains('isSpotifyVerified') || incoming().isSpotifyVerified == false) &&
+          (!incoming().keys().contains('isTwitterVerified') || incoming().isTwitterVerified == false) &&
+          (!incoming().keys().contains('isInstagramVerified') || incoming().isInstagramVerified == false) &&
           (!incoming().keys().contains('creatorPerks') || incoming().creatorPerks == null) &&
           (!incoming().keys().contains('tjBalance') || incoming().tjBalance == 0) &&
           (!incoming().keys().contains('jamBalance') || incoming().jamBalance == 0) &&
+          (!incoming().keys().contains('tjPoints') || incoming().tjPoints == 0) &&
           (!incoming().keys().contains('balance') || incoming().balance == 0) &&
-          (!incoming().keys().contains('earnings') || incoming().earnings == 0)
+          (!incoming().keys().contains('tonBalance') || incoming().tonBalance == 0) &&
+          (!incoming().keys().contains('earnings') || incoming().earnings == 0) &&
+          (!incoming().keys().contains('followersCount') || incoming().followersCount == 0) &&
+          !incoming().keys().contains('verifiedAt') &&
+          !incoming().keys().contains('approvedAt') &&
+          !incoming().keys().contains('resolvedAt')
         )
       );
       allow update: if isSignedIn() && (
@@ -203,19 +220,31 @@ service cloud.firestore {
         incoming().diff(existing()).affectedKeys().hasOnly(['followers']) ||
         (
           isOwner(userId) && (
-            // Non-admins CANNOT change role, isAdmin, verified flags
+            // Non-admins CANNOT change role, isAdmin, verified flags, balances, or rewards
             !incoming().diff(existing()).affectedKeys().hasAny([
               'role', 
               'isAdmin', 
               'isVerified', 
               'isVerifiedArtist', 
               'verified', 
+              'isSpotifyVerified',
+              'isTwitterVerified',
+              'isInstagramVerified',
               'creatorPerks',
+              'tjBalance',
+              'jamBalance',
+              'tjPoints',
+              'balance',
+              'tonBalance',
+              'earnings',
+              'followersCount',
+              'unlockedAchievements',
               'approvedAt',
               'resolvedAt',
               'reviewerId',
               'reviewerNotes',
-              'verificationDate'
+              'verificationDate',
+              'verifiedAt'
             ]) &&
             // Non-admins can only set verificationStatus to 'pending' or keep existing, NEVER directly to 'verified'
             (
@@ -228,16 +257,54 @@ service cloud.firestore {
       );
       allow delete: if isAdmin();
 
-      // Subcollections under users/{userId} (e.g. taskState, dailyMissions, notifications, priceAlerts, searchHistory, bookmarks)
-      match /{subcollection}/{docId} {
-        allow read, write: if isSignedIn() && isOwner(userId);
+      // Explicit non-sensitive user subcollections (no wildcard override on rewardLedger/ownedNFTs)
+      match /taskState/{docId} {
+        allow read, write: if isOwner(userId) || isAdmin();
+      }
+      match /dailyMissions/{docId} {
+        allow read, write: if isOwner(userId) || isAdmin();
+      }
+      match /nftFolders/{docId} {
+        allow read, write: if isOwner(userId) || isAdmin();
+      }
+      match /folders/{docId} {
+        allow read, write: if isOwner(userId) || isAdmin();
+      }
+      match /recentTracks/{docId} {
+        allow read, write: if isOwner(userId) || isAdmin();
       }
     }
 
     // 🎨 ARTISTS
     match /artists/{artistId} {
       allow read: if true;
-      allow write: if isSignedIn() && (isOwner(artistId) || isAdmin());
+      allow create: if isSignedIn() && (
+        isAdmin() || (
+          isOwner(artistId) &&
+          (!incoming().keys().contains('verified') || incoming().verified == false) &&
+          (!incoming().keys().contains('isVerifiedArtist') || incoming().isVerifiedArtist == false) &&
+          (!incoming().keys().contains('isVerified') || incoming().isVerified == false) &&
+          (!incoming().keys().contains('verificationStatus') || incoming().verificationStatus == 'unverified' || incoming().verificationStatus == 'pending') &&
+          (!incoming().keys().contains('role') || incoming().role == 'artist')
+        )
+      );
+      allow update: if isSignedIn() && (
+        isAdmin() || (
+          isOwner(artistId) &&
+          !incoming().diff(existing()).affectedKeys().hasAny([
+            'verified',
+            'isVerifiedArtist',
+            'isVerified',
+            'verificationStatus',
+            'verifiedAt',
+            'role',
+            'followersCount',
+            'streams',
+            'earnings'
+          ])
+        )
+      );
+      allow delete: if isAdmin();
     }
 
     // 🎵 TRACKS
@@ -260,29 +327,40 @@ service cloud.firestore {
     match /nfts/{nftId} {
       allow read: if true;
       allow create: if isSignedIn() && isValidNFT(incoming()) && (
-        !incoming().keys().contains('creatorId') || 
-        incoming().creatorId == request.auth.uid || 
-        isAdmin()
+        isAdmin() || (
+          (!incoming().keys().contains('creatorId') || incoming().creatorId == request.auth.uid) &&
+          (!incoming().keys().contains('ownerId') || incoming().ownerId == request.auth.uid) &&
+          (!incoming().keys().contains('verified') || incoming().verified == false) &&
+          (!incoming().keys().contains('isVerified') || incoming().isVerified == false)
+        )
       );
-      allow update: if (
+      allow update: if isSignedIn() && isValidNFT(incoming()) && (
+        isAdmin() ||
         request.resource.data.diff(resource.data).affectedKeys().hasOnly(['views', 'likes']) ||
-        (isSignedIn() && isValidNFT(incoming()) && (
-          isAdmin() ||
-          (
-            !incoming().diff(existing()).affectedKeys().hasAny([
-              'creatorId',
-              'creator',
-              'creatorAddress',
-              'royaltyFee',
-              'contractAddress',
-              'id'
-            ]) && (
-              ('creatorId' in existing() && isOwner(existing().creatorId)) ||
-              ('ownerId' in existing() && isOwner(existing().ownerId)) ||
-              ('owner' in existing() && isOwner(existing().owner))
-            )
+        (
+          !incoming().diff(existing()).affectedKeys().hasAny([
+            'creatorId',
+            'creator',
+            'creatorAddress',
+            'owner',
+            'ownerId',
+            'royaltyFee',
+            'contractAddress',
+            'id',
+            'verified',
+            'isVerified',
+            'txHash',
+            'mintTxHash',
+            'settlementStatus',
+            'settledAt',
+            'highestBid',
+            'highestBidder',
+            'bids'
+          ]) && (
+            ('ownerId' in existing() && isOwner(existing().ownerId)) ||
+            ('owner' in existing() && isOwner(existing().owner))
           )
-        ))
+        )
       );
       allow delete: if isAdmin();
     }
@@ -490,7 +568,7 @@ service cloud.firestore {
       allow create, update, delete: if isSignedIn();
     }
 
-    // 💰 ROYALTIES - Creator & collaborator earnings
+    // 💰 ROYALTIES - Creator & collaborator earnings (strictly server/admin-managed ledger)
     match /royalties/{royaltyId} {
       allow read: if isSignedIn() && (
         isAdmin() ||
@@ -500,17 +578,7 @@ service cloud.firestore {
           (resource.data.keys().contains('userId') && resource.data.userId == request.auth.uid)
         ))
       );
-      allow create: if isSignedIn() && isValidRoyalty(incoming()) && (
-        isAdmin() ||
-        royaltyId == request.auth.uid ||
-        (!incoming().keys().contains('artistId') || incoming().artistId == royaltyId)
-      );
-      allow update: if isSignedIn() && isValidRoyalty(incoming()) && (
-        isAdmin() ||
-        royaltyId == request.auth.uid ||
-        (!incoming().keys().contains('artistId') || incoming().artistId == royaltyId)
-      );
-      allow delete: if isAdmin();
+      allow create, update, delete: if isAdmin();
     }
 
     // 💸 TRANSACTIONS - Settlement and status transitions strictly managed by trusted backend
@@ -543,13 +611,28 @@ service cloud.firestore {
 
     match /nftSales/{id} {
       allow read: if true;
-      allow create: if isSignedIn();
-      allow update, delete: if isAdmin();
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /verifiedTonTransactions/{txHash} {
+      allow read: if isSignedIn() && (
+        isAdmin() ||
+        (resource.data.keys().contains('uid') && resource.data.uid == request.auth.uid)
+      );
+      allow write: if isAdmin();
     }
     
     match /messages/{id} {
-      allow read: if true;
-      allow write: if isSignedIn();
+      allow read: if isSignedIn() && (
+        isAdmin() ||
+        ('senderId' in resource.data && resource.data.senderId == request.auth.uid) ||
+        ('receiverId' in resource.data && resource.data.receiverId == request.auth.uid)
+      );
+      allow create: if isSignedIn() && (
+        isAdmin() ||
+        ('senderId' in incoming() && incoming().senderId == request.auth.uid)
+      );
+      allow update, delete: if isAdmin() || (isSignedIn() && 'senderId' in existing() && isOwner(existing().senderId));
     }
     
     match /jamRooms/{roomId}/messages/{messageId} {
@@ -563,8 +646,17 @@ service cloud.firestore {
     }
     
     match /subscriptions/{id} {
-      allow read: if true;
-      allow write: if isSignedIn();
+      allow read: if isSignedIn() && (
+        isAdmin() ||
+        ('userId' in resource.data && resource.data.userId == request.auth.uid) ||
+        ('subscriberId' in resource.data && resource.data.subscriberId == request.auth.uid) ||
+        ('artistId' in resource.data && resource.data.artistId == request.auth.uid)
+      );
+      allow create, update, delete: if isAdmin() || (
+        isSignedIn() &&
+        (!incoming().keys().contains('userId') || incoming().userId == request.auth.uid) &&
+        (!incoming().keys().contains('subscriberId') || incoming().subscriberId == request.auth.uid)
+      );
     }
     
     match /users/{userId}/tasks/{taskId} {
@@ -616,7 +708,7 @@ service cloud.firestore {
 
     match /users/{userId}/ownedNFTs/{nftId} {
       allow read: if true;
-      allow write: if isOwner(userId) || isAdmin();
+      allow write: if isAdmin();
     }
 
     match /users/{userId}/eqPresets/{presetId} {
@@ -722,19 +814,28 @@ service cloud.firestore {
     match /marketplaceListings/{listingId} {
       allow read: if true;
       allow create: if isSignedIn() && isValidListing(incoming()) && (
-        !incoming().keys().contains('sellerId') || 
-        incoming().sellerId == request.auth.uid || 
-        isAdmin()
+        isAdmin() || (
+          (!incoming().keys().contains('sellerId') || incoming().sellerId == request.auth.uid) &&
+          (!incoming().keys().contains('status') || incoming().status == 'active') &&
+          !incoming().keys().contains('buyerId') &&
+          !incoming().keys().contains('settlementStatus')
+        )
       );
       allow update: if isSignedIn() && isValidListing(incoming()) && (
         isAdmin() || (
-          !incoming().diff(existing()).affectedKeys().hasAny(['sellerId', 'nftId', 'nftAddress']) && (
+          !incoming().diff(existing()).affectedKeys().hasAny([
+            'sellerId',
+            'nftId',
+            'nftAddress',
+            'buyerId',
+            'soldAt',
+            'txHash',
+            'settlementStatus',
+            'settledAt'
+          ]) &&
+          (!incoming().keys().contains('status') || incoming().status != 'sold') && (
             isOwner(existing().sellerId) || 
-            request.resource.data.diff(resource.data).affectedKeys().hasOnly(['views', 'likes']) ||
-            (
-              request.resource.data.diff(resource.data).affectedKeys().hasOnly(['views', 'likes', 'bids', 'highestBid', 'highestBidder', 'status']) &&
-              isValidBidUpdate()
-            )
+            request.resource.data.diff(resource.data).affectedKeys().hasOnly(['views', 'likes'])
           )
         )
       );
@@ -899,7 +1000,7 @@ service cloud.firestore {
       }
     }
 
-    // 🤝 PARTNERSHIP CONTRIBUTIONS & TRANSACTIONS
+    // 🤝 PARTNERSHIP CONTRIBUTIONS & TRANSACTIONS (TON Testnet -3 exclusively)
     match /partnershipContributions/{contributionId} {
       allow read: if isSignedIn() && (
         isAdmin() ||
@@ -907,10 +1008,11 @@ service cloud.firestore {
       );
       allow create: if isSignedIn() && (
         isAdmin() || (
-          (!incoming().keys().contains('userId') || incoming().userId == request.auth.uid || incoming().senderAddress != null) &&
+          (!incoming().keys().contains('userId') || incoming().userId == request.auth.uid) &&
           (!incoming().keys().contains('status') || incoming().status == 'pending' || incoming().status == 'submitted') &&
           (!incoming().keys().contains('verified') || incoming().verified == false) &&
-          (!incoming().keys().contains('treasuryAddress') || incoming().treasuryAddress == 'UQD_VZD-zU7IQ4nLBDPssEzApiFbWpV6lSmkmybWxgzLFkEr')
+          (!incoming().keys().contains('network') || incoming().network == 'testnet') &&
+          (!incoming().keys().contains('treasuryAddress') || incoming().treasuryAddress == 'kQD_VZD-zU7IQ4nLBDPssEzApiFbWpV6lSmkmybWxgzLFqdk')
         )
       );
       allow update: if isAdmin();

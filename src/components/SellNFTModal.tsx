@@ -54,27 +54,28 @@ const SellNFTModal: React.FC<SellNFTModalProps> = ({ nft, onClose }) => {
         await listNFT(tonConnectUI, nft, price);
         addNotification(`Asset listed for fixed price of ${price} TON.`, "success");
       } else {
-        // Auction logic
-        await new Promise(resolve => setTimeout(resolve, 2000));
-        
         const auctionEnd = newEndDate 
           ? new Date(newEndDate).toISOString() 
           : new Date(Date.now() + parseInt(duration || '7') * 24 * 60 * 60 * 1000).toISOString();
 
-        updateNFT(nft.id, {
-          listingType: listingType,
-          isAuction: listingType === 'auction',
-          price: price,
-          startingBid: listingType === 'auction' ? price : undefined,
-          auctionEndTime: listingType === 'auction' ? auctionEnd : undefined,
-          auctionEndDate: listingType === 'auction' ? auctionEnd : undefined
+        if (new Date(auctionEnd).getTime() <= Date.now()) {
+          throw new Error('Auction end time must be in the future.');
+        }
+
+        await updateNFT(nft.id, {
+          listingType: 'auction',
+          isAuction: true,
+          price,
+          startingBid: price,
+          auctionEndTime: auctionEnd,
+          auctionEndDate: auctionEnd,
         });
-        addNotification(`Asset listed for auction.`, "success");
+        addNotification(`Asset listed for TON Testnet auction.`, "success");
       }
       onClose();
-    } catch (e) {
+    } catch (e: any) {
       console.error(e);
-      addNotification("Failed to list asset on the marketplace.", "error");
+      addNotification(e?.message || "Failed to list asset on the marketplace.", "error");
     } finally {
       setIsSubmitting(false);
     }
@@ -185,7 +186,7 @@ const SellNFTModal: React.FC<SellNFTModalProps> = ({ nft, onClose }) => {
             <div className="p-2.5 bg-blue-500/5 rounded-lg flex gap-2">
               <Info className="h-3.5 w-3.5 text-blue-400 flex-shrink-0 mt-0.5" />
               <p className="text-[9px] text-slate-300 leading-relaxed uppercase tracking-wider">
-                Network protocol fee is <span className="text-blue-400 font-bold">2.5%</span>. Creator royalties of <span className="text-white font-bold">{nft.royalty || 5}%</span> applied on settlement.
+                Network protocol fee is <span className="text-blue-400 font-bold">5%</span>. Creator royalties of <span className="text-white font-bold">{nft.royalty || 5}%</span> applied on settlement.
               </p>
             </div>
 

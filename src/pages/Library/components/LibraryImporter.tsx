@@ -7,6 +7,7 @@ import {
 import { motion, AnimatePresence } from 'motion/react';
 import { ImportSpotifyPlaylistModal } from './ImportSpotifyPlaylistModal';
 import { getPlaceholderImage } from '@/lib/utils';
+import { authFetch } from '@/lib/apiClient';
 
 interface LibraryImporterProps {
   importTracks: (tracks: { title: string; artist: string; album?: string; coverUrl?: string; duration?: number }[]) => void;
@@ -131,11 +132,15 @@ export const LibraryImporter: React.FC<LibraryImporterProps> = ({
   const loadSpotifyData = async (token: string) => {
     setLoadingMedia(true);
     try {
-      const playlistsRes = await fetch(`/api/spotify/playlists?token=${encodeURIComponent(token)}`);
+      const playlistsRes = await fetch('/api/spotify/playlists', {
+        headers: { Authorization: `Bearer ${token}` },
+      });
       if (!playlistsRes.ok) throw new Error('Failed to fetch playlists from Spotify');
       const playlistsData = await playlistsRes.json();
 
-      const songsRes = await fetch(`/api/spotify/liked-songs?token=${encodeURIComponent(token)}`);
+      const songsRes = await fetch('/api/spotify/liked-songs', {
+        headers: { Authorization: `Bearer ${token}` },
+      });
       if (!songsRes.ok) throw new Error('Failed to fetch liked songs from Spotify');
       const songsData = await songsRes.json();
 
@@ -172,7 +177,7 @@ export const LibraryImporter: React.FC<LibraryImporterProps> = ({
   // Connect Real Spotify
   const handleConnectSpotifyReal = async () => {
     try {
-      const response = await fetch('/api/auth/spotify/url');
+      const response = await authFetch('/api/auth/spotify/url');
       if (!response.ok) {
         if (response.status === 500) {
           setShowSpotifyCredentialsGuide(true);
@@ -232,7 +237,9 @@ export const LibraryImporter: React.FC<LibraryImporterProps> = ({
 
     setSyncingPlaylistId(playlist.id);
     try {
-      const tracksRes = await fetch(`/api/spotify/playlist-tracks?token=${encodeURIComponent(spotifyToken)}&playlistId=${playlist.id}`);
+      const tracksRes = await fetch(`/api/spotify/playlist-tracks?playlistId=${encodeURIComponent(playlist.id)}`, {
+        headers: { Authorization: `Bearer ${spotifyToken}` },
+      });
       if (!tracksRes.ok) {
         throw new Error('Failed to fetch playlist tracks from Spotify');
       }

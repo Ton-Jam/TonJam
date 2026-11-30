@@ -81,7 +81,7 @@ const TrendingNFTs: React.FC = () => {
   }, [trendingNfts.length, displayCount]);
 
   return (
-    <div className="min-h-screen bg-[#0a0a0a] text-white selection:bg-blue-500/30">
+    <div className="min-h-screen bg-transparent text-white selection:bg-blue-500/30">
       {/* Background Decor */}
       <div className="fixed inset-0 pointer-events-none opacity-10">
         <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-blue-500/10 blur-[120px] rounded-full" />
@@ -91,16 +91,13 @@ const TrendingNFTs: React.FC = () => {
         {/* Header Section */}
         <header className="mb-8">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
-            <div className="space-y-2">
+            <div>
               <div className="flex items-center gap-2">
                 <TrendingUp className="w-4 h-4 text-blue-500" />
                 <h1 className="text-3xl md:text-5xl font-black uppercase tracking-tighter leading-none">
                   Trending <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-500 to-purple-500">Artifacts</span>
                 </h1>
               </div>
-              <p className="text-xs text-muted-foreground font-medium max-w-xl uppercase tracking-wider">
-                Most engaged sonic protocols across TON.
-              </p>
             </div>
           </div>
         </header>

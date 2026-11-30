@@ -57,8 +57,8 @@ export const NFTDetailHero: React.FC<NFTDetailHeroProps> = ({
     togglePlay,
   } = useAudio();
 
-  const activeNetwork = wallet?.network || TON_NETWORK_MODE;
-  const networkLabel = activeNetwork === "testnet" ? "TON Testnet" : "TON Mainnet";
+  const activeNetwork = TON_NETWORK_MODE;
+  const networkLabel = "TON Testnet";
 
   const isCurrentTrack = Boolean(associatedTrack && currentTrack?.id === associatedTrack.id);
   const isTrackPlaying = Boolean(isCurrentTrack && isPlaying);
@@ -190,7 +190,7 @@ export const NFTDetailHero: React.FC<NFTDetailHeroProps> = ({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-7 items-start">
         {/* Left Column: Square Artwork & Audio Specs */}
         <div className="lg:col-span-5 space-y-3">
-          <div className="rounded-[8px] overflow-hidden bg-[var(--tj-color-surface-default,#0D1628)] border-2 border-[rgba(192,192,192,0.22)]">
+          <div className="rounded-[2px] overflow-hidden bg-[var(--tj-color-surface-default,#0D1628)] border-2 border-[rgba(192,192,192,0.22)]">
             <Interactive3DViewer
               imageUrl={displayArtwork}
               title={nft.title}
@@ -230,7 +230,7 @@ export const NFTDetailHero: React.FC<NFTDetailHeroProps> = ({
             ].map((stat) => (
               <div
                 key={stat.label}
-                className="bg-[var(--tj-color-surface-default,#0D1628)] border-2 border-[rgba(192,192,192,0.22)] p-3 rounded-[8px]"
+                className="bg-[var(--tj-color-surface-default,#0D1628)] border-2 border-[rgba(192,192,192,0.22)] p-2.5 sm:p-3 rounded-[2px]"
               >
                 <div className="flex items-center justify-between mb-1">
                   <p className="text-[10px] font-bold text-[var(--tj-color-text-secondary,#C2C7CD)] uppercase tracking-wider">
@@ -249,13 +249,13 @@ export const NFTDetailHero: React.FC<NFTDetailHeroProps> = ({
         {/* Right Column: Creator/Owner/Seller, Title, Collection, TonScan, Audio Preview */}
         <div className="lg:col-span-7 flex flex-col space-y-4 text-left">
           {/* Creator, Owner & Seller Row */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 p-3.5 rounded-[8px] bg-[var(--tj-color-surface-default,#0D1628)] border-2 border-[rgba(192,192,192,0.22)]">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 p-3 sm:p-3.5 rounded-[2px] bg-[var(--tj-color-surface-default,#0D1628)] border-2 border-[rgba(192,192,192,0.22)]">
             <div
               onClick={handleCreatorClick}
               className="flex items-center gap-3 cursor-pointer group min-w-0"
               title="View Artist Profile"
             >
-              <div className="relative w-10 h-10 rounded-[var(--tj-radius-sm,6px)] overflow-hidden bg-[var(--tj-color-surface-elevated,#111F36)] shrink-0">
+              <div className="relative w-10 h-10 rounded-[2px] overflow-hidden bg-[var(--tj-color-surface-elevated,#111F36)] shrink-0">
                 <img
                   src={matchedCreator?.avatarUrl || getPlaceholderImage(`artist-${nft.creator || nft.id}`)}
                   className="w-full h-full object-cover"
@@ -292,7 +292,7 @@ export const NFTDetailHero: React.FC<NFTDetailHeroProps> = ({
                 className="flex items-center gap-3 cursor-pointer group min-w-0"
                 title="View Collector Profile"
               >
-                <div className="relative w-10 h-10 rounded-[var(--tj-radius-sm,6px)] overflow-hidden bg-[var(--tj-color-surface-elevated,#111F36)] flex items-center justify-center shrink-0">
+                <div className="relative w-10 h-10 rounded-[2px] overflow-hidden bg-[var(--tj-color-surface-elevated,#111F36)] flex items-center justify-center shrink-0">
                   {matchedOwner?.avatarUrl ? (
                     <img
                       src={matchedOwner.avatarUrl}
@@ -327,7 +327,7 @@ export const NFTDetailHero: React.FC<NFTDetailHeroProps> = ({
                   type="button"
                   onClick={handleCopyOwner}
                   aria-label="Copy owner address"
-                  className="p-2 rounded-[8px] bg-[var(--tj-color-surface-elevated,#111F36)] hover:bg-[var(--tj-color-surface-hover,#132B49)] text-[var(--tj-color-text-secondary,#C2C7CD)] hover:text-white border-0 cursor-pointer shrink-0 transition-colors"
+                  className="p-2 rounded-[2px] bg-[var(--tj-color-surface-elevated,#111F36)] hover:bg-[var(--tj-color-surface-hover,#132B49)] text-[var(--tj-color-text-secondary,#C2C7CD)] hover:text-white border-0 cursor-pointer shrink-0 transition-colors"
                   title="Copy Owner Address"
                 >
                   {copiedOwner ? (
@@ -340,7 +340,7 @@ export const NFTDetailHero: React.FC<NFTDetailHeroProps> = ({
             </div>
 
             <div className="flex items-center gap-3 min-w-0 sm:pl-3">
-              <div className="relative w-10 h-10 rounded-[8px] overflow-hidden bg-[var(--tj-color-surface-elevated,#111F36)] flex items-center justify-center shrink-0">
+              <div className="relative w-10 h-10 rounded-[2px] overflow-hidden bg-[var(--tj-color-surface-elevated,#111F36)] flex items-center justify-center shrink-0">
                 <User className="h-4 w-4 text-[var(--tj-color-brand-primary,#00B4D8)]" />
               </div>
               <div className="flex flex-col min-w-0">
@@ -358,7 +358,7 @@ export const NFTDetailHero: React.FC<NFTDetailHeroProps> = ({
           <div className="flex flex-wrap items-center gap-2 text-xs">
             <span
               className={cn(
-                "px-2.5 py-1.5 rounded-[8px] border-2 text-[11px] font-bold uppercase tracking-wider",
+                "px-2.5 py-1.5 rounded-[2px] border-2 text-[11px] font-bold uppercase tracking-wider",
                 isSold
                   ? "bg-emerald-500/15 border-emerald-500/40 text-emerald-300"
                   : isAuctionFlag && !isAuctionEnded
@@ -379,7 +379,7 @@ export const NFTDetailHero: React.FC<NFTDetailHeroProps> = ({
                   : undefined
               }
               className={cn(
-                "inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[8px] bg-[var(--tj-color-surface-default,#0D1628)] border-2 border-[rgba(192,192,192,0.22)] text-[11px] font-semibold transition-colors",
+                "inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[2px] bg-[var(--tj-color-surface-default,#0D1628)] border-2 border-[rgba(192,192,192,0.22)] text-[11px] font-semibold transition-colors",
                 matchedCollection
                   ? "text-[var(--tj-color-brand-primary,#00B4D8)] hover:bg-[var(--tj-color-surface-hover,#132B49)] hover:text-white cursor-pointer"
                   : "text-[var(--tj-color-text-secondary,#C2C7CD)] cursor-default"
@@ -393,7 +393,7 @@ export const NFTDetailHero: React.FC<NFTDetailHeroProps> = ({
               </span>
             </button>
 
-            <span className="px-2.5 py-1.5 rounded-[8px] bg-[var(--tj-color-surface-default,#0D1628)] border-2 border-[rgba(192,192,192,0.22)] text-[11px] font-mono text-[var(--tj-color-text-secondary,#C2C7CD)]">
+            <span className="px-2.5 py-1.5 rounded-[2px] bg-[var(--tj-color-surface-default,#0D1628)] border-2 border-[rgba(192,192,192,0.22)] text-[11px] font-mono text-[var(--tj-color-text-secondary,#C2C7CD)]">
               {networkLabel}
             </span>
 
@@ -402,7 +402,7 @@ export const NFTDetailHero: React.FC<NFTDetailHeroProps> = ({
                 href={getTonScanUrl(tonScanTarget, false, activeNetwork)}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[var(--tj-color-brand-primary,#00B4D8)] hover:text-white transition-colors bg-[var(--tj-color-surface-default,#0D1628)] hover:bg-[var(--tj-color-surface-hover,#132B49)] border-2 border-[rgba(192,192,192,0.22)] px-2.5 py-1.5 rounded-[8px]"
+                className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[var(--tj-color-brand-primary,#00B4D8)] hover:text-white transition-colors bg-[var(--tj-color-surface-default,#0D1628)] hover:bg-[var(--tj-color-surface-hover,#132B49)] border-2 border-[rgba(192,192,192,0.22)] px-2.5 py-1.5 rounded-[2px]"
               >
                 <span>View on TonScan</span>
                 <ExternalLink className="h-3 w-3" />

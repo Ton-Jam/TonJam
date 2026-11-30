@@ -14,8 +14,18 @@ PROGRAM{
   DECLPROC $Listing$_load
   DECLPROC $Listing$_as_optional
   DECLPROC $Listing$_load_opt
+  DECLPROC $Auction$_store
+  DECLPROC $Auction$_store_cell
+  DECLPROC $Auction$_not_null
+  DECLPROC $Auction$_store_opt
+  DECLPROC $Auction$_load
+  DECLPROC $Auction$_as_optional
+  DECLPROC $Auction$_load_opt
   DECLPROC $NFTHistory$_store
   DECLPROC $NFTHistory$_store_cell
+  DECLPROC $NFTHistory$_load
+  DECLPROC $NFTHistory$_as_optional
+  DECLPROC $NFTHistory$_load_opt
   DECLPROC $Transfer$_store
   DECLPROC $Transfer$_store_cell
   DECLPROC $TonJamMarketplace$_store
@@ -24,6 +34,7 @@ PROGRAM{
   DECLPROC $Listing$_to_tuple
   DECLPROC $Listing$_to_opt_tuple
   DECLPROC $Listing$_to_opt_external
+  DECLPROC $NFTHistory$_not_null
   DECLPROC $TonJamMarketplace$init$_load
   DECLPROC $TonJamMarketplace$_contract_init
   DECLPROC $TonJamMarketplace$_contract_load
@@ -37,6 +48,7 @@ PROGRAM{
   DECLPROC $SendParameters$_constructor_to_value_mode_body
   DECLPROC $Transfer$_constructor_query_id_new_owner_response_destination_custom_payload_forward_amount_forward_payload
   DECLPROC $SendParameters$_constructor_to_value_mode
+  DECLPROC $Auction$_constructor_seller_highestBidder_highestBid_endTime
   DECLPROC $DeployOk$_constructor_queryId
   120610 DECLMETHOD %get_listing
   72560 DECLMETHOD %get_marketplace_data
@@ -144,6 +156,66 @@ PROGRAM{
       $Listing$_as_optional INLINECALLDICT
     }>
   }>
+  $Auction$_store PROCINLINE:<{
+    s3 s4 XCHG2
+    STSLICE
+    SWAP
+    __tact_store_address_opt INLINECALLDICT
+    SWAP
+    STVARUINT16
+    64 STU
+  }>
+  $Auction$_store_cell PROCINLINE:<{
+    4 -ROLL
+    $Auction$_store INLINECALLDICT
+    ENDC
+  }>
+  $Auction$_not_null PROCINLINE:<{
+        4 UNTUPLE
+  }>
+  $Auction$_store_opt PROCINLINE:<{
+    OVER
+    ISNULL
+    IF:<{
+      2DROP
+      PUSHNULL
+    }>ELSE<{
+      SWAP
+      $Auction$_not_null INLINECALLDICT
+      4 ROLL
+      $Auction$_store_cell INLINECALLDICT
+    }>
+  }>
+  $Auction$_load PROCINLINE:<{
+    LDMSGADDR
+                b{00} SDBEGINSQ
+                IF:<{
+                  PUSHNULL
+                }>ELSE<{
+                  LDMSGADDR
+                  SWAP
+                }>
+    SWAP
+    LDVARUINT16
+    64 LDU
+    4 -ROLL
+  }>
+  $Auction$_as_optional PROCINLINE:<{
+        4 TUPLE
+  }>
+  $Auction$_load_opt PROCINLINE:<{
+    DUP
+    ISNULL
+    IF:<{
+      DROP
+      PUSHNULL
+    }>ELSE<{
+      CTOS
+      $Auction$_load INLINECALLDICT
+      1 4 BLKDROP2
+      $Auction$_as_optional INLINECALLDICT
+    }>
+  }>
   $NFTHistory$_store PROCINLINE:<{
     s0 s2 XCHG
     STSLICE
@@ -153,6 +225,27 @@ PROGRAM{
     -ROT
     $NFTHistory$_store INLINECALLDICT
     ENDC
+  }>
+  $NFTHistory$_load PROCINLINE:<{
+    LDMSGADDR
+    LDREF
+    -ROT
+  }>
+  $NFTHistory$_as_optional PROCINLINE:<{
+        2 TUPLE
+  }>
+  $NFTHistory$_load_opt PROCINLINE:<{
+    DUP
+    ISNULL
+    IF:<{
+      DROP
+      PUSHNULL
+    }>ELSE<{
+      CTOS
+      $NFTHistory$_load INLINECALLDICT
+      1 2 BLKDROP2
+      $NFTHistory$_as_optional INLINECALLDICT
+    }>
   }>
   $Transfer$_store PROCINLINE:<{
     1312029976 PUSHINT
@@ -175,21 +268,34 @@ PROGRAM{
     ENDC
   }>
   $TonJamMarketplace$_store PROCINLINE:<{
-    s4 s5 XCHG2
+    s5 s6 XCHG2
     STSLICE
-    s1 s2 XCHG
+    s1 s3 XCHG
     STSLICE
     16 STU
     STDICT
+    SWAP
+    NEWC
     STDICT
+    s1 s2 XCHG
+    STDICT
+    STBREFR
   }>
   $TonJamMarketplace$_load PROCINLINE:<{
     LDMSGADDR
     LDMSGADDR
     16 LDU
     LDDICT
+    LDREF
+    SWAP
+    CTOS
     LDDICT
-    5 -ROLL
+    LDDICT
+    DROP
+    s2 s6 XCHG
+    s2 s5 XCHG
+    s2 s4 XCHG
+    s2 s3 XCHG
   }>
   $Context$_get_value PROCINLINE:<{
     s1 s3 XCHG
@@ -219,6 +325,9 @@ PROGRAM{
     }>ELSE<{
     }>
   }>
+  $NFTHistory$_not_null PROCINLINE:<{
+        2 UNTUPLE
+  }>
   $TonJamMarketplace$init$_load PROCINLINE:<{
     LDMSGADDR
     LDMSGADDR
@@ -229,6 +338,19 @@ PROGRAM{
   $TonJamMarketplace$_contract_init PROCINLINE:<{
     PUSHNULL
     PUSHNULL
+    PUSHNULL
+    47304 PUSHINT
+    s4 PUSH
+    1000 PUSHINT
+    LEQ
+    THROWANYIFNOT
+    s3 PUSH
+    0 GTINT
+    IF:<{
+    }>ELSE<{
+      500 PUSHINT
+      s4 POP
+    }>
   }>
   $TonJamMarketplace$_contract_load PROCINLINE:<{
     c4 PUSH
@@ -237,7 +359,7 @@ PROGRAM{
     SWAP
     IF:<{
       $TonJamMarketplace$_load INLINECALLDICT
-      1 5 BLKDROP2
+      1 6 BLKDROP2
     }>ELSE<{
       $TonJamMarketplace$init$_load INLINECALLDICT
       s0 s3 XCHG
@@ -251,25 +373,25 @@ PROGRAM{
     TRUE
     SWAP
     1 STI
-    5 -ROLL
+    6 -ROLL
     $TonJamMarketplace$_store INLINECALLDICT
     ENDC
     c4 POP
   }>
   $TonJamMarketplace$_fun_get_listing PROCREF:<{
     267 PUSHINT
-    s3 PUSH
+    s4 PUSH
     s0 s2 XCHG
     __tact_dict_get_slice_cell INLINECALLDICT
     $Listing$_load_opt INLINECALLDICT
   }>
   $TonJamMarketplace$_fun_get_marketplace_data PROCREF:<{
         NEWC
+    s6 PUSH
+        STSLICER
     s5 PUSH
         STSLICER
-    s4 PUSH
-        STSLICER
-    s3 s(-1) PUXC
+    s4 s(-1) PUXC
     16 STU
         ENDC
   }>
@@ -324,19 +446,21 @@ PROGRAM{
     s0 s0 s3 XCHG3
     TRUE
   }>
+  $Auction$_constructor_seller_highestBidder_highestBid_endTime PROCINLINE:<{
+  }>
   $DeployOk$_constructor_queryId PROCINLINE:<{
   }>
   %get_listing PROC:<{
     $TonJamMarketplace$_contract_load INLINECALLDICT
-    5 ROLL
+    6 ROLL
     $TonJamMarketplace$_fun_get_listing INLINECALLDICT
-    5 1 BLKDROP2
+    6 1 BLKDROP2
     $Listing$_to_opt_external INLINECALLDICT
   }>
   %get_marketplace_data PROC:<{
     $TonJamMarketplace$_contract_load INLINECALLDICT
     $TonJamMarketplace$_fun_get_marketplace_data INLINECALLDICT
-    5 1 BLKDROP2
+    6 1 BLKDROP2
   }>
   recv_internal PROC:<{
     SWAP
@@ -354,11 +478,11 @@ PROGRAM{
     s0 s2 XCHG
     __tact_context_sender SETGLOB
     $TonJamMarketplace$_contract_load INLINECALLDICT
-    s0 s6 XCHG
+    s0 s7 XCHG
     IFJMP:<{
-      6 BLKDROP
+      7 BLKDROP
     }>
-    s0 s4 XCHG
+    s0 s5 XCHG
     32 LDUQ 130 THROWIFNOT
     OVER
     3788238085 PUSHINT
@@ -379,7 +503,7 @@ PROGRAM{
       NEWC
       $NFTHistory$_store_cell INLINECALLDICT
       s2 PUSH
-      s3 s11 XCHG
+      s3 s12 XCHG
       SWAP
       __tact_dict_set_slice_cell INLINECALLDICT
       OVER
@@ -395,8 +519,7 @@ PROGRAM{
         $Listing$_constructor_owner_price INLINECALLDICT
         NEWC
         $Listing$_store_cell INLINECALLDICT
-        s3 s6 XCHG
-        s1 s7 s0 XCHG3
+        s1 s8 s0 XCHG3
         __tact_dict_set_slice_cell INLINECALLDICT
       }>ELSE<{
         NIP
@@ -413,7 +536,7 @@ PROGRAM{
         $Transfer$_constructor_query_id_new_owner_response_destination_custom_payload_forward_amount_forward_payload INLINECALLDICT
         NEWC
         $Transfer$_store_cell INLINECALLDICT
-        s1 s8 XCHG
+        s1 s9 XCHG
         s3 s3 s0 XCHG3
         $SendParameters$_constructor_to_value_mode_body INLINECALLDICT
             NEWC
@@ -482,10 +605,9 @@ PROGRAM{
             // Group 5: Sending the message, with `mode` on top
             SWAP
             SENDRAWMSG // https://github.com/tact-lang/tact/issues/1558
-        s0 s3 XCHG
       }>
-      s4 s0 s3 XCHG3
-      s0 s2 XCHG
+      s3 s5 XCHG
+      2 3 BLKSWAP
       $TonJamMarketplace$_contract_store INLINECALLDICT
     }>
     OVER
@@ -499,7 +621,7 @@ PROGRAM{
       __tact_context_get INLINECALLDICT
       DROP
       s2 POP
-      s7 PUSH
+      s4 PUSH
       267 PUSHINT
       s4 PUSH
       __tact_dict_get_slice_cell INLINECALLDICT
@@ -510,12 +632,21 @@ PROGRAM{
       NOT
       THROWANYIFNOT
       $Listing$_not_null INLINECALLDICT
-      51754 PUSHINT
+      4056 PUSHINT
+      2OVER
+      SDEQ
+      NOT
+      THROWANYIFNOT
+      6165 PUSHINT
+      OVER
+      0 GTINT
+      THROWANYIFNOT
+      10831 PUSHINT
       s4 s1 XCPU
       GEQ
       s1 s4 XCHG
       THROWANYIFNOT
-      s2 s5 PUSH2
+      s2 s6 PUSH2
       MUL
       10000 PUSHINT
       DIV
@@ -589,75 +720,81 @@ PROGRAM{
           // Group 5: Sending the message, with `mode` on top
           SWAP
           SENDRAWMSG // https://github.com/tact-lang/tact/issues/1558
-      s5 s1 PUXC
-      1 PUSHINT
-      $SendParameters$_constructor_to_value_mode INLINECALLDICT
-          NEWC
-          b{01} STSLICECONST  // store tag = $0 and ihr_disabled = true
-          1 STI               // store `bounce`
-          b{000} STSLICECONST // store bounced = false and src = addr_none
-          STSLICE             // store `to`
-          SWAP
-          STGRAMS             // store `value`
-          105 PUSHINT         // 1 + 4 + 4 + 64 + 32
-          STZEROES            // store currency_collection, ihr_fee, fwd_fee, created_lt and created_at
-          // → Stack state
-          // s0: Builder
-          // s1: `data`
-          // s2: `code`
-          // s3: `body`
-          // s4: `mode`
-          // Group 2: Placing the Builder after code and data, then checking those for nullability
-          s2 XCHG0
-          DUP2
-          ISNULL
-          SWAP
-          ISNULL
-          AND
-          // → Stack state
-          // s0: -1 (true) if `data` and `code` are both null, 0 (false) otherwise
-          // s1: `code`
-          // s2: `data`
-          // s3: Builder
-          // s4: `body`
-          // s5: `mode`
-          // Group 3: Left branch of the IFELSE, executed if s0 is -1 (true)
-          <{
-              DROP2 // drop `data` and `code`, since either of those is null
-              b{0} STSLICECONST
-          }> PUSHCONT
-          // Group 3: Right branch of the IFELSE, executed if s0 is 0 (false)
-          <{
-              // _ split_depth:(Maybe (## 5))
-              //   special:(Maybe TickTock)
-              //   code:(Maybe ^Cell)
-              //   data:(Maybe ^Cell)
-              //   library:(Maybe ^Cell)
-              // = StateInit;
-              ROT                // place message Builder on top
-              b{10} STSLICECONST // store Maybe = true, Either = false
-              // Start composing inlined StateInit
-              b{00} STSLICECONST // store split_depth and special first
-              STDICT             // store code
-              STDICT             // store data
-              b{0} STSLICECONST  // store library
-          }> PUSHCONT
-          // Group 3: IFELSE that does the branching shown above
-          IFELSE
-          // → Stack state
-          // s0: Builder
-          // s1: null or StateInit
-          // s2: `body`
-          // s3: `mode`
-          // Group 4: Finalizing the message
-          STDICT // store `body` as ref with an extra Maybe bit, since `body` might be null
-          ENDC
-          // → Stack state
-          // s0: Cell
-          // s1: `mode`
-          // Group 5: Sending the message, with `mode` on top
-          SWAP
-          SENDRAWMSG // https://github.com/tact-lang/tact/issues/1558
+      OVER
+      0 GTINT
+      IF:<{
+        s6 s1 PUXC
+        1 PUSHINT
+        $SendParameters$_constructor_to_value_mode INLINECALLDICT
+            NEWC
+            b{01} STSLICECONST  // store tag = $0 and ihr_disabled = true
+            1 STI               // store `bounce`
+            b{000} STSLICECONST // store bounced = false and src = addr_none
+            STSLICE             // store `to`
+            SWAP
+            STGRAMS             // store `value`
+            105 PUSHINT         // 1 + 4 + 4 + 64 + 32
+            STZEROES            // store currency_collection, ihr_fee, fwd_fee, created_lt and created_at
+            // → Stack state
+            // s0: Builder
+            // s1: `data`
+            // s2: `code`
+            // s3: `body`
+            // s4: `mode`
+            // Group 2: Placing the Builder after code and data, then checking those for nullability
+            s2 XCHG0
+            DUP2
+            ISNULL
+            SWAP
+            ISNULL
+            AND
+            // → Stack state
+            // s0: -1 (true) if `data` and `code` are both null, 0 (false) otherwise
+            // s1: `code`
+            // s2: `data`
+            // s3: Builder
+            // s4: `body`
+            // s5: `mode`
+            // Group 3: Left branch of the IFELSE, executed if s0 is -1 (true)
+            <{
+                DROP2 // drop `data` and `code`, since either of those is null
+                b{0} STSLICECONST
+            }> PUSHCONT
+            // Group 3: Right branch of the IFELSE, executed if s0 is 0 (false)
+            <{
+                // _ split_depth:(Maybe (## 5))
+                //   special:(Maybe TickTock)
+                //   code:(Maybe ^Cell)
+                //   data:(Maybe ^Cell)
+                //   library:(Maybe ^Cell)
+                // = StateInit;
+                ROT                // place message Builder on top
+                b{10} STSLICECONST // store Maybe = true, Either = false
+                // Start composing inlined StateInit
+                b{00} STSLICECONST // store split_depth and special first
+                STDICT             // store code
+                STDICT             // store data
+                b{0} STSLICECONST  // store library
+            }> PUSHCONT
+            // Group 3: IFELSE that does the branching shown above
+            IFELSE
+            // → Stack state
+            // s0: Builder
+            // s1: null or StateInit
+            // s2: `body`
+            // s3: `mode`
+            // Group 4: Finalizing the message
+            STDICT // store `body` as ref with an extra Maybe bit, since `body` might be null
+            ENDC
+            // → Stack state
+            // s0: Cell
+            // s1: `mode`
+            // Group 5: Sending the message, with `mode` on top
+            SWAP
+            SENDRAWMSG // https://github.com/tact-lang/tact/issues/1558
+      }>ELSE<{
+        NIP
+      }>
       0 PUSHINT
       64 PUSHINT
       PUSHNULL
@@ -744,11 +881,10 @@ PROGRAM{
       PUSHNULL
       NEWC
       $Listing$_store_opt INLINECALLDICT
-      s3 s6 XCHG
       s1 s2 XCHG
       __tact_dict_set_slice_cell INLINECALLDICT
-      s4 s0 s3 XCHG3
-      s0 s2 XCHG
+      s3 s5 XCHG
+      2 3 BLKSWAP
       $TonJamMarketplace$_contract_store INLINECALLDICT
     }>
     OVER
@@ -762,7 +898,7 @@ PROGRAM{
       __tact_context_get INLINECALLDICT
       s2 s3 XCHG
       3 BLKDROP
-      s6 PUSH
+      s3 PUSH
       267 PUSHINT
       s3 PUSH
       __tact_dict_get_slice_cell INLINECALLDICT
@@ -781,7 +917,7 @@ PROGRAM{
         s2 POP
         TRUE
       }>ELSE<{
-        s2 s7 XCPU
+        s2 s8 XCPU
         SDEQ
       }>
       s1 s2 XCHG
@@ -872,11 +1008,567 @@ PROGRAM{
       PUSHNULL
       NEWC
       $Listing$_store_opt INLINECALLDICT
-      s3 s6 XCHG
       s1 s2 XCHG
       __tact_dict_set_slice_cell INLINECALLDICT
+      s3 s5 XCHG
+      2 3 BLKSWAP
+      $TonJamMarketplace$_contract_store INLINECALLDICT
+    }>
+    OVER
+    1977799680 PUSHINT
+    EQUAL
+    IFJMP:<{
+      NIP
+      64 LDU
+      NIP
+      LDMSGADDR
+      LDVARUINT16
+      64 LDU
+      DROP
+      __tact_context_get INLINECALLDICT
+      s2 s3 XCHG
+      3 BLKDROP
+      s9 PUSH
+      267 PUSHINT
+      s5 PUSH
+      __tact_dict_get_slice_cell INLINECALLDICT
+      $NFTHistory$_load_opt INLINECALLDICT
+      33943 PUSHINT
+      OVER
+      ISNULL
+      NOT
+      THROWANYIFNOT
+      2385 PUSHINT
+      s6 PUSH
+      267 PUSHINT
+      s7 PUSH
+      __tact_dict_get_slice_cell INLINECALLDICT
+      $Listing$_load_opt INLINECALLDICT
+      ISNULL
+      THROWANYIFNOT
+      7501 PUSHINT
+      s10 PUSH
+      267 PUSHINT
+      s7 PUSH
+      __tact_dict_get_slice_cell INLINECALLDICT
+      $Auction$_load_opt INLINECALLDICT
+      ISNULL
+      THROWANYIFNOT
+      $NFTHistory$_not_null INLINECALLDICT
+      DROP
+      49729 PUSHINT
+      s2 s1 PUSH2
+      SDEQ
+      IF:<{
+        s2 POP
+        TRUE
+      }>ELSE<{
+        s2 s9 XCPU
+        SDEQ
+      }>
+      s1 s2 XCHG
+      THROWANYIFNOT
+      56895 PUSHINT
+      s3 PUSH
+      0 GTINT
+      THROWANYIFNOT
+      4318 PUSHINT
+      s2 PUSH
+      59 GTINT
+      THROWANYIFNOT
+      267 PUSHINT
+      PUSHNULL
+          NOW
+      s0 s4 XCHG2
+      ADD
+      4 1 REVERSE
+      $Auction$_constructor_seller_highestBidder_highestBid_endTime INLINECALLDICT
+      NEWC
+      $Auction$_store_cell INLINECALLDICT
+      s3 s7 XCHG
+      s1 s2 XCHG
+      __tact_dict_set_slice_cell INLINECALLDICT
+      s3 s5 XCHG
       s4 s0 s3 XCHG3
-      s0 s2 XCHG
+      $TonJamMarketplace$_contract_store INLINECALLDICT
+    }>
+    OVER
+    605255914 PUSHINT
+    EQUAL
+    IFJMP:<{
+      NIP
+      64 LDU
+      NIP
+      LDMSGADDR
+      DROP
+      __tact_context_get INLINECALLDICT
+      DROP
+      s2 POP
+      s7 PUSH
+      267 PUSHINT
+      s4 PUSH
+      __tact_dict_get_slice_cell INLINECALLDICT
+      $Auction$_load_opt INLINECALLDICT
+      DUP
+      ISNULL
+      NOT
+      1260 THROWIFNOT
+      $Auction$_not_null INLINECALLDICT
+      28600 PUSHINT
+      s5 s4 PUSH2
+      SDEQ
+      NOT
+      THROWANYIFNOT
+      46984 PUSHINT
+          NOW
+      s2 PUSH
+      LESS
+      THROWANYIFNOT
+      59839 PUSHINT
+      s6 s2 PUSH2
+      GREATER
+      THROWANYIFNOT
+      s2 PUSH
+      ISNULL
+      NOT
+      IF:<{
+        -ROT
+        1 PUSHINT
+        $SendParameters$_constructor_to_value_mode INLINECALLDICT
+            NEWC
+            b{01} STSLICECONST  // store tag = $0 and ihr_disabled = true
+            1 STI               // store `bounce`
+            b{000} STSLICECONST // store bounced = false and src = addr_none
+            STSLICE             // store `to`
+            SWAP
+            STGRAMS             // store `value`
+            105 PUSHINT         // 1 + 4 + 4 + 64 + 32
+            STZEROES            // store currency_collection, ihr_fee, fwd_fee, created_lt and created_at
+            // → Stack state
+            // s0: Builder
+            // s1: `data`
+            // s2: `code`
+            // s3: `body`
+            // s4: `mode`
+            // Group 2: Placing the Builder after code and data, then checking those for nullability
+            s2 XCHG0
+            DUP2
+            ISNULL
+            SWAP
+            ISNULL
+            AND
+            // → Stack state
+            // s0: -1 (true) if `data` and `code` are both null, 0 (false) otherwise
+            // s1: `code`
+            // s2: `data`
+            // s3: Builder
+            // s4: `body`
+            // s5: `mode`
+            // Group 3: Left branch of the IFELSE, executed if s0 is -1 (true)
+            <{
+                DROP2 // drop `data` and `code`, since either of those is null
+                b{0} STSLICECONST
+            }> PUSHCONT
+            // Group 3: Right branch of the IFELSE, executed if s0 is 0 (false)
+            <{
+                // _ split_depth:(Maybe (## 5))
+                //   special:(Maybe TickTock)
+                //   code:(Maybe ^Cell)
+                //   data:(Maybe ^Cell)
+                //   library:(Maybe ^Cell)
+                // = StateInit;
+                ROT                // place message Builder on top
+                b{10} STSLICECONST // store Maybe = true, Either = false
+                // Start composing inlined StateInit
+                b{00} STSLICECONST // store split_depth and special first
+                STDICT             // store code
+                STDICT             // store data
+                b{0} STSLICECONST  // store library
+            }> PUSHCONT
+            // Group 3: IFELSE that does the branching shown above
+            IFELSE
+            // → Stack state
+            // s0: Builder
+            // s1: null or StateInit
+            // s2: `body`
+            // s3: `mode`
+            // Group 4: Finalizing the message
+            STDICT // store `body` as ref with an extra Maybe bit, since `body` might be null
+            ENDC
+            // → Stack state
+            // s0: Cell
+            // s1: `mode`
+            // Group 5: Sending the message, with `mode` on top
+            SWAP
+            SENDRAWMSG // https://github.com/tact-lang/tact/issues/1558
+      }>ELSE<{
+        2 1 BLKDROP2
+      }>
+      s2 s3 XCHG2
+      267 PUSHINT
+      s0 s4 XCHG
+      $Auction$_constructor_seller_highestBidder_highestBid_endTime INLINECALLDICT
+      NEWC
+      $Auction$_store_cell INLINECALLDICT
+      s3 s7 XCHG
+      s1 s2 XCHG
+      __tact_dict_set_slice_cell INLINECALLDICT
+      s3 s5 XCHG
+      s4 s0 s3 XCHG3
+      $TonJamMarketplace$_contract_store INLINECALLDICT
+    }>
+    OVER
+    267764034 PUSHINT
+    EQUAL
+    IFJMP:<{
+      NIP
+      64 LDU
+      LDMSGADDR
+      DROP
+      s6 PUSH
+      267 PUSHINT
+      s2 PUSH
+      __tact_dict_get_slice_cell INLINECALLDICT
+      $Auction$_load_opt INLINECALLDICT
+      DUP
+      ISNULL
+      NOT
+      1260 THROWIFNOT
+      $Auction$_not_null INLINECALLDICT
+      51754 PUSHINT
+          NOW
+      ROT
+      GEQ
+      THROWANYIFNOT
+      OVER
+      ISNULL
+      IF:<{
+        2DROP
+        0 PUSHINT
+        64 PUSHINT
+        PUSHNULL
+        s2 PUSH
+            b{} PUSHSLICE
+        s5 PUSH
+        s5 s8 XCHG
+        s0 s4 XCHG
+        s0 s6 XCHG
+        3 -ROLL
+        $Transfer$_constructor_query_id_new_owner_response_destination_custom_payload_forward_amount_forward_payload INLINECALLDICT
+        NEWC
+        $Transfer$_store_cell INLINECALLDICT
+        s2 PUSH
+        s4 s4 s4 XCHG3
+        $SendParameters$_constructor_to_value_mode_body INLINECALLDICT
+            NEWC
+            b{01} STSLICECONST  // store tag = $0 and ihr_disabled = true
+            1 STI               // store `bounce`
+            b{000} STSLICECONST // store bounced = false and src = addr_none
+            STSLICE             // store `to`
+            SWAP
+            STGRAMS             // store `value`
+            105 PUSHINT         // 1 + 4 + 4 + 64 + 32
+            STZEROES            // store currency_collection, ihr_fee, fwd_fee, created_lt and created_at
+            // → Stack state
+            // s0: Builder
+            // s1: `data`
+            // s2: `code`
+            // s3: `body`
+            // s4: `mode`
+            // Group 2: Placing the Builder after code and data, then checking those for nullability
+            s2 XCHG0
+            DUP2
+            ISNULL
+            SWAP
+            ISNULL
+            AND
+            // → Stack state
+            // s0: -1 (true) if `data` and `code` are both null, 0 (false) otherwise
+            // s1: `code`
+            // s2: `data`
+            // s3: Builder
+            // s4: `body`
+            // s5: `mode`
+            // Group 3: Left branch of the IFELSE, executed if s0 is -1 (true)
+            <{
+                DROP2 // drop `data` and `code`, since either of those is null
+                b{0} STSLICECONST
+            }> PUSHCONT
+            // Group 3: Right branch of the IFELSE, executed if s0 is 0 (false)
+            <{
+                // _ split_depth:(Maybe (## 5))
+                //   special:(Maybe TickTock)
+                //   code:(Maybe ^Cell)
+                //   data:(Maybe ^Cell)
+                //   library:(Maybe ^Cell)
+                // = StateInit;
+                ROT                // place message Builder on top
+                b{10} STSLICECONST // store Maybe = true, Either = false
+                // Start composing inlined StateInit
+                b{00} STSLICECONST // store split_depth and special first
+                STDICT             // store code
+                STDICT             // store data
+                b{0} STSLICECONST  // store library
+            }> PUSHCONT
+            // Group 3: IFELSE that does the branching shown above
+            IFELSE
+            // → Stack state
+            // s0: Builder
+            // s1: null or StateInit
+            // s2: `body`
+            // s3: `mode`
+            // Group 4: Finalizing the message
+            STDICT // store `body` as ref with an extra Maybe bit, since `body` might be null
+            ENDC
+            // → Stack state
+            // s0: Cell
+            // s1: `mode`
+            // Group 5: Sending the message, with `mode` on top
+            SWAP
+            SENDRAWMSG // https://github.com/tact-lang/tact/issues/1558
+      }>ELSE<{
+        s0 s6 PUSH2
+        MUL
+        10000 PUSHINT
+        DIV
+        TUCK
+        SUB
+        s1 s3 XCHG
+        1 PUSHINT
+        $SendParameters$_constructor_to_value_mode INLINECALLDICT
+            NEWC
+            b{01} STSLICECONST  // store tag = $0 and ihr_disabled = true
+            1 STI               // store `bounce`
+            b{000} STSLICECONST // store bounced = false and src = addr_none
+            STSLICE             // store `to`
+            SWAP
+            STGRAMS             // store `value`
+            105 PUSHINT         // 1 + 4 + 4 + 64 + 32
+            STZEROES            // store currency_collection, ihr_fee, fwd_fee, created_lt and created_at
+            // → Stack state
+            // s0: Builder
+            // s1: `data`
+            // s2: `code`
+            // s3: `body`
+            // s4: `mode`
+            // Group 2: Placing the Builder after code and data, then checking those for nullability
+            s2 XCHG0
+            DUP2
+            ISNULL
+            SWAP
+            ISNULL
+            AND
+            // → Stack state
+            // s0: -1 (true) if `data` and `code` are both null, 0 (false) otherwise
+            // s1: `code`
+            // s2: `data`
+            // s3: Builder
+            // s4: `body`
+            // s5: `mode`
+            // Group 3: Left branch of the IFELSE, executed if s0 is -1 (true)
+            <{
+                DROP2 // drop `data` and `code`, since either of those is null
+                b{0} STSLICECONST
+            }> PUSHCONT
+            // Group 3: Right branch of the IFELSE, executed if s0 is 0 (false)
+            <{
+                // _ split_depth:(Maybe (## 5))
+                //   special:(Maybe TickTock)
+                //   code:(Maybe ^Cell)
+                //   data:(Maybe ^Cell)
+                //   library:(Maybe ^Cell)
+                // = StateInit;
+                ROT                // place message Builder on top
+                b{10} STSLICECONST // store Maybe = true, Either = false
+                // Start composing inlined StateInit
+                b{00} STSLICECONST // store split_depth and special first
+                STDICT             // store code
+                STDICT             // store data
+                b{0} STSLICECONST  // store library
+            }> PUSHCONT
+            // Group 3: IFELSE that does the branching shown above
+            IFELSE
+            // → Stack state
+            // s0: Builder
+            // s1: null or StateInit
+            // s2: `body`
+            // s3: `mode`
+            // Group 4: Finalizing the message
+            STDICT // store `body` as ref with an extra Maybe bit, since `body` might be null
+            ENDC
+            // → Stack state
+            // s0: Cell
+            // s1: `mode`
+            // Group 5: Sending the message, with `mode` on top
+            SWAP
+            SENDRAWMSG // https://github.com/tact-lang/tact/issues/1558
+        OVER
+        0 GTINT
+        IF:<{
+          s6 s1 PUXC
+          1 PUSHINT
+          $SendParameters$_constructor_to_value_mode INLINECALLDICT
+              NEWC
+              b{01} STSLICECONST  // store tag = $0 and ihr_disabled = true
+              1 STI               // store `bounce`
+              b{000} STSLICECONST // store bounced = false and src = addr_none
+              STSLICE             // store `to`
+              SWAP
+              STGRAMS             // store `value`
+              105 PUSHINT         // 1 + 4 + 4 + 64 + 32
+              STZEROES            // store currency_collection, ihr_fee, fwd_fee, created_lt and created_at
+              // → Stack state
+              // s0: Builder
+              // s1: `data`
+              // s2: `code`
+              // s3: `body`
+              // s4: `mode`
+              // Group 2: Placing the Builder after code and data, then checking those for nullability
+              s2 XCHG0
+              DUP2
+              ISNULL
+              SWAP
+              ISNULL
+              AND
+              // → Stack state
+              // s0: -1 (true) if `data` and `code` are both null, 0 (false) otherwise
+              // s1: `code`
+              // s2: `data`
+              // s3: Builder
+              // s4: `body`
+              // s5: `mode`
+              // Group 3: Left branch of the IFELSE, executed if s0 is -1 (true)
+              <{
+                  DROP2 // drop `data` and `code`, since either of those is null
+                  b{0} STSLICECONST
+              }> PUSHCONT
+              // Group 3: Right branch of the IFELSE, executed if s0 is 0 (false)
+              <{
+                  // _ split_depth:(Maybe (## 5))
+                  //   special:(Maybe TickTock)
+                  //   code:(Maybe ^Cell)
+                  //   data:(Maybe ^Cell)
+                  //   library:(Maybe ^Cell)
+                  // = StateInit;
+                  ROT                // place message Builder on top
+                  b{10} STSLICECONST // store Maybe = true, Either = false
+                  // Start composing inlined StateInit
+                  b{00} STSLICECONST // store split_depth and special first
+                  STDICT             // store code
+                  STDICT             // store data
+                  b{0} STSLICECONST  // store library
+              }> PUSHCONT
+              // Group 3: IFELSE that does the branching shown above
+              IFELSE
+              // → Stack state
+              // s0: Builder
+              // s1: null or StateInit
+              // s2: `body`
+              // s3: `mode`
+              // Group 4: Finalizing the message
+              STDICT // store `body` as ref with an extra Maybe bit, since `body` might be null
+              ENDC
+              // → Stack state
+              // s0: Cell
+              // s1: `mode`
+              // Group 5: Sending the message, with `mode` on top
+              SWAP
+              SENDRAWMSG // https://github.com/tact-lang/tact/issues/1558
+        }>ELSE<{
+          NIP
+        }>
+        0 PUSHINT
+        64 PUSHINT
+        PUSHNULL
+        s2 PUSH
+            b{} PUSHSLICE
+        s5 PUSH
+        s5 s8 XCHG
+        s0 s4 XCHG
+        s0 s6 XCHG
+        3 -ROLL
+        $Transfer$_constructor_query_id_new_owner_response_destination_custom_payload_forward_amount_forward_payload INLINECALLDICT
+        NEWC
+        $Transfer$_store_cell INLINECALLDICT
+        s2 PUSH
+        s4 s4 s4 XCHG3
+        $SendParameters$_constructor_to_value_mode_body INLINECALLDICT
+            NEWC
+            b{01} STSLICECONST  // store tag = $0 and ihr_disabled = true
+            1 STI               // store `bounce`
+            b{000} STSLICECONST // store bounced = false and src = addr_none
+            STSLICE             // store `to`
+            SWAP
+            STGRAMS             // store `value`
+            105 PUSHINT         // 1 + 4 + 4 + 64 + 32
+            STZEROES            // store currency_collection, ihr_fee, fwd_fee, created_lt and created_at
+            // → Stack state
+            // s0: Builder
+            // s1: `data`
+            // s2: `code`
+            // s3: `body`
+            // s4: `mode`
+            // Group 2: Placing the Builder after code and data, then checking those for nullability
+            s2 XCHG0
+            DUP2
+            ISNULL
+            SWAP
+            ISNULL
+            AND
+            // → Stack state
+            // s0: -1 (true) if `data` and `code` are both null, 0 (false) otherwise
+            // s1: `code`
+            // s2: `data`
+            // s3: Builder
+            // s4: `body`
+            // s5: `mode`
+            // Group 3: Left branch of the IFELSE, executed if s0 is -1 (true)
+            <{
+                DROP2 // drop `data` and `code`, since either of those is null
+                b{0} STSLICECONST
+            }> PUSHCONT
+            // Group 3: Right branch of the IFELSE, executed if s0 is 0 (false)
+            <{
+                // _ split_depth:(Maybe (## 5))
+                //   special:(Maybe TickTock)
+                //   code:(Maybe ^Cell)
+                //   data:(Maybe ^Cell)
+                //   library:(Maybe ^Cell)
+                // = StateInit;
+                ROT                // place message Builder on top
+                b{10} STSLICECONST // store Maybe = true, Either = false
+                // Start composing inlined StateInit
+                b{00} STSLICECONST // store split_depth and special first
+                STDICT             // store code
+                STDICT             // store data
+                b{0} STSLICECONST  // store library
+            }> PUSHCONT
+            // Group 3: IFELSE that does the branching shown above
+            IFELSE
+            // → Stack state
+            // s0: Builder
+            // s1: null or StateInit
+            // s2: `body`
+            // s3: `mode`
+            // Group 4: Finalizing the message
+            STDICT // store `body` as ref with an extra Maybe bit, since `body` might be null
+            ENDC
+            // → Stack state
+            // s0: Cell
+            // s1: `mode`
+            // Group 5: Sending the message, with `mode` on top
+            SWAP
+            SENDRAWMSG // https://github.com/tact-lang/tact/issues/1558
+      }>
+      267 PUSHINT
+      PUSHNULL
+      NEWC
+      $Auction$_store_opt INLINECALLDICT
+      s3 s7 XCHG
+      s1 s2 XCHG
+      __tact_dict_set_slice_cell INLINECALLDICT
+      s3 s5 XCHG
+      s4 s0 s3 XCHG3
       $TonJamMarketplace$_contract_store INLINECALLDICT
     }>
     SWAP
@@ -888,12 +1580,14 @@ PROGRAM{
       $DeployOk$_constructor_queryId INLINECALLDICT
       NEWC
       $DeployOk$_store_cell INLINECALLDICT
+      s4 s6 XCHG
       s3 s5 XCHG
       s4 s3 s0 XCHG3
+      s1 s2 XCHG
       $TonJamMarketplace$_fun_notify INLINECALLDICT
       $TonJamMarketplace$_contract_store INLINECALLDICT
     }>
-    6 BLKDROP
+    7 BLKDROP
     130 THROW
   }>
 }END>c

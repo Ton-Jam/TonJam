@@ -30,6 +30,7 @@ import { cn } from "@/lib/utils";
 import { BadgeSystem } from "@/components/BadgeSystem";
 import CollectorTier from "@/components/CollectorTier";
 import { useNavigate } from "react-router-dom";
+import { authFetch } from "@/lib/apiClient";
 
 const COLORS = ['#3b82f6', '#8b5cf6', '#ec4899', '#f59e0b', '#10b981'];
 
@@ -228,7 +229,7 @@ export const ArtistDashboardTab: React.FC<{ totalEarnings: number }> = ({ totalE
         if (start) url += `&startDate=${start}`;
         if (end) url += `&endDate=${end}`;
 
-        const response = await fetch(url);
+        const response = await authFetch(url);
         const result = await response.json();
         const newData = result.data || [];
         
@@ -261,7 +262,7 @@ export const ArtistDashboardTab: React.FC<{ totalEarnings: number }> = ({ totalE
         if (params.length > 0) {
             url += `?${params.join('&')}`;
         }
-        const response = await fetch(url);
+        const response = await authFetch(url);
         const result = await response.json();
         setTrendData(result.trend || []);
     } catch (e) {
@@ -298,7 +299,7 @@ export const ArtistDashboardTab: React.FC<{ totalEarnings: number }> = ({ totalE
         url += `?${params.join('&')}`;
       }
 
-      const response = await fetch(url);
+      const response = await authFetch(url);
       const result = await response.json();
       const records = result.data || [];
       const headers = ['Date', 'Collaborator', 'Amount (TON)', 'TX Hash'];
@@ -327,7 +328,7 @@ export const ArtistDashboardTab: React.FC<{ totalEarnings: number }> = ({ totalE
         url += `?${params.join('&')}`;
       }
 
-      const response = await fetch(url);
+      const response = await authFetch(url);
       const result = await response.json();
       const records = result.data || [];
       const dateRangeStr = start && end ? `${start} to ${end}` : 'All Historic Data';
@@ -583,7 +584,7 @@ export const ArtistDashboardTab: React.FC<{ totalEarnings: number }> = ({ totalE
   const fetchOutliersAndStats = async (isBackground = false) => {
     if (!isBackground) setIsScanningActive(true);
     try {
-        const response = await fetch('/api/royalty-audit/scan-outliers');
+        const response = await authFetch('/api/royalty-audit/scan-outliers');
         const result = await response.json();
         setOutliers(result.outliers || []);
         setAuditStats(result.stats || null);
@@ -639,7 +640,7 @@ export const ArtistDashboardTab: React.FC<{ totalEarnings: number }> = ({ totalE
           streams: totalTrackStreams,
           tracks: artistTracks.slice(0, 5).map(t => t.title)
         };
-        const response = await fetch('/api/royalty-advice', {
+        const response = await authFetch('/api/royalty-advice', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ trackPerformance: perfData })
@@ -656,11 +657,11 @@ export const ArtistDashboardTab: React.FC<{ totalEarnings: number }> = ({ totalE
   const fetchRoyaltyAudit = async () => {
     setAuditLoading(true);
     try {
-        const fullResponse = await fetch('/api/royalty-audit/export');
+        const fullResponse = await authFetch('/api/royalty-audit/export');
         const fullData = await fullResponse.json();
         const records = fullData.data || [];
         
-        const response = await fetch('/api/royalty-audit', {
+        const response = await authFetch('/api/royalty-audit', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ auditData: records.slice(0, 15) })
@@ -713,7 +714,7 @@ export const ArtistDashboardTab: React.FC<{ totalEarnings: number }> = ({ totalE
 
   const handleVerify = async (provider: string) => {
     try {
-        const response = await fetch(`/api/auth/${provider.toLowerCase()}/url`);
+        const response = await authFetch(`/api/auth/${provider.toLowerCase()}/url`);
         const { url } = await response.json();
         if (url) {
           const link = document.createElement('a');

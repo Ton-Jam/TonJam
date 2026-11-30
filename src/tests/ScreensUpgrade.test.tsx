@@ -165,23 +165,23 @@ vi.mock('@/components/layout/ModalProvider', () => ({
 
 vi.mock('@/contexts/WalletContext', () => ({
   useWallet: () => ({
-    address: 'EQD__________________________________________0vo',
+    address: 'kQB3ncyBUTjZUA5EnFKR5_EnOMI9V1tTEAAPaiU71gc4Tp6n',
     isConnected: true,
     tonBalance: 14.5,
-    network: 'mainnet',
-    isTestnet: false,
-    isMainnet: true,
+    network: 'testnet',
+    isTestnet: true,
+    isMainnet: false,
     networkMismatch: false,
     connectWallet: vi.fn(),
     disconnectWallet: vi.fn(),
   }),
   useOptionalWallet: () => ({
-    address: 'EQD__________________________________________0vo',
+    address: 'kQB3ncyBUTjZUA5EnFKR5_EnOMI9V1tTEAAPaiU71gc4Tp6n',
     isConnected: true,
     tonBalance: 14.5,
-    network: 'mainnet',
-    isTestnet: false,
-    isMainnet: true,
+    network: 'testnet',
+    isTestnet: true,
+    isMainnet: false,
     networkMismatch: false,
     connectWallet: vi.fn(),
     disconnectWallet: vi.fn(),
@@ -242,6 +242,7 @@ vi.mock('@/components/home/TrendingNowWidget', () => ({ TrendingNowWidget: () =>
 vi.mock('@/components/home/RecommendedNFTTracksSection', () => ({ RecommendedNFTTracksSection: () => <div /> }));
 vi.mock('@/components/home/SponsoredBannerCarousel', () => ({ SponsoredBannerCarousel: () => <div /> }));
 vi.mock('@/components/home/RecommendedTracksSection', () => ({ RecommendedTracksSection: () => <div /> }));
+vi.mock('@/components/home/RecommendedForYouSection', () => ({ RecommendedForYouSection: () => <div /> }));
 vi.mock('@/components/home/ArtistSpotlightSection', () => ({ ArtistSpotlightSection: () => <div /> }));
 
 const mockSetSortBy = vi.fn();
@@ -398,7 +399,7 @@ describe('Upgraded Screens Regression Suite', () => {
     const { rerender } = render(<MarketplacePage />);
 
     expect(screen.getByText('NFT Marketplace')).toBeDefined();
-    expect(screen.getByText('Discover, collect and trade music NFTs on TON.')).toBeDefined();
+    expect(screen.queryByText('Discover, collect and trade music NFTs on TON.')).toBeNull();
     expect(screen.getByText('Featured NFT')).toBeDefined();
 
     // Marketplace tabs

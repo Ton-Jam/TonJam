@@ -681,7 +681,7 @@ const TrackDetail: React.FC = () => {
                   </p>
                 </div>
                 <div className="flex items-center gap-1.5 bg-[var(--tj-color-surface-elevated,#111F36)] px-3 py-2 rounded-[var(--tj-radius-sm,6px)] shrink-0">
-                  <img src={TJ_COIN_ICON} className="w-4 h-4" alt="JAM" />
+                  <img src={TJ_COIN_ICON} className="w-5.5 h-5.5 object-contain filter drop-shadow-[0_1px_4px_rgba(0,0,0,0.5)]" alt="JAM" />
                   <span className="text-xs font-black font-mono text-amber-400">
                     +5 JAM
                   </span>

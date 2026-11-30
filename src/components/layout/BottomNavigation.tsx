@@ -36,6 +36,26 @@ interface Ripple {
   y: number;
 }
 
+const TonJamNavIcon: React.FC<{ className?: string; strokeWidth?: string | number }> = ({
+  className = '',
+  strokeWidth = 2.25,
+}) => (
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth={strokeWidth}
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    className={`w-6 h-6 ${className}`}
+    aria-hidden="true"
+  >
+    <polygon points="12 2.5 21 7.8 12 21.5 3 7.8 12 2.5" />
+    <path d="M8.5 9.5L12 15.5L15.5 9.5" />
+    <line x1="6.5" y1="8.2" x2="17.5" y2="8.2" />
+  </svg>
+);
+
 export const BottomNavigation: React.FC<BottomNavigationProps> = ({
   activeTab,
   onTabChange,
@@ -47,7 +67,7 @@ export const BottomNavigation: React.FC<BottomNavigationProps> = ({
   const { isFullPlayerOpen, setFullPlayerOpen } = useAudio();
 
   const tabs: TabItem[] = [
-    { id: 'home', label: 'Home', icon: Home, path: '/', badge: badges.home },
+    { id: 'home', label: 'Home', icon: TonJamNavIcon, path: '/', badge: badges.home },
     { id: 'search', label: 'Search', icon: Search, path: '/discover', badge: badges.search ?? badges.discover },
     { id: 'jamspace', label: 'JamSpace', icon: Radio, path: '/jamspace', badge: badges.jamspace },
     { id: 'library', label: 'Library', icon: Headphones, path: '/library', badge: badges.library },
@@ -127,7 +147,7 @@ export const BottomNavigation: React.FC<BottomNavigationProps> = ({
   return (
     <nav 
       id="tonjam-bottom-navigation"
-      className={`fixed bottom-0 left-0 right-0 z-50 bg-[var(--tj-color-navigation-background,#07172A)]/95 backdrop-blur-[18px] border-t border-[rgba(192,199,212,0.28)] pb-[env(safe-area-inset-bottom,0px)] select-none transition-all duration-300 ${
+      className={`fixed bottom-0 left-0 right-0 z-50 bg-[var(--tj-color-navigation-background,#07172A)] backdrop-blur-none border-t-2 border-[rgba(192,199,212,0.26)] pb-[env(safe-area-inset-bottom,0px)] select-none transition-transform duration-200 ${
         isHidden ? 'translate-y-full opacity-0 pointer-events-none' : 'translate-y-0 opacity-100'
       }`}
       aria-label="Bottom Navigation"
@@ -136,6 +156,7 @@ export const BottomNavigation: React.FC<BottomNavigationProps> = ({
         {tabs.map((tab) => {
           const Icon = tab.icon;
           const isActive = currentTab === tab.id;
+          const isBrandTab = tab.id === 'home';
 
           return (
             <button
@@ -148,15 +169,15 @@ export const BottomNavigation: React.FC<BottomNavigationProps> = ({
               aria-current={isActive ? 'page' : undefined}
             >
               {/* Native-like Ripple Container */}
-              <div className="absolute inset-0 pointer-events-none overflow-hidden rounded-xl">
+              <div className="absolute inset-0 pointer-events-none overflow-hidden rounded-[2px]">
                 {(ripples[tab.id] || []).map((ripple) => (
                   <motion.span
                     key={ripple.id}
-                    initial={{ scale: 0, opacity: 0.35 }}
+                    initial={{ scale: 0, opacity: 0.25 }}
                     animate={{ scale: 4, opacity: 0 }}
-                    transition={{ duration: 0.45, ease: 'easeOut' }}
+                    transition={{ duration: 0.4, ease: 'easeOut' }}
                     onAnimationComplete={() => clearRipple(tab.id, ripple.id)}
-                    className="absolute bg-[var(--tj-color-navigation-active,#00B4D8)]/25 rounded-full pointer-events-none"
+                    className="absolute bg-[#229ED9]/25 rounded-full pointer-events-none"
                     style={{
                       top: ripple.y - 20,
                       left: ripple.x - 20,
@@ -168,20 +189,28 @@ export const BottomNavigation: React.FC<BottomNavigationProps> = ({
               </div>
 
               {/* Icon Container with consistent scaling and stroke density */}
-              <div className="relative pointer-events-none flex items-center justify-center w-6 h-6 shrink-0">
+              <div
+                className={`relative pointer-events-none flex items-center justify-center shrink-0 ${
+                  isBrandTab ? 'w-7 h-7' : 'w-6 h-6'
+                }`}
+              >
                 <motion.div
                   animate={{
-                    scale: isActive ? 1.08 : 1.0,
+                    scale: isActive ? 1.06 : 1.0,
                     y: isActive ? -1 : 0,
                   }}
-                  transition={{ duration: 0.18, ease: 'easeOut' }}
+                  transition={{ duration: 0.16, ease: 'easeOut' }}
                   className={`flex items-center justify-center w-full h-full ${
-                    isActive ? 'text-[var(--tj-color-navigation-active,#00B4D8)]' : 'text-[#8C8C8C] group-hover:text-[#C2C7CD]'
+                    isActive
+                      ? 'text-[var(--tj-color-navigation-active,#00B4D8)]'
+                      : isBrandTab
+                      ? 'text-[#B5C1CF] group-hover:text-white'
+                      : 'text-[#8C8C8C] group-hover:text-[#C2C7CD]'
                   } transition-colors`}
                 >
-                  <Icon 
-                    className="w-5 h-5 shrink-0 [vector-effect:non-scaling-stroke] [shape-rendering:geometricPrecision]" 
-                    strokeWidth={isActive ? 2.75 : 2.25} 
+                  <Icon
+                    className={`${isBrandTab ? 'w-6 h-6' : 'w-5 h-5'} shrink-0 [vector-effect:non-scaling-stroke] [shape-rendering:geometricPrecision]`}
+                    strokeWidth={isActive ? 2.75 : 2.25}
                   />
                 </motion.div>
 
@@ -190,7 +219,7 @@ export const BottomNavigation: React.FC<BottomNavigationProps> = ({
                   <motion.span
                     initial={{ scale: 0 }}
                     animate={{ scale: 1 }}
-                    className="absolute -top-1.5 -right-2 bg-red-500 text-white font-black text-[8px] h-4 min-w-4 px-1 rounded-full flex items-center justify-center shadow-lg pointer-events-none"
+                    className="absolute -top-1.5 -right-2 bg-red-500 text-white font-bold text-[8px] h-4 min-w-4 px-1 rounded-full flex items-center justify-center pointer-events-none"
                   >
                     {tab.badge}
                   </motion.span>
@@ -200,7 +229,11 @@ export const BottomNavigation: React.FC<BottomNavigationProps> = ({
               {/* Text label */}
               <span
                 className={`text-[9px] min-[360px]:text-[10px] font-medium tracking-tight mt-0.5 transition-colors pointer-events-none truncate max-w-full px-0.5 ${
-                  isActive ? 'text-[var(--tj-color-navigation-active,#00B4D8)] font-bold' : 'text-[#8C8C8C] group-hover:text-[#C2C7CD]'
+                  isActive
+                    ? 'text-[var(--tj-color-navigation-active,#00B4D8)] font-bold'
+                    : isBrandTab
+                    ? 'text-[#B5C1CF] group-hover:text-white'
+                    : 'text-[#8C8C8C] group-hover:text-[#C2C7CD]'
                 }`}
               >
                 {tab.label}

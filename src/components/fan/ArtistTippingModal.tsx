@@ -203,7 +203,7 @@ export const ArtistTippingModal: React.FC<ArtistTippingModalProps> = ({
                       : "bg-[#050A24] text-[#9AA0AE] hover:bg-white/5"
                   }`}
                 >
-                  <img src={TJ_COIN_ICON} alt="JAM" className="w-4 h-4 object-contain" />
+                  <img src={TJ_COIN_ICON} alt="JAM" className="w-5.5 h-5.5 object-contain filter drop-shadow-[0_1px_4px_rgba(0,0,0,0.5)]" />
                   JAM Token
                 </button>
               </div>

@@ -89,13 +89,13 @@ export const FeaturedDropBanner: React.FC<FeaturedDropBannerProps> = ({
       aria-label="Featured NFT"
       onClick={onExploreDrop}
       className={cn(
-        "group relative w-full rounded-[8px] border-2 border-[rgba(192,192,192,0.22)] hover:border-[rgba(192,192,192,0.35)] overflow-hidden bg-[var(--tj-color-surface-default,#0B1424)] hover:bg-[var(--tj-color-surface-hover,#132B49)] backdrop-blur-none transition-colors duration-200 cursor-pointer",
+        "group relative w-full rounded-[2px] border-0 overflow-hidden bg-transparent backdrop-blur-none transition-colors duration-200 cursor-pointer",
         className
       )}
     >
-      <div className="p-3 sm:p-4 flex items-center gap-3.5 sm:gap-5">
+      <div className="py-2 flex items-center gap-3 sm:gap-5">
         {/* Square 1:1 Primary Artwork */}
-        <div className="relative w-24 h-24 sm:w-36 sm:h-36 shrink-0 rounded-[8px] overflow-hidden bg-[var(--tj-color-surface-elevated,#111C30)] border-2 border-[rgba(192,192,192,0.22)]">
+        <div className="relative w-24 h-24 sm:w-36 sm:h-36 shrink-0 rounded-[2px] overflow-hidden bg-[#0B1424]/40 border-0">
           <ProgressiveImage
             src={
               dropInfo.imageUrl ||
@@ -105,7 +105,7 @@ export const FeaturedDropBanner: React.FC<FeaturedDropBannerProps> = ({
               `featured-${dropInfo.id || dropInfo.title}`
             )}
             alt={dropInfo.title}
-            className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+            className="w-full h-full object-cover"
           />
           {onPlayPreview && dropInfo.hasAudio && (
             <button
@@ -117,7 +117,7 @@ export const FeaturedDropBanner: React.FC<FeaturedDropBannerProps> = ({
               aria-label={
                 isPlaying ? "Pause featured preview" : "Play featured preview"
               }
-              className="absolute bottom-1.5 right-1.5 w-8 h-8 rounded-[8px] bg-[var(--tj-color-brand-primary,#00B4D8)] hover:bg-[var(--tj-color-brand-hover,#21C2E8)] text-[var(--tj-color-text-primary,#FFFFFF)] flex items-center justify-center cursor-pointer transition-colors"
+              className="absolute bottom-1.5 right-1.5 w-8 h-8 rounded-[2px] bg-[var(--tj-color-brand-primary,#00B4D8)] hover:bg-[var(--tj-color-brand-hover,#21C2E8)] text-[var(--tj-color-text-primary,#FFFFFF)] flex items-center justify-center cursor-pointer transition-colors"
             >
               {isPlaying ? (
                 <Pause className="w-3.5 h-3.5 fill-current" />
@@ -170,7 +170,7 @@ export const FeaturedDropBanner: React.FC<FeaturedDropBannerProps> = ({
               </span>
             )}
             {isAuction && countdown && (
-              <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-[8px] bg-[var(--tj-color-surface-elevated,#111C30)] text-[10px] font-mono font-semibold tabular-nums text-[var(--tj-color-state-warning,#FFC857)]">
+              <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-[2px] bg-[var(--tj-color-surface-elevated,#111C30)] text-[10px] font-mono font-semibold tabular-nums text-[var(--tj-color-state-warning,#FFC857)]">
                 <Clock className="w-3 h-3 shrink-0" />
                 <span>{countdown}</span>
               </span>
@@ -191,7 +191,7 @@ export const FeaturedDropBanner: React.FC<FeaturedDropBannerProps> = ({
                   e.stopPropagation();
                   onExploreDrop();
                 }}
-                className="min-h-[38px] inline-flex items-center gap-1.5 px-4 py-1.5 rounded-[8px] bg-[var(--tj-color-brand-primary,#00B4D8)] hover:bg-[var(--tj-color-brand-hover,#21C2E8)] text-[var(--tj-color-text-primary,#FFFFFF)] font-semibold text-xs transition-colors cursor-pointer whitespace-nowrap"
+                className="min-h-[38px] inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-1.5 rounded-[2px] bg-[var(--tj-color-brand-primary,#00B4D8)] hover:bg-[var(--tj-color-brand-hover,#21C2E8)] text-[var(--tj-color-text-primary,#FFFFFF)] font-semibold text-xs transition-colors cursor-pointer whitespace-nowrap"
               >
                 <span>View NFT</span>
                 <ArrowRight className="w-3.5 h-3.5" />

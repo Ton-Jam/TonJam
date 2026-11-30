@@ -807,6 +807,69 @@ export function dictValueParserListing(): DictionaryValue<Listing> {
     }
 }
 
+export type Auction = {
+    $$type: 'Auction';
+    seller: Address;
+    highestBidder: Address | null;
+    highestBid: bigint;
+    endTime: bigint;
+}
+
+export function storeAuction(src: Auction) {
+    return (builder: Builder) => {
+        const b_0 = builder;
+        b_0.storeAddress(src.seller);
+        b_0.storeAddress(src.highestBidder);
+        b_0.storeCoins(src.highestBid);
+        b_0.storeUint(src.endTime, 64);
+    };
+}
+
+export function loadAuction(slice: Slice) {
+    const sc_0 = slice;
+    const _seller = sc_0.loadAddress();
+    const _highestBidder = sc_0.loadMaybeAddress();
+    const _highestBid = sc_0.loadCoins();
+    const _endTime = sc_0.loadUintBig(64);
+    return { $$type: 'Auction' as const, seller: _seller, highestBidder: _highestBidder, highestBid: _highestBid, endTime: _endTime };
+}
+
+export function loadTupleAuction(source: TupleReader) {
+    const _seller = source.readAddress();
+    const _highestBidder = source.readAddressOpt();
+    const _highestBid = source.readBigNumber();
+    const _endTime = source.readBigNumber();
+    return { $$type: 'Auction' as const, seller: _seller, highestBidder: _highestBidder, highestBid: _highestBid, endTime: _endTime };
+}
+
+export function loadGetterTupleAuction(source: TupleReader) {
+    const _seller = source.readAddress();
+    const _highestBidder = source.readAddressOpt();
+    const _highestBid = source.readBigNumber();
+    const _endTime = source.readBigNumber();
+    return { $$type: 'Auction' as const, seller: _seller, highestBidder: _highestBidder, highestBid: _highestBid, endTime: _endTime };
+}
+
+export function storeTupleAuction(source: Auction) {
+    const builder = new TupleBuilder();
+    builder.writeAddress(source.seller);
+    builder.writeAddress(source.highestBidder);
+    builder.writeNumber(source.highestBid);
+    builder.writeNumber(source.endTime);
+    return builder.build();
+}
+
+export function dictValueParserAuction(): DictionaryValue<Auction> {
+    return {
+        serialize: (src, builder) => {
+            builder.storeRef(beginCell().store(storeAuction(src)).endCell());
+        },
+        parse: (src) => {
+            return loadAuction(src.loadRef().beginParse());
+        }
+    }
+}
+
 export type NFTHistory = {
     $$type: 'NFTHistory';
     previous_owner: Address;
@@ -1023,6 +1086,177 @@ export function dictValueParserCancelSale(): DictionaryValue<CancelSale> {
     }
 }
 
+export type StartAuction = {
+    $$type: 'StartAuction';
+    query_id: bigint;
+    nft_address: Address;
+    startPrice: bigint;
+    duration: bigint;
+}
+
+export function storeStartAuction(src: StartAuction) {
+    return (builder: Builder) => {
+        const b_0 = builder;
+        b_0.storeUint(1977799680, 32);
+        b_0.storeUint(src.query_id, 64);
+        b_0.storeAddress(src.nft_address);
+        b_0.storeCoins(src.startPrice);
+        b_0.storeUint(src.duration, 64);
+    };
+}
+
+export function loadStartAuction(slice: Slice) {
+    const sc_0 = slice;
+    if (sc_0.loadUint(32) !== 1977799680) { throw Error('Invalid prefix'); }
+    const _query_id = sc_0.loadUintBig(64);
+    const _nft_address = sc_0.loadAddress();
+    const _startPrice = sc_0.loadCoins();
+    const _duration = sc_0.loadUintBig(64);
+    return { $$type: 'StartAuction' as const, query_id: _query_id, nft_address: _nft_address, startPrice: _startPrice, duration: _duration };
+}
+
+export function loadTupleStartAuction(source: TupleReader) {
+    const _query_id = source.readBigNumber();
+    const _nft_address = source.readAddress();
+    const _startPrice = source.readBigNumber();
+    const _duration = source.readBigNumber();
+    return { $$type: 'StartAuction' as const, query_id: _query_id, nft_address: _nft_address, startPrice: _startPrice, duration: _duration };
+}
+
+export function loadGetterTupleStartAuction(source: TupleReader) {
+    const _query_id = source.readBigNumber();
+    const _nft_address = source.readAddress();
+    const _startPrice = source.readBigNumber();
+    const _duration = source.readBigNumber();
+    return { $$type: 'StartAuction' as const, query_id: _query_id, nft_address: _nft_address, startPrice: _startPrice, duration: _duration };
+}
+
+export function storeTupleStartAuction(source: StartAuction) {
+    const builder = new TupleBuilder();
+    builder.writeNumber(source.query_id);
+    builder.writeAddress(source.nft_address);
+    builder.writeNumber(source.startPrice);
+    builder.writeNumber(source.duration);
+    return builder.build();
+}
+
+export function dictValueParserStartAuction(): DictionaryValue<StartAuction> {
+    return {
+        serialize: (src, builder) => {
+            builder.storeRef(beginCell().store(storeStartAuction(src)).endCell());
+        },
+        parse: (src) => {
+            return loadStartAuction(src.loadRef().beginParse());
+        }
+    }
+}
+
+export type PlaceBid = {
+    $$type: 'PlaceBid';
+    query_id: bigint;
+    nft_address: Address;
+}
+
+export function storePlaceBid(src: PlaceBid) {
+    return (builder: Builder) => {
+        const b_0 = builder;
+        b_0.storeUint(605255914, 32);
+        b_0.storeUint(src.query_id, 64);
+        b_0.storeAddress(src.nft_address);
+    };
+}
+
+export function loadPlaceBid(slice: Slice) {
+    const sc_0 = slice;
+    if (sc_0.loadUint(32) !== 605255914) { throw Error('Invalid prefix'); }
+    const _query_id = sc_0.loadUintBig(64);
+    const _nft_address = sc_0.loadAddress();
+    return { $$type: 'PlaceBid' as const, query_id: _query_id, nft_address: _nft_address };
+}
+
+export function loadTuplePlaceBid(source: TupleReader) {
+    const _query_id = source.readBigNumber();
+    const _nft_address = source.readAddress();
+    return { $$type: 'PlaceBid' as const, query_id: _query_id, nft_address: _nft_address };
+}
+
+export function loadGetterTuplePlaceBid(source: TupleReader) {
+    const _query_id = source.readBigNumber();
+    const _nft_address = source.readAddress();
+    return { $$type: 'PlaceBid' as const, query_id: _query_id, nft_address: _nft_address };
+}
+
+export function storeTuplePlaceBid(source: PlaceBid) {
+    const builder = new TupleBuilder();
+    builder.writeNumber(source.query_id);
+    builder.writeAddress(source.nft_address);
+    return builder.build();
+}
+
+export function dictValueParserPlaceBid(): DictionaryValue<PlaceBid> {
+    return {
+        serialize: (src, builder) => {
+            builder.storeRef(beginCell().store(storePlaceBid(src)).endCell());
+        },
+        parse: (src) => {
+            return loadPlaceBid(src.loadRef().beginParse());
+        }
+    }
+}
+
+export type ResolveAuction = {
+    $$type: 'ResolveAuction';
+    query_id: bigint;
+    nft_address: Address;
+}
+
+export function storeResolveAuction(src: ResolveAuction) {
+    return (builder: Builder) => {
+        const b_0 = builder;
+        b_0.storeUint(267764034, 32);
+        b_0.storeUint(src.query_id, 64);
+        b_0.storeAddress(src.nft_address);
+    };
+}
+
+export function loadResolveAuction(slice: Slice) {
+    const sc_0 = slice;
+    if (sc_0.loadUint(32) !== 267764034) { throw Error('Invalid prefix'); }
+    const _query_id = sc_0.loadUintBig(64);
+    const _nft_address = sc_0.loadAddress();
+    return { $$type: 'ResolveAuction' as const, query_id: _query_id, nft_address: _nft_address };
+}
+
+export function loadTupleResolveAuction(source: TupleReader) {
+    const _query_id = source.readBigNumber();
+    const _nft_address = source.readAddress();
+    return { $$type: 'ResolveAuction' as const, query_id: _query_id, nft_address: _nft_address };
+}
+
+export function loadGetterTupleResolveAuction(source: TupleReader) {
+    const _query_id = source.readBigNumber();
+    const _nft_address = source.readAddress();
+    return { $$type: 'ResolveAuction' as const, query_id: _query_id, nft_address: _nft_address };
+}
+
+export function storeTupleResolveAuction(source: ResolveAuction) {
+    const builder = new TupleBuilder();
+    builder.writeNumber(source.query_id);
+    builder.writeAddress(source.nft_address);
+    return builder.build();
+}
+
+export function dictValueParserResolveAuction(): DictionaryValue<ResolveAuction> {
+    return {
+        serialize: (src, builder) => {
+            builder.storeRef(beginCell().store(storeResolveAuction(src)).endCell());
+        },
+        parse: (src) => {
+            return loadResolveAuction(src.loadRef().beginParse());
+        }
+    }
+}
+
 export type OwnershipAssigned = {
     $$type: 'OwnershipAssigned';
     query_id: bigint;
@@ -1165,6 +1399,7 @@ export type TonJamMarketplace$Data = {
     fee_destination: Address;
     fee_percentage: bigint;
     listings: Dictionary<Address, Listing>;
+    auctions: Dictionary<Address, Auction>;
     nft_histories: Dictionary<Address, NFTHistory>;
 }
 
@@ -1175,6 +1410,7 @@ export function storeTonJamMarketplace$Data(src: TonJamMarketplace$Data) {
         b_0.storeAddress(src.fee_destination);
         b_0.storeUint(src.fee_percentage, 16);
         b_0.storeDict(src.listings, Dictionary.Keys.Address(), dictValueParserListing());
+        b_0.storeDict(src.auctions, Dictionary.Keys.Address(), dictValueParserAuction());
         b_0.storeDict(src.nft_histories, Dictionary.Keys.Address(), dictValueParserNFTHistory());
     };
 }
@@ -1185,8 +1421,9 @@ export function loadTonJamMarketplace$Data(slice: Slice) {
     const _fee_destination = sc_0.loadAddress();
     const _fee_percentage = sc_0.loadUintBig(16);
     const _listings = Dictionary.load(Dictionary.Keys.Address(), dictValueParserListing(), sc_0);
+    const _auctions = Dictionary.load(Dictionary.Keys.Address(), dictValueParserAuction(), sc_0);
     const _nft_histories = Dictionary.load(Dictionary.Keys.Address(), dictValueParserNFTHistory(), sc_0);
-    return { $$type: 'TonJamMarketplace$Data' as const, owner: _owner, fee_destination: _fee_destination, fee_percentage: _fee_percentage, listings: _listings, nft_histories: _nft_histories };
+    return { $$type: 'TonJamMarketplace$Data' as const, owner: _owner, fee_destination: _fee_destination, fee_percentage: _fee_percentage, listings: _listings, auctions: _auctions, nft_histories: _nft_histories };
 }
 
 export function loadTupleTonJamMarketplace$Data(source: TupleReader) {
@@ -1194,8 +1431,9 @@ export function loadTupleTonJamMarketplace$Data(source: TupleReader) {
     const _fee_destination = source.readAddress();
     const _fee_percentage = source.readBigNumber();
     const _listings = Dictionary.loadDirect(Dictionary.Keys.Address(), dictValueParserListing(), source.readCellOpt());
+    const _auctions = Dictionary.loadDirect(Dictionary.Keys.Address(), dictValueParserAuction(), source.readCellOpt());
     const _nft_histories = Dictionary.loadDirect(Dictionary.Keys.Address(), dictValueParserNFTHistory(), source.readCellOpt());
-    return { $$type: 'TonJamMarketplace$Data' as const, owner: _owner, fee_destination: _fee_destination, fee_percentage: _fee_percentage, listings: _listings, nft_histories: _nft_histories };
+    return { $$type: 'TonJamMarketplace$Data' as const, owner: _owner, fee_destination: _fee_destination, fee_percentage: _fee_percentage, listings: _listings, auctions: _auctions, nft_histories: _nft_histories };
 }
 
 export function loadGetterTupleTonJamMarketplace$Data(source: TupleReader) {
@@ -1203,8 +1441,9 @@ export function loadGetterTupleTonJamMarketplace$Data(source: TupleReader) {
     const _fee_destination = source.readAddress();
     const _fee_percentage = source.readBigNumber();
     const _listings = Dictionary.loadDirect(Dictionary.Keys.Address(), dictValueParserListing(), source.readCellOpt());
+    const _auctions = Dictionary.loadDirect(Dictionary.Keys.Address(), dictValueParserAuction(), source.readCellOpt());
     const _nft_histories = Dictionary.loadDirect(Dictionary.Keys.Address(), dictValueParserNFTHistory(), source.readCellOpt());
-    return { $$type: 'TonJamMarketplace$Data' as const, owner: _owner, fee_destination: _fee_destination, fee_percentage: _fee_percentage, listings: _listings, nft_histories: _nft_histories };
+    return { $$type: 'TonJamMarketplace$Data' as const, owner: _owner, fee_destination: _fee_destination, fee_percentage: _fee_percentage, listings: _listings, auctions: _auctions, nft_histories: _nft_histories };
 }
 
 export function storeTupleTonJamMarketplace$Data(source: TonJamMarketplace$Data) {
@@ -1213,6 +1452,7 @@ export function storeTupleTonJamMarketplace$Data(source: TonJamMarketplace$Data)
     builder.writeAddress(source.fee_destination);
     builder.writeNumber(source.fee_percentage);
     builder.writeCell(source.listings.size > 0 ? beginCell().storeDictDirect(source.listings, Dictionary.Keys.Address(), dictValueParserListing()).endCell() : null);
+    builder.writeCell(source.auctions.size > 0 ? beginCell().storeDictDirect(source.auctions, Dictionary.Keys.Address(), dictValueParserAuction()).endCell() : null);
     builder.writeCell(source.nft_histories.size > 0 ? beginCell().storeDictDirect(source.nft_histories, Dictionary.Keys.Address(), dictValueParserNFTHistory()).endCell() : null);
     return builder.build();
 }
@@ -1245,7 +1485,7 @@ function initTonJamMarketplace_init_args(src: TonJamMarketplace_init_args) {
 }
 
 async function TonJamMarketplace_init(owner: Address, fee_destination: Address, fee_percentage: bigint) {
-    const __code = Cell.fromHex('b5ee9c72410211010004de000114ff00f4a413f4bcf2c80b01020162020c04e4d001d072d721d200d200fa4021103450666f04f86102f862ed44d0d200019efa40fa40d30ff404f40455406c158e10fa40fa40810101d700552003d1586d6de206925f06e004d70d1ff2e082218210e1cbed05bae30221821006b33514bae302218210530c881dbae302018210946a98b6ba0305080b01da31d33ffa40f842c822cf16c92381010b02c85902ceccc922103b01206e953059f45930944133f413e221d749c21f8e2333fa00300181010b02c85902ce01fa02c910364170206e953059f45930944133f413e2e30e440302c87f01ca0055405045ce12cecb0ff400f400c9ed540400dc317080406d228b0826105804075520c8555082104e33fd185007cb1f15cb3f13ce01206e9430cf84809201cee2f40001fa02cec91843305a6d6d40037fc8cf8580ca00cf8440ce01fa028069cf40025c6e016eb0935bcf819d58cf8680cf8480f400f400cf81e2f400c901fb000301fe31d33ffa4030f8416f2430322781010b2459f40b6fa192306ddf206e92306d9ad0fa40fa00596c126f02e28200d085216eb3f2f46f228200ca2a5141be14f2f45325a8812710a9045133a1716d5a6d6d40037fc8cf8580ca00cf8440ce01fa028069cf40025c6e016eb0935bcf819d58cf8680cf8480f400f400cf81e2f4000601fcc901fb005252716d5a6d6d40037fc8cf8580ca00cf8440ce01fa028069cf40025c6e016eb0935bcf819d58cf8680cf8480f400f400cf81e2f400c901fb007080406d228b0825105804065520c8555082104e33fd185007cb1f15cb3f13ce01206e9430cf84809201cee2f40001fa02cec92244445a6d6d40037fc8cf85800700d8ca00cf8440ce01fa028069cf40025c6e016eb0935bcf819d58cf8680cf8480f400f400cf81e2f400c901fb0081010b6dc8216e925b6d9b016f22585902ce01fa02c9e2103612206e953059f45930944133f413e2440302c87f01ca0055405045ce12cecb0ff400f400c9ed5401b831d33ffa4030f8416f2410235f032681010b2359f40b6fa192306ddf206e92306d9ad0fa40fa00596c126f02e28200d085216eb3f2f46f22308200c2415321c70592327f945127c705e212f2f47080406d228b0825105804065520c80901ee555082104e33fd185007cb1f15cb3f13ce01206e9430cf84809201cee2f40001fa02cec92244445a6d6d40037fc8cf8580ca00cf8440ce01fa028069cf40025c6e016eb0935bcf819d58cf8680cf8480f400f400cf81e2f400c901fb0081010b6dc8216e925b6d9b016f22585902ce01fa02c9e21036120a004c206e953059f45930944133f413e2440302c87f01ca0055405045ce12cecb0ff400f400c9ed5400aa8e4dd33f30c8018210aff90f5758cb1fcb3fc910354430f84270705003804201503304c8cf8580ca00cf8440ce01fa02806acf40f400c901fb00c87f01ca0055405045ce12cecb0ff400f400c9ed54e05f06f2c0820201200d0f015dbcdb876a268690000cf7d207d206987fa027a022aa0360ac7087d207d20408080eb802a9001e8ac36b6f16d9e3628c0e0018c825cf1624cf165230cb0fc90183beb9176a268690000cf7d207d206987fa027a022aa0360ac7087d207d20408080eb802a9001e8ac36b6f12a826d9e36289037491836ca37913781711037491836ef410003e81010b230259f40b6fa192306ddf206e92306d9ad0fa40fa00596c126f02e2a9137081');
+    const __code = Cell.fromHex('b5ee9c7241021e010009b8000114ff00f4a413f4bcf2c80b01020162021902f2d001d072d721d200d200fa4021103450666f04f86102f862ed44d0d200018e1afa40fa40d30ff404d401d0f404f4043010261025102410236c168e25fa40fa40810101d700552003d1586d6d6d8200b8c8248103e8bbf2f423c200948101f434dfe207925f07e005d70d1ff2e082218210e1cbed05bae30221030501e431d33ffa40f842c822cf16c92381010b02c85902ceccc922103c01206e953059f45930944133f413e221d749c21f8e2133fa00300181010b02c85902ce01fa02c94180206e953059f45930944133f413e2e30e10355512c87f01ca0055505056ce13cecb0ff40001c8f40012f400cdc9ed540400da317080406d228b0826105804075520c8555082104e33fd185007cb1f15cb3f13ce01206e9430cf84809201cee2f40001fa02cec91943305a6d6d40037fc8cf8580ca00cf8440ce01fa028069cf40025c6e016eb0935bcf819d58cf8680cf8480f400f400cf81e2f400c901fb0004f6821006b33514bae302218210530c881dba8edc31d33ffa4030f8416f2410235f032381010b2359f40b6fa192306ddf206e92306d9ad0fa40fa00596c126f02e28200d085216eb3f2f46f22308200c2415321c70592327f945128c705e212f2f47080406d228b0825105804065520c8e021821075e2d400bae30221060a0c0f02fe31d33ffa4030f8416f2430322481010b2459f40b6fa192306ddf206e92306d9ad0fa40fa00596c126f02e28200d085216eb3f2f46f22810fd85dc705b3f2f481181521c200f2f4812a4f5141be14f2f45326a8812710a9045133a1716d5a6d6d40037fc8cf8580ca00cf8440ce01fa028069cf40025c6e016eb0935bcf818a0708001a58cf8680cf8480f400f400cf8101fee2f400c901fb0021c2008e3a5262716d5a6d6d40037fc8cf8580ca00cf8440ce01fa028069cf40025c6e016eb0935bcf819d58cf8680cf8480f400f400cf81e2f400c901fb009131e27080406d228b0825105804065520c8555082104e33fd185007cb1f15cb3f13ce01206e9430cf84809201cee2f40001fa02cec92244440900f65a6d6d40037fc8cf8580ca00cf8440ce01fa028069cf40025c6e016eb0935bcf819d58cf8680cf8480f400f400cf81e2f400c901fb0081010b6dc8216e925b6d9b016f22585902ce01fa02c9e212206e953059f45930944133f413e210355512c87f01ca0055505056ce13cecb0ff40001c8f40012f400cdc9ed5401ea555082104e33fd185007cb1f15cb3f13ce01206e9430cf84809201cee2f40001fa02cec92244445a6d6d40037fc8cf8580ca00cf8440ce01fa028069cf40025c6e016eb0935bcf819d58cf8680cf8480f400f400cf81e2f400c901fb0081010b6dc8216e925b6d9b016f22585902ce01fa02c9e2120b005a206e953059f45930944133f413e210355512c87f01ca0055505056ce13cecb0ff40001c8f40012f400cdc9ed5401e031d33f31fa40fa00d33f30f8416f2410235f032981010b2559f40b6fa192306ddf206e92306d99d0fa40d4596c126f02e282008497216eb3f2f48109512681010b2759f40b6fa192306ddf206e92306d9ad0fa40fa00596c126f02e26ef2f4811d4d2a81010b2759f40b6fa192306ddf0d01fe206e92306d8e18d0fa40d72c01916d93fa4001e201fa00d33f55306c146f04e26ef2f46f22308200c2415321c70592327f945129c705e212f2f48200de3f23c200f2f48110de22c23bf2f481010b6df8235004a05e21c855305034ce01206e9430cf84809201cee201fa02cb3fc9103712206e953059f45930944133f413e20e003e10354403c87f01ca0055505056ce13cecb0ff40001c8f40012f400cdc9ed5403f48210241378eaba8f6f31d33f31fa4030f8416f2430322781010b2459f40b6fa192306ddf206e92306d8e18d0fa40d72c01916d93fa4001e201fa00d33f55306c146f04e2206eb3f2e4ec6f24816fb85354c705b3f2f48200b788f82322b9f2f48200e9bf5362bcf2f4226eb3926c21e30d502381010b04c8e021101112007259716d5a6d6d40037fc8cf8580ca00cf8440ce01fa028069cf40025c6e016eb0935bcf819d58cf8680cf8480f400f400cf81e2f400c901fb00008e55305034ce01206e9430cf84809201cee201fa02cb3fc9103712206e953059f45930944133f413e210354403c87f01ca0055505056ce13cecb0ff40001c8f40012f400cdc9ed5404fe82100ff5c142ba8ff631d33ffa40302681010b2259f40b6fa192306ddf206e92306d8e18d0fa40d72c01916d93fa4001e201fa00d33f55306c146f04e2206eb3f2e4ec6f248200ca2af82358bef2f4216ee30f81010b6dc8216e925b6d8e1c016f24550355305034ce01206e9430cf84809201cee201fa02cb3fc9e21037121314171800da5b7080406d228b0825105804065520c8555082104e33fd185007cb1f15cb3f13ce01206e9430cf84809201cee2f40001fa02cec92244445a6d6d40037fc8cf8580ca00cf8440ce01fa028069cf40025c6e016eb0935bcf819d58cf8680cf8480f400f400cf81e2f400c901fb0002fc5306a8812710a90466a113716d5a6d6d40037fc8cf8580ca00cf8440ce01fa028069cf40025c6e016eb0935bcf819d58cf8680cf8480f400f400cf81e2f400c901fb0021c2009131e30d7080406d228b0825105804065520c8555082104e33fd185007cb1f15cb3f13ce01206e9430cf84809201cee2f40001fa02cec922151600745262716d5a6d6d40037fc8cf8580ca00cf8440ce01fa028069cf40025c6e016eb0935bcf819d58cf8680cf8480f400f400cf81e2f400c901fb00007044445a6d6d40037fc8cf8580ca00cf8440ce01fa028069cf40025c6e016eb0935bcf819d58cf8680cf8480f400f400cf81e2f400c901fb00005a206e953059f45930944133f413e210354403c87f01ca0055505056ce13cecb0ff40001c8f40012f400cdc9ed5400cee0018210946a98b6ba8e56d33f30c8018210aff90f5758cb1fcb3fc910461035443012f84270705003804201503304c8cf8580ca00cf8440ce01fa02806acf40f400c901fb00c87f01ca0055505056ce13cecb0ff40001c8f40012f400cdc9ed54e05f07f2c0820201201a1c01a1bcdb876a268690000c70d7d207d206987fa026a00e87a027a02180813081288120811b60b4712fd207d20408080eb802a9001e8ac36b6b6c1005c64124081f45df97a11e1004a4080fa1a6ff16d9e3630c1b0018c826cf1625cf165240cb0fc901c7beb9176a268690000c70d7d207d206987fa026a00e87a027a02180813081288120811b60b4712fd207d20408080eb802a9001e8ac36b6b6c1005c64124081f45df97a11e1004a4080fa1a6ff12a82ed9e36309037491836ca37913781711037491836ef41d003e81010b240259f40b6fa192306ddf206e92306d9ad0fa40fa00596c126f02e2eab73b91');
     const builder = beginCell();
     builder.storeUint(0, 1);
     initTonJamMarketplace_init_args({ $$type: 'TonJamMarketplace_init_args', owner, fee_destination, fee_percentage })(builder);
@@ -1290,9 +1530,22 @@ export const TonJamMarketplace_errors = {
     135: { message: "Code of a contract was not found" },
     136: { message: "Invalid standard address" },
     138: { message: "Not a basechain address" },
+    1260: { message: "Auction not found" },
+    2385: { message: "NFT already listed for sale" },
+    4056: { message: "Seller cannot buy own NFT" },
+    4318: { message: "Auction duration too short" },
+    6165: { message: "Invalid listing price" },
+    7501: { message: "NFT already in auction" },
+    10831: { message: "Insufficient payment amount" },
+    28600: { message: "Seller cannot bid on own auction" },
+    33943: { message: "NFT not held by marketplace" },
+    46984: { message: "Auction ended" },
+    47304: { message: "Platform fee cannot exceed 10%" },
     49729: { message: "Unauthorized" },
-    51754: { message: "Insufficient funds" },
+    51754: { message: "Auction not ended" },
     53381: { message: "NFT not listed" },
+    56895: { message: "Start price must be positive" },
+    59839: { message: "Bid too low" },
 } as const
 
 export const TonJamMarketplace_errors_backward = {
@@ -1332,9 +1585,22 @@ export const TonJamMarketplace_errors_backward = {
     "Code of a contract was not found": 135,
     "Invalid standard address": 136,
     "Not a basechain address": 138,
+    "Auction not found": 1260,
+    "NFT already listed for sale": 2385,
+    "Seller cannot buy own NFT": 4056,
+    "Auction duration too short": 4318,
+    "Invalid listing price": 6165,
+    "NFT already in auction": 7501,
+    "Insufficient payment amount": 10831,
+    "Seller cannot bid on own auction": 28600,
+    "NFT not held by marketplace": 33943,
+    "Auction ended": 46984,
+    "Platform fee cannot exceed 10%": 47304,
     "Unauthorized": 49729,
-    "Insufficient funds": 51754,
+    "Auction not ended": 51754,
     "NFT not listed": 53381,
+    "Start price must be positive": 56895,
+    "Bid too low": 59839,
 } as const
 
 const TonJamMarketplace_types: ABIType[] = [
@@ -1352,13 +1618,17 @@ const TonJamMarketplace_types: ABIType[] = [
     {"name":"DeployOk","header":2952335191,"fields":[{"name":"queryId","type":{"kind":"simple","type":"uint","optional":false,"format":64}}]},
     {"name":"FactoryDeploy","header":1829761339,"fields":[{"name":"queryId","type":{"kind":"simple","type":"uint","optional":false,"format":64}},{"name":"cashback","type":{"kind":"simple","type":"address","optional":false}}]},
     {"name":"Listing","header":null,"fields":[{"name":"owner","type":{"kind":"simple","type":"address","optional":false}},{"name":"price","type":{"kind":"simple","type":"uint","optional":false,"format":"coins"}}]},
+    {"name":"Auction","header":null,"fields":[{"name":"seller","type":{"kind":"simple","type":"address","optional":false}},{"name":"highestBidder","type":{"kind":"simple","type":"address","optional":true}},{"name":"highestBid","type":{"kind":"simple","type":"uint","optional":false,"format":"coins"}},{"name":"endTime","type":{"kind":"simple","type":"uint","optional":false,"format":64}}]},
     {"name":"NFTHistory","header":null,"fields":[{"name":"previous_owner","type":{"kind":"simple","type":"address","optional":false}},{"name":"forward_payload","type":{"kind":"simple","type":"cell","optional":false}}]},
     {"name":"ListNFT","header":505469326,"fields":[{"name":"query_id","type":{"kind":"simple","type":"uint","optional":false,"format":64}},{"name":"nft_address","type":{"kind":"simple","type":"address","optional":false}},{"name":"price","type":{"kind":"simple","type":"uint","optional":false,"format":"coins"}}]},
     {"name":"BuyNFT","header":112407828,"fields":[{"name":"query_id","type":{"kind":"simple","type":"uint","optional":false,"format":64}},{"name":"nft_address","type":{"kind":"simple","type":"address","optional":false}}]},
     {"name":"CancelSale","header":1393330205,"fields":[{"name":"query_id","type":{"kind":"simple","type":"uint","optional":false,"format":64}},{"name":"nft_address","type":{"kind":"simple","type":"address","optional":false}}]},
+    {"name":"StartAuction","header":1977799680,"fields":[{"name":"query_id","type":{"kind":"simple","type":"uint","optional":false,"format":64}},{"name":"nft_address","type":{"kind":"simple","type":"address","optional":false}},{"name":"startPrice","type":{"kind":"simple","type":"uint","optional":false,"format":"coins"}},{"name":"duration","type":{"kind":"simple","type":"uint","optional":false,"format":64}}]},
+    {"name":"PlaceBid","header":605255914,"fields":[{"name":"query_id","type":{"kind":"simple","type":"uint","optional":false,"format":64}},{"name":"nft_address","type":{"kind":"simple","type":"address","optional":false}}]},
+    {"name":"ResolveAuction","header":267764034,"fields":[{"name":"query_id","type":{"kind":"simple","type":"uint","optional":false,"format":64}},{"name":"nft_address","type":{"kind":"simple","type":"address","optional":false}}]},
     {"name":"OwnershipAssigned","header":3788238085,"fields":[{"name":"query_id","type":{"kind":"simple","type":"uint","optional":false,"format":64}},{"name":"prev_owner","type":{"kind":"simple","type":"address","optional":false}},{"name":"forward_payload","type":{"kind":"simple","type":"slice","optional":false,"format":"remainder"}}]},
     {"name":"Transfer","header":1312029976,"fields":[{"name":"query_id","type":{"kind":"simple","type":"uint","optional":false,"format":64}},{"name":"new_owner","type":{"kind":"simple","type":"address","optional":false}},{"name":"response_destination","type":{"kind":"simple","type":"address","optional":true}},{"name":"custom_payload","type":{"kind":"simple","type":"cell","optional":true}},{"name":"forward_amount","type":{"kind":"simple","type":"uint","optional":false,"format":"coins"}},{"name":"forward_payload","type":{"kind":"simple","type":"slice","optional":false,"format":"remainder"}}]},
-    {"name":"TonJamMarketplace$Data","header":null,"fields":[{"name":"owner","type":{"kind":"simple","type":"address","optional":false}},{"name":"fee_destination","type":{"kind":"simple","type":"address","optional":false}},{"name":"fee_percentage","type":{"kind":"simple","type":"uint","optional":false,"format":16}},{"name":"listings","type":{"kind":"dict","key":"address","value":"Listing","valueFormat":"ref"}},{"name":"nft_histories","type":{"kind":"dict","key":"address","value":"NFTHistory","valueFormat":"ref"}}]},
+    {"name":"TonJamMarketplace$Data","header":null,"fields":[{"name":"owner","type":{"kind":"simple","type":"address","optional":false}},{"name":"fee_destination","type":{"kind":"simple","type":"address","optional":false}},{"name":"fee_percentage","type":{"kind":"simple","type":"uint","optional":false,"format":16}},{"name":"listings","type":{"kind":"dict","key":"address","value":"Listing","valueFormat":"ref"}},{"name":"auctions","type":{"kind":"dict","key":"address","value":"Auction","valueFormat":"ref"}},{"name":"nft_histories","type":{"kind":"dict","key":"address","value":"NFTHistory","valueFormat":"ref"}}]},
 ]
 
 const TonJamMarketplace_opcodes = {
@@ -1368,6 +1638,9 @@ const TonJamMarketplace_opcodes = {
     "ListNFT": 505469326,
     "BuyNFT": 112407828,
     "CancelSale": 1393330205,
+    "StartAuction": 1977799680,
+    "PlaceBid": 605255914,
+    "ResolveAuction": 267764034,
     "OwnershipAssigned": 3788238085,
     "Transfer": 1312029976,
 }
@@ -1386,6 +1659,9 @@ const TonJamMarketplace_receivers: ABIReceiver[] = [
     {"receiver":"internal","message":{"kind":"typed","type":"OwnershipAssigned"}},
     {"receiver":"internal","message":{"kind":"typed","type":"BuyNFT"}},
     {"receiver":"internal","message":{"kind":"typed","type":"CancelSale"}},
+    {"receiver":"internal","message":{"kind":"typed","type":"StartAuction"}},
+    {"receiver":"internal","message":{"kind":"typed","type":"PlaceBid"}},
+    {"receiver":"internal","message":{"kind":"typed","type":"ResolveAuction"}},
     {"receiver":"internal","message":{"kind":"typed","type":"Deploy"}},
 ]
 
@@ -1424,7 +1700,7 @@ export class TonJamMarketplace implements Contract {
         this.init = init;
     }
     
-    async send(provider: ContractProvider, via: Sender, args: { value: bigint, bounce?: boolean| null | undefined }, message: OwnershipAssigned | BuyNFT | CancelSale | Deploy) {
+    async send(provider: ContractProvider, via: Sender, args: { value: bigint, bounce?: boolean| null | undefined }, message: OwnershipAssigned | BuyNFT | CancelSale | StartAuction | PlaceBid | ResolveAuction | Deploy) {
         
         let body: Cell | null = null;
         if (message && typeof message === 'object' && !(message instanceof Slice) && message.$$type === 'OwnershipAssigned') {
@@ -1435,6 +1711,15 @@ export class TonJamMarketplace implements Contract {
         }
         if (message && typeof message === 'object' && !(message instanceof Slice) && message.$$type === 'CancelSale') {
             body = beginCell().store(storeCancelSale(message)).endCell();
+        }
+        if (message && typeof message === 'object' && !(message instanceof Slice) && message.$$type === 'StartAuction') {
+            body = beginCell().store(storeStartAuction(message)).endCell();
+        }
+        if (message && typeof message === 'object' && !(message instanceof Slice) && message.$$type === 'PlaceBid') {
+            body = beginCell().store(storePlaceBid(message)).endCell();
+        }
+        if (message && typeof message === 'object' && !(message instanceof Slice) && message.$$type === 'ResolveAuction') {
+            body = beginCell().store(storeResolveAuction(message)).endCell();
         }
         if (message && typeof message === 'object' && !(message instanceof Slice) && message.$$type === 'Deploy') {
             body = beginCell().store(storeDeploy(message)).endCell();

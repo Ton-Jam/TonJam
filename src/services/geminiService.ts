@@ -1,4 +1,5 @@
 import { Track, Artist } from "@/types";
+import { authFetch } from "@/lib/apiClient";
 
 export interface ChatAssistantResponse {
   text?: string;
@@ -7,7 +8,7 @@ export interface ChatAssistantResponse {
 
 export const getArtistSonicDNA = async (artist: Artist, tracks: Track[]) => {
   try {
-    const response = await fetch("/api/gemini/sonic-dna", {
+    const response = await authFetch("/api/gemini/sonic-dna", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ artist, tracks }),
@@ -25,7 +26,7 @@ export const getArtistSonicDNA = async (artist: Artist, tracks: Track[]) => {
 
 export const semanticSearchTracks = async (query: string, allTracks: Track[]) => {
   try {
-    const response = await fetch("/api/gemini/semantic-search", {
+    const response = await authFetch("/api/gemini/semantic-search", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ query, allTracks }),
@@ -49,7 +50,7 @@ export const globalAISearch = async (
   context: { tracks: Track[]; artists: Artist[]; nfts: any[] }
 ) => {
   try {
-    const response = await fetch("/api/gemini/global-search", {
+    const response = await authFetch("/api/gemini/global-search", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ query, context }),
@@ -74,7 +75,7 @@ export const globalAISearch = async (
 
 export const generateNFTLore = async (title: string, genre: string, baseDescription: string) => {
   try {
-    const response = await fetch("/api/gemini/nft-lore", {
+    const response = await authFetch("/api/gemini/nft-lore", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ title, genre, baseDescription }),
@@ -90,7 +91,7 @@ export const generateNFTLore = async (title: string, genre: string, baseDescript
 
 export const analyzeRelatedArtists = async (artistName: string, allArtists: Artist[]) => {
   try {
-    const response = await fetch("/api/gemini/related-artists", {
+    const response = await authFetch("/api/gemini/related-artists", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ artistName, allArtists }),
@@ -107,7 +108,7 @@ export const analyzeRelatedArtists = async (artistName: string, allArtists: Arti
 
 export const getKrupyRecommendations = async (currentTrack: Track, allTracks: Track[], allArtists: Artist[]) => {
   try {
-    const response = await fetch("/api/gemini/krupy-recommendations", {
+    const response = await authFetch("/api/gemini/krupy-recommendations", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ currentTrack, allTracks, allArtists }),
@@ -126,7 +127,7 @@ export const chatWithKrupy = async (
   currentTrack: Track | null
 ): Promise<ChatAssistantResponse> => {
   try {
-    const response = await fetch("/api/gemini/chat", {
+    const response = await authFetch("/api/gemini/chat", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ message, history, currentTrack }),

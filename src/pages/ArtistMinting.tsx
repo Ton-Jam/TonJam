@@ -58,7 +58,7 @@ export const ArtistMinting: React.FC = () => {
     editions: '100',
     lyrics: '',
     secondaryRoyalty: '5', // Secondary marketplace royalty percentage (0-15%)
-    blockchain: 'ton-testnet' as 'ton-mainnet' | 'ton-testnet' | 'ton-miniapp',
+    blockchain: 'ton-testnet' as 'ton-testnet' | 'ton-miniapp',
     hasExclusive: false,
     exclusiveTitle: '',
     exclusiveType: 'document' as 'video' | 'track' | 'image' | 'document',
@@ -356,7 +356,7 @@ export const ArtistMinting: React.FC = () => {
         duration: selectedTrack?.duration || 180,
         genre: trackData.genre,
         isNFT: true,
-        artistVerified: true,
+        artistVerified: Boolean(userProfile?.isVerifiedArtist || userProfile?.verified),
         price: finalPrice,
         editions: trackData.editions,
         royaltySplits: royaltySplitsDecimals,
@@ -440,9 +440,8 @@ export const ArtistMinting: React.FC = () => {
 
   const getBlockchainLabel = (code: string) => {
     switch (code) {
-      case 'ton-testnet': return 'TON Testnet (Sandbox)';
-      case 'ton-miniapp': return 'TON Mini App Storage';
-      default: return 'TON Mainnet (Recommended)';
+      case 'ton-miniapp': return 'TON Mini App Storage (Testnet -3)';
+      default: return 'TON Testnet (-3)';
     }
   };
 
@@ -588,9 +587,6 @@ export const ArtistMinting: React.FC = () => {
                   <h2 className="text-lg font-black uppercase tracking-tight text-white flex items-center gap-2">
                     <Music className="w-5 h-5 text-[#0052FF]" /> Step 1: Upload Music & Cover Vision
                   </h2>
-                  <p className="text-xs text-slate-400 mt-1">
-                    Upload your high-definition audio master file and artwork, or use Gemini AI to synthesize cover art.
-                  </p>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
@@ -749,7 +745,8 @@ export const ArtistMinting: React.FC = () => {
                             setIsGeneratingAiCover(true);
                             try {
                               addNotification("Synthesizing AI cover image...", "info");
-                              const response = await fetch('/api/gemini/generate-image', {
+                              const { authFetch } = await import('@/lib/apiClient');
+                              const response = await authFetch('/api/gemini/generate-image', {
                                 method: 'POST',
                                 headers: { 'Content-Type': 'application/json' },
                                 body: JSON.stringify({
@@ -816,9 +813,6 @@ export const ArtistMinting: React.FC = () => {
                   <h2 className="text-lg font-black uppercase tracking-tight text-white flex items-center gap-2">
                     <Tag className="w-5 h-5 text-[#0052FF]" /> Step 2: Track Metadata & Lore
                   </h2>
-                  <p className="text-xs text-slate-400 mt-1">
-                    Provide the title, artist stage name, genre, and track description for the NFT metadata.
-                  </p>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -965,9 +959,6 @@ export const ArtistMinting: React.FC = () => {
                   <h2 className="text-lg font-black uppercase tracking-tight text-white flex items-center gap-2">
                     <Percent className="w-5 h-5 text-[#0052FF]" /> Step 3: Royalties & Blockchain Selection
                   </h2>
-                  <p className="text-xs text-slate-400 mt-1">
-                    Set secondary marketplace royalties, define collaborator revenue splits, and select your target TON blockchain network.
-                  </p>
                 </div>
 
                 {/* Blockchain Network Selector */}
@@ -975,26 +966,19 @@ export const ArtistMinting: React.FC = () => {
                   <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest">
                     Choose Blockchain Network
                   </label>
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     {[
                       {
-                        id: 'ton-mainnet',
-                        title: 'TON Mainnet',
-                        desc: 'Primary TON Blockchain with Telegram Mini App support',
-                        badge: 'Recommended',
-                        fee: '~0.05 TON'
-                      },
-                      {
                         id: 'ton-testnet',
-                        title: 'TON Testnet',
-                        desc: 'Developer sandbox for testing minting smart contracts',
-                        badge: 'Sandbox',
+                        title: 'TON Testnet (-3)',
+                        desc: 'Official TON Testnet (-3) minting and smart contracts',
+                        badge: 'Active',
                         fee: '0 TON (Testnet)'
                       },
                       {
                         id: 'ton-miniapp',
                         title: 'TON Mini App Storage',
-                        desc: 'Optimized Telegram wallet micro-minting protocol',
+                        desc: 'Optimized Telegram wallet micro-minting protocol (Testnet)',
                         badge: 'Instant',
                         fee: '~0.02 TON'
                       }
@@ -1202,9 +1186,6 @@ export const ArtistMinting: React.FC = () => {
                   <h2 className="text-lg font-black uppercase tracking-tight text-white flex items-center gap-2">
                     <ShieldCheck className="w-5 h-5 text-green-400" /> Step 4: Final Review & Confirmation
                   </h2>
-                  <p className="text-xs text-slate-400 mt-1">
-                    Review all media, metadata, royalties, and blockchain deployment parameters before issuing the mint transaction.
-                  </p>
                 </div>
 
                 {/* Summary Card */}

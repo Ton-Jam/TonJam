@@ -187,7 +187,9 @@ export const ImportSpotifyPlaylistModal: React.FC<ImportSpotifyPlaylistModalProp
         throw new Error('Connect your Spotify account in Library Sync first to fetch real playlist metadata.');
       }
 
-      const detailsRes = await fetch(`/api/spotify/playlist-details?token=${encodeURIComponent(savedToken)}&playlistId=${encodeURIComponent(playlistId)}`);
+      const detailsRes = await fetch(`/api/spotify/playlist-details?playlistId=${encodeURIComponent(playlistId)}`, {
+        headers: { Authorization: `Bearer ${savedToken}` },
+      });
       if (!detailsRes.ok) {
         const errPayload = await detailsRes.json().catch(() => ({}));
         throw new Error(errPayload?.error || 'Could not retrieve playlist from Spotify. Reconnect your Spotify account and try again.');

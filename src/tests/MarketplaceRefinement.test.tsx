@@ -19,7 +19,7 @@ const mockPlayTrack = vi.fn();
 const mockAddNotification = vi.fn();
 
 let mockTonConnected = true;
-let mockWalletAddress = 'EQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAM9c';
+let mockWalletAddress = 'kQB3ncyBUTjZUA5EnFKR5_EnOMI9V1tTEAAPaiU71gc4Tp6n';
 
 vi.mock('react-router-dom', () => ({
   useNavigate: () => mockNavigate,
@@ -94,10 +94,10 @@ describe('NFT Marketplace UI Refinement', () => {
     mockTonConnected = true;
   });
 
-  it('defines 8px marketplace card radius token in src/styles/tonjam-tokens.css', () => {
+  it('defines 2px marketplace card radius token in src/styles/tonjam-tokens.css', () => {
     const tokensPath = path.resolve(process.cwd(), 'src/styles/tonjam-tokens.css');
     const tokensCss = fs.readFileSync(tokensPath, 'utf-8');
-    expect(tokensCss).toContain('--tj-mkt-card-radius: 8px;');
+    expect(tokensCss).toContain('--tj-mkt-card-radius: 2px;');
   });
 
   it('renders MarketplaceHeader with activity shortcut, 2px silver-bordered search field, and icon-only wallet button', () => {
@@ -121,7 +121,7 @@ describe('NFT Marketplace UI Refinement', () => {
     expect(onActivityClick).toHaveBeenCalledTimes(1);
   });
 
-  it('renders MusicNFTCard with 8px corner radius, 2px silver border, and all 4 variants (buy_now, auction, sold, unlisted)', () => {
+  it('renders MusicNFTCard with free-floating unboxed styling, 2px artwork corner radius, and all 4 variants (buy_now, auction, sold, unlisted)', () => {
     const onQuickBuy = vi.fn();
     const onViewNFT = vi.fn();
 
@@ -145,8 +145,10 @@ describe('NFT Marketplace UI Refinement', () => {
     );
 
     const card = screen.getByRole('button', { name: /View NFT: Neon Frequencies/i });
-    expect(card.className).toContain('rounded-[8px]');
-    expect(card.className).toContain('border-2');
+    expect(card.className).toContain('rounded-[2px]');
+    expect(card.className).toContain('border-0');
+    expect(card.className).toContain('bg-transparent');
+    expect(card.className).toContain('shadow-none');
     expect(card.getAttribute('data-card-variant')).toBe('buy_now');
     expect(screen.getByText('3/10 left')).toBeInTheDocument();
 
@@ -209,7 +211,7 @@ describe('NFT Marketplace UI Refinement', () => {
     expect(screen.getByText('Not Listed')).toBeInTheDocument();
   });
 
-  it('renders AuctionCard, CollectionCard, VerifiedArtistCard, FeaturedDropBanner, and MarketplaceTransparency with 8px radii and 2px borders', () => {
+  it('renders AuctionCard, CollectionCard, VerifiedArtistCard, FeaturedDropBanner, and MarketplaceTransparency with free-floating 2px radii and zero enclosing borders', () => {
     const { container: aucContainer } = render(
       <AuctionCard
         auction={{
@@ -228,8 +230,9 @@ describe('NFT Marketplace UI Refinement', () => {
         onView={vi.fn()}
       />
     );
-    expect((aucContainer.firstElementChild as HTMLElement).className).toContain('rounded-[8px]');
-    expect((aucContainer.firstElementChild as HTMLElement).className).toContain('border-2');
+    expect((aucContainer.firstElementChild as HTMLElement).className).toContain('rounded-[2px]');
+    expect((aucContainer.firstElementChild as HTMLElement).className).toContain('border-0');
+    expect((aucContainer.firstElementChild as HTMLElement).className).toContain('bg-transparent');
 
     const { container: colContainer } = render(
       <CollectionCard
@@ -246,8 +249,9 @@ describe('NFT Marketplace UI Refinement', () => {
         onView={vi.fn()}
       />
     );
-    expect((colContainer.firstElementChild as HTMLElement).className).toContain('rounded-[8px]');
-    expect((colContainer.firstElementChild as HTMLElement).className).toContain('border-2');
+    expect((colContainer.firstElementChild as HTMLElement).className).toContain('rounded-[2px]');
+    expect((colContainer.firstElementChild as HTMLElement).className).toContain('border-0');
+    expect((colContainer.firstElementChild as HTMLElement).className).toContain('bg-transparent');
 
     const { container: artistContainer } = render(
       <VerifiedArtistCard
@@ -262,8 +266,9 @@ describe('NFT Marketplace UI Refinement', () => {
         onView={vi.fn()}
       />
     );
-    expect((artistContainer.firstElementChild as HTMLElement).className).toContain('rounded-[8px]');
-    expect((artistContainer.firstElementChild as HTMLElement).className).toContain('border-2');
+    expect((artistContainer.firstElementChild as HTMLElement).className).toContain('rounded-[2px]');
+    expect((artistContainer.firstElementChild as HTMLElement).className).toContain('border-0');
+    expect((artistContainer.firstElementChild as HTMLElement).className).toContain('bg-transparent');
 
     render(
       <FeaturedDropBanner
@@ -285,16 +290,18 @@ describe('NFT Marketplace UI Refinement', () => {
       />
     );
     const bannerSection = screen.getByLabelText('Featured NFT');
-    expect(bannerSection.className).toContain('rounded-[8px]');
-    expect(bannerSection.className).toContain('border-2');
+    expect(bannerSection.className).toContain('rounded-[2px]');
+    expect(bannerSection.className).toContain('border-0');
+    expect(bannerSection.className).toContain('bg-transparent');
     expect(screen.getByText(/2 of 5 left/i)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /View NFT/i })).toBeInTheDocument();
 
     const { container: transContainer } = render(
       <MarketplaceTransparency onConnectWallet={vi.fn()} isWalletConnected={false} />
     );
-    expect((transContainer.firstElementChild as HTMLElement).className).toContain('rounded-[8px]');
-    expect((transContainer.firstElementChild as HTMLElement).className).toContain('border-2');
+    expect((transContainer.firstElementChild as HTMLElement).className).toContain('rounded-[2px]');
+    expect((transContainer.firstElementChild as HTMLElement).className).toContain('border-0');
+    expect((transContainer.firstElementChild as HTMLElement).className).toContain('bg-transparent');
   });
 
   it('displays purchase breakdown (NFT price, 5% platform fee, network fee, total payable) and enforces on-chain confirmation before showing Transaction Successful', async () => {
@@ -317,18 +324,18 @@ describe('NFT Marketplace UI Refinement', () => {
           artist: 'Sora Audio',
           price: '10 TON',
           imageUrl: 'https://example.com/horizon.jpg',
-          owner: 'EQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAM9c',
+          owner: 'kQD_VZD-zU7IQ4nLBDPssEzApiFbWpV6lSmkmybWxgzLFqdk',
         }}
       />
     );
 
     expect(screen.getByText('NFT Price')).toBeInTheDocument();
     expect(screen.getByText('10.00 TON')).toBeInTheDocument();
-    expect(screen.getByText('Platform Fee (5%)')).toBeInTheDocument();
-    expect(screen.getByText('+0.50 TON')).toBeInTheDocument();
+    expect(screen.getByText('Platform Fee (5% included)')).toBeInTheDocument();
+    expect(screen.getAllByText('0.5000 TON').length).toBeGreaterThanOrEqual(1);
     expect(screen.getByText('Network Fee')).toBeInTheDocument();
     expect(screen.getByText('Total Payable')).toBeInTheDocument();
-    expect(screen.getByText('10.55 TON')).toBeInTheDocument();
+    expect(screen.getByText('10.05 TON')).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: /Confirm Purchase/i }));
 
@@ -357,7 +364,7 @@ describe('NFT Marketplace UI Refinement', () => {
           artist: 'Noa',
           price: '5 TON',
           imageUrl: 'https://example.com/drift.jpg',
-          owner: 'EQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAM9c',
+          owner: 'kQD_VZD-zU7IQ4nLBDPssEzApiFbWpV6lSmkmybWxgzLFqdk',
         }}
       />
     );
@@ -377,7 +384,7 @@ describe('NFT Marketplace UI Refinement', () => {
           artist: 'Noa',
           price: '5 TON',
           imageUrl: 'https://example.com/drift2.jpg',
-          owner: 'EQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAM9c',
+          owner: 'kQD_VZD-zU7IQ4nLBDPssEzApiFbWpV6lSmkmybWxgzLFqdk',
         }}
       />
     );

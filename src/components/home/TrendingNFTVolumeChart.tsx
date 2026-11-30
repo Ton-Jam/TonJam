@@ -254,7 +254,6 @@ export const TrendingNFTVolumeChart: React.FC = () => {
           <h2 className="text-2xl font-black uppercase tracking-tight text-white flex items-center gap-2">
             Trending Music NFT Volume
           </h2>
-          <p className="text-xs text-slate-400">Real-time volume metrics & trading activity across music collectibles</p>
         </div>
 
         <div className="flex items-center p-1 bg-slate-900/80 rounded-2xl self-start sm:self-auto">
@@ -282,9 +281,9 @@ export const TrendingNFTVolumeChart: React.FC = () => {
         </div>
       </div>
 
-      <div className="bg-slate-900/60 backdrop-blur-xl rounded-[32px] p-5 sm:p-7 shadow-2xl space-y-6">
+      <div className="bg-transparent border-0 p-0 shadow-none space-y-6">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-          <div className="bg-white/5 rounded-2xl p-4">
+          <div className="bg-transparent py-1 px-0">
             <span className="text-[10px] font-black uppercase tracking-wider text-slate-400">Volume ({timeframe.toUpperCase()})</span>
             <div className="flex items-baseline gap-1.5 mt-1">
               <span className="text-xl sm:text-2xl font-black font-mono text-white">{currentMetrics.totalVol.toLocaleString()}</span>
@@ -296,7 +295,7 @@ export const TrendingNFTVolumeChart: React.FC = () => {
             </span>
           </div>
 
-          <div className="bg-white/5 rounded-2xl p-4">
+          <div className="bg-transparent py-1 px-0">
             <span className="text-[10px] font-black uppercase tracking-wider text-slate-400">Total Sales</span>
             <div className="flex items-baseline gap-1.5 mt-1">
               <span className="text-xl sm:text-2xl font-black font-mono text-white">{currentMetrics.totalSales.toLocaleString()}</span>
@@ -308,7 +307,7 @@ export const TrendingNFTVolumeChart: React.FC = () => {
             </span>
           </div>
 
-          <div className="bg-white/5 rounded-2xl p-4">
+          <div className="bg-transparent py-1 px-0">
             <span className="text-[10px] font-black uppercase tracking-wider text-slate-400">Avg Mint / Price</span>
             <div className="flex items-baseline gap-1.5 mt-1">
               <span className="text-xl sm:text-2xl font-black font-mono text-white">{currentMetrics.avgPrice}</span>
@@ -317,7 +316,7 @@ export const TrendingNFTVolumeChart: React.FC = () => {
             <span className="text-[10px] font-bold text-slate-400 mt-1 block">Weighted Avg</span>
           </div>
 
-          <div className="bg-white/5 rounded-2xl p-4">
+          <div className="bg-transparent py-1 px-0">
             <span className="text-[10px] font-black uppercase tracking-wider text-slate-400">Top Leader</span>
             <div className="truncate font-black text-white text-sm mt-1">{activeNFT?.title || 'No NFTs yet'}</div>
             <span className="text-[10px] font-bold text-blue-400 mt-1 block truncate">
@@ -387,7 +386,7 @@ export const TrendingNFTVolumeChart: React.FC = () => {
 
           <div className="space-y-2">
             {topNFTs.length === 0 ? (
-              <div className="bg-white/5 rounded-2xl p-6 text-center text-xs text-slate-400">
+              <div className="bg-transparent py-6 text-center text-xs text-slate-400">
                 No music NFT volume data recorded yet.
               </div>
             ) : (
@@ -403,7 +402,7 @@ export const TrendingNFTVolumeChart: React.FC = () => {
                       setSelectedNFTId(nft.id);
                       navigate(`/nft/${nft.id}`);
                     }}
-                    className="group bg-white/5 hover:bg-white/10 transition-all rounded-2xl p-3 flex items-center justify-between gap-3 cursor-pointer"
+                    className="group bg-transparent border-0 shadow-none transition-colors rounded-[2px] py-1.5 px-1 flex items-center justify-between gap-3 cursor-pointer"
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       <span className={`w-6 text-center text-xs font-black font-mono ${
@@ -412,7 +411,7 @@ export const TrendingNFTVolumeChart: React.FC = () => {
                         #{rank + 1}
                       </span>
 
-                      <div className="relative w-12 h-12 rounded-xl overflow-hidden shrink-0 bg-slate-950">
+                      <div className="relative w-12 h-12 rounded-[2px] overflow-hidden shrink-0 bg-slate-950">
                         <LazyArtworkImage 
                           src={nft.imageUrl || getPlaceholderImage(`nft-${nft.id}`)} 
                           fallbackSrc={getPlaceholderImage(`nft-${nft.id}`)}

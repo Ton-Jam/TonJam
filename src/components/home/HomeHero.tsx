@@ -23,13 +23,10 @@ export const HomeHero: React.FC = () => {
       >
         {/* Left: Greeting & Welcome Copy */}
         <div className="flex items-center justify-start min-w-0 flex-1">
-          <div className="space-y-0.5 min-w-0">
+          <div className="min-w-0">
             <h1 className="text-xl sm:text-2xl lg:text-3xl font-black tracking-tight text-white truncate">
               What&apos;s up, Jammies?
             </h1>
-            <p className="text-xs sm:text-sm text-zinc-400 font-medium truncate">
-              {userName ? `Welcome back, ${userName} • Ready to jam?` : "Discover the newest sound waves on TON"}
-            </p>
           </div>
         </div>
 

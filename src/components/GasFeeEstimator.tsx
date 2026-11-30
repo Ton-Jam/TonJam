@@ -50,6 +50,7 @@ export const GasFeeEstimator: React.FC<GasFeeEstimatorProps> = ({
   const [currencyMode, setCurrencyMode] = useState<'TON' | 'USD'>('TON');
   const [showBreakdown, setShowBreakdown] = useState(false);
   const [showTelemetry, setShowTelemetry] = useState(false);
+  const hasInitializedTierRef = React.useRef(false);
 
   // Sync external tier selection if provided
   useEffect(() => {
@@ -66,7 +67,8 @@ export const GasFeeEstimator: React.FC<GasFeeEstimatorProps> = ({
     try {
       const result = await getGasFeeEstimatorData(quantity);
       setData(result);
-      if (!externalSelectedTier && isManualRefresh === false && !data) {
+      if (!externalSelectedTier && !isManualRefresh && !hasInitializedTierRef.current) {
+        hasInitializedTierRef.current = true;
         setActiveTier(result.recommendedTier);
       }
     } catch (err) {
@@ -77,7 +79,7 @@ export const GasFeeEstimator: React.FC<GasFeeEstimatorProps> = ({
         setTimeout(() => setIsRefreshing(false), 500);
       }
     }
-  }, [quantity, externalSelectedTier, data]);
+  }, [quantity, externalSelectedTier]);
 
   // Initial fetch and auto-refresh timer
   useEffect(() => {

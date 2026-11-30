@@ -39,7 +39,7 @@ export const EarnTJHeader: React.FC<EarnTJHeaderProps> = ({ onInfoClick }) => {
             <img 
               src={TJ_COIN_ICON} 
               alt="TJ Coin" 
-              className="w-5 h-5 object-contain shrink-0"
+              className="w-6 h-6 object-contain shrink-0 filter drop-shadow-[0_2px_6px_rgba(0,0,0,0.6)]"
             />
           </div>
           <p className="text-[11px] font-medium text-slate-400 truncate">

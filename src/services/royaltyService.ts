@@ -1,21 +1,29 @@
-import { Track, NFTItem, Transaction, RoyaltySplit, Royalty } from '../types';
+import { Track, NFTItem, Transaction, RoyaltySplit } from '../types';
 import { db, handleFirestoreError, OperationType, auth } from '../lib/firebase';
-import { doc, getDoc, setDoc, updateDoc, collection, addDoc, serverTimestamp, increment, writeBatch } from 'firebase/firestore';
+import { doc, collection, serverTimestamp, increment, writeBatch } from 'firebase/firestore';
+import {
+  PLATFORM_FEE_PERCENTAGE,
+  DEFAULT_CREATOR_ROYALTY_BPS,
+  parseTonToNanotons,
+  calculateSecondarySaleBreakdown,
+  nanotonsToTonNumber,
+} from '../lib/fees';
 
 /**
  * Royalty Service
- * 
- * This service handles the calculation and distribution of royalties.
+ *
+ * Handles calculation and ledger distribution of primary and secondary royalties
+ * using TonJam's standardized 5% (500 bps) platform fee.
  */
 
-export const PLATFORM_FEE_PERCENTAGE = 0.05; // Standardized TonJam platform fee of 5%
+export { PLATFORM_FEE_PERCENTAGE };
 
 export function calculatePlatformFee(amount: number): number {
-  return amount * PLATFORM_FEE_PERCENTAGE;
+  return Number((amount * PLATFORM_FEE_PERCENTAGE).toFixed(9));
 }
 
 export function calculateArtistRoyalty(amount: number, royaltyBps: number): number {
-  return (amount * royaltyBps) / 10000;
+  return Number(((amount * royaltyBps) / 10000).toFixed(9));
 }
 
 export interface DistributionResult {
@@ -35,17 +43,16 @@ export function calculateRoyaltyDistribution(
   const platformFee = amount * PLATFORM_FEE_PERCENTAGE;
   const distributableAmount = amount - platformFee;
 
-  // If no splits, artist gets 100% of distributable amount
   if (!royaltySplits || royaltySplits.length === 0) {
     return {
       platformFee,
       artistShare: distributableAmount,
       collaboratorShares: [],
-      totalDistributed: amount
+      totalDistributed: amount,
     };
   }
 
-  const collaboratorShares = royaltySplits.map(split => ({
+  const collaboratorShares = royaltySplits.map((split) => ({
     address: split.address,
     amount: distributableAmount * split.percentage,
     label: split.label,
@@ -58,7 +65,7 @@ export function calculateRoyaltyDistribution(
     platformFee,
     artistShare,
     collaboratorShares,
-    totalDistributed: amount
+    totalDistributed: amount,
   };
 }
 
@@ -77,31 +84,35 @@ export async function distributeRoyalties(
   try {
     const batch = writeBatch(db);
 
-    // 1. Update Artist Balance (Using increment for concurrency control)
     const royaltyRef = doc(db, 'royalties', artistId);
-    batch.set(royaltyRef, {
-      artistId,
-      totalEarned: increment(distribution.artistShare),
-      pendingWithdrawal: increment(distribution.artistShare),
-      updatedAt: serverTimestamp()
-    }, { merge: true });
+    batch.set(
+      royaltyRef,
+      {
+        artistId,
+        totalEarned: increment(distribution.artistShare),
+        pendingWithdrawal: increment(distribution.artistShare),
+        updatedAt: serverTimestamp(),
+      },
+      { merge: true }
+    );
 
-    // 2. Update Collaborator Balances
-    distribution.collaboratorShares.forEach(share => {
-      // Use wallet address as ID if userId is not available
+    distribution.collaboratorShares.forEach((share) => {
       const collabId = share.userId || share.address;
       if (collabId && share.amount > 0) {
         const collabRef = doc(db, 'royalties', collabId);
-        batch.set(collabRef, {
-          artistId: collabId, // Storing address as artistId if it's just an address
-          totalEarned: increment(share.amount),
-          pendingWithdrawal: increment(share.amount),
-          updatedAt: serverTimestamp()
-        }, { merge: true });
+        batch.set(
+          collabRef,
+          {
+            artistId: collabId,
+            totalEarned: increment(share.amount),
+            pendingWithdrawal: increment(share.amount),
+            updatedAt: serverTimestamp(),
+          },
+          { merge: true }
+        );
       }
     });
 
-    // 3. Record Transaction
     const txRef = doc(collection(db, 'transactions'));
     const participants = [artistId, auth.currentUser?.uid].filter(Boolean) as string[];
     const txData = {
@@ -112,62 +123,59 @@ export async function distributeRoyalties(
       artistShare: distribution.artistShare,
       timestamp: new Date().toISOString(),
       serverTimestamp: serverTimestamp(),
-      status: 'completed',
+      status: 'confirmed',
+      network: 'testnet',
+      chainId: -3,
       participants,
-      ...metadata
+      ...metadata,
     };
     batch.set(txRef, txData);
 
-    // 3. Record Transaction with platform fee accounting
     await batch.commit();
-    console.log(`Royalty distribution complete for ${type}. Artist Share: ${distribution.artistShare}, Platform Fee: ${distribution.platformFee}`);
   } catch (error) {
     handleFirestoreError(error, OperationType.WRITE, 'royalties');
   }
 }
 
 /**
- * Distributes NFT resale royalties automatically.
- * Platform Fee: 5% (Standard TonJam platform fee)
- * Royalty Commission (Original Artist/Collabs): e.g. 10% (from splits, or fallback)
- * Seller (Current Owner) Proceeds: remaining after platform fee and royalty
+ * Distributes NFT resale royalties using exact nanoton integer math.
+ * Platform Fee: 5% (500 bps)
+ * Creator Royalty: configurable 0-15% (default 5%)
+ * Seller Proceeds: remaining balance
  */
 export async function distributeNFTRoyaltiesWithSeller(
   amount: number,
   artistId: string,
   sellerId: string,
   royaltySplits: RoyaltySplit[],
-  metadata: Partial<Transaction> = {}
+  metadata: Partial<Transaction> = {},
+  royaltyBps: number = DEFAULT_CREATOR_ROYALTY_BPS
 ): Promise<void> {
-  // 5% standardized platform fee
-  const platformFee = amount * PLATFORM_FEE_PERCENTAGE;
-  
-  // Calculate royalty commission (e.g. 10%)
-  const royaltyCommissionPercent = 0.10;
-  const totalRoyaltyCommission = amount * royaltyCommissionPercent;
-
-  // Seller gets everything else
-  const sellerProceeds = amount - platformFee - totalRoyaltyCommission;
+  const grossNanotons = parseTonToNanotons(amount);
+  const breakdown = calculateSecondarySaleBreakdown(grossNanotons, royaltyBps);
+  const platformFee = nanotonsToTonNumber(breakdown.platformFeeNanotons);
+  const totalRoyaltyCommission = nanotonsToTonNumber(breakdown.creatorRoyaltyNanotons);
+  const sellerProceeds = nanotonsToTonNumber(breakdown.sellerProceedsNanotons);
 
   try {
     const batch = writeBatch(db);
 
-    // Platform fee accounting is tracked in the immutable transaction record.
-    // Direct writes to system/treasury are restricted to administrative authority.
-
-    // 1. Credit the Original Artist (split)
-    // If no custom splits, artist gets 100% of the royalty commission
     if (!royaltySplits || royaltySplits.length === 0) {
-      const artistRef = doc(db, 'royalties', artistId);
-      batch.set(artistRef, {
-        artistId,
-        totalEarned: increment(totalRoyaltyCommission),
-        pendingWithdrawal: increment(totalRoyaltyCommission),
-        updatedAt: serverTimestamp()
-      }, { merge: true });
+      if (artistId && totalRoyaltyCommission > 0) {
+        const artistRef = doc(db, 'royalties', artistId);
+        batch.set(
+          artistRef,
+          {
+            artistId,
+            totalEarned: increment(totalRoyaltyCommission),
+            pendingWithdrawal: increment(totalRoyaltyCommission),
+            updatedAt: serverTimestamp(),
+          },
+          { merge: true }
+        );
+      }
     } else {
-      // Split the royalty commission among co-creators
-      const collaboratorShares = royaltySplits.map(split => ({
+      const collaboratorShares = royaltySplits.map((split) => ({
         address: split.address,
         amount: totalRoyaltyCommission * split.percentage,
         label: split.label,
@@ -176,42 +184,52 @@ export async function distributeNFTRoyaltiesWithSeller(
       const totalCollabShare = collaboratorShares.reduce((sum, split) => sum + split.amount, 0);
       const artistShare = Math.max(0, totalRoyaltyCommission - totalCollabShare);
 
-      if (artistShare > 0) {
+      if (artistId && artistShare > 0) {
         const artistRef = doc(db, 'royalties', artistId);
-        batch.set(artistRef, {
-          artistId,
-          totalEarned: increment(artistShare),
-          pendingWithdrawal: increment(artistShare),
-          updatedAt: serverTimestamp()
-        }, { merge: true });
+        batch.set(
+          artistRef,
+          {
+            artistId,
+            totalEarned: increment(artistShare),
+            pendingWithdrawal: increment(artistShare),
+            updatedAt: serverTimestamp(),
+          },
+          { merge: true }
+        );
       }
 
-      collaboratorShares.forEach(share => {
+      collaboratorShares.forEach((share) => {
         const collabId = share.address;
         if (collabId && share.amount > 0) {
           const collabRef = doc(db, 'royalties', collabId);
-          batch.set(collabRef, {
-            artistId: collabId,
-            totalEarned: increment(share.amount),
-            pendingWithdrawal: increment(share.amount),
-            updatedAt: serverTimestamp()
-          }, { merge: true });
+          batch.set(
+            collabRef,
+            {
+              artistId: collabId,
+              totalEarned: increment(share.amount),
+              pendingWithdrawal: increment(share.amount),
+              updatedAt: serverTimestamp(),
+            },
+            { merge: true }
+          );
         }
       });
     }
 
-    // 3. Credit the Seller (Current Owner)
     if (sellerId && sellerProceeds > 0) {
       const sellerRef = doc(db, 'royalties', sellerId);
-      batch.set(sellerRef, {
-        artistId: sellerId,
-        totalEarned: increment(sellerProceeds),
-        pendingWithdrawal: increment(sellerProceeds),
-        updatedAt: serverTimestamp()
-      }, { merge: true });
+      batch.set(
+        sellerRef,
+        {
+          artistId: sellerId,
+          totalEarned: increment(sellerProceeds),
+          pendingWithdrawal: increment(sellerProceeds),
+          updatedAt: serverTimestamp(),
+        },
+        { merge: true }
+      );
     }
 
-    // 4. Record Detailed Resale Transaction
     const txRef = doc(collection(db, 'transactions'));
     const participants = [artistId, sellerId, auth.currentUser?.uid].filter(Boolean) as string[];
     const txData = {
@@ -219,18 +237,19 @@ export async function distributeNFTRoyaltiesWithSeller(
       amount,
       userId: auth.currentUser?.uid || 'system',
       platformFee,
-      artistShare: totalRoyaltyCommission, // the creator royalty component
+      artistShare: totalRoyaltyCommission,
       sellerProceeds,
       timestamp: new Date().toISOString(),
       serverTimestamp: serverTimestamp(),
-      status: 'completed',
+      status: 'confirmed',
+      network: 'testnet',
+      chainId: -3,
       participants,
-      ...metadata
+      ...metadata,
     };
     batch.set(txRef, txData);
 
     await batch.commit();
-    console.log(`NFT Royalty & Payout distribution complete. Seller proceeds: ${sellerProceeds}, Creator Royalty: ${totalRoyaltyCommission}`);
   } catch (error) {
     handleFirestoreError(error, OperationType.WRITE, 'royalties');
   }
@@ -254,17 +273,19 @@ export async function processStreamRoyalty(track: Track) {
  * Process an NFT sale royalty
  */
 export async function processNFTSaleRoyalty(
-  nft: NFTItem, 
-  salePrice: number, 
+  nft: NFTItem,
+  salePrice: number,
   sellerId?: string,
   txMetadata: Partial<Transaction> = {}
 ) {
   const actualSellerId = sellerId || nft.ownerId || nft.owner || nft.creator || 'system_seller';
+  const royaltyBps = Math.round(Number(nft.royalty ?? 5) * 100);
   await distributeNFTRoyaltiesWithSeller(
     salePrice,
     nft.artistId || nft.creator,
     actualSellerId,
     nft.royaltySplits || [],
-    { nftId: nft.id, trackId: nft.trackId, ...txMetadata }
+    { nftId: nft.id, trackId: nft.trackId, ...txMetadata },
+    royaltyBps
   );
 }

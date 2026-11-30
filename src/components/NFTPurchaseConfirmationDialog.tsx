@@ -80,12 +80,12 @@ export const NFTPurchaseConfirmationDialog: React.FC<NFTPurchaseConfirmationDial
   }, [networkFee]);
 
   const platformFeeNum = useMemo(() => {
-    return rawPriceNum * platformFeePercentage;
+    return Number((rawPriceNum * platformFeePercentage).toFixed(4));
   }, [rawPriceNum, platformFeePercentage]);
 
   const totalTon = useMemo(() => {
-    return rawPriceNum + platformFeeNum + networkFeeNum;
-  }, [rawPriceNum, platformFeeNum, networkFeeNum]);
+    return rawPriceNum + networkFeeNum;
+  }, [rawPriceNum, networkFeeNum]);
 
   // Convert TON to user's local currency
   const formatFiat = (tonAmount: number): string => {

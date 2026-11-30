@@ -100,9 +100,6 @@ export const Collections: React.FC = () => {
               <Layers className="w-6 h-6 text-blue-400" />
               Music NFT Collections
             </h1>
-            <p className="text-xs text-slate-400 mt-0.5">
-              Explore music collectibles and audio drops on TON
-            </p>
           </div>
 
           <div className="relative w-full sm:w-64">

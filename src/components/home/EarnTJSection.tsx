@@ -38,9 +38,6 @@ export const EarnTJSection: React.FC = () => {
             <h3 className="text-xs sm:text-base font-semibold text-white leading-tight truncate">
               Earn up to {dailyEarnable > 0 ? dailyEarnable : 250} TJ Today
             </h3>
-            <p className="text-[11px] sm:text-xs text-zinc-400 truncate">
-              Keep daily alignment rewards streaming
-            </p>
           </div>
         </div>
 

@@ -16,14 +16,21 @@ import {
   Info,
   Radio,
   Check,
-  RefreshCw
+  RefreshCw,
+  Twitter,
+  Instagram,
+  BadgeCheck,
+  Disc,
+  Loader2
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
-import { db, auth, cleanUpdateData, handleFirestoreError, OperationType } from '@/lib/firebase';
-import { collection, query, where, orderBy, onSnapshot, doc, setDoc, updateDoc } from 'firebase/firestore';
+import { db, auth, handleFirestoreError, OperationType } from '@/lib/firebase';
+import { collection, query, where, orderBy, onSnapshot } from 'firebase/firestore';
+import { authFetch } from '@/lib/apiClient';
 import { useAuth } from '@/contexts/AuthContext';
 import { useAudio } from '@/contexts/AudioContext';
 import { TonJamBackArrow } from '@/components/icons/TonJamBackArrow';
+import { VerifiedBadge } from '@/components/VerifiedBadge';
 import { toast } from 'sonner';
 import { ArtistVerificationRequest } from '@/types';
 
@@ -67,12 +74,73 @@ const ArtistVerification: React.FC = () => {
   const [statement, setStatement] = useState('');
   const [rightsConfirmed, setRightsConfirmed] = useState(false);
 
+  // OAuth Connections
+  const [spotifyOAuthConnected, setSpotifyOAuthConnected] = useState<boolean>(
+    Boolean((userProfile as any)?.isSpotifyVerified || userProfile?.socials?.spotify)
+  );
+  const [twitterOAuthConnected, setTwitterOAuthConnected] = useState<boolean>(
+    Boolean((userProfile as any)?.isTwitterVerified || userProfile?.socials?.x || userProfile?.socials?.twitter)
+  );
+  const [instagramOAuthConnected, setInstagramOAuthConnected] = useState<boolean>(
+    Boolean((userProfile as any)?.isInstagramVerified || userProfile?.socials?.instagram)
+  );
+  const [connectingProvider, setConnectingProvider] = useState<'spotify' | 'twitter' | 'instagram' | null>(null);
+  const [oauthProofs, setOauthProofs] = useState<{ spotify?: string; twitter?: string; instagram?: string }>({});
+
   const [errors, setErrors] = useState<{
     artistName?: string;
     musicLinks?: string;
     socials?: string;
     rights?: string;
   }>({});
+
+  // Listen for OAuth postMessage callbacks from popup
+  useEffect(() => {
+    const handleOAuthMessage = (event: MessageEvent) => {
+      const isAllowedOrigin = 
+        event.origin === window.location.origin || 
+        event.origin.endsWith('.run.app') || 
+        event.origin.includes('localhost');
+
+      if (!isAllowedOrigin) return;
+
+      const { type, provider, oauthProof, handle } = event.data || {};
+      if (type === 'OAUTH_AUTH_SUCCESS' || type === 'SPOTIFY_VERIFIED') {
+        const prov = String(provider || '').toLowerCase();
+        if (prov === 'spotify' || type === 'SPOTIFY_VERIFIED') {
+          setSpotifyOAuthConnected(true);
+          if (typeof oauthProof === 'string' && oauthProof) {
+            setOauthProofs(prev => ({ ...prev, spotify: oauthProof }));
+          }
+          if (!spotifyUrl) setSpotifyUrl(handle ? `https://open.spotify.com/artist/${handle}` : 'https://open.spotify.com/artist/verified');
+          setConnectingProvider(null);
+          toast.success('Spotify account authenticated via OAuth! Submit your application to complete review.');
+          addNotification('Spotify authenticated via OAuth', 'success');
+        } else if (prov === 'twitter' || prov === 'x') {
+          setTwitterOAuthConnected(true);
+          if (typeof oauthProof === 'string' && oauthProof) {
+            setOauthProofs(prev => ({ ...prev, twitter: oauthProof }));
+          }
+          if (!twitterHandle) setTwitterHandle(handle ? `@${String(handle).replace(/^@/, '')}` : '@verified');
+          setConnectingProvider(null);
+          toast.success('Twitter (X) account authenticated via OAuth! Submit your application to complete review.');
+          addNotification('Twitter (X) authenticated via OAuth', 'success');
+        } else if (prov === 'instagram') {
+          setInstagramOAuthConnected(true);
+          if (typeof oauthProof === 'string' && oauthProof) {
+            setOauthProofs(prev => ({ ...prev, instagram: oauthProof }));
+          }
+          if (!instagramHandle) setInstagramHandle(handle ? `@${String(handle).replace(/^@/, '')}` : '@verified');
+          setConnectingProvider(null);
+          toast.success('Instagram account authenticated via OAuth! Submit your application to complete review.');
+          addNotification('Instagram authenticated via OAuth', 'success');
+        }
+      }
+    };
+
+    window.addEventListener('message', handleOAuthMessage);
+    return () => window.removeEventListener('message', handleOAuthMessage);
+  }, [spotifyUrl, twitterHandle, instagramHandle, addNotification]);
 
   // Sync profile details when loaded
   useEffect(() => {
@@ -82,12 +150,92 @@ const ArtistVerification: React.FC = () => {
       if (userProfile.genre && GENRES.includes(userProfile.genre)) {
         setGenre(userProfile.genre);
       }
-      if (userProfile.socials?.spotify && !spotifyUrl) setSpotifyUrl(userProfile.socials.spotify);
-      if (userProfile.socials?.x && !twitterHandle) setTwitterHandle(userProfile.socials.x);
-      if (userProfile.socials?.instagram && !instagramHandle) setInstagramHandle(userProfile.socials.instagram);
+      if (userProfile.socials?.spotify) {
+        if (!spotifyUrl) setSpotifyUrl(userProfile.socials.spotify);
+        setSpotifyOAuthConnected(true);
+      }
+      if (userProfile.socials?.x || userProfile.socials?.twitter) {
+        if (!twitterHandle) setTwitterHandle(userProfile.socials.x || userProfile.socials.twitter || '');
+        setTwitterOAuthConnected(true);
+      }
+      if (userProfile.socials?.instagram) {
+        if (!instagramHandle) setInstagramHandle(userProfile.socials.instagram);
+        setInstagramOAuthConnected(true);
+      }
       if (userProfile.socials?.website && !websiteUrl) setWebsiteUrl(userProfile.socials.website);
     }
   }, [userProfile]);
+
+  const handleOAuthConnect = async (provider: 'spotify' | 'twitter' | 'instagram') => {
+    try {
+      setConnectingProvider(provider);
+      const res = await authFetch(`/api/auth/${provider}/url`);
+      if (!res.ok) throw new Error(`OAuth initialization failed for ${provider}`);
+      const data = await res.json();
+      if (!data.url) throw new Error('No authorization URL returned');
+
+      const width = 600;
+      const height = 700;
+      const left = window.innerWidth / 2 - width / 2;
+      const top = window.innerHeight / 2 - height / 2;
+      window.open(data.url, `${provider}_oauth_window`, `width=${width},height=${height},left=${left},top=${top},status=0,toolbar=0,menubar=0`);
+    } catch (err: any) {
+      console.error(err);
+      toast.error(`Unable to launch ${provider} OAuth: ${err.message || 'Error'}`);
+      setConnectingProvider(null);
+    }
+  };
+
+  const handleSubmitOAuthVerification = async () => {
+    const currentUid = user?.uid || userProfile?.uid || auth.currentUser?.uid;
+    if (!currentUid) {
+      toast.error('You must be signed in to submit verification.');
+      return;
+    }
+    setIsSubmitting(true);
+    try {
+      const cleanSpotify = spotifyUrl.trim() || (spotifyOAuthConnected ? (userProfile?.socials?.spotify || 'https://open.spotify.com/artist/verified') : '');
+      const cleanTwitter = cleanHandle(twitterHandle, 'https://x.com/') || (twitterOAuthConnected ? (userProfile?.socials?.x || 'https://x.com/verified') : '');
+      const cleanInstagram = cleanHandle(instagramHandle, 'https://instagram.com/') || (instagramOAuthConnected ? (userProfile?.socials?.instagram || 'https://instagram.com/verified') : '');
+
+      const res = await authFetch('/api/verification/submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          artistName: artistName.trim() || userProfile?.name || userProfile?.username || 'Artist',
+          genre: genre || 'Electronic',
+          bio: bio.trim() || userProfile?.bio || '',
+          socialLinks: {
+            spotify: cleanSpotify,
+            twitter: cleanTwitter,
+            instagram: cleanInstagram,
+            soundcloud: soundCloudUrl.trim(),
+            website: websiteUrl.trim(),
+          },
+          oauthProofs,
+          notes: statement.trim(),
+        }),
+      });
+
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data?.error || 'Failed to submit verification request');
+      }
+
+      if (refreshProfile) {
+        await refreshProfile();
+      }
+
+      toast.success('OAuth-backed verification request submitted for admin review.');
+      addNotification('Artist verification request submitted for admin review.', 'success');
+      setShowFormAnyway(false);
+    } catch (err: any) {
+      console.error('Error submitting OAuth verification:', err);
+      toast.error(err?.message || 'Failed to submit verification request. Please try again.');
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
 
   // Subscribe to real Firestore verification requests
   useEffect(() => {
@@ -207,7 +355,6 @@ const ArtistVerification: React.FC = () => {
     }
 
     const currentUid = user?.uid || userProfile?.uid || auth.currentUser?.uid;
-    const userEmail = user?.email || userProfile?.email || auth.currentUser?.email || '';
 
     if (!currentUid) {
       toast.error('You must be signed in to submit verification.');
@@ -217,43 +364,36 @@ const ArtistVerification: React.FC = () => {
     setIsSubmitting(true);
 
     try {
-      const requestId = `verify_${currentUid}_${Date.now()}`;
-      const timestamp = new Date().toISOString();
+      const normalizedSpotify = spotifyUrl.trim()
+        ? (spotifyUrl.startsWith('http') ? spotifyUrl.trim() : `https://open.spotify.com/artist/${spotifyUrl.trim()}`)
+        : '';
 
-      const requestPayload: ArtistVerificationRequest = {
-        id: requestId,
-        userId: currentUid,
-        email: userEmail,
-        userEmail,
-        artistName: artistName.trim(),
-        genre,
-        bio: bio.trim(),
-        statement: statement.trim(),
-        socialLinks: {
-          spotify: spotifyUrl.trim() ? (spotifyUrl.startsWith('http') ? spotifyUrl.trim() : `https://open.spotify.com/artist/${spotifyUrl.trim()}`) : '',
-          twitter: cleanHandle(twitterHandle, 'https://x.com/'),
-          instagram: cleanHandle(instagramHandle, 'https://instagram.com/'),
-          soundcloud: soundCloudUrl.trim(),
-          website: websiteUrl.trim(),
-          appleMusic: appleMusicUrl.trim(),
-          audius: audiusUrl.trim(),
-        },
-        portfolioUrls: [portfolioUrl.trim()].filter(Boolean),
-        status: 'pending',
-        submittedAt: timestamp,
-        createdAt: timestamp,
-      };
+      const res = await authFetch('/api/verification/submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          artistName: artistName.trim(),
+          genre,
+          bio: bio.trim(),
+          notes: statement.trim(),
+          socialLinks: {
+            spotify: normalizedSpotify,
+            twitter: cleanHandle(twitterHandle, 'https://x.com/'),
+            instagram: cleanHandle(instagramHandle, 'https://instagram.com/'),
+            soundcloud: soundCloudUrl.trim(),
+            website: websiteUrl.trim(),
+            appleMusic: appleMusicUrl.trim(),
+            audius: audiusUrl.trim(),
+            portfolio: portfolioUrl.trim(),
+          },
+          oauthProofs,
+        }),
+      });
 
-      // 1. Create verification request in Firestore
-      await setDoc(doc(db, 'verificationRequests', requestId), cleanUpdateData(requestPayload));
-
-      // 2. Update user profile verification status
-      const userRef = doc(db, 'users', currentUid);
-      await updateDoc(userRef, cleanUpdateData({
-        verificationStatus: 'pending',
-        pendingArtistName: artistName.trim(),
-        genre: genre,
-      }));
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data?.error || 'Failed to submit verification');
+      }
 
       if (refreshProfile) {
         await refreshProfile();
@@ -262,10 +402,9 @@ const ArtistVerification: React.FC = () => {
       toast.success('Verification application submitted! Our team will review it within 24-48 hours.');
       addNotification('Artist verification application submitted for review', 'success');
       setShowFormAnyway(false);
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error submitting verification:', error);
-      handleFirestoreError(error, OperationType.CREATE, 'verificationRequests');
-      toast.error('Failed to submit verification. Please try again.');
+      toast.error(error?.message || 'Failed to submit verification. Please try again.');
     } finally {
       setIsSubmitting(false);
     }
@@ -306,9 +445,6 @@ const ArtistVerification: React.FC = () => {
           <h1 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
             Artist Verification
           </h1>
-          <p className="text-sm text-[#94A3B8] font-medium">
-            Verify your artist identity on TonJam.
-          </p>
           <p className="text-xs text-[#94A3B8]/80 leading-relaxed max-w-2xl pt-1">
             Verification authenticates you as a genuine music creator, awards the verified blue checkmark across the TonJam ecosystem, unlocks primary and secondary NFT sales, and prioritizes your releases for algorithmic and editorial playlist discovery.
           </p>
@@ -444,6 +580,215 @@ const ArtistVerification: React.FC = () => {
             </div>
           )}
         </div>
+        {/* OAUTH ARTIST VERIFICATION PROTOCOL (SPOTIFY, TWITTER, INSTAGRAM) */}
+        <div className="rounded-2xl bg-[#111C30] p-5 sm:p-6 shadow-xl shadow-black/30 space-y-5">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-[#229ED9]/15 text-[#229ED9] flex items-center justify-center shrink-0">
+                <BadgeCheck className="w-6 h-6" />
+              </div>
+              <div>
+                <div className="flex items-center gap-2">
+                  <span className="text-[10px] font-bold uppercase tracking-widest text-[#229ED9]">
+                    Fast Track Verification
+                  </span>
+                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#229ED9]/20 text-[#229ED9]">
+                    OAuth 2.0 Credentials
+                  </span>
+                </div>
+                <h3 className="text-base sm:text-lg font-bold text-white mt-0.5">
+                  Verify with Connected Social & Streaming Accounts
+                </h3>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2 text-xs font-bold text-slate-300">
+              <span className="px-3 py-1 rounded-full bg-[#0B1424] text-cyan-400 font-mono">
+                {(spotifyOAuthConnected ? 1 : 0) + (twitterOAuthConnected ? 1 : 0) + (instagramOAuthConnected ? 1 : 0)} of 3 Connected
+              </span>
+            </div>
+          </div>
+
+          <p className="text-xs text-[#94A3B8] leading-relaxed">
+            Connect your official Spotify, Twitter (X), and Instagram creator credentials to attach verified OAuth proof to your application for curator review.
+          </p>
+
+          {/* OAUTH CHANNELS GRID */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+            {/* 1. SPOTIFY OAUTH CARD */}
+            <div className="p-4 rounded-xl bg-[#0B1424] flex flex-col justify-between gap-3.5">
+              <div className="flex items-start justify-between gap-2">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-9 h-9 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center shrink-0">
+                    <Disc className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <h4 className="text-xs font-bold text-white">Spotify Artist</h4>
+                    <p className="text-[10px] text-[#94A3B8]">Discography & releases</p>
+                  </div>
+                </div>
+
+                {spotifyOAuthConnected && (
+                  <span className="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-400 text-[10px] font-black uppercase flex items-center gap-1">
+                    <CheckCircle2 className="w-3 h-3" /> Linked
+                  </span>
+                )}
+              </div>
+
+              {spotifyOAuthConnected ? (
+                <div className="flex items-center justify-between text-xs pt-1">
+                  <span className="text-[11px] text-emerald-400 font-medium truncate max-w-[170px]">
+                    {spotifyUrl || 'Verified Spotify Profile'}
+                  </span>
+                  <span className="text-[10px] font-bold uppercase text-slate-400">Authenticated</span>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => handleOAuthConnect('spotify')}
+                  disabled={connectingProvider === 'spotify'}
+                  className="w-full py-2.5 px-3 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold uppercase tracking-wider transition-all cursor-pointer flex items-center justify-center gap-1.5 shadow-md shadow-emerald-500/20 disabled:opacity-50"
+                >
+                  {connectingProvider === 'spotify' ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  ) : (
+                    <>
+                      <ExternalLink className="w-3.5 h-3.5" />
+                      <span>Connect Spotify</span>
+                    </>
+                  )}
+                </button>
+              )}
+            </div>
+
+            {/* 2. TWITTER / X OAUTH CARD */}
+            <div className="p-4 rounded-xl bg-[#0B1424] flex flex-col justify-between gap-3.5">
+              <div className="flex items-start justify-between gap-2">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-9 h-9 rounded-xl bg-sky-500/15 text-sky-400 flex items-center justify-center shrink-0">
+                    <Twitter className="w-5 h-5 fill-current" />
+                  </div>
+                  <div>
+                    <h4 className="text-xs font-bold text-white">Twitter / X</h4>
+                    <p className="text-[10px] text-[#94A3B8]">Identity & artist reach</p>
+                  </div>
+                </div>
+
+                {twitterOAuthConnected && (
+                  <span className="px-2 py-0.5 rounded-md bg-sky-500/15 text-sky-400 text-[10px] font-black uppercase flex items-center gap-1">
+                    <CheckCircle2 className="w-3 h-3" /> Linked
+                  </span>
+                )}
+              </div>
+
+              {twitterOAuthConnected ? (
+                <div className="flex items-center justify-between text-xs pt-1">
+                  <span className="text-[11px] text-sky-400 font-medium truncate max-w-[170px]">
+                    {twitterHandle || 'Verified Twitter Profile'}
+                  </span>
+                  <span className="text-[10px] font-bold uppercase text-slate-400">Authenticated</span>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => handleOAuthConnect('twitter')}
+                  disabled={connectingProvider === 'twitter'}
+                  className="w-full py-2.5 px-3 rounded-lg bg-sky-500 hover:bg-sky-400 text-white text-xs font-bold uppercase tracking-wider transition-all cursor-pointer flex items-center justify-center gap-1.5 shadow-md shadow-sky-500/20 disabled:opacity-50"
+                >
+                  {connectingProvider === 'twitter' ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  ) : (
+                    <>
+                      <ExternalLink className="w-3.5 h-3.5" />
+                      <span>Connect Twitter (X)</span>
+                    </>
+                  )}
+                </button>
+              )}
+            </div>
+
+            {/* 3. INSTAGRAM OAUTH CARD */}
+            <div className="p-4 rounded-xl bg-[#0B1424] flex flex-col justify-between gap-3.5">
+              <div className="flex items-start justify-between gap-2">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-9 h-9 rounded-xl bg-pink-500/15 text-pink-400 flex items-center justify-center shrink-0">
+                    <Instagram className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <h4 className="text-xs font-bold text-white">Instagram</h4>
+                    <p className="text-[10px] text-[#94A3B8]">Visual media portfolio</p>
+                  </div>
+                </div>
+
+                {instagramOAuthConnected && (
+                  <span className="px-2 py-0.5 rounded-md bg-pink-500/15 text-pink-400 text-[10px] font-black uppercase flex items-center gap-1">
+                    <CheckCircle2 className="w-3 h-3" /> Linked
+                  </span>
+                )}
+              </div>
+
+              {instagramOAuthConnected ? (
+                <div className="flex items-center justify-between text-xs pt-1">
+                  <span className="text-[11px] text-pink-400 font-medium truncate max-w-[170px]">
+                    {instagramHandle || 'Verified Instagram Profile'}
+                  </span>
+                  <span className="text-[10px] font-bold uppercase text-slate-400">Authenticated</span>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => handleOAuthConnect('instagram')}
+                  disabled={connectingProvider === 'instagram'}
+                  className="w-full py-2.5 px-3 rounded-lg bg-pink-500 hover:bg-pink-400 text-white text-xs font-bold uppercase tracking-wider transition-all cursor-pointer flex items-center justify-center gap-1.5 shadow-md shadow-pink-500/20 disabled:opacity-50"
+                >
+                  {connectingProvider === 'instagram' ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  ) : (
+                    <>
+                      <ExternalLink className="w-3.5 h-3.5" />
+                      <span>Connect Instagram</span>
+                    </>
+                  )}
+                </button>
+              )}
+            </div>
+          </div>
+
+          {/* SUBMIT OAUTH VERIFICATION BUTTON */}
+          <div className="pt-2 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div className="flex items-center gap-2">
+              <VerifiedBadge isVerified={true} size="md" />
+              <p className="text-xs text-[#94A3B8]">
+                {currentStatus === 'verified'
+                  ? 'Your profile is officially verified with the TonJam blue checkmark.'
+                  : (spotifyOAuthConnected || twitterOAuthConnected || instagramOAuthConnected)
+                    ? 'OAuth credentials attached! Submit your application for fast-track review.'
+                    : 'Connect at least one OAuth channel above to attach verified account proof.'}
+              </p>
+            </div>
+
+            {currentStatus !== 'verified' && (
+              <button
+                type="button"
+                onClick={handleSubmitOAuthVerification}
+                disabled={isSubmitting || (!spotifyOAuthConnected && !twitterOAuthConnected && !instagramOAuthConnected)}
+                className="w-full sm:w-auto px-6 py-3 bg-[#229ED9] hover:bg-[#168AC4] disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-black uppercase tracking-wider rounded-xl transition-all cursor-pointer flex items-center justify-center gap-2 shadow-lg shadow-[#229ED9]/25 shrink-0"
+              >
+                {isSubmitting ? (
+                  <>
+                    <RefreshCw className="w-4 h-4 animate-spin" />
+                    <span>Submitting Review...</span>
+                  </>
+                ) : (
+                  <>
+                    <BadgeCheck className="w-4 h-4" />
+                    <span>Submit OAuth Verification</span>
+                  </>
+                )}
+              </button>
+            )}
+          </div>
+        </div>
 
         {/* REQUIREMENTS CHECKLIST */}
         <div className="rounded-2xl bg-[#111C30] p-5 sm:p-6 shadow-xl shadow-black/30 space-y-4">
@@ -504,9 +849,6 @@ const ArtistVerification: React.FC = () => {
                 <h2 className="text-base font-bold text-white tracking-tight">
                   Verification Application
                 </h2>
-                <p className="text-xs text-[#94A3B8]">
-                  Fill out your artist details for our curation review team.
-                </p>
               </div>
               <span className="text-[10px] font-bold text-[#229ED9] bg-[#229ED9]/10 px-2.5 py-1 rounded-full uppercase tracking-wider">
                 Step 1 of 1

@@ -61,7 +61,7 @@ export const DrawerWalletStatus: React.FC<DrawerWalletStatusProps> = ({
         className="w-full flex items-center justify-between pt-2 border-t border-white/[0.04] group cursor-pointer outline-none text-left"
       >
         <div className="flex items-center gap-2">
-          <img src={TJ_COIN_ICON} alt="TJ" className="w-4 h-4 object-contain shrink-0" />
+          <img src={TJ_COIN_ICON} alt="TJ" className="w-5.5 h-5.5 object-contain shrink-0 filter drop-shadow-[0_1px_4px_rgba(0,0,0,0.5)]" />
           <span className="text-[11px] font-medium text-slate-300">TJ Rewards</span>
         </div>
         <div className="flex items-center gap-1 font-mono text-xs font-bold text-[#229ED9] group-hover:text-white transition-colors">

@@ -1273,6 +1273,216 @@ export function dictValueParserMint(): DictionaryValue<Mint> {
     }
 }
 
+export type StakeNFT = {
+    $$type: 'StakeNFT';
+    query_id: bigint;
+    lock_period: bigint;
+}
+
+export function storeStakeNFT(src: StakeNFT) {
+    return (builder: Builder) => {
+        const b_0 = builder;
+        b_0.storeUint(1512925167, 32);
+        b_0.storeUint(src.query_id, 64);
+        b_0.storeUint(src.lock_period, 32);
+    };
+}
+
+export function loadStakeNFT(slice: Slice) {
+    const sc_0 = slice;
+    if (sc_0.loadUint(32) !== 1512925167) { throw Error('Invalid prefix'); }
+    const _query_id = sc_0.loadUintBig(64);
+    const _lock_period = sc_0.loadUintBig(32);
+    return { $$type: 'StakeNFT' as const, query_id: _query_id, lock_period: _lock_period };
+}
+
+export function loadTupleStakeNFT(source: TupleReader) {
+    const _query_id = source.readBigNumber();
+    const _lock_period = source.readBigNumber();
+    return { $$type: 'StakeNFT' as const, query_id: _query_id, lock_period: _lock_period };
+}
+
+export function loadGetterTupleStakeNFT(source: TupleReader) {
+    const _query_id = source.readBigNumber();
+    const _lock_period = source.readBigNumber();
+    return { $$type: 'StakeNFT' as const, query_id: _query_id, lock_period: _lock_period };
+}
+
+export function storeTupleStakeNFT(source: StakeNFT) {
+    const builder = new TupleBuilder();
+    builder.writeNumber(source.query_id);
+    builder.writeNumber(source.lock_period);
+    return builder.build();
+}
+
+export function dictValueParserStakeNFT(): DictionaryValue<StakeNFT> {
+    return {
+        serialize: (src, builder) => {
+            builder.storeRef(beginCell().store(storeStakeNFT(src)).endCell());
+        },
+        parse: (src) => {
+            return loadStakeNFT(src.loadRef().beginParse());
+        }
+    }
+}
+
+export type UnstakeNFT = {
+    $$type: 'UnstakeNFT';
+    query_id: bigint;
+}
+
+export function storeUnstakeNFT(src: UnstakeNFT) {
+    return (builder: Builder) => {
+        const b_0 = builder;
+        b_0.storeUint(1938629359, 32);
+        b_0.storeUint(src.query_id, 64);
+    };
+}
+
+export function loadUnstakeNFT(slice: Slice) {
+    const sc_0 = slice;
+    if (sc_0.loadUint(32) !== 1938629359) { throw Error('Invalid prefix'); }
+    const _query_id = sc_0.loadUintBig(64);
+    return { $$type: 'UnstakeNFT' as const, query_id: _query_id };
+}
+
+export function loadTupleUnstakeNFT(source: TupleReader) {
+    const _query_id = source.readBigNumber();
+    return { $$type: 'UnstakeNFT' as const, query_id: _query_id };
+}
+
+export function loadGetterTupleUnstakeNFT(source: TupleReader) {
+    const _query_id = source.readBigNumber();
+    return { $$type: 'UnstakeNFT' as const, query_id: _query_id };
+}
+
+export function storeTupleUnstakeNFT(source: UnstakeNFT) {
+    const builder = new TupleBuilder();
+    builder.writeNumber(source.query_id);
+    return builder.build();
+}
+
+export function dictValueParserUnstakeNFT(): DictionaryValue<UnstakeNFT> {
+    return {
+        serialize: (src, builder) => {
+            builder.storeRef(beginCell().store(storeUnstakeNFT(src)).endCell());
+        },
+        parse: (src) => {
+            return loadUnstakeNFT(src.loadRef().beginParse());
+        }
+    }
+}
+
+export type ClaimStakingRewards = {
+    $$type: 'ClaimStakingRewards';
+    query_id: bigint;
+}
+
+export function storeClaimStakingRewards(src: ClaimStakingRewards) {
+    return (builder: Builder) => {
+        const b_0 = builder;
+        b_0.storeUint(974776572, 32);
+        b_0.storeUint(src.query_id, 64);
+    };
+}
+
+export function loadClaimStakingRewards(slice: Slice) {
+    const sc_0 = slice;
+    if (sc_0.loadUint(32) !== 974776572) { throw Error('Invalid prefix'); }
+    const _query_id = sc_0.loadUintBig(64);
+    return { $$type: 'ClaimStakingRewards' as const, query_id: _query_id };
+}
+
+export function loadTupleClaimStakingRewards(source: TupleReader) {
+    const _query_id = source.readBigNumber();
+    return { $$type: 'ClaimStakingRewards' as const, query_id: _query_id };
+}
+
+export function loadGetterTupleClaimStakingRewards(source: TupleReader) {
+    const _query_id = source.readBigNumber();
+    return { $$type: 'ClaimStakingRewards' as const, query_id: _query_id };
+}
+
+export function storeTupleClaimStakingRewards(source: ClaimStakingRewards) {
+    const builder = new TupleBuilder();
+    builder.writeNumber(source.query_id);
+    return builder.build();
+}
+
+export function dictValueParserClaimStakingRewards(): DictionaryValue<ClaimStakingRewards> {
+    return {
+        serialize: (src, builder) => {
+            builder.storeRef(beginCell().store(storeClaimStakingRewards(src)).endCell());
+        },
+        parse: (src) => {
+            return loadClaimStakingRewards(src.loadRef().beginParse());
+        }
+    }
+}
+
+export type StakingInfo = {
+    $$type: 'StakingInfo';
+    is_staked: boolean;
+    staked_at: bigint;
+    lock_period: bigint;
+    staked_owner: Address | null;
+}
+
+export function storeStakingInfo(src: StakingInfo) {
+    return (builder: Builder) => {
+        const b_0 = builder;
+        b_0.storeBit(src.is_staked);
+        b_0.storeInt(src.staked_at, 257);
+        b_0.storeInt(src.lock_period, 257);
+        b_0.storeAddress(src.staked_owner);
+    };
+}
+
+export function loadStakingInfo(slice: Slice) {
+    const sc_0 = slice;
+    const _is_staked = sc_0.loadBit();
+    const _staked_at = sc_0.loadIntBig(257);
+    const _lock_period = sc_0.loadIntBig(257);
+    const _staked_owner = sc_0.loadMaybeAddress();
+    return { $$type: 'StakingInfo' as const, is_staked: _is_staked, staked_at: _staked_at, lock_period: _lock_period, staked_owner: _staked_owner };
+}
+
+export function loadTupleStakingInfo(source: TupleReader) {
+    const _is_staked = source.readBoolean();
+    const _staked_at = source.readBigNumber();
+    const _lock_period = source.readBigNumber();
+    const _staked_owner = source.readAddressOpt();
+    return { $$type: 'StakingInfo' as const, is_staked: _is_staked, staked_at: _staked_at, lock_period: _lock_period, staked_owner: _staked_owner };
+}
+
+export function loadGetterTupleStakingInfo(source: TupleReader) {
+    const _is_staked = source.readBoolean();
+    const _staked_at = source.readBigNumber();
+    const _lock_period = source.readBigNumber();
+    const _staked_owner = source.readAddressOpt();
+    return { $$type: 'StakingInfo' as const, is_staked: _is_staked, staked_at: _staked_at, lock_period: _lock_period, staked_owner: _staked_owner };
+}
+
+export function storeTupleStakingInfo(source: StakingInfo) {
+    const builder = new TupleBuilder();
+    builder.writeBoolean(source.is_staked);
+    builder.writeNumber(source.staked_at);
+    builder.writeNumber(source.lock_period);
+    builder.writeAddress(source.staked_owner);
+    return builder.build();
+}
+
+export function dictValueParserStakingInfo(): DictionaryValue<StakingInfo> {
+    return {
+        serialize: (src, builder) => {
+            builder.storeRef(beginCell().store(storeStakingInfo(src)).endCell());
+        },
+        parse: (src) => {
+            return loadStakingInfo(src.loadRef().beginParse());
+        }
+    }
+}
+
 export type CollectionData = {
     $$type: 'CollectionData';
     next_item_index: bigint;
@@ -1486,6 +1696,10 @@ export type TonJamNFTItem$Data = {
     item_index: bigint;
     content: Cell;
     is_initialized: boolean;
+    is_staked: boolean;
+    staked_at: bigint;
+    lock_period: bigint;
+    staked_owner: Address | null;
 }
 
 export function storeTonJamNFTItem$Data(src: TonJamNFTItem$Data) {
@@ -1499,6 +1713,10 @@ export function storeTonJamNFTItem$Data(src: TonJamNFTItem$Data) {
         b_1.storeUint(src.item_index, 64);
         b_1.storeRef(src.content);
         b_1.storeBit(src.is_initialized);
+        b_1.storeBit(src.is_staked);
+        b_1.storeUint(src.staked_at, 64);
+        b_1.storeUint(src.lock_period, 32);
+        b_1.storeAddress(src.staked_owner);
         b_0.storeRef(b_1.endCell());
     };
 }
@@ -1513,7 +1731,11 @@ export function loadTonJamNFTItem$Data(slice: Slice) {
     const _item_index = sc_1.loadUintBig(64);
     const _content = sc_1.loadRef();
     const _is_initialized = sc_1.loadBit();
-    return { $$type: 'TonJamNFTItem$Data' as const, owner: _owner, original_owner: _original_owner, previous_owner: _previous_owner, collection_address: _collection_address, item_index: _item_index, content: _content, is_initialized: _is_initialized };
+    const _is_staked = sc_1.loadBit();
+    const _staked_at = sc_1.loadUintBig(64);
+    const _lock_period = sc_1.loadUintBig(32);
+    const _staked_owner = sc_1.loadMaybeAddress();
+    return { $$type: 'TonJamNFTItem$Data' as const, owner: _owner, original_owner: _original_owner, previous_owner: _previous_owner, collection_address: _collection_address, item_index: _item_index, content: _content, is_initialized: _is_initialized, is_staked: _is_staked, staked_at: _staked_at, lock_period: _lock_period, staked_owner: _staked_owner };
 }
 
 export function loadTupleTonJamNFTItem$Data(source: TupleReader) {
@@ -1524,7 +1746,11 @@ export function loadTupleTonJamNFTItem$Data(source: TupleReader) {
     const _item_index = source.readBigNumber();
     const _content = source.readCell();
     const _is_initialized = source.readBoolean();
-    return { $$type: 'TonJamNFTItem$Data' as const, owner: _owner, original_owner: _original_owner, previous_owner: _previous_owner, collection_address: _collection_address, item_index: _item_index, content: _content, is_initialized: _is_initialized };
+    const _is_staked = source.readBoolean();
+    const _staked_at = source.readBigNumber();
+    const _lock_period = source.readBigNumber();
+    const _staked_owner = source.readAddressOpt();
+    return { $$type: 'TonJamNFTItem$Data' as const, owner: _owner, original_owner: _original_owner, previous_owner: _previous_owner, collection_address: _collection_address, item_index: _item_index, content: _content, is_initialized: _is_initialized, is_staked: _is_staked, staked_at: _staked_at, lock_period: _lock_period, staked_owner: _staked_owner };
 }
 
 export function loadGetterTupleTonJamNFTItem$Data(source: TupleReader) {
@@ -1535,7 +1761,11 @@ export function loadGetterTupleTonJamNFTItem$Data(source: TupleReader) {
     const _item_index = source.readBigNumber();
     const _content = source.readCell();
     const _is_initialized = source.readBoolean();
-    return { $$type: 'TonJamNFTItem$Data' as const, owner: _owner, original_owner: _original_owner, previous_owner: _previous_owner, collection_address: _collection_address, item_index: _item_index, content: _content, is_initialized: _is_initialized };
+    const _is_staked = source.readBoolean();
+    const _staked_at = source.readBigNumber();
+    const _lock_period = source.readBigNumber();
+    const _staked_owner = source.readAddressOpt();
+    return { $$type: 'TonJamNFTItem$Data' as const, owner: _owner, original_owner: _original_owner, previous_owner: _previous_owner, collection_address: _collection_address, item_index: _item_index, content: _content, is_initialized: _is_initialized, is_staked: _is_staked, staked_at: _staked_at, lock_period: _lock_period, staked_owner: _staked_owner };
 }
 
 export function storeTupleTonJamNFTItem$Data(source: TonJamNFTItem$Data) {
@@ -1547,6 +1777,10 @@ export function storeTupleTonJamNFTItem$Data(source: TonJamNFTItem$Data) {
     builder.writeNumber(source.item_index);
     builder.writeCell(source.content);
     builder.writeBoolean(source.is_initialized);
+    builder.writeBoolean(source.is_staked);
+    builder.writeNumber(source.staked_at);
+    builder.writeNumber(source.lock_period);
+    builder.writeAddress(source.staked_owner);
     return builder.build();
 }
 
@@ -1578,7 +1812,7 @@ function initTonJamCollection_init_args(src: TonJamCollection_init_args) {
 }
 
 async function TonJamCollection_init(owner: Address, content: Cell, royalty_params: RoyaltyParams) {
-    const __code = Cell.fromHex('b5ee9c7241021d01000603000114ff00f4a413f4bcf2c80b01020162020804f4d001d072d721d200d200fa4021103450666f04f86102f862ed44d0d200018e15fa40d33fd4d30fd30ffa4055201036103510346c168e16fa40d4d30fd30ffa4055201035103405d15503705530e207925f07e005d70d1ff2e0822182103e82d43dbae302218210693d3950bae302018210946a98b6bae3025f070306071803fc31d33ffa4030f8416f245b8200e0eb3227c705f2f4541674db3c5c705920f90022f9005ad76501d76582020134c8cb17cb0fcb0fcbffcbff71f90400c87401cb0212ca07cbffc9d07070804088238b08104f031110032e5520c8555082105fcc3d145007cb1f15cb3f13ce01206e9430cf84809201cee2f40001fa02cec90e0405000000ba4650104b103c40bc1036453304c8cf8580ca00cf8440ce01fa028069cf40025c6e016eb0935bcf819d58cf8680cf8480f400f400cf81e2f400c901fb0002a410355034c87f01ca0055505056ce13cb3fcc50235023cb0fcb0fcec9ed5400f231d33f30f8427080405433482bc855308210a89819875005cb1f13cb3fcb0fcb0fcec941305a6d6d40037fc8cf8580ca00cf8440ce01fa028069cf40025c6e016eb0935bcf819d58cf8680cf8480f400f400cf81e2f400c901fb0010355512c87f01ca0055505056ce13cb3fcc50235023cb0fcb0fcec9ed5400aad33f30c8018210aff90f5758cb1fcb3fc910461035443012f84270705003804201503304c8cf8580ca00cf8440ce01fa02806acf40f400c901fb00c87f01ca0055505056ce13cb3fcc50235023cb0fcb0fcec9ed54020120091b0201580a0c0179b5dafda89a1a400031c2bf481a67fa9a61fa61ff480aa40206c206a2068d82d1c2df481a9a61fa61ff480aa40206a20680ba2aa06e0aa61c5b678d8c700b0006547210017db4f47da89a1a400031c2bf481a67fa9a61fa61ff480aa40206c206a2068d82d1c2df481a9a61fa61ff480aa40206a20680ba2aa06e0aa61c4aa0bb678d8c300d015edb3c705920f90022f9005ad76501d76582020134c8cb17cb0fcb0fcbffcbff71f90400c87401cb0212ca07cbffc9d00e010ef828275126db3c0f012688c87001ca0055315034cece810101cf00ccc9100114ff00f4a413f4bcf2c80b11020162121903f8d001d072d721d200d200fa4021103450666f04f86102f862ed44d0d200018e22fa40fa40d72c01916d93fa4001e201d401d0fa40d33fd4d200301047104610456c178e15fa40fa40810101d700d4553004d15502236d552170e208925f08e006d70d1ff2e0822182105fcc3d14bae3020182102fcb26a2bae3025f0813161802f431d33ffa40d72c01916d93fa4001e201f40431fa00f8416f2410235f032c9c3882009058538ac705f2f4238e103a3b8130145396c705f2f47f51b3108ae222c2009410386c41e30d246eb3923430e30d403615c87f01ca0055605067ce14ce58206e9430cf84809201cee201c8ce12cb3f12cc12ca00cdc9ed54141500a2715446a3c85520821005138d915004cb1f12cb3fcecec91034185a6d6d40037fc8cf8580ca00cf8440ce01fa028069cf40025c6e016eb0935bcf819d58cf8680cf8480f400f400cf81e2f400c901fb0004009870804003c8018210d53276db58cb1fcb3fc9103641605a6d6d40037fc8cf8580ca00cf8440ce01fa028069cf40025c6e016eb0935bcf819d58cf8680cf8480f400f400cf81e2f400c901fb0001b6d33f30f842708040543345c8552082108b7713455004cb1f12cb3fcbffcec941305a6d6d40037fc8cf8580ca00cf8440ce01fa028069cf40025c6e016eb0935bcf819d58cf8680cf8480f400f400cf81e2f400c901fb001046551317004ec87f01ca0055605067ce14ce58206e9430cf84809201cee201c8ce12cb3f12cc12ca00cdc9ed540006f2c0820191a11f9fda89a1a400031c45f481f481ae580322db27f48003c403a803a1f481a67fa9a40060208e208c208ad82f1c2bf481f481020203ae01a8aa6009a2aa0446daaa42e1c5b678d8ef1a000e5470235479482a0179bc82df6a268690000c70afd20699fea6987e987fd202a90081b081a881a360b470b7d206a6987e987fd202a90081a881a02e8aa81b82a98716d9e3631c1c0006547435aef2caf9');
+    const __code = Cell.fromHex('b5ee9c724102220100079e000114ff00f4a413f4bcf2c80b01020162020904f4d001d072d721d200d200fa4021103450666f04f86102f862ed44d0d200018e15fa40d33fd4d30fd30ffa4055201036103510346c168e16fa40d4d30fd30ffa4055201035103405d15503705530e207925f07e005d70d1ff2e0822182103e82d43dbae302218210693d3950bae302018210946a98b6bae3025f070306070803fc31d33ffa4030f8416f245b8200e0eb3227c705f2f4541674db3c5c705920f90022f9005ad76501d76582020134c8cb17cb0fcb0fcbffcbff71f90400c87401cb0212ca07cbffc9d07070804088238b08104f031110032e5520c8555082105fcc3d145007cb1f15cb3f13ce01206e9430cf84809201cee2f40001fa02cec90f0405000000ba4650104b103c40bc1036453304c8cf8580ca00cf8440ce01fa028069cf40025c6e016eb0935bcf819d58cf8680cf8480f400f400cf81e2f400c901fb0002a410355034c87f01ca0055505056ce13cb3fcc50235023cb0fcb0fcec9ed5400f231d33f30f8427080405433482bc855308210a89819875005cb1f13cb3fcb0fcb0fcec941305a6d6d40037fc8cf8580ca00cf8440ce01fa028069cf40025c6e016eb0935bcf819d58cf8680cf8480f400f400cf81e2f400c901fb0010355512c87f01ca0055505056ce13cb3fcc50235023cb0fcb0fcec9ed5400aad33f30c8018210aff90f5758cb1fcb3fc910461035443012f84270705003804201503304c8cf8580ca00cf8440ce01fa02806acf40f400c901fb00c87f01ca0055505056ce13cb3fcc50235023cb0fcb0fcec9ed540006f2c0820201200a200201580b0d0179b5dafda89a1a400031c2bf481a67fa9a61fa61ff480aa40206c206a2068d82d1c2df481a9a61fa61ff480aa40206a20680ba2aa06e0aa61c5b678d8c700c0006547210017db4f47da89a1a400031c2bf481a67fa9a61fa61ff480aa40206c206a2068d82d1c2df481a9a61fa61ff480aa40206a20680ba2aa06e0aa61c4aa0bb678d8c300e015edb3c705920f90022f9005ad76501d76582020134c8cb17cb0fcb0fcbffcbff71f90400c87401cb0212ca07cbffc9d00f010ef828275126db3c10012688c87001ca0055315034cece810101cf00ccc9110114ff00f4a413f4bcf2c80b12020162131b01f4d001d072d721d200d200fa4021103450666f04f86102f862ed44d0d200018e32fa40fa40d72c01916d93fa4001e201d401d0fa40d33fd4d200d200d33fd31fd72c01916d93fa4001e231108b108a10896c1b8e1ffa40fa40810101d700d4553004d15502236d70707020105910585e2410456de20c925f0ce00a1404dcd70d1ff2e0822182105fcc3d14ba8fd531d33ffa40d72c01916d93fa4001e201f40431fa00f8416f2410235f03289c3c8200905853cec705f2f4238e11383d813014537ac705f2f47f2310ce181ce222c20094103c6c41e30d286eb3923830e30d5e365515e02182102fcb26a2ba1516181700a2715446e3c85520821005138d915004cb1f12cb3fcecec910341c5a6d6d40037fc8cf8580ca00cf8440ce01fa028069cf40025c6e016eb0935bcf819d58cf8680cf8480f400f400cf81e2f400c901fb0008009870804003c8018210d53276db58cb1fcb3fc9103a41a05a6d6d40037fc8cf8580ca00cf8440ce01fa028069cf40025c6e016eb0935bcf819d58cf8680cf8480f400f400cf81e2f400c901fb0003f68edc31d33f30f842708040543389c8552082108b7713455004cb1f12cb3fcbffcec941305a6d6d40037fc8cf8580ca00cf8440ce01fa028069cf40025c6e016eb0935bcf819d58cf8680cf8480f400f400cf81e2f400c901fb00108a5517e0323a2982105a2d67efbae30230088210738d22efbae3025f09f2c08218191a0076c87f01ca0055a050abce18ce5006206e9430cf84809201cee204c8ce13cb3fccca0012ca0012cb3f12cb1f58206e9430cf84809201cee2cdc9ed5400e0393907d33f31d31f30f8416f2410235f038200d3325318c705f2f48200c57f0ab31af2f47ff823108a107910681057104640030504c87f01ca0055a050abce18ce5006206e9430cf84809201cee204c8ce13cb3fccca0012ca0012cb3f12cb1f58206e9430cf84809201cee2cdc9ed5400e8f8416f245b814f843209f2f4811e315387c7059338387f9f296eb3945089c70593393770e21078e217f2f4707020107910681057104610356dc87f01ca0055a050abce18ce5006206e9430cf84809201cee204c8ce13cb3fccca0012ca0012cb3f12cb1f58206e9430cf84809201cee2cdc9ed540201201c1e01c5bdbb4f6a268690000c7197d207d206b9600c8b6c9fd2000f100ea00e87d20699fea69006900699fe98feb9600c8b6c9fd2000f118884588450844b60dc70ffd207d20408080eb806a2a980268aa8111b6b8383810082c882c2f120822b6f16d9e365a41d00085473212301c5bc7e7f6a268690000c7197d207d206b9600c8b6c9fd2000f100ea00e87d20699fea69006900699fe98feb9600c8b6c9fd2000f118884588450844b60dc70ffd207d20408080eb806a2a980268aa8111b6b8383810082c882c2f120822b6f16d9e365bc1f000e547467547d8c2e0179bc82df6a268690000c70afd20699fea6987e987fd202a90081b081a881a360b470b7d206a6987e987fd202a90081a881a02e8aa81b82a98716d9e3631c210006547435f6dc906a');
     const builder = beginCell();
     builder.storeUint(0, 1);
     initTonJamCollection_init_args({ $$type: 'TonJamCollection_init_args', owner, content, royalty_params })(builder);
@@ -1623,8 +1857,12 @@ export const TonJamCollection_errors = {
     135: { message: "Code of a contract was not found" },
     136: { message: "Invalid standard address" },
     138: { message: "Not a basechain address" },
+    7729: { message: "Only staker can unstake" },
     12308: { message: "Only collection can initialize" },
+    20356: { message: "NFT is not staked" },
     36952: { message: "Only owner can transfer" },
+    50559: { message: "NFT is already staked" },
+    54066: { message: "Only owner can stake NFT" },
     57579: { message: "Only owner can mint" },
 } as const
 
@@ -1665,8 +1903,12 @@ export const TonJamCollection_errors_backward = {
     "Code of a contract was not found": 135,
     "Invalid standard address": 136,
     "Not a basechain address": 138,
+    "Only staker can unstake": 7729,
     "Only collection can initialize": 12308,
+    "NFT is not staked": 20356,
     "Only owner can transfer": 36952,
+    "NFT is already staked": 50559,
+    "Only owner can stake NFT": 54066,
     "Only owner can mint": 57579,
 } as const
 
@@ -1693,10 +1935,14 @@ const TonJamCollection_types: ABIType[] = [
     {"name":"GetStaticData","header":801842850,"fields":[{"name":"query_id","type":{"kind":"simple","type":"uint","optional":false,"format":64}}]},
     {"name":"ReportStaticData","header":2339836741,"fields":[{"name":"query_id","type":{"kind":"simple","type":"uint","optional":false,"format":64}},{"name":"index_id","type":{"kind":"simple","type":"uint","optional":false,"format":256}},{"name":"collection","type":{"kind":"simple","type":"address","optional":false}}]},
     {"name":"Mint","header":1048761405,"fields":[{"name":"query_id","type":{"kind":"simple","type":"uint","optional":false,"format":64}},{"name":"receiver","type":{"kind":"simple","type":"address","optional":false}},{"name":"content","type":{"kind":"simple","type":"cell","optional":false}}]},
+    {"name":"StakeNFT","header":1512925167,"fields":[{"name":"query_id","type":{"kind":"simple","type":"uint","optional":false,"format":64}},{"name":"lock_period","type":{"kind":"simple","type":"uint","optional":false,"format":32}}]},
+    {"name":"UnstakeNFT","header":1938629359,"fields":[{"name":"query_id","type":{"kind":"simple","type":"uint","optional":false,"format":64}}]},
+    {"name":"ClaimStakingRewards","header":974776572,"fields":[{"name":"query_id","type":{"kind":"simple","type":"uint","optional":false,"format":64}}]},
+    {"name":"StakingInfo","header":null,"fields":[{"name":"is_staked","type":{"kind":"simple","type":"bool","optional":false}},{"name":"staked_at","type":{"kind":"simple","type":"int","optional":false,"format":257}},{"name":"lock_period","type":{"kind":"simple","type":"int","optional":false,"format":257}},{"name":"staked_owner","type":{"kind":"simple","type":"address","optional":true}}]},
     {"name":"CollectionData","header":null,"fields":[{"name":"next_item_index","type":{"kind":"simple","type":"int","optional":false,"format":257}},{"name":"collection_content","type":{"kind":"simple","type":"cell","optional":false}},{"name":"owner_address","type":{"kind":"simple","type":"address","optional":false}}]},
     {"name":"GetNftData","header":null,"fields":[{"name":"is_initialized","type":{"kind":"simple","type":"bool","optional":false}},{"name":"index","type":{"kind":"simple","type":"int","optional":false,"format":257}},{"name":"collection_address","type":{"kind":"simple","type":"address","optional":false}},{"name":"owner_address","type":{"kind":"simple","type":"address","optional":false}},{"name":"individual_content","type":{"kind":"simple","type":"cell","optional":false}},{"name":"original_owner","type":{"kind":"simple","type":"address","optional":false}},{"name":"previous_owner","type":{"kind":"simple","type":"address","optional":true}}]},
     {"name":"TonJamCollection$Data","header":null,"fields":[{"name":"owner","type":{"kind":"simple","type":"address","optional":false}},{"name":"next_item_index","type":{"kind":"simple","type":"uint","optional":false,"format":64}},{"name":"content","type":{"kind":"simple","type":"cell","optional":false}},{"name":"royalty_params","type":{"kind":"simple","type":"RoyaltyParams","optional":false}}]},
-    {"name":"TonJamNFTItem$Data","header":null,"fields":[{"name":"owner","type":{"kind":"simple","type":"address","optional":false}},{"name":"original_owner","type":{"kind":"simple","type":"address","optional":false}},{"name":"previous_owner","type":{"kind":"simple","type":"address","optional":true}},{"name":"collection_address","type":{"kind":"simple","type":"address","optional":false}},{"name":"item_index","type":{"kind":"simple","type":"uint","optional":false,"format":64}},{"name":"content","type":{"kind":"simple","type":"cell","optional":false}},{"name":"is_initialized","type":{"kind":"simple","type":"bool","optional":false}}]},
+    {"name":"TonJamNFTItem$Data","header":null,"fields":[{"name":"owner","type":{"kind":"simple","type":"address","optional":false}},{"name":"original_owner","type":{"kind":"simple","type":"address","optional":false}},{"name":"previous_owner","type":{"kind":"simple","type":"address","optional":true}},{"name":"collection_address","type":{"kind":"simple","type":"address","optional":false}},{"name":"item_index","type":{"kind":"simple","type":"uint","optional":false,"format":64}},{"name":"content","type":{"kind":"simple","type":"cell","optional":false}},{"name":"is_initialized","type":{"kind":"simple","type":"bool","optional":false}},{"name":"is_staked","type":{"kind":"simple","type":"bool","optional":false}},{"name":"staked_at","type":{"kind":"simple","type":"uint","optional":false,"format":64}},{"name":"lock_period","type":{"kind":"simple","type":"uint","optional":false,"format":32}},{"name":"staked_owner","type":{"kind":"simple","type":"address","optional":true}}]},
 ]
 
 const TonJamCollection_opcodes = {
@@ -1711,6 +1957,9 @@ const TonJamCollection_opcodes = {
     "GetStaticData": 801842850,
     "ReportStaticData": 2339836741,
     "Mint": 1048761405,
+    "StakeNFT": 1512925167,
+    "UnstakeNFT": 1938629359,
+    "ClaimStakingRewards": 974776572,
 }
 
 const TonJamCollection_getters: ABIGetter[] = [

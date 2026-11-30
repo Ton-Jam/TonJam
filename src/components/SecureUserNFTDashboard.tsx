@@ -49,7 +49,9 @@ export const SecureUserNFTDashboard: React.FC = () => {
     return `${rawAddress.slice(0, 6)}...${rawAddress.slice(-6)}`;
   }, [rawAddress]);
 
-  const walletNetwork = tonWallet?.account?.chain ? (tonWallet.account.chain === '-239' ? 'TON Mainnet' : 'TON Testnet') : 'TON Network';
+  const walletNetwork = tonWallet?.account?.chain
+    ? (tonWallet.account.chain === '-239' ? 'Mainnet (-239 Unsupported)' : 'TON Testnet (-3)')
+    : 'TON Testnet (-3)';
 
   // Fetch owned music NFTs in real-time from Firestore
   useEffect(() => {

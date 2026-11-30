@@ -123,9 +123,6 @@ export const TrendingNowWidget: React.FC = () => {
                   Live Drops
                 </div>
               </div>
-              <p className="text-xs text-[#94A3B8] mt-0.5">
-                Real-time Web3 music trends & upcoming artist drops
-              </p>
             </div>
           </div>
 

@@ -49,11 +49,6 @@ export const BottomSheet: React.FC<BottomSheetProps> = ({
                 <h3 className="text-base font-bold text-white tracking-tight truncate">
                   {title}
                 </h3>
-                {subtitle && (
-                  <p className="text-xs text-[#91A8C5] truncate mt-0.5">
-                    {subtitle}
-                  </p>
-                )}
               </div>
 
               <button

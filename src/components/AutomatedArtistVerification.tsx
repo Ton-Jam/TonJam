@@ -7,8 +7,7 @@ import {
 import { Artist } from '@/types';
 import { useAuth } from '@/contexts/AuthContext';
 import { useAudio } from '@/contexts/AudioContext';
-import { db, cleanUpdateData } from '@/lib/firebase';
-import { doc, updateDoc } from 'firebase/firestore';
+import { authFetch } from '@/lib/apiClient';
 import { toast } from 'sonner';
 
 export interface SocialAccountCheck {
@@ -46,11 +45,122 @@ export const AutomatedArtistVerification: React.FC<AutomatedArtistVerificationPr
   const [isScanning, setIsScanning] = useState(false);
   const [scanStep, setScanStep] = useState(0);
   const [scanLogs, setScanLogs] = useState<string[]>([]);
+  const [connectingProvider, setConnectingProvider] = useState<'spotify' | 'twitter' | 'instagram' | null>(null);
+  const [isClaiming, setIsClaiming] = useState(false);
+  const [oauthProofs, setOauthProofs] = useState<{ spotify?: string; twitter?: string; instagram?: string }>({});
 
   const isOwnProfile = Boolean(
     (user?.uid && artist?.uid && user.uid === artist.uid) ||
     (userProfile?.uid && artist?.uid && userProfile.uid === artist.uid)
   );
+
+  // Listen for OAuth messages from popup
+  useEffect(() => {
+    const handleOAuthMessage = async (event: MessageEvent) => {
+      const isAllowedOrigin = 
+        event.origin === window.location.origin || 
+        event.origin.endsWith('.run.app') || 
+        event.origin.includes('localhost');
+
+      if (!isAllowedOrigin) return;
+
+      const { type, provider, oauthProof, handle } = event.data || {};
+      if (type === 'OAUTH_AUTH_SUCCESS' || type === 'SPOTIFY_VERIFIED') {
+        const prov = String(provider || '').toLowerCase();
+        const currentUid = user?.uid || userProfile?.uid;
+        if (!currentUid) return;
+
+        const updatedSocials = {
+          ...(userProfile?.socials || {}),
+          ...(prov === 'spotify' || type === 'SPOTIFY_VERIFIED' ? { spotify: handle ? `https://open.spotify.com/artist/${handle}` : 'https://open.spotify.com/artist/verified' } : {}),
+          ...(prov === 'twitter' || prov === 'x' ? { x: handle ? `https://x.com/${String(handle).replace(/^@/, '')}` : 'https://x.com/verified', twitter: handle ? `https://x.com/${String(handle).replace(/^@/, '')}` : 'https://x.com/verified' } : {}),
+          ...(prov === 'instagram' ? { instagram: handle ? `https://instagram.com/${String(handle).replace(/^@/, '')}` : 'https://instagram.com/verified' } : {})
+        };
+
+        if (typeof oauthProof === 'string' && oauthProof) {
+          if (prov === 'spotify' || type === 'SPOTIFY_VERIFIED') {
+            setOauthProofs(prev => ({ ...prev, spotify: oauthProof }));
+          } else if (prov === 'twitter' || prov === 'x') {
+            setOauthProofs(prev => ({ ...prev, twitter: oauthProof }));
+          } else if (prov === 'instagram') {
+            setOauthProofs(prev => ({ ...prev, instagram: oauthProof }));
+          }
+        }
+
+        if (setUserProfile && userProfile) {
+          setUserProfile({
+            ...userProfile,
+            socials: updatedSocials,
+          } as any);
+        }
+        toast.success(`${prov.toUpperCase()} connected via OAuth! Submit for admin review to activate your badge.`);
+        setConnectingProvider(null);
+      }
+    };
+
+    window.addEventListener('message', handleOAuthMessage);
+    return () => window.removeEventListener('message', handleOAuthMessage);
+  }, [user?.uid, userProfile, setUserProfile]);
+
+  const handleOAuthConnect = async (provider: 'spotify' | 'twitter' | 'instagram') => {
+    try {
+      setConnectingProvider(provider);
+      const res = await authFetch(`/api/auth/${provider}/url`);
+      if (!res.ok) throw new Error('Failed to get auth URL');
+      const data = await res.json();
+      if (!data.url) throw new Error('No auth URL returned');
+
+      const width = 600;
+      const height = 700;
+      const left = window.innerWidth / 2 - width / 2;
+      const top = window.innerHeight / 2 - height / 2;
+      window.open(data.url, `${provider}_oauth_window`, `width=${width},height=${height},left=${left},top=${top},status=0,toolbar=0,menubar=0`);
+    } catch (err: any) {
+      console.error(err);
+      toast.error(`Unable to connect ${provider}: ${err.message || 'Error'}`);
+      setConnectingProvider(null);
+    }
+  };
+
+  const handleSubmitVerification = async () => {
+    const currentUid = user?.uid || userProfile?.uid;
+    if (!currentUid) return;
+    setIsClaiming(true);
+    try {
+      const res = await authFetch('/api/verification/submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          artistName: artist?.name || userProfile?.name || userProfile?.username || 'Artist',
+          bio: userProfile?.bio || '',
+          genre: userProfile?.genre || 'Electronic',
+          socialLinks: {
+            spotify: spotifyRaw,
+            twitter: twitterRaw,
+            instagram: instagramRaw,
+          },
+          oauthProofs,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data?.error || 'Failed to submit verification request');
+      }
+      if (setUserProfile && userProfile) {
+        setUserProfile({
+          ...userProfile,
+          verificationStatus: 'pending',
+        } as any);
+      }
+      if (onVerificationUpdated) onVerificationUpdated(false);
+      toast.success('Verification request submitted for admin review.');
+    } catch (err: any) {
+      console.error(err);
+      toast.error(err?.message || 'Failed to submit verification request. Please try again.');
+    } finally {
+      setIsClaiming(false);
+    }
+  };
 
   // Extract raw social URLs/handles from artist profile or current user profile
   const twitterRaw = artist.socials?.x || (artist.socials as any)?.twitter || (isOwnProfile ? (userProfile?.socials?.x || (userProfile as any)?.twitter) : '') || '';
@@ -300,6 +410,19 @@ export const AutomatedArtistVerification: React.FC<AutomatedArtistVerificationPr
                             <span className="px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-400 text-[10px] font-bold uppercase tracking-wider flex items-center gap-1">
                               Linked
                             </span>
+                          ) : isOwnProfile ? (
+                            <button
+                              type="button"
+                              onClick={() => handleOAuthConnect(item.platform)}
+                              disabled={connectingProvider === item.platform}
+                              className="px-3 py-1 rounded-full bg-blue-600 hover:bg-blue-500 text-white text-[10px] font-bold uppercase tracking-wider transition-all cursor-pointer flex items-center gap-1 disabled:opacity-50"
+                            >
+                              {connectingProvider === item.platform ? (
+                                <Loader2 className="w-3 h-3 animate-spin" />
+                              ) : (
+                                <span>Connect</span>
+                              )}
+                            </button>
                           ) : (
                             <span className="px-2.5 py-1 rounded-full bg-white/5 text-slate-400 text-[10px] font-bold uppercase tracking-wider">
                               Pending
@@ -340,20 +463,43 @@ export const AutomatedArtistVerification: React.FC<AutomatedArtistVerificationPr
                 {/* Actions */}
                 <div className="space-y-2 pt-2">
                   {isOwnProfile && !isProfileVerified && (
-                    <button
-                      type="button"
-                      onClick={handleRequestVerification}
-                      className="w-full py-3.5 bg-blue-600 hover:bg-blue-500 text-white text-xs font-black uppercase tracking-wider rounded-2xl transition-all flex items-center justify-center gap-2 cursor-pointer shadow-lg shadow-blue-600/20"
-                    >
-                      <ShieldCheck className="w-4 h-4" />
-                      <span>Submit for Verification</span>
-                    </button>
+                    <>
+                      {connectedCount > 0 && (
+                        <button
+                          type="button"
+                          onClick={handleSubmitVerification}
+                          disabled={isClaiming}
+                          className="w-full py-3.5 bg-blue-600 hover:bg-blue-500 text-white text-xs font-black uppercase tracking-wider rounded-2xl transition-all flex items-center justify-center gap-2 cursor-pointer shadow-lg shadow-blue-600/20"
+                        >
+                          {isClaiming ? (
+                            <>
+                              <Loader2 className="w-4 h-4 animate-spin" />
+                              <span>Submitting Review...</span>
+                            </>
+                          ) : (
+                            <>
+                              <BadgeCheck className="w-4 h-4" />
+                              <span>Submit for Verification Review</span>
+                            </>
+                          )}
+                        </button>
+                      )}
+
+                      <button
+                        type="button"
+                        onClick={handleRequestVerification}
+                        className="w-full py-3 bg-white/5 hover:bg-white/10 text-slate-300 text-xs font-bold uppercase tracking-wider rounded-2xl transition-all flex items-center justify-center gap-2 cursor-pointer"
+                      >
+                        <ShieldCheck className="w-4 h-4" />
+                        <span>Full Application Form</span>
+                      </button>
+                    </>
                   )}
 
                   <button
                     type="button"
                     onClick={() => setIsOpen(false)}
-                    className="w-full py-3 bg-white/10 hover:bg-white/15 text-slate-300 text-xs font-bold uppercase tracking-wider rounded-2xl transition-colors"
+                    className="w-full py-3 bg-white/10 hover:bg-white/15 text-slate-300 text-xs font-bold uppercase tracking-wider rounded-2xl transition-colors cursor-pointer"
                   >
                     Close
                   </button>

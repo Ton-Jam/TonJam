@@ -21,18 +21,13 @@ export const MarketplaceSectionHeader: React.FC<MarketplaceSectionHeaderProps> =
 }) => {
   return (
     <div className={cn("flex items-end justify-between gap-3 mb-2.5 px-3 sm:px-4", className)}>
-      <div className="space-y-0.5 min-w-0">
+      <div className="min-w-0">
         <div className="flex items-center gap-2">
           <h2 className="text-base sm:text-lg font-semibold tracking-tight text-[var(--tj-color-text-primary,#FFFFFF)] truncate">
             {title}
           </h2>
           {badge}
         </div>
-        {supportingLabel && (
-          <p className="text-xs text-[var(--tj-color-text-secondary,#C2C7CD)] font-normal truncate">
-            {supportingLabel}
-          </p>
-        )}
       </div>
 
       {actionText && onAction && (

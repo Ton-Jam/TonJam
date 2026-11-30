@@ -30,7 +30,7 @@ export const TaskRewardBadge: React.FC<TaskRewardBadgeProps> = ({
       <img
         src={TJ_COIN_ICON}
         alt="TJ"
-        className={isSmall ? 'w-3.5 h-3.5 object-contain' : 'w-4 h-4 object-contain'}
+        className={isSmall ? 'w-4.5 h-4.5 object-contain filter drop-shadow-[0_1px_3px_rgba(0,0,0,0.5)]' : 'w-5.5 h-5.5 object-contain filter drop-shadow-[0_1px_3px_rgba(0,0,0,0.5)]'}
       />
       <span>+{reward.toLocaleString()}</span>
     </div>

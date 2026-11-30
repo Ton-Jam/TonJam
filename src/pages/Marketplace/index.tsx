@@ -396,13 +396,13 @@ export default function MarketplacePage() {
       {/* Marketplace KPI Strip */}
       <section
         aria-label="Marketplace statistics"
-        className="px-3 sm:px-4 grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-2.5"
+        className="px-3 sm:px-4 grid grid-cols-2 lg:grid-cols-4 gap-3"
       >
-        <div className="rounded-[8px] border border-[rgba(192,192,192,0.22)] bg-[var(--tj-color-surface-default,#0B1424)] backdrop-blur-none p-3 flex flex-col justify-between">
+        <div className="bg-transparent border-0 shadow-none py-1 px-0 flex flex-col justify-between">
           <span className="text-[11px] font-medium text-[var(--tj-color-text-secondary,#A8B7CC)]">
             Listed NFTs
           </span>
-          <div className="flex items-baseline justify-between gap-2 mt-1">
+          <div className="flex items-baseline justify-between gap-1.5 mt-1 min-w-0">
             <span className="text-base sm:text-lg font-bold font-mono tabular-nums text-[var(--tj-color-text-primary,#F8FAFC)]">
               {allNFTs.length}
             </span>
@@ -412,25 +412,25 @@ export default function MarketplacePage() {
           </div>
         </div>
 
-        <div className="rounded-[8px] border border-[rgba(192,192,192,0.22)] bg-[var(--tj-color-surface-default,#0B1424)] backdrop-blur-none p-3 flex flex-col justify-between">
+        <div className="bg-transparent border-0 shadow-none py-1 px-0 flex flex-col justify-between">
           <span className="text-[11px] font-medium text-[var(--tj-color-text-secondary,#A8B7CC)]">
             Floor Price
           </span>
-          <div className="flex items-baseline justify-between gap-2 mt-1">
-            <span className="text-base sm:text-lg font-bold font-mono tabular-nums text-[var(--tj-color-brand-primary,#229ED9)]">
+          <div className="flex items-baseline justify-between gap-1.5 mt-1 min-w-0">
+            <span className="text-sm sm:text-lg font-bold font-mono tabular-nums text-[var(--tj-color-brand-primary,#229ED9)] truncate">
               {analyticsStats?.floorPrice ?? "0.0 TON"}
             </span>
-            <span className="text-[10px] font-mono tabular-nums text-[var(--tj-color-text-secondary,#A8B7CC)]">
+            <span className="text-[10px] font-mono tabular-nums text-[var(--tj-color-text-secondary,#A8B7CC)] shrink-0">
               ≈ ${floorUsd}
             </span>
           </div>
         </div>
 
-        <div className="rounded-[8px] border border-[rgba(192,192,192,0.22)] bg-[var(--tj-color-surface-default,#0B1424)] backdrop-blur-none p-3 flex flex-col justify-between">
+        <div className="bg-transparent border-0 shadow-none py-1 px-0 flex flex-col justify-between">
           <span className="text-[11px] font-medium text-[var(--tj-color-text-secondary,#A8B7CC)]">
             Active Auctions
           </span>
-          <div className="flex items-baseline justify-between gap-2 mt-1">
+          <div className="flex items-baseline justify-between gap-1.5 mt-1 min-w-0">
             <span className="text-base sm:text-lg font-bold font-mono tabular-nums text-[var(--tj-color-text-primary,#F8FAFC)]">
               {activeAuctionCount}
             </span>
@@ -440,15 +440,15 @@ export default function MarketplacePage() {
           </div>
         </div>
 
-        <div className="rounded-[8px] border border-[rgba(192,192,192,0.22)] bg-[var(--tj-color-surface-default,#0B1424)] backdrop-blur-none p-3 flex flex-col justify-between">
+        <div className="bg-transparent border-0 shadow-none py-1 px-0 flex flex-col justify-between">
           <span className="text-[11px] font-medium text-[var(--tj-color-text-secondary,#A8B7CC)]">
             Sales Volume
           </span>
-          <div className="flex items-baseline justify-between gap-2 mt-1">
-            <span className="text-base sm:text-lg font-bold font-mono tabular-nums text-[var(--tj-color-state-success,#34D399)]">
+          <div className="flex items-baseline justify-between gap-1.5 mt-1 min-w-0">
+            <span className="text-sm sm:text-lg font-bold font-mono tabular-nums text-[var(--tj-color-state-success,#34D399)] truncate">
               {analyticsStats?.volumeTotal ?? "0.0 TON"}
             </span>
-            <span className="text-[10px] text-[var(--tj-color-text-secondary,#A8B7CC)] font-mono tabular-nums">
+            <span className="text-[10px] text-[var(--tj-color-text-secondary,#A8B7CC)] font-mono tabular-nums shrink-0">
               {analyticsStats?.dailySalesCount ?? 0} trades
             </span>
           </div>
@@ -1012,7 +1012,7 @@ export default function MarketplacePage() {
                     navigate(`/nft/${sale.nftId}`);
                   }
                 }}
-                className="p-3 rounded-[8px] border border-[rgba(192,192,192,0.22)] bg-[var(--tj-color-surface-default,#0B1424)] hover:bg-[var(--tj-color-surface-hover,#132B49)] transition-colors flex items-center justify-between gap-2.5 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#229ED9]"
+                className="py-1.5 px-0 rounded-[2px] border-0 bg-transparent shadow-none transition-colors flex items-center justify-between gap-2.5 cursor-pointer group focus:outline-none focus-visible:ring-2 focus-visible:ring-[#229ED9]"
               >
                 <div className="flex items-center gap-2.5 min-w-0">
                   <img
@@ -1029,7 +1029,7 @@ export default function MarketplacePage() {
                       );
                     }}
                     alt={sale.nftTitle}
-                    className="w-10 h-10 rounded-[8px] object-cover shrink-0 bg-[var(--tj-color-surface-elevated,#111C30)]"
+                    className="w-10 h-10 rounded-[2px] object-cover shrink-0 bg-[var(--tj-color-surface-elevated,#111C30)]"
                   />
                   <div className="min-w-0">
                     <p className="text-xs font-semibold text-[var(--tj-color-text-primary,#F8FAFC)] truncate">

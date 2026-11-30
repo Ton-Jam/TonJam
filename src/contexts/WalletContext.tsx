@@ -89,15 +89,16 @@ export const WalletProvider: React.FC<{ children: ReactNode }> = ({ children }) 
 
   const isConnected = !!address || !!wallet || !!evmAddress;
 
-  // Detect active network from wallet connection or fallback to app configured network
-  const walletChain = wallet?.account?.chain;
-  const isWalletOnTestnet = walletChain === CHAIN.TESTNET || walletChain === '-3';
-  const network: TonNetwork = wallet ? (isWalletOnTestnet ? 'testnet' : 'mainnet') : TON_NETWORK_MODE;
-  
-  const expectedNetwork: TonNetwork = TON_NETWORK_MODE;
-  const isTestnet = network === 'testnet';
-  const isMainnet = network === 'mainnet';
-  const networkMismatch = Boolean(wallet && network !== expectedNetwork);
+  // Detect active network strictly against TON Testnet (-3)
+  const walletChain = wallet?.account?.chain ? String(wallet.account.chain) : '';
+  const isWalletOnMainnet = walletChain === '-239' || walletChain === String((CHAIN as any)?.MAINNET || '-239');
+  const isWalletOnTestnet = Boolean(wallet) && !isWalletOnMainnet;
+  const network: TonNetwork = TON_NETWORK_MODE;
+
+  const expectedNetwork: TonNetwork = 'testnet';
+  const isTestnet = isWalletOnTestnet || !wallet;
+  const isMainnet = isWalletOnMainnet;
+  const networkMismatch = Boolean(wallet && isWalletOnMainnet);
 
   // Fetch real on-chain balance whenever address or network changes
   const refreshBalance = useCallback(async () => {

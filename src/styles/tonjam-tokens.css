@@ -20,7 +20,7 @@
      DARK THEME SURFACES & BACKGROUNDS
      Deep navy tonal architecture
      ========================================================= */
-  --tj-bg: #0e285a;
+  --tj-bg: #061126;
   --tj-bg-elevated: #0B1424;
   --tj-surface: #111C30;
   --tj-surface-hover: #17243A;
@@ -102,20 +102,22 @@
      RADIUS TOKENS
      Subtle, consistent geometric curves
      ========================================================= */
-  --tj-radius-compact: 5px;
+  --tj-radius-compact: 2px;
   --tj-radius-sm: 8px;
   --tj-radius-md: 10px;
   --tj-radius-lg: 12px;
   --tj-radius-xl: 14px;
   --tj-radius-pill: 999px;
 
-  /* Marketplace +1px Radius Tokens */
-  --tj-mkt-radius-compact: 6px;
-  --tj-mkt-radius-sm: 9px;
-  --tj-mkt-radius-md: 11px;
-  --tj-mkt-radius-lg: 13px;
-  --tj-mkt-radius-xl: 15px;
-  --tj-mkt-card-radius: 8px;
+  /* Unified Track & NFT Card 2px Radius Tokens */
+  --tj-card-radius: 2px;
+  --tj-divider-silver-2: 2px solid rgba(192, 199, 212, 0.26);
+  --tj-mkt-radius-compact: 2px;
+  --tj-mkt-radius-sm: 2px;
+  --tj-mkt-radius-md: 4px;
+  --tj-mkt-radius-lg: 6px;
+  --tj-mkt-radius-xl: 8px;
+  --tj-mkt-card-radius: 2px;
 
   /* =========================================================
      TYPOGRAPHY TOKENS

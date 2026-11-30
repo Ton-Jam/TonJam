@@ -1,12 +1,13 @@
 import React from 'react';
-import { motion } from 'motion/react';
-import { Music, User, Disc, ListMusic, Gem, BadgeCheck, Play, Heart } from 'lucide-react';
+import { Music, User, Disc, ListMusic, Gem, BadgeCheck, Play } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { Track, Artist, Album, Playlist, NFTItem, UserProfile } from '@/types';
 import { getPlaceholderImage } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { EmptyState, SuggestedQueryOption } from './EmptyState';
 import { SearchResultsSkeleton } from './Skeletons';
+import { MusicCard } from '@/components/common/MusicCard';
+import { VerifiedBadge } from '@/components/VerifiedBadge';
 
 interface SearchResultsProps {
   query: string;
@@ -101,30 +102,26 @@ export const SearchResults: React.FC<SearchResultsProps> = ({
     );
   }
 
-  // Segment matches based on filter
-  const showTracks = activeFilter === 'all' || activeFilter === 'tracks';
   const showArtists = activeFilter === 'all' || activeFilter === 'artists';
   const showAlbums = activeFilter === 'all' || activeFilter === 'albums';
   const showPlaylists = activeFilter === 'all' || activeFilter === 'playlists';
   const showNFTs = activeFilter === 'all' || activeFilter === 'nfts';
-  const showUsers = activeFilter === 'all' || activeFilter === 'users';
 
   // Determine Spotify-style "Top Result"
   const topResult = results.tracks[0] || results.artists[0];
   const isTopResultTrack = results.tracks.length > 0;
 
   return (
-    <div className="space-y-6 sm:space-y-8 pb-20">
-      {/* Spotify Signature "Top Result" + Top Songs side-by-side or stacked */}
+    <div className="space-y-6 sm:space-y-8 pb-20 px-3 sm:px-1">
+      {/* Top Result + Top Songs */}
       {activeFilter === 'all' && topResult && (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6">
           
-          {/* Top Result Card */}
-          <div className="lg:col-span-5 space-y-2.5">
+          {/* Top Result (Free-floating directly on dark background) */}
+          <div className="lg:col-span-5 space-y-2">
             {renderSectionHeader('Top Result', <BadgeCheck className="w-4 h-4 text-[#00B4D8]" />)}
             
-            <motion.div
-              whileHover={{ scale: 1.01 }}
+            <div
               onClick={() => {
                 if (isTopResultTrack) {
                   onPlayTrack(results.tracks[0]);
@@ -132,44 +129,48 @@ export const SearchResults: React.FC<SearchResultsProps> = ({
                   navigate(`/artist/${results.artists[0].uid}`);
                 }
               }}
-              className="relative p-5 sm:p-6 rounded-[8px] bg-white/[0.03] hover:bg-white/[0.06] transition-colors cursor-pointer group flex flex-col justify-between min-h-[200px] sm:min-h-[220px] select-none"
+              role="button"
+              tabIndex={0}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  if (isTopResultTrack) onPlayTrack(results.tracks[0]);
+                  else navigate(`/artist/${results.artists[0].uid}`);
+                }
+              }}
+              className="relative py-2 px-0 rounded-[2px] bg-transparent border-0 shadow-none cursor-pointer group flex items-center gap-4 select-none"
             >
-              <div>
-                <div className="relative w-18 h-18 sm:w-20 sm:h-20 rounded-[6px] overflow-hidden mb-3.5 shadow-md bg-zinc-900">
-                  <img
-                    src={
-                      isTopResultTrack
-                        ? (results.tracks[0].coverUrl || getPlaceholderImage(results.tracks[0].title))
-                        : (results.artists[0].avatarUrl || getPlaceholderImage(results.artists[0].name))
-                    }
-                    alt="Top Result"
-                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                  />
-                </div>
-
-                <div className="space-y-1 pr-12">
-                  <h3 className="text-lg sm:text-xl font-extrabold text-white tracking-tight line-clamp-1 group-hover:text-[#00B4D8] transition-colors">
-                    {isTopResultTrack ? results.tracks[0].title : results.artists[0].name}
-                  </h3>
-                  
-                  <div className="flex items-center gap-2 pt-1">
-                    <span className="px-2 py-0.5 rounded-[4px] bg-white/10 text-[9px] font-bold uppercase tracking-wider text-white">
-                      {isTopResultTrack ? 'Song' : 'Artist'}
-                    </span>
-                    <p className="text-xs text-zinc-400 truncate">
-                      {isTopResultTrack ? results.tracks[0].artist : (results.artists[0].genre || 'Featured Artist')}
-                    </p>
-                  </div>
+              <div className="relative w-24 h-24 sm:w-28 sm:h-28 rounded-[2px] overflow-hidden shrink-0 bg-[#0B1424]/40">
+                <img
+                  src={
+                    isTopResultTrack
+                      ? (results.tracks[0].coverUrl || getPlaceholderImage(results.tracks[0].title))
+                      : (results.artists[0].avatarUrl || getPlaceholderImage(results.artists[0].name))
+                  }
+                  alt="Top Result"
+                  className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                />
+                <div className="absolute bottom-2 right-2 w-9 h-9 rounded-full bg-[#229ED9] text-white flex items-center justify-center pl-0.5 opacity-95 group-hover:scale-105 transition-transform">
+                  <Play className="w-4 h-4 fill-current" />
                 </div>
               </div>
 
-              {/* Floating Spotify Cyan Play Button */}
-              <div className="absolute bottom-5 right-5 sm:bottom-6 sm:right-6 opacity-90 group-hover:opacity-100 group-hover:scale-105 transition-all shadow-xl">
-                <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-[#00B4D8] text-black flex items-center justify-center pl-0.5 shadow-lg">
-                  <Play className="w-5 h-5 sm:w-6 sm:h-6 fill-current" />
+              <div className="space-y-1 min-w-0 flex-1">
+                <h3 className="text-lg sm:text-xl font-extrabold text-white tracking-tight line-clamp-1 group-hover:text-[#38BDF8] transition-colors">
+                  {isTopResultTrack ? results.tracks[0].title : results.artists[0].name}
+                </h3>
+                
+                <div className="flex items-center gap-1.5 text-xs text-zinc-400">
+                  <span className="font-semibold uppercase tracking-wider text-[10px] text-[#229ED9]">
+                    {isTopResultTrack ? 'Song' : 'Artist'}
+                  </span>
+                  <span className="text-zinc-600">·</span>
+                  <p className="truncate">
+                    {isTopResultTrack ? results.tracks[0].artist : (results.artists[0].genre || 'Featured Artist')}
+                  </p>
                 </div>
               </div>
-            </motion.div>
+            </div>
           </div>
 
           {/* Top 4 Songs right next to Top Result */}
@@ -177,36 +178,43 @@ export const SearchResults: React.FC<SearchResultsProps> = ({
             <div className="lg:col-span-7 space-y-2.5">
               {renderSectionHeader('Songs', <Music className="w-4 h-4 text-emerald-400" />)}
               
-              <div className="space-y-1 sm:space-y-1.5">
+              <div className="space-y-1">
                 {results.tracks.slice(0, 4).map((track, idx) => (
-                  <motion.div
+                  <div
                     key={`top-song-${track.id}`}
-                    whileHover={{ x: 2 }}
                     onClick={() => onPlayTrack(track)}
-                    className="p-2 sm:p-2.5 rounded-[6px] bg-white/[0.03] hover:bg-white/[0.06] flex items-center justify-between cursor-pointer group transition-all select-none"
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        onPlayTrack(track);
+                      }
+                    }}
+                    className="py-1.5 px-1 rounded-[2px] bg-transparent border-0 shadow-none flex items-center justify-between cursor-pointer group transition-colors select-none"
                   >
                     <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
                       <span className="text-xs font-bold text-zinc-500 w-4 text-center shrink-0">
                         {idx + 1}
                       </span>
                       
-                      <div className="relative w-10 h-10 rounded-[4px] overflow-hidden shrink-0 bg-zinc-900">
+                      <div className="relative w-11 h-11 rounded-[2px] overflow-hidden shrink-0 bg-zinc-900">
                         <img
                           src={track.coverUrl || getPlaceholderImage(track.title)}
                           alt={track.title}
                           className="w-full h-full object-cover"
                         />
-                        <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-all">
+                        <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
                           <Play className="w-4 h-4 text-white fill-current" />
                         </div>
                       </div>
 
                       <div className="truncate">
-                        <h4 className="text-xs font-bold text-white tracking-wide truncate group-hover:text-[#00B4D8] transition-colors">
+                        <h4 className="text-xs font-semibold text-white tracking-wide truncate group-hover:text-[#38BDF8] transition-colors">
                           {track.title}
                         </h4>
                         <p 
-                          className="text-[10px] text-zinc-400 truncate mt-0.5 hover:text-white transition-colors cursor-pointer"
+                          className="text-[11px] text-zinc-400 truncate mt-0.5 hover:text-white transition-colors cursor-pointer"
                           onClick={(e) => {
                             e.stopPropagation();
                             const targetId = track.artistId || track.artist.toLowerCase().replace(/\s+/g, '-');
@@ -218,12 +226,12 @@ export const SearchResults: React.FC<SearchResultsProps> = ({
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-3 shrink-0 pr-1 sm:pr-2">
-                      <span className="text-[10px] font-mono text-zinc-500">
+                    <div className="flex items-center gap-3 shrink-0 pr-1">
+                      <span className="text-[11px] font-mono text-zinc-500 tabular-nums">
                         {Math.floor(track.duration / 60)}:{String(track.duration % 60).padStart(2, '0')}
                       </span>
                     </div>
-                  </motion.div>
+                  </div>
                 ))}
               </div>
             </div>
@@ -235,77 +243,59 @@ export const SearchResults: React.FC<SearchResultsProps> = ({
       {activeFilter === 'tracks' && results.tracks.length > 0 && (
         <div className="space-y-2.5">
           {renderSectionHeader('Songs', <Music className="w-4 h-4 text-emerald-400" />)}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-2.5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             {results.tracks.map((track) => (
-              <motion.div
+              <MusicCard
                 key={`search-track-full-${track.id}`}
-                whileHover={{ y: -1 }}
+                id={track.id}
+                title={track.title}
+                artist={track.artist}
+                artistVerified={Boolean((track as any).artistVerified || (track as any).verified)}
+                imageUrl={track.coverUrl || getPlaceholderImage(track.title)}
+                type="track"
+                layout="row"
+                onPlay={() => onPlayTrack(track)}
                 onClick={() => onPlayTrack(track)}
-                className="p-2.5 sm:p-3 rounded-[6px] bg-white/[0.03] hover:bg-white/[0.06] flex items-center justify-between cursor-pointer group transition-all select-none"
-              >
-                <div className="flex items-center gap-3 min-w-0">
-                  <div className="relative w-11 h-11 rounded-[4px] overflow-hidden shrink-0 bg-zinc-900">
-                    <img
-                      src={track.coverUrl || getPlaceholderImage(track.title)}
-                      alt={track.title}
-                      className="w-full h-full object-cover"
-                    />
-                    <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-all">
-                      <Play className="w-4 h-4 text-white fill-current" />
-                    </div>
-                  </div>
-                  <div className="truncate">
-                    <h4 className="text-xs font-bold text-white tracking-wide truncate group-hover:text-[#00B4D8] transition-colors">
-                      {track.title}
-                    </h4>
-                    <p 
-                      className="text-[10px] text-zinc-400 truncate mt-0.5 hover:text-white transition-colors cursor-pointer"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        const targetId = track.artistId || track.artist.toLowerCase().replace(/\s+/g, '-');
-                        navigate(`/artist/${targetId}`);
-                      }}
-                    >
-                      {track.artist}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="text-right shrink-0 pr-1">
-                  <p className="text-[10px] font-mono text-zinc-500">
-                    {Math.floor(track.duration / 60)}:{String(track.duration % 60).padStart(2, '0')}
-                  </p>
-                </div>
-              </motion.div>
+              />
             ))}
           </div>
         </div>
       )}
 
-      {/* Artists Match */}
+      {/* Artists Match (Free-floating circular portrait cards) */}
       {showArtists && results.artists.length > 0 && (activeFilter === 'artists' || results.artists.length > 1) && (
         <div className="space-y-2.5">
           {renderSectionHeader('Artists', <User className="w-4 h-4 text-cyan-400" />)}
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 sm:gap-4">
             {results.artists.map((artist) => (
-              <motion.div
+              <div
                 key={`search-artist-${artist.uid}`}
-                whileHover={{ y: -3 }}
                 onClick={() => navigate(`/artist/${artist.uid}`)}
-                className="bg-white/[0.03] hover:bg-white/[0.06] rounded-[8px] p-3.5 sm:p-4 text-center flex flex-col items-center space-y-3 cursor-pointer group transition-all select-none"
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    navigate(`/artist/${artist.uid}`);
+                  }
+                }}
+                className="bg-transparent border-0 p-0 shadow-none text-center flex flex-col items-center space-y-2 cursor-pointer group select-none"
               >
-                <div className="relative h-20 w-20 rounded-full overflow-hidden shadow-md bg-zinc-900">
+                <div className="relative h-24 w-24 sm:h-28 sm:w-28 rounded-full overflow-hidden bg-zinc-900">
                   <img
                     src={artist.avatarUrl || getPlaceholderImage(artist.name)}
                     alt={artist.name}
-                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                   />
                 </div>
-                <div className="w-full truncate space-y-0.5">
-                  <h4 className="text-xs font-bold text-white group-hover:text-[#00B4D8] transition-colors truncate">
-                    {artist.name}
-                  </h4>
-                  <p className="text-[10px] text-zinc-400 capitalize">
+                <div className="w-full truncate space-y-0.5 px-1">
+                  <div className="flex items-center justify-center gap-1 min-w-0">
+                    <h4 className="text-xs font-semibold text-white group-hover:text-[#38BDF8] transition-colors truncate">
+                      {artist.name}
+                    </h4>
+                    <VerifiedBadge user={artist} size="sm" />
+                  </div>
+                  <p className="text-[11px] text-zinc-400 capitalize truncate">
                     {artist.genre || 'Artist'}
                   </p>
                 </div>
@@ -316,11 +306,11 @@ export const SearchResults: React.FC<SearchResultsProps> = ({
                     e.stopPropagation();
                     onToggleFollow(artist.uid);
                   }}
-                  className="w-full text-[9px] font-bold uppercase tracking-wider bg-white/10 text-white hover:bg-white/20 rounded-[6px] h-7"
+                  className="text-[10px] font-semibold bg-white/10 text-white hover:bg-white/20 rounded-[2px] h-7 px-3 border-0 shadow-none"
                 >
                   {followedUserIds.includes(artist.uid) ? 'Following' : 'Follow'}
                 </Button>
-              </motion.div>
+              </div>
             ))}
           </div>
         </div>
@@ -330,26 +320,18 @@ export const SearchResults: React.FC<SearchResultsProps> = ({
       {showAlbums && results.albums.length > 0 && (
         <div className="space-y-2.5">
           {renderSectionHeader('Albums', <Disc className="w-4 h-4 text-pink-400" />)}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             {results.albums.map((album) => (
-              <motion.div
+              <MusicCard
                 key={`search-album-${album.id}`}
-                whileHover={{ y: -3 }}
+                id={album.id}
+                title={album.title}
+                artist={album.artist}
+                imageUrl={album.coverUrl || getPlaceholderImage(album.title)}
+                type="album"
+                layout="grid"
                 onClick={() => navigate(`/album/${album.id}`)}
-                className="bg-white/[0.03] hover:bg-white/[0.06] rounded-[8px] p-3 sm:p-3.5 cursor-pointer group transition-all select-none"
-              >
-                <div className="relative aspect-square rounded-[6px] overflow-hidden bg-zinc-900">
-                  <img
-                    src={album.coverUrl || getPlaceholderImage(album.title)}
-                    alt={album.title}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-all duration-500"
-                  />
-                </div>
-                <h4 className="text-xs font-bold text-white truncate mt-2 group-hover:text-[#00B4D8] transition-colors">
-                  {album.title}
-                </h4>
-                <p className="text-[10px] text-zinc-400 truncate">{album.artist}</p>
-              </motion.div>
+              />
             ))}
           </div>
         </div>
@@ -359,26 +341,18 @@ export const SearchResults: React.FC<SearchResultsProps> = ({
       {showPlaylists && results.playlists.length > 0 && (
         <div className="space-y-2.5">
           {renderSectionHeader('Playlists', <ListMusic className="w-4 h-4 text-amber-400" />)}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             {results.playlists.map((playlist) => (
-              <motion.div
+              <MusicCard
                 key={`search-playlist-${playlist.id}`}
-                whileHover={{ y: -3 }}
+                id={playlist.id}
+                title={playlist.title}
+                artist={`by ${playlist.creator}`}
+                imageUrl={playlist.coverUrl || getPlaceholderImage(playlist.title)}
+                type="playlist"
+                layout="grid"
                 onClick={() => navigate(`/playlist/${playlist.id}`)}
-                className="bg-white/[0.03] hover:bg-white/[0.06] rounded-[8px] p-3 sm:p-3.5 cursor-pointer group transition-all select-none"
-              >
-                <div className="relative aspect-square rounded-[6px] overflow-hidden bg-zinc-900">
-                  <img
-                    src={playlist.coverUrl || getPlaceholderImage(playlist.title)}
-                    alt={playlist.title}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-all duration-500"
-                  />
-                </div>
-                <h4 className="text-xs font-bold text-white truncate mt-2 group-hover:text-[#00B4D8] transition-colors">
-                  {playlist.title}
-                </h4>
-                <p className="text-[10px] text-zinc-400 truncate">by {playlist.creator}</p>
-              </motion.div>
+              />
             ))}
           </div>
         </div>
@@ -388,39 +362,19 @@ export const SearchResults: React.FC<SearchResultsProps> = ({
       {showNFTs && results.nfts.length > 0 && (
         <div className="space-y-2.5">
           {renderSectionHeader('Music Collectibles & NFTs', <Gem className="w-4 h-4 text-purple-400" />)}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             {results.nfts.map((nft) => (
-              <motion.div
+              <MusicCard
                 key={`search-nft-${nft.id}`}
-                whileHover={{ y: -3 }}
+                id={nft.id}
+                title={nft.title}
+                artist={nft.creator}
+                imageUrl={nft.imageUrl || nft.coverUrl || getPlaceholderImage(nft.title)}
+                price={nft.price}
+                type="nft"
+                layout="grid"
                 onClick={() => navigate(`/nft/${nft.id}`)}
-                className="bg-white/[0.03] hover:bg-white/[0.06] rounded-[8px] p-3 sm:p-3.5 flex flex-col justify-between cursor-pointer group transition-all select-none"
-              >
-                <div className="relative aspect-square rounded-[6px] overflow-hidden bg-zinc-900">
-                  <img
-                    src={nft.imageUrl || nft.coverUrl || getPlaceholderImage(nft.title)}
-                    alt={nft.title}
-                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                  />
-                </div>
-                <div className="mt-2 truncate">
-                  <h4 className="text-xs font-bold text-white truncate group-hover:text-[#00B4D8] transition-colors">
-                    {nft.title}
-                  </h4>
-                  <div className="flex items-center justify-between mt-1">
-                    <span 
-                      className="text-[10px] text-zinc-400 hover:text-white truncate cursor-pointer transition-colors"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        navigate(`/artist/${nft.creator.toLowerCase().replace(/\s+/g, '-')}`);
-                      }}
-                    >
-                      {nft.creator}
-                    </span>
-                    <span className="text-[10px] font-mono text-[#00B4D8] font-bold shrink-0 ml-1">{nft.price} TON</span>
-                  </div>
-                </div>
-              </motion.div>
+              />
             ))}
           </div>
         </div>
@@ -428,3 +382,4 @@ export const SearchResults: React.FC<SearchResultsProps> = ({
     </div>
   );
 };
+

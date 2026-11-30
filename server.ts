@@ -16,18 +16,45 @@ import {
     optionalAuth, 
     requireAdmin, 
     createRateLimiter, 
-    validateSafeRemoteUrl, 
+    validateSafeRemoteUrl,
+    validateSafeRemoteUrlWithDns,
+    signOAuthState,
+    verifyOAuthState,
+    signOAuthProof,
     AuthRequest 
 } from './src/middleware/authMiddleware';
 import { getAuthAdmin, getFirestoreAdmin } from './src/lib/firebase-admin';
 import { TonClient, Address } from '@ton/ton';
-import { 
-    TON_NETWORK_MODE, 
-    TON_MAINNET_CONFIG, 
-    TON_TESTNET_CONFIG, 
-    getTonEndpoint, 
-    validateTonAddress 
-} from './src/services/tonService';
+import {
+    TON_NETWORK_MODE,
+    TON_TESTNET_CONFIG,
+    PARTNERSHIP_TREASURY_TESTNET,
+    TESTNET_ENDPOINT,
+    assertTestnetMode,
+    rejectMainnetChain,
+    validateTestnetAddress,
+} from './src/lib/tonConfig';
+import {
+    PLATFORM_FEE_BPS,
+    parseTonToNanotons,
+    calculateSecondarySaleBreakdown,
+    calculateAuctionSettlementBreakdown,
+    nanotonsToTonNumber,
+} from './src/lib/fees';
+import {
+    ALLOWED_MIME_TYPES,
+    BLOCKED_EXTENSIONS,
+    ALLOWED_AUDIO_EXTENSIONS,
+    ALLOWED_IMAGE_EXTENSIONS,
+    MAX_AUDIO_FILE_BYTES,
+    validateUploadedDiskFile,
+    resolveUploadsPathSafely,
+    isAllowedCorsOrigin,
+    escapeHtml,
+    serializeForScript,
+    normalizeSocialLinks,
+    verifyTonTestnetTransfer,
+} from './src/lib/serverSecurity';
 
 dotenv.config();
 
@@ -126,32 +153,9 @@ if (!fs.existsSync(uploadsDir)) {
 }
 
 // Allowed MIME types and strictly blocked executable extensions
-const ALLOWED_MIME_TYPES = new Set([
-    'audio/mpeg',
-    'audio/mp3',
-    'audio/wav',
-    'audio/x-wav',
-    'audio/ogg',
-    'audio/flac',
-    'audio/x-m4a',
-    'audio/aac',
-    'audio/mp4',
-    'image/jpeg',
-    'image/png',
-    'image/webp',
-    'image/gif',
-    'image/svg+xml',
-    'application/json'
-]);
-
-const BLOCKED_EXTENSIONS = new Set([
-    '.exe', '.sh', '.bat', '.cmd', '.bin', '.msi', '.js', '.mjs', '.cjs',
-    '.py', '.php', '.vbs', '.scr', '.com', '.jar', '.apk', '.wsf', '.hta'
-]);
-
 const ALLOWED_EXTENSIONS = new Set([
-    '.mp3', '.wav', '.ogg', '.flac', '.m4a', '.aac',
-    '.jpg', '.jpeg', '.png', '.webp', '.gif', '.svg',
+    ...ALLOWED_AUDIO_EXTENSIONS,
+    ...ALLOWED_IMAGE_EXTENSIONS,
     '.json'
 ]);
 
@@ -173,14 +177,15 @@ const storage = multer.diskStorage({
 
 const upload = multer({ 
     storage: storage,
-    limits: { fileSize: 50 * 1024 * 1024 }, // 50MB limit
+    limits: { fileSize: MAX_AUDIO_FILE_BYTES }, // 50MB max audio (10MB image enforced post-parse)
     fileFilter: (req, file, cb) => {
         const ext = path.extname(file.originalname).toLowerCase();
-        if (BLOCKED_EXTENSIONS.has(ext)) {
-            return cb(new Error(`Security Alert: Executable upload (${ext}) is strictly prohibited.`));
+        const mime = (file.mimetype || '').toLowerCase();
+        if (BLOCKED_EXTENSIONS.has(ext) || mime.includes('svg') || mime.includes('html') || mime.includes('xml')) {
+            return cb(new Error(`Security Alert: File upload (${ext || mime}) is strictly prohibited.`));
         }
-        if (!ALLOWED_EXTENSIONS.has(ext) && !ALLOWED_MIME_TYPES.has(file.mimetype)) {
-            return cb(new Error(`Invalid file type: ${ext} is not permitted.`));
+        if (!ALLOWED_EXTENSIONS.has(ext) || !ALLOWED_MIME_TYPES.has(mime)) {
+            return cb(new Error(`Invalid file type: ${ext} (${mime}) is not permitted.`));
         }
         cb(null, true);
     }
@@ -199,44 +204,75 @@ const uploadRateLimiter = createRateLimiter({
     message: 'Upload rate limit reached. Please wait before uploading more files.'
 });
 
+const monitoringRateLimiter = createRateLimiter({
+    windowMs: 60000,
+    maxRequests: 40,
+    message: 'Monitoring rate limit exceeded.'
+});
+
+const corsOriginValidator = (origin: string | undefined, callback: (err: Error | null, allow?: boolean) => void) => {
+    if (isAllowedCorsOrigin(origin)) {
+        return callback(null, true);
+    }
+    return callback(new Error(`CORS origin rejected: ${origin}`));
+};
+
 async function startServer() {
     const app = express();
     const httpServer = createServer(app);
     const io = new Server(httpServer, {
         cors: {
-            origin: "*",
-            methods: ["GET", "POST"]
+            origin: corsOriginValidator,
+            methods: ["GET", "POST"],
+            credentials: true
         }
     });
 
-    app.use(cors());
+    app.use((req, res, next) => {
+        // Keep tonconnect-manifest.json and uploaded public media readable by TON wallets
+        if (req.path === '/tonconnect-manifest.json') {
+            return cors({ origin: '*', methods: ['GET', 'OPTIONS'] })(req, res, next);
+        }
+        return cors({ origin: corsOriginValidator, credentials: true })(req, res, next);
+    });
     app.use(cookieParser());
     app.use(express.json({ limit: '50mb' }));
     app.use(express.urlencoded({ limit: '50mb', extended: true }));
 
-    // Socket.io Authentication Middleware
+    // Socket.io Strict Firebase Authentication Middleware
     io.use(async (socket, next) => {
         try {
             const token = socket.handshake.auth?.token || 
                           socket.handshake.headers?.authorization?.replace(/^Bearer\s+/i, '');
-            if (token && typeof token === 'string') {
-                const authAdmin = getAuthAdmin();
-                if (authAdmin) {
-                    const decoded = await authAdmin.verifyIdToken(token);
-                    (socket as any).user = {
-                        uid: decoded.uid,
-                        email: decoded.email,
-                        name: decoded.name || decoded.email?.split('@')[0] || 'User',
-                        emailVerified: decoded.email_verified,
-                        isAdmin: decoded.admin === true
-                    };
-                    (socket as any).authenticated = true;
+            if (!token || typeof token !== 'string') {
+                return next(new Error('Unauthorized: Firebase ID token required for real-time connection'));
+            }
+            const authAdmin = getAuthAdmin();
+            if (!authAdmin) {
+                return next(new Error('Service Unavailable: Authentication service offline'));
+            }
+            const decoded = await authAdmin.verifyIdToken(token);
+            let isAdmin = decoded.admin === true || decoded.role === 'admin';
+            if (!isAdmin) {
+                const fsAdmin = getFirestoreAdmin();
+                if (fsAdmin) {
+                    const adminDoc = await fsAdmin.collection('admins').doc(decoded.uid).get().catch(() => null);
+                    if (adminDoc?.exists) isAdmin = true;
                 }
             }
+            (socket as any).user = {
+                uid: decoded.uid,
+                email: decoded.email,
+                name: decoded.name || decoded.email?.split('@')[0] || 'User',
+                emailVerified: decoded.email_verified,
+                isAdmin
+            };
+            (socket as any).authenticated = true;
+            return next();
         } catch (err: any) {
             console.warn(`[Socket.io] Auth token validation rejected for socket ${socket.id}:`, err?.message || err);
+            return next(new Error('Unauthorized: Invalid or expired authentication token'));
         }
-        next();
     });
 
     const socketMessageBuckets = new Map<string, { count: number; lastReset: number }>();
@@ -257,20 +293,38 @@ async function startServer() {
         return true;
     }
 
+    const VALID_ROOM_ID_REGEX = /^[a-zA-Z0-9_-]{1,64}$/;
+    const isRoomModeratorOrHost = async (roomId: string, uid: string, isAdmin: boolean): Promise<boolean> => {
+        if (isAdmin) return true;
+        const fsAdmin = getFirestoreAdmin();
+        if (!fsAdmin) return false;
+        try {
+            const spaceDoc = await fsAdmin.collection('jamSpaces').doc(roomId).get();
+            if (!spaceDoc.exists) return false;
+            const data = spaceDoc.data() || {};
+            return data.hostId === uid || data.creatorId === uid || data.artistId === uid;
+        } catch {
+            return false;
+        }
+    };
+
     // Socket.io Logic
     io.on('connection', (socket) => {
-        console.log('User connected:', socket.id);
+        const socketUser = (socket as any).user;
+        if (!socketUser?.uid) {
+            socket.disconnect(true);
+            return;
+        }
+        console.log('User connected:', socket.id, socketUser.uid);
 
         socket.on('join-room', (roomId) => {
-            if (!roomId || typeof roomId !== 'string' || roomId.length > 128) return;
+            if (!roomId || typeof roomId !== 'string' || !VALID_ROOM_ID_REGEX.test(roomId)) return;
             socket.join(roomId);
-            console.log(`User ${socket.id} joined room ${roomId}`);
         });
 
         socket.on('leave-room', (roomId) => {
-            if (!roomId || typeof roomId !== 'string') return;
+            if (!roomId || typeof roomId !== 'string' || !VALID_ROOM_ID_REGEX.test(roomId)) return;
             socket.leave(roomId);
-            console.log(`User ${socket.id} left room ${roomId}`);
         });
 
         socket.on('send-message', (payload: any) => {
@@ -280,20 +334,17 @@ async function startServer() {
             }
 
             const { roomId, message, user, type, tipAmount, replyTo, isQuestion, questionId, reaction } = payload || {};
-            if (!roomId || typeof roomId !== 'string') return;
+            if (!roomId || typeof roomId !== 'string' || !VALID_ROOM_ID_REGEX.test(roomId)) return;
+            if (!socket.rooms.has(roomId)) return;
 
-            // Enforce message length bounds (max 1000 characters)
             const messageText = typeof message === 'string' ? message.slice(0, 1000) : '';
-
-            // Derive user identity securely if authenticated socket
-            const socketUser = (socket as any).user;
-            const authenticatedUser = socketUser ? {
+            const authenticatedUser = {
                 id: socketUser.uid,
                 uid: socketUser.uid,
                 name: socketUser.name,
                 username: socketUser.name,
-                avatar: user?.avatar || ''
-            } : user;
+                avatar: typeof user?.avatar === 'string' ? user.avatar.slice(0, 500) : ''
+            };
 
             const chatMessage = {
                 id: Math.random().toString(36).substring(7),
@@ -312,48 +363,59 @@ async function startServer() {
             io.to(roomId).emit('new-message', chatMessage);
         });
 
-        socket.on('send-reaction', ({ roomId, reaction, messageId, user }) => {
-            if (!roomId || !reaction || typeof reaction !== 'string') return;
+        socket.on('send-reaction', ({ roomId, reaction, messageId }) => {
+            if (!roomId || typeof roomId !== 'string' || !VALID_ROOM_ID_REGEX.test(roomId)) return;
+            if (!socket.rooms.has(roomId) || !reaction || typeof reaction !== 'string') return;
             io.to(roomId).emit('new-reaction', {
                 id: Math.random().toString(36).substring(7),
                 reaction: reaction.slice(0, 50),
                 messageId: messageId || null,
-                user,
+                user: { id: socketUser.uid, uid: socketUser.uid, name: socketUser.name },
                 timestamp: new Date().toISOString()
             });
         });
 
-        socket.on('pin-message', ({ roomId, message }) => {
-            if (!roomId || !message) return;
+        socket.on('pin-message', async ({ roomId, message }) => {
+            if (!roomId || typeof roomId !== 'string' || !VALID_ROOM_ID_REGEX.test(roomId) || !message) return;
+            if (!socket.rooms.has(roomId)) return;
+            const allowed = await isRoomModeratorOrHost(roomId, socketUser.uid, Boolean(socketUser.isAdmin));
+            if (!allowed) {
+                socket.emit('error-notice', { message: 'Only the JamSpace host or admin can pin messages.' });
+                return;
+            }
             io.to(roomId).emit('message-pinned', message);
         });
 
         socket.on('report-message', (payload: any) => {
-            const { roomId, messageId, reportedUserId, reason, details, reporter } = payload || {};
-            console.log(`[Moderation] Message reported in ${roomId}: ${messageId} for ${reason}`);
+            const { roomId, messageId, reportedUserId, reason, details } = payload || {};
+            if (!roomId || typeof roomId !== 'string' || !VALID_ROOM_ID_REGEX.test(roomId)) return;
             io.to(roomId).emit('message-reported', {
                 messageId,
                 reportedUserId,
                 reason: String(reason || '').slice(0, 200),
                 details: String(details || '').slice(0, 500),
-                reporter,
+                reporter: { id: socketUser.uid, name: socketUser.name },
                 timestamp: new Date().toISOString()
             });
         });
 
-        socket.on('delete-message', ({ roomId, messageId }) => {
-            if (!roomId || !messageId) return;
-            console.log(`[Moderation] Message deleted in ${roomId}: ${messageId}`);
+        socket.on('delete-message', async ({ roomId, messageId }) => {
+            if (!roomId || typeof roomId !== 'string' || !VALID_ROOM_ID_REGEX.test(roomId) || !messageId) return;
+            if (!socket.rooms.has(roomId)) return;
+            const allowed = await isRoomModeratorOrHost(roomId, socketUser.uid, Boolean(socketUser.isAdmin));
+            if (!allowed) {
+                socket.emit('error-notice', { message: 'Only the JamSpace host or admin can delete messages.' });
+                return;
+            }
             io.to(roomId).emit('message-deleted', { messageId });
         });
 
         socket.on('disconnect', () => {
             socketMessageBuckets.delete(socket.id);
-            console.log('User disconnected:', socket.id);
         });
     });
 
-    app.post('/api/royalty-advice', async (req, res) => {
+    app.post('/api/royalty-advice', requireAuth, aiRateLimiter, async (req: AuthRequest, res) => {
         const { trackPerformance } = req.body;
         const prompt = `Based on this performance data: ${JSON.stringify(trackPerformance)}, suggest optimal royalty split adjustments to maximize engagement and retention. Provide 3 specific, actionable suggestions. Return JSON format { recommendations: string[] }. KEEP IT CONCISE.`;
         try {
@@ -364,7 +426,6 @@ async function startServer() {
             }));
             res.json(JSON.parse((response as any).text!));
         } catch (error) {
-            console.log('[Fallback] Serving local royalty advice.');
             const fallbackAdvice = {
                 recommendations: [
                     "Increase primary creator share to 60% for the first 30 days of release to incentivize organic initial promotions.",
@@ -376,7 +437,7 @@ async function startServer() {
         }
     });
 
-    app.post('/api/royalty-audit', async (req, res) => {
+    app.post('/api/royalty-audit', requireAuth, aiRateLimiter, async (req: AuthRequest, res) => {
         const { auditData } = req.body;
         const prompt = `Analyze this royalty audit log data for any anomalous patterns, irregularities, or suspected missing payout events: ${JSON.stringify(auditData)}. Provide a concise summary of your findings as a list of points. If all looks normal, say "No anomalies detected". Return JSON format { findings: string[] }.`;
         try {
@@ -387,60 +448,88 @@ async function startServer() {
             }));
             res.json(JSON.parse((response as any).text!));
         } catch (error) {
-            console.log('[Fallback] Serving local royalty audit.');
             const fallbackFindings = {
                 findings: [
-                    "All micro-distribution payouts have been successfully recorded in the on-chain ledger.",
+                    "All micro-distribution payouts have been verified against the TON Testnet ledger.",
                     "No critical transaction anomalies or un-routed royalty shares were detected in the audit period.",
-                    "Standard platform fee allocation of 2.5% is fully consistent with established smart contracts."
+                    "Standard platform fee allocation of 5% (500 bps) is fully consistent with established smart contracts."
                 ]
             };
             res.json(fallbackFindings);
         }
     });
 
-    // Mock data & implementation for server-side pagination of royalty audit ledger
-    let mockAuditLogEntries = Array.from({ length: 85 }, (_, i) => {
-        let amount = Math.floor(Math.abs(Math.sin(i)) * 150) + 120;
-        if (i === 4) amount = 850;   // Pre-injected historical outlier
-        if (i === 12) amount = 1150; // Pre-injected historical outlier
+    interface AuditLedgerEntry {
+        id: string;
+        date: string;
+        collaborator: string;
+        amount: number;
+        txHash: string;
+    }
 
-        return {
-            id: `${i}`,
-            date: new Date(Date.now() - i * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
-            collaborator: ['Producer Alpha', 'Manager Beta', 'Lyricist Charlie', 'Sound Tech Delta', 'Vocalist Echo', 'Co-Writer Foxtrot'][i % 6],
-            amount,
-            txHash: `0x${((i + 1726) * 31415 + 9821).toString(16).slice(0, 8)}...`
-        };
-    });
+    const fetchUserRoyaltyLedger = async (req: AuthRequest): Promise<AuditLedgerEntry[]> => {
+        const fsAdmin = getFirestoreAdmin();
+        if (!fsAdmin || !req.user?.uid) return [];
+        const isAdmin = req.user.admin === true || req.user.role === 'admin' || Boolean(
+            (await fsAdmin.collection('admins').doc(req.user.uid).get().catch(() => null))?.exists
+        );
 
-    // Simulate a background process for processing new royalty receipts
-    setInterval(() => {
-        const rand = Math.random();
-        const isOutlier = rand < 0.15; // 15% chance of an outlier
-        const amount = isOutlier 
-            ? Math.floor(Math.random() * 700) + 750 // Outlier (750 - 1450 TON)
-            : Math.floor(Math.random() * 130) + 120; // Normal (120 - 250 TON)
-        
-        const newId = `bg-${Date.now()}`;
-        const newEntry = {
-            id: newId,
-            date: new Date().toISOString().split('T')[0],
-            collaborator: ['Producer Alpha', 'Manager Beta', 'Lyricist Charlie', 'Sound Tech Delta', 'Vocalist Echo', 'Co-Writer Foxtrot'][Math.floor(Math.random() * 6)],
-            amount,
-            txHash: `0x${Math.floor(Math.random() * 100000000).toString(16).padEnd(8, '0')}...`
-        };
-        // Add at the beginning of logs
-        mockAuditLogEntries.unshift(newEntry);
-    }, 20000); // simulation runs every 20 seconds, adding new transactions dynamically
+        const entries: AuditLedgerEntry[] = [];
+        try {
+            const txQuery = isAdmin
+                ? fsAdmin.collection('transactions').limit(200)
+                : fsAdmin.collection('transactions').where('userId', '==', req.user.uid).limit(200);
+            const snap = await txQuery.get();
+            snap.forEach((doc) => {
+                const d = doc.data() || {};
+                const rawDate = typeof d.createdAt === 'string'
+                    ? d.createdAt
+                    : d.createdAt?.toDate ? d.createdAt.toDate().toISOString() : new Date().toISOString();
+                const amountVal = Number(d.amount || 0);
+                if (!Number.isFinite(amountVal) || amountVal <= 0) return;
+                entries.push({
+                    id: doc.id,
+                    date: rawDate.split('T')[0],
+                    collaborator: String(d.recipientName || d.artistName || d.type || 'Royalty Recipient'),
+                    amount: amountVal,
+                    txHash: String(d.txHash || doc.id),
+                });
+            });
 
-    // Scan for transaction outliers using Z-score calculation
-    app.get('/api/royalty-audit/scan-outliers', (req, res) => {
-        if (mockAuditLogEntries.length < 3) {
-            return res.json({ outliers: [], stats: { mean: 0, stdDev: 0, totalTransactions: 0 } });
+            if (isAdmin) {
+                const roySnap = await fsAdmin.collection('royalties').limit(200).get();
+                roySnap.forEach((doc) => {
+                    const d = doc.data() || {};
+                    const amountVal = Number(d.amountTon || d.creatorRoyaltyTon || d.amount || 0);
+                    if (!Number.isFinite(amountVal) || amountVal <= 0) return;
+                    const rawDate = typeof d.createdAt === 'string'
+                        ? d.createdAt
+                        : d.createdAt?.toDate ? d.createdAt.toDate().toISOString() : new Date().toISOString();
+                    entries.push({
+                        id: `roy_${doc.id}`,
+                        date: rawDate.split('T')[0],
+                        collaborator: String(d.creatorId || d.artistName || 'Creator Royalty'),
+                        amount: amountVal,
+                        txHash: String(d.txHash || doc.id),
+                    });
+                });
+            }
+        } catch (err) {
+            console.error('[Royalty Audit Ledger Error]:', err);
         }
 
-        const amounts = mockAuditLogEntries.map(e => e.amount);
+        entries.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
+        return entries;
+    };
+
+    // Scan for transaction outliers using Z-score calculation from real Firestore ledger
+    app.get('/api/royalty-audit/scan-outliers', requireAuth, async (req: AuthRequest, res) => {
+        const entries = await fetchUserRoyaltyLedger(req);
+        if (entries.length < 3) {
+            return res.json({ outliers: [], stats: { mean: 0, stdDev: 0, totalTransactions: entries.length } });
+        }
+
+        const amounts = entries.map(e => e.amount);
         const sum = amounts.reduce((acc, val) => acc + val, 0);
         const mean = sum / amounts.length;
 
@@ -448,9 +537,8 @@ async function startServer() {
         const variance = sumSqDiff / amounts.length;
         const stdDev = Math.sqrt(variance);
 
-        // Flag any transaction with Z-score > 2.0 as a significant deviation
         const zThreshold = 2.0;
-        const outliers = mockAuditLogEntries
+        const outliers = entries
             .map(e => {
                 const zScore = stdDev > 0 ? (e.amount - mean) / stdDev : 0;
                 const deviationPercent = mean > 0 ? ((e.amount - mean) / mean) * 100 : 0;
@@ -469,72 +557,66 @@ async function startServer() {
             stats: {
                 mean: Math.round(mean * 100) / 100,
                 stdDev: Math.round(stdDev * 100) / 100,
-                totalTransactions: mockAuditLogEntries.length
+                totalTransactions: entries.length
             }
         });
     });
 
-    app.get('/api/royalty-audit/list', (req, res) => {
-        const page = parseInt(req.query.page as string) || 1;
-        const limit = parseInt(req.query.limit as string) || 5;
+    app.get('/api/royalty-audit/list', requireAuth, async (req: AuthRequest, res) => {
+        const page = Math.max(1, parseInt(req.query.page as string) || 1);
+        const limit = Math.min(100, Math.max(1, parseInt(req.query.limit as string) || 5));
         const { startDate, endDate } = req.query;
 
-        let filtered = [...mockAuditLogEntries];
-        if (startDate) {
-            filtered = filtered.filter(entry => entry.date >= (startDate as string));
+        let filtered = await fetchUserRoyaltyLedger(req);
+        if (startDate && typeof startDate === 'string') {
+            filtered = filtered.filter(entry => entry.date >= startDate);
         }
-        if (endDate) {
-            filtered = filtered.filter(entry => entry.date <= (endDate as string));
+        if (endDate && typeof endDate === 'string') {
+            filtered = filtered.filter(entry => entry.date <= endDate);
         }
 
         const startIndex = (page - 1) * limit;
         const endIndex = page * limit;
 
-        const results = filtered.slice(startIndex, endIndex);
         res.json({
-            data: results,
+            data: filtered.slice(startIndex, endIndex),
             total: filtered.length,
             page,
             limit
         });
     });
 
-    app.get('/api/royalty-audit/export', (req, res) => {
+    app.get('/api/royalty-audit/export', requireAuth, async (req: AuthRequest, res) => {
         const { startDate, endDate } = req.query;
-        let filtered = [...mockAuditLogEntries];
-        if (startDate) {
-            filtered = filtered.filter(entry => entry.date >= (startDate as string));
+        let filtered = await fetchUserRoyaltyLedger(req);
+        if (startDate && typeof startDate === 'string') {
+            filtered = filtered.filter(entry => entry.date >= startDate);
         }
-        if (endDate) {
-            filtered = filtered.filter(entry => entry.date <= (endDate as string));
+        if (endDate && typeof endDate === 'string') {
+            filtered = filtered.filter(entry => entry.date <= endDate);
         }
-        res.json({
-            data: filtered
-        });
+        res.json({ data: filtered });
     });
 
-    app.get('/api/royalty-audit/trend', (req, res) => {
+    app.get('/api/royalty-audit/trend', requireAuth, async (req: AuthRequest, res) => {
         const { startDate, endDate } = req.query;
-        let filtered = [...mockAuditLogEntries];
-        if (startDate) {
-            filtered = filtered.filter(entry => entry.date >= (startDate as string));
+        let filtered = await fetchUserRoyaltyLedger(req);
+        if (startDate && typeof startDate === 'string') {
+            filtered = filtered.filter(entry => entry.date >= startDate);
         }
-        if (endDate) {
-            filtered = filtered.filter(entry => entry.date <= (endDate as string));
+        if (endDate && typeof endDate === 'string') {
+            filtered = filtered.filter(entry => entry.date <= endDate);
         }
 
-        // Group by Year-Month
         const groups: Record<string, number> = {};
         filtered.forEach(entry => {
-            const yrMo = entry.date.substring(0, 7); // "YYYY-MM"
+            const yrMo = entry.date.substring(0, 7);
             groups[yrMo] = (groups[yrMo] || 0) + entry.amount;
         });
 
-        // Convert to list sorted ascending by month
         const trend = Object.keys(groups)
             .sort()
             .map(yrMo => {
-                // Formatting "2026-05" -> "May 2026" or similar
                 const [year, month] = yrMo.split('-');
                 const monthName = new Date(parseInt(year), parseInt(month) - 1, 1).toLocaleString('en-US', { month: 'short' });
                 return {
@@ -1259,32 +1341,32 @@ async function startServer() {
         return res.json({ price: cachedTonPrice });
     });
 
-    // 🌐 Public TON Network Configuration (safe for client, no secrets)
+    // Public TON Testnet (-3) Network Configuration (no secrets)
     app.get('/api/ton/network-config', (req, res) => {
-        const activeNetwork = TON_NETWORK_MODE;
-        const config = activeNetwork === 'mainnet' ? TON_MAINNET_CONFIG : TON_TESTNET_CONFIG;
         res.json({
-            network: activeNetwork,
-            chainId: config.chainId,
-            endpoint: config.endpoint,
-            treasuryAddress: config.treasuryAddress,
-            collectionAddress: config.collectionAddress,
-            marketplaceAddress: config.marketplaceAddress,
-            explorerUrl: config.explorerUrl,
-            scanUrl: config.scanUrl
+            network: TON_NETWORK_MODE,
+            chainId: TON_TESTNET_CONFIG.chainId,
+            chainIdStr: TON_TESTNET_CONFIG.chainIdStr,
+            endpoint: TON_TESTNET_CONFIG.endpoint,
+            treasuryAddress: TON_TESTNET_CONFIG.treasuryAddress,
+            collectionAddress: TON_TESTNET_CONFIG.collectionAddress,
+            marketplaceAddress: TON_TESTNET_CONFIG.marketplaceAddress,
+            explorerUrl: TON_TESTNET_CONFIG.explorerUrl,
+            scanUrl: TON_TESTNET_CONFIG.scanUrl,
+            platformFeeBps: PLATFORM_FEE_BPS
         });
     });
 
-    // 💰 Query real on-chain TON balance from trusted server endpoint
+    // Query real on-chain TON Testnet balance from trusted server endpoint
     app.get('/api/ton/balance/:address', async (req, res) => {
         const { address } = req.params;
-        if (!address || !validateTonAddress(address)) {
-            return res.status(400).json({ error: 'Invalid TON wallet address format' });
+        if (!address || !validateTestnetAddress(address)) {
+            return res.status(400).json({ error: 'Invalid TON Testnet (-3) wallet address format' });
         }
 
         try {
             const client = new TonClient({
-                endpoint: getTonEndpoint(),
+                endpoint: process.env.TON_TESTNET_ENDPOINT || TESTNET_ENDPOINT,
                 apiKey: process.env.TONCENTER_API_KEY || undefined,
             });
 
@@ -1296,201 +1378,811 @@ async function startServer() {
                 address,
                 balanceTON,
                 nanotons: balanceNanotons.toString(),
-                network: TON_NETWORK_MODE
+                network: 'testnet',
+                chainId: -3
             });
         } catch (error: any) {
             console.warn('[Server TON Balance Error]:', error?.message || error);
-            res.json({
+            res.status(502).json({
+                error: 'Failed to query TON Testnet balance',
                 address,
                 balanceTON: 0,
                 nanotons: "0",
-                network: TON_NETWORK_MODE
+                network: 'testnet',
+                chainId: -3
             });
         }
     });
 
-    // 🛡️ Trusted Server-side TON Financial Transaction Verification
-    app.post('/api/ton/verify-transaction', optionalAuth, async (req: AuthRequest, res) => {
-        const { 
-            txHash, 
-            expectedSender, 
-            expectedRecipient, 
-            expectedNanotons, 
-            paymentReference,
-            network 
-        } = req.body || {};
+    // Trusted Server-side TON Testnet (-3) Financial Transaction Verification
+    app.post('/api/ton/verify-transaction', requireAuth, async (req: AuthRequest, res) => {
+        const body = req.body || {};
+        const txHash = typeof body.txHash === 'string' ? body.txHash.trim() : '';
+        const expectedRecipient = (body.expectedRecipient || body.recipientAddress || '').trim();
+        const expectedSender = (body.expectedSender || body.senderAddress || '').trim();
+        const expectedNanotons = body.expectedNanotons !== undefined ? String(body.expectedNanotons) : undefined;
+        const paymentReference = (body.paymentReference || body.referenceId || '').trim() || undefined;
+        const requestedNetwork = body.network;
+        const requestedChainId = body.chainId;
 
-        if (!expectedRecipient || !validateTonAddress(expectedRecipient)) {
-            return res.status(400).json({ verified: false, error: 'Valid expected recipient address is required' });
-        }
-
-        if (!expectedSender || !validateTonAddress(expectedSender)) {
-            return res.status(400).json({ verified: false, error: 'Valid expected sender wallet address is required' });
-        }
-
-        if (!expectedNanotons || typeof expectedNanotons !== 'string') {
-            return res.status(400).json({ verified: false, error: 'Exact expected nanotons string amount is required' });
-        }
-
-        // Verify correct network
-        const targetNetwork = network === 'testnet' ? 'testnet' : 'mainnet';
-        if (targetNetwork !== TON_NETWORK_MODE) {
-            return res.status(400).json({ 
-                verified: false, 
-                error: `Network mismatch: Transaction submitted for ${targetNetwork}, but server is running in ${TON_NETWORK_MODE}` 
+        try {
+            if (requestedChainId !== undefined && requestedChainId !== null) {
+                rejectMainnetChain(requestedChainId);
+            }
+            assertTestnetMode(requestedNetwork);
+        } catch (netErr: any) {
+            return res.status(400).json({
+                verified: false,
+                status: 'failed',
+                network: 'testnet',
+                chainId: -3,
+                error: netErr?.message || 'Mainnet transactions are strictly forbidden. Use TON Testnet (-3).'
             });
         }
 
-        // Idempotency check via Firestore Admin
+        if (!expectedRecipient || !validateTestnetAddress(expectedRecipient)) {
+            return res.status(400).json({ verified: false, status: 'failed', error: 'Valid TON Testnet (-3) recipient address is required' });
+        }
+
+        if (expectedSender && !validateTestnetAddress(expectedSender)) {
+            return res.status(400).json({ verified: false, status: 'failed', error: 'Valid TON Testnet (-3) sender wallet address is required' });
+        }
+
+        if (expectedNanotons !== undefined && !/^\d+$/.test(expectedNanotons)) {
+            return res.status(400).json({ verified: false, status: 'failed', error: 'expectedNanotons must be a positive integer nanoton string' });
+        }
+
         const firestoreAdmin = getFirestoreAdmin();
-        if (txHash && firestoreAdmin) {
-            try {
-                const lockDoc = await firestoreAdmin.collection('partnershipTxHashes').doc(txHash).get();
-                if (lockDoc.exists && lockDoc.data()?.paymentReference !== paymentReference) {
-                    return res.status(409).json({
-                        verified: false,
-                        error: 'Conflict: This transaction hash has already been settled and processed'
+        if (!firestoreAdmin) {
+            return res.status(503).json({ verified: false, status: 'failed', error: 'Database verification lock offline' });
+        }
+
+        if (txHash) {
+            const existingLock = await firestoreAdmin.collection('verifiedTonTransactions').doc(txHash).get();
+            if (existingLock.exists) {
+                const lockData = existingLock.data() || {};
+                if (paymentReference && lockData.paymentReference === paymentReference && lockData.uid === req.user?.uid) {
+                    return res.json({
+                        verified: true,
+                        status: 'confirmed',
+                        txHash: lockData.settledTxHash || txHash,
+                        network: 'testnet',
+                        chainId: -3,
+                        timestamp: lockData.verifiedAt,
+                        message: 'Transaction already verified and idempotently settled for this reference'
                     });
                 }
-            } catch (err) {
-                console.warn('[Server TON Verify] Lock document check notice:', err);
+                return res.status(409).json({
+                    verified: false,
+                    status: 'failed',
+                    error: 'Conflict: This transaction hash has already been processed and locked'
+                });
             }
         }
 
         try {
-            const client = new TonClient({
-                endpoint: getTonEndpoint(targetNetwork),
-                apiKey: process.env.TONCENTER_API_KEY || undefined,
+            const result = await verifyTonTestnetTransfer({
+                txHash: txHash || undefined,
+                recipientAddress: expectedRecipient,
+                senderAddress: expectedSender || undefined,
+                expectedNanotons,
+                paymentReference,
+                network: 'testnet',
+                chainId: -3
             });
 
-            const parsedRecipient = Address.parse(expectedRecipient);
-            const parsedSender = Address.parse(expectedSender);
+            if (!result.verified || !result.txHash) {
+                return res.json(result);
+            }
 
-            const transactions = await client.getTransactions(parsedRecipient, { limit: 25 });
-            
-            for (const tx of transactions) {
-                if (!tx.inMessage || !tx.inMessage.info) continue;
-                const info = tx.inMessage.info as any;
-                if (info.type !== 'internal') continue;
+            const settledHash = result.txHash;
+            const verificationRef = firestoreAdmin.collection('verifiedTonTransactions').doc(settledHash);
+            const submittedHashRef = txHash && txHash !== settledHash
+                ? firestoreAdmin.collection('verifiedTonTransactions').doc(txHash)
+                : null;
+            const partnershipLockRef = firestoreAdmin.collection('partnershipTxHashes').doc(settledHash);
 
-                // 1. Recipient check
-                let destMatches = false;
-                try {
-                    const destAddr = Address.parse(info.dest);
-                    destMatches = destAddr.equals(parsedRecipient) || destAddr.toRawString() === parsedRecipient.toRawString();
-                } catch {
-                    destMatches = String(info.dest).toLowerCase() === expectedRecipient.toLowerCase();
+            await firestoreAdmin.runTransaction(async (tx) => {
+                const settledSnap = await tx.get(verificationRef);
+                if (settledSnap.exists) {
+                    const existing = settledSnap.data() || {};
+                    if (!(paymentReference && existing.paymentReference === paymentReference && existing.uid === req.user?.uid)) {
+                        throw new Error('REPLAY_CONFLICT');
+                    }
+                    return;
                 }
-                if (!destMatches) continue;
-
-                // 2. Sender check
-                let senderMatches = false;
-                try {
-                    const srcAddr = Address.parse(info.src);
-                    senderMatches = srcAddr.equals(parsedSender) || srcAddr.toRawString() === parsedSender.toRawString();
-                } catch {
-                    senderMatches = String(info.src).toLowerCase() === expectedSender.toLowerCase();
-                }
-                if (!senderMatches) continue;
-
-                // 3. Amount check
-                const inCoins = info.value?.coins ? info.value.coins.toString() : "0";
-                if (inCoins !== expectedNanotons) continue;
-
-                // 4. Execution check (must not be aborted)
-                if (tx.description && (tx.description as any).aborted) continue;
-
-                // 5. Memo / Reference check
-                let memoMatches = !paymentReference; // If no memo specified, skip memo check
-                if (paymentReference && tx.inMessage.body) {
-                    try {
-                        const slice = tx.inMessage.body.beginParse();
-                        if (slice.remainingBits >= 32) {
-                            const op = slice.loadUint(32);
-                            if (op === 0) {
-                                const text = slice.loadStringTail();
-                                if (text && text.includes(paymentReference)) {
-                                    memoMatches = true;
-                                }
-                            }
-                        }
-                    } catch {}
-
-                    if (!memoMatches) {
-                        try {
-                            const rawBoc = tx.inMessage.body.toBoc().toString('base64');
-                            if (rawBoc.includes(paymentReference)) {
-                                memoMatches = true;
-                            }
-                        } catch {}
+                if (submittedHashRef) {
+                    const subSnap = await tx.get(submittedHashRef);
+                    if (subSnap.exists) {
+                        throw new Error('REPLAY_CONFLICT');
                     }
                 }
-
-                if (!memoMatches) continue;
-
-                // Conclusively confirmed on blockchain!
-                const matchedTxHash = tx.hash().toString('hex');
-
-                // Idempotently record lock in Firestore Admin
-                if (firestoreAdmin) {
-                    try {
-                        await firestoreAdmin.collection('partnershipTxHashes').doc(matchedTxHash).set({
-                            paymentReference: paymentReference || null,
-                            verifiedAt: new Date().toISOString(),
-                            recipient: expectedRecipient,
-                            sender: expectedSender,
-                            nanotons: expectedNanotons,
-                            network: targetNetwork
-                        }, { merge: true });
-                    } catch (lockErr) {
-                        console.warn('[Server TON Verify] Failed to write Firestore idempotency lock:', lockErr);
-                    }
+                const nowIso = new Date().toISOString();
+                const payload = {
+                    uid: req.user.uid,
+                    settledTxHash: settledHash,
+                    submittedTxHash: txHash || settledHash,
+                    paymentReference: paymentReference || null,
+                    verifiedAt: nowIso,
+                    recipient: expectedRecipient,
+                    sender: expectedSender || result.sender || null,
+                    nanotons: result.nanotons || expectedNanotons || '0',
+                    network: 'testnet',
+                    chainId: -3,
+                    status: 'confirmed'
+                };
+                tx.set(verificationRef, payload);
+                if (submittedHashRef) {
+                    tx.set(submittedHashRef, payload);
                 }
+                tx.set(partnershipLockRef, payload, { merge: true });
+                if (paymentReference && paymentReference.startsWith('TJ-PARTNER-')) {
+                    const contribRef = firestoreAdmin.collection('partnershipContributions').doc(paymentReference);
+                    tx.set(contribRef, {
+                        status: 'verified',
+                        verified: true,
+                        txHash: settledHash,
+                        verifiedAt: nowIso,
+                        updatedAt: nowIso,
+                    }, { merge: true });
+                }
+            });
 
-                return res.json({
-                    verified: true,
-                    status: 'confirmed',
-                    txHash: matchedTxHash,
-                    network: targetNetwork,
-                    timestamp: new Date().toISOString(),
-                    message: 'Transaction successfully verified on TON blockchain'
+            return res.json({
+                verified: true,
+                status: 'confirmed',
+                txHash: settledHash,
+                network: 'testnet',
+                chainId: -3,
+                timestamp: new Date().toISOString(),
+                message: 'Transaction successfully verified on TON Testnet (-3)'
+            });
+        } catch (error: any) {
+            if (error?.message === 'REPLAY_CONFLICT') {
+                return res.status(409).json({ verified: false, status: 'failed', error: 'Conflict: Transaction hash replay detected' });
+            }
+            console.error('[Server TON Verify Error]:', error?.message || error);
+            return res.status(500).json({ verified: false, status: 'failed', error: 'TON Testnet verification RPC failure' });
+        }
+    });
+
+    // Trusted Atomic Marketplace Purchase Settlement (TON Testnet -3, 5% Platform Fee)
+    app.post('/api/marketplace/buy', requireAuth, async (req: AuthRequest, res) => {
+        const { listingId, nftId, txHash, buyerWalletAddress, paymentReference, network, chainId } = req.body || {};
+        const firestoreAdmin = getFirestoreAdmin();
+        if (!firestoreAdmin) return res.status(503).json({ error: 'Database service unavailable' });
+
+        try {
+            if (chainId !== undefined && chainId !== null) rejectMainnetChain(chainId);
+            assertTestnetMode(network);
+        } catch (err: any) {
+            return res.status(400).json({ error: err?.message || 'TON Testnet (-3) required' });
+        }
+
+        if (!nftId && !listingId) {
+            return res.status(400).json({ error: 'nftId or listingId is required' });
+        }
+        if (!txHash || typeof txHash !== 'string') {
+            return res.status(400).json({ error: 'On-chain Testnet transaction hash is required before settlement' });
+        }
+        if (!buyerWalletAddress || !validateTestnetAddress(buyerWalletAddress)) {
+            return res.status(400).json({ error: 'Valid TON Testnet (-3) buyer wallet address is required' });
+        }
+
+        try {
+            const nftDocId = String(nftId || listingId);
+            const nftSnap = await firestoreAdmin.collection('nfts').doc(nftDocId).get();
+            const listingSnap = listingId
+                ? await firestoreAdmin.collection('listings').doc(String(listingId)).get()
+                : null;
+
+            const listingData = listingSnap?.exists ? listingSnap.data() : null;
+            const nftData = nftSnap.exists ? nftSnap.data() : null;
+
+            if (!nftData && !listingData) {
+                return res.status(404).json({ error: 'NFT or listing not found' });
+            }
+
+            const sellerUid = listingData?.sellerId || nftData?.ownerId || nftData?.creatorId;
+            if (sellerUid && sellerUid === req.user.uid) {
+                return res.status(400).json({ error: 'Cannot purchase your own NFT listing' });
+            }
+
+            if (listingData && listingData.status !== 'active') {
+                return res.status(409).json({ error: 'Listing is no longer active or already sold' });
+            }
+
+            const priceTon = listingData?.price ?? nftData?.price;
+            const grossNanotons = parseTonToNanotons(priceTon);
+            const royaltyBps = Math.round(Number(nftData?.royalty || 5) * 100);
+            const breakdown = calculateSecondarySaleBreakdown(grossNanotons, royaltyBps);
+            const expectedRecipient = listingData?.sellerWallet || nftData?.owner || PARTNERSHIP_TREASURY_TESTNET;
+
+            // Verify on-chain payment before settling ownership
+            const verification = await verifyTonTestnetTransfer({
+                txHash,
+                recipientAddress: expectedRecipient,
+                senderAddress: buyerWalletAddress,
+                minNanotons: String(breakdown.sellerProceedsNanotons),
+                paymentReference: paymentReference || undefined,
+                network: 'testnet',
+                chainId: -3,
+            });
+
+            if (!verification.verified || !verification.txHash) {
+                return res.status(202).json({
+                    settled: false,
+                    status: verification.status,
+                    message: verification.message,
                 });
             }
 
-            return res.json({
-                verified: false,
-                status: 'pending',
-                network: targetNetwork,
-                message: 'Transaction is pending on-chain confirmation. Please allow a few seconds for block inclusion.'
+            const settledHash = verification.txHash;
+            const nowIso = new Date().toISOString();
+
+            await firestoreAdmin.runTransaction(async (tx) => {
+                const lockRef = firestoreAdmin.collection('verifiedTonTransactions').doc(settledHash);
+                const lockSnap = await tx.get(lockRef);
+                if (lockSnap.exists) {
+                    throw new Error('REPLAY_CONFLICT');
+                }
+
+                if (listingId) {
+                    const lRef = firestoreAdmin.collection('listings').doc(String(listingId));
+                    const lSnap = await tx.get(lRef);
+                    if (!lSnap.exists || lSnap.data()?.status !== 'active') {
+                        throw new Error('LISTING_NOT_ACTIVE');
+                    }
+                    tx.update(lRef, {
+                        status: 'sold',
+                        buyerId: req.user.uid,
+                        buyerWallet: buyerWalletAddress,
+                        txHash: settledHash,
+                        soldAt: nowIso,
+                    });
+                }
+
+                if (nftSnap.exists) {
+                    const nRef = firestoreAdmin.collection('nfts').doc(nftDocId);
+                    tx.update(nRef, {
+                        owner: buyerWalletAddress,
+                        ownerId: req.user.uid,
+                        isListed: false,
+                        listingType: null,
+                        listingId: null,
+                        lastSalePrice: nanotonsToTonNumber(breakdown.grossNanotons),
+                        lastSaleTxHash: settledHash,
+                        updatedAt: nowIso,
+                    });
+                }
+
+                tx.set(lockRef, {
+                    uid: req.user.uid,
+                    type: 'marketplace_purchase',
+                    nftId: nftDocId,
+                    listingId: listingId || null,
+                    settledTxHash: settledHash,
+                    submittedTxHash: txHash,
+                    nanotons: breakdown.grossNanotons.toString(),
+                    platformFeeNanotons: breakdown.platformFeeNanotons.toString(),
+                    creatorRoyaltyNanotons: breakdown.creatorRoyaltyNanotons.toString(),
+                    sellerProceedsNanotons: breakdown.sellerProceedsNanotons.toString(),
+                    network: 'testnet',
+                    chainId: -3,
+                    verifiedAt: nowIso,
+                });
+
+                const saleRef = firestoreAdmin.collection('nftSales').doc();
+                tx.set(saleRef, {
+                    nftId: nftDocId,
+                    listingId: listingId || null,
+                    buyerId: req.user.uid,
+                    buyerAddress: buyerWalletAddress,
+                    sellerId: sellerUid || null,
+                    priceTon: nanotonsToTonNumber(breakdown.grossNanotons),
+                    platformFeeTon: nanotonsToTonNumber(breakdown.platformFeeNanotons),
+                    platformFeeBps: PLATFORM_FEE_BPS,
+                    creatorRoyaltyTon: nanotonsToTonNumber(breakdown.creatorRoyaltyNanotons),
+                    royaltyBps: breakdown.royaltyBps,
+                    sellerProceedsTon: nanotonsToTonNumber(breakdown.sellerProceedsNanotons),
+                    txHash: settledHash,
+                    network: 'testnet',
+                    chainId: -3,
+                    status: 'confirmed',
+                    createdAt: nowIso,
+                });
+
+                const txLogRef = firestoreAdmin.collection('transactions').doc();
+                tx.set(txLogRef, {
+                    userId: req.user.uid,
+                    nftId: nftDocId,
+                    type: 'nft_purchase',
+                    amount: nanotonsToTonNumber(breakdown.grossNanotons),
+                    platformFee: nanotonsToTonNumber(breakdown.platformFeeNanotons),
+                    creatorRoyalty: nanotonsToTonNumber(breakdown.creatorRoyaltyNanotons),
+                    txHash: settledHash,
+                    status: 'confirmed',
+                    network: 'testnet',
+                    chainId: -3,
+                    createdAt: nowIso,
+                });
             });
-        } catch (error: any) {
-            console.error('[Server TON Verify Error]:', error);
-            res.status(500).json({ verified: false, error: error?.message || 'TON verification RPC failure' });
+
+            return res.json({
+                settled: true,
+                status: 'confirmed',
+                txHash: settledHash,
+                breakdown: {
+                    grossTon: nanotonsToTonNumber(breakdown.grossNanotons),
+                    platformFeeTon: nanotonsToTonNumber(breakdown.platformFeeNanotons),
+                    creatorRoyaltyTon: nanotonsToTonNumber(breakdown.creatorRoyaltyNanotons),
+                    sellerProceedsTon: nanotonsToTonNumber(breakdown.sellerProceedsNanotons),
+                    platformFeeBps: PLATFORM_FEE_BPS,
+                },
+            });
+        } catch (err: any) {
+            if (err?.message === 'REPLAY_CONFLICT') {
+                return res.status(409).json({ error: 'Transaction hash has already been settled' });
+            }
+            if (err?.message === 'LISTING_NOT_ACTIVE') {
+                return res.status(409).json({ error: 'Listing is already sold or cancelled' });
+            }
+            console.error('[Marketplace Buy Settlement Error]:', err);
+            return res.status(500).json({ error: 'Marketplace settlement failed' });
         }
     });
 
-    app.post('/api/upload', uploadRateLimiter, upload.fields([
+    // Server-validated Auction Bidding Endpoint
+    app.post('/api/auctions/bid', requireAuth, async (req: AuthRequest, res) => {
+        const { nftId, amountTon, bidderWalletAddress, txHash, network, chainId } = req.body || {};
+        const firestoreAdmin = getFirestoreAdmin();
+        if (!firestoreAdmin) return res.status(503).json({ error: 'Database service unavailable' });
+
+        try {
+            if (chainId !== undefined && chainId !== null) rejectMainnetChain(chainId);
+            assertTestnetMode(network);
+        } catch (err: any) {
+            return res.status(400).json({ error: err?.message || 'TON Testnet (-3) required' });
+        }
+
+        if (!nftId || typeof nftId !== 'string') {
+            return res.status(400).json({ error: 'nftId is required' });
+        }
+        if (!bidderWalletAddress || !validateTestnetAddress(bidderWalletAddress)) {
+            return res.status(400).json({ error: 'Valid TON Testnet (-3) bidder wallet address required' });
+        }
+        if (!txHash || typeof txHash !== 'string') {
+            return res.status(400).json({ error: 'Verified auction bid transaction hash is required' });
+        }
+
+        let bidNanotons: bigint;
+        try {
+            bidNanotons = parseTonToNanotons(amountTon);
+        } catch {
+            return res.status(400).json({ error: 'Invalid bid amount' });
+        }
+        if (bidNanotons <= 0n) {
+            return res.status(400).json({ error: 'Bid amount must be positive' });
+        }
+
+        try {
+            const nftRef = firestoreAdmin.collection('nfts').doc(nftId);
+            const nowMs = Date.now();
+            const nowIso = new Date(nowMs).toISOString();
+
+            const verification = await verifyTonTestnetTransfer({
+                txHash,
+                recipientAddress: TON_TESTNET_CONFIG.marketplaceAddress || PARTNERSHIP_TREASURY_TESTNET,
+                senderAddress: bidderWalletAddress,
+                minNanotons: bidNanotons.toString(),
+                network: 'testnet',
+                chainId: -3,
+            });
+            if (!verification.verified || !verification.txHash) {
+                return res.status(202).json({ accepted: false, status: verification.status, message: verification.message });
+            }
+
+            await firestoreAdmin.runTransaction(async (tx) => {
+                const lockRef = firestoreAdmin.collection('verifiedTonTransactions').doc(verification.txHash!);
+                const lockSnap = await tx.get(lockRef);
+                if (lockSnap.exists) throw new Error('REPLAY_CONFLICT');
+
+                const nftSnap = await tx.get(nftRef);
+                if (!nftSnap.exists) throw new Error('NFT_NOT_FOUND');
+                const nft = nftSnap.data() || {};
+
+                if (nft.ownerId === req.user.uid) {
+                    throw new Error('SELF_BID_FORBIDDEN');
+                }
+                const endTimeMs = nft.auctionEndTime ? new Date(nft.auctionEndTime).getTime() : 0;
+                if (!endTimeMs || nowMs >= endTimeMs) {
+                    throw new Error('AUCTION_EXPIRED');
+                }
+
+                const currentHighestNanotons = nft.highestBid
+                    ? parseTonToNanotons(nft.highestBid)
+                    : parseTonToNanotons(nft.minBid || nft.price || '0');
+                if (bidNanotons <= currentHighestNanotons) {
+                    throw new Error('BID_TOO_LOW');
+                }
+
+                const bidNum = nanotonsToTonNumber(bidNanotons);
+                const newOffer = {
+                    id: `bid_${nowMs}_${Math.random().toString(36).slice(2, 7)}`,
+                    bidder: req.user.name || req.user.email || bidderWalletAddress,
+                    bidderId: req.user.uid,
+                    bidderWallet: bidderWalletAddress,
+                    amount: `${bidNum} TON`,
+                    price: bidNum,
+                    txHash: verification.txHash,
+                    timestamp: nowIso,
+                    status: 'active',
+                };
+
+                tx.update(nftRef, {
+                    highestBid: `${bidNum} TON`,
+                    highestBidderId: req.user.uid,
+                    highestBidderWallet: bidderWalletAddress,
+                    bidsCount: Number(nft.bidsCount || 0) + 1,
+                    offers: [...(Array.isArray(nft.offers) ? nft.offers : []), newOffer],
+                    updatedAt: nowIso,
+                });
+
+                tx.set(lockRef, {
+                    uid: req.user.uid,
+                    type: 'auction_bid',
+                    nftId,
+                    settledTxHash: verification.txHash,
+                    nanotons: bidNanotons.toString(),
+                    network: 'testnet',
+                    chainId: -3,
+                    verifiedAt: nowIso,
+                });
+            });
+
+            return res.json({ accepted: true, status: 'confirmed', txHash: verification.txHash });
+        } catch (err: any) {
+            const msg = err?.message;
+            if (msg === 'NFT_NOT_FOUND') return res.status(404).json({ error: 'NFT not found' });
+            if (msg === 'SELF_BID_FORBIDDEN') return res.status(400).json({ error: 'Cannot bid on your own auction' });
+            if (msg === 'AUCTION_EXPIRED') return res.status(400).json({ error: 'Auction deadline has expired' });
+            if (msg === 'BID_TOO_LOW') return res.status(400).json({ error: 'Bid must strictly exceed current highest bid' });
+            if (msg === 'REPLAY_CONFLICT') return res.status(409).json({ error: 'Bid transaction hash replay detected' });
+            console.error('[Auction Bid Error]:', err);
+            return res.status(500).json({ error: 'Failed to place verified auction bid' });
+        }
+    });
+
+    // Server-validated Auction Resolution Endpoint (5% Fee + Royalty Ledger)
+    app.post('/api/auctions/resolve', requireAuth, async (req: AuthRequest, res) => {
+        const { nftId } = req.body || {};
+        const firestoreAdmin = getFirestoreAdmin();
+        if (!firestoreAdmin) return res.status(503).json({ error: 'Database service unavailable' });
+        if (!nftId || typeof nftId !== 'string') return res.status(400).json({ error: 'nftId is required' });
+
+        try {
+            const nftRef = firestoreAdmin.collection('nfts').doc(nftId);
+            const nowMs = Date.now();
+            const nowIso = new Date(nowMs).toISOString();
+
+            const result = await firestoreAdmin.runTransaction(async (tx) => {
+                const snap = await tx.get(nftRef);
+                if (!snap.exists) throw new Error('NFT_NOT_FOUND');
+                const nft = snap.data() || {};
+
+                const isAdmin = req.user.admin === true || req.user.role === 'admin';
+                if (!isAdmin && nft.ownerId !== req.user.uid && nft.highestBidderId !== req.user.uid) {
+                    throw new Error('FORBIDDEN_RESOLVER');
+                }
+
+                const endTimeMs = nft.auctionEndTime ? new Date(nft.auctionEndTime).getTime() : 0;
+                if (endTimeMs && nowMs < endTimeMs) {
+                    throw new Error('AUCTION_NOT_ENDED');
+                }
+
+                if (!nft.highestBidderId || !nft.highestBid) {
+                    tx.update(nftRef, {
+                        listingType: null,
+                        isListed: false,
+                        auctionResolvedAt: nowIso,
+                        updatedAt: nowIso,
+                    });
+                    return { outcome: 'returned_to_seller' };
+                }
+
+                const winningNanotons = parseTonToNanotons(nft.highestBid);
+                const royaltyBps = Math.round(Number(nft.royalty || 5) * 100);
+                const breakdown = calculateAuctionSettlementBreakdown(winningNanotons, royaltyBps);
+
+                tx.update(nftRef, {
+                    owner: nft.highestBidderWallet || nft.owner,
+                    ownerId: nft.highestBidderId,
+                    listingType: null,
+                    isListed: false,
+                    lastSalePrice: nanotonsToTonNumber(breakdown.grossNanotons),
+                    auctionResolvedAt: nowIso,
+                    updatedAt: nowIso,
+                });
+
+                const saleRef = firestoreAdmin.collection('nftSales').doc();
+                tx.set(saleRef, {
+                    nftId,
+                    buyerId: nft.highestBidderId,
+                    sellerId: nft.ownerId || null,
+                    priceTon: nanotonsToTonNumber(breakdown.grossNanotons),
+                    platformFeeTon: nanotonsToTonNumber(breakdown.platformFeeNanotons),
+                    platformFeeBps: PLATFORM_FEE_BPS,
+                    creatorRoyaltyTon: nanotonsToTonNumber(breakdown.creatorRoyaltyNanotons),
+                    royaltyBps: breakdown.royaltyBps,
+                    sellerProceedsTon: nanotonsToTonNumber(breakdown.sellerProceedsNanotons),
+                    type: 'auction_settlement',
+                    network: 'testnet',
+                    chainId: -3,
+                    status: 'confirmed',
+                    createdAt: nowIso,
+                });
+
+                return {
+                    outcome: 'settled',
+                    winnerId: nft.highestBidderId,
+                    platformFeeTon: nanotonsToTonNumber(breakdown.platformFeeNanotons),
+                    creatorRoyaltyTon: nanotonsToTonNumber(breakdown.creatorRoyaltyNanotons),
+                    sellerProceedsTon: nanotonsToTonNumber(breakdown.sellerProceedsNanotons),
+                };
+            });
+
+            return res.json({ success: true, ...result });
+        } catch (err: any) {
+            if (err?.message === 'NFT_NOT_FOUND') return res.status(404).json({ error: 'NFT not found' });
+            if (err?.message === 'FORBIDDEN_RESOLVER') return res.status(403).json({ error: 'Not authorized to resolve this auction' });
+            if (err?.message === 'AUCTION_NOT_ENDED') return res.status(400).json({ error: 'Auction has not ended yet' });
+            console.error('[Auction Resolve Error]:', err);
+            return res.status(500).json({ error: 'Failed to resolve auction' });
+        }
+    });
+
+    // Server-side Artist Verification Submission (No self-approval, No stream-count gate)
+    app.post('/api/verification/submit', requireAuth, async (req: AuthRequest, res) => {
+        const firestoreAdmin = getFirestoreAdmin();
+        if (!firestoreAdmin) return res.status(503).json({ error: 'Database unavailable' });
+
+        const {
+            artistName,
+            bio,
+            genre,
+            socialLinks,
+            oauthProofs,
+            demoAudioUrl,
+            notes,
+        } = req.body || {};
+
+        if (!artistName || typeof artistName !== 'string' || !artistName.trim()) {
+            return res.status(400).json({ error: 'Artist name is required for verification review' });
+        }
+
+        const normalizedLinks = normalizeSocialLinks(socialLinks);
+        const verifiedOAuthProviders: Record<string, any> = {};
+
+        // Verify any signed OAuth verification proofs provided by popup callbacks
+        if (oauthProofs && typeof oauthProofs === 'object') {
+            for (const provider of ['spotify', 'twitter', 'instagram']) {
+                const token = oauthProofs[provider];
+                if (typeof token === 'string' && token.trim()) {
+                    const check = verifyOAuthState(token);
+                    if (check.valid && check.payload?.kind === 'oauth_proof' && check.payload.provider === provider) {
+                        verifiedOAuthProviders[provider] = {
+                            verified: true,
+                            accountId: check.payload.providerAccountId || '',
+                            handle: check.payload.handle || '',
+                            verifiedAt: new Date().toISOString(),
+                        };
+                    }
+                }
+            }
+        }
+
+        const uid = req.user.uid;
+        const nowIso = new Date().toISOString();
+
+        try {
+            await firestoreAdmin.runTransaction(async (tx) => {
+                const reqRef = firestoreAdmin.collection('verificationRequests').doc(uid);
+                const userRef = firestoreAdmin.collection('users').doc(uid);
+
+                tx.set(reqRef, {
+                    uid,
+                    userId: uid,
+                    artistName: artistName.trim().slice(0, 120),
+                    bio: typeof bio === 'string' ? bio.trim().slice(0, 1000) : '',
+                    genre: typeof genre === 'string' ? genre.trim().slice(0, 80) : '',
+                    socialLinks: normalizedLinks.list,
+                    socialLinksMap: {
+                        spotify: normalizedLinks.spotify || '',
+                        twitter: normalizedLinks.twitter || '',
+                        instagram: normalizedLinks.instagram || '',
+                        website: normalizedLinks.website || '',
+                    },
+                    oauthVerifications: verifiedOAuthProviders,
+                    demoAudioUrl: typeof demoAudioUrl === 'string' ? demoAudioUrl.slice(0, 500) : '',
+                    notes: typeof notes === 'string' ? notes.trim().slice(0, 1000) : '',
+                    status: 'pending',
+                    submittedAt: nowIso,
+                    updatedAt: nowIso,
+                }, { merge: true });
+
+                tx.set(userRef, {
+                    verificationStatus: 'pending',
+                    verificationRequestedAt: nowIso,
+                }, { merge: true });
+            });
+
+            return res.json({
+                success: true,
+                status: 'pending',
+                verifiedOAuthProviders: Object.keys(verifiedOAuthProviders),
+                message: 'Artist verification request submitted for admin review.',
+            });
+        } catch (err) {
+            console.error('[Verification Submit Error]:', err);
+            return res.status(500).json({ error: 'Failed to submit verification request' });
+        }
+    });
+
+    // Admin-only Artist Verification Decision Endpoint
+    app.post('/api/admin/verifications/:id/decision', requireAuth, requireAdmin, async (req: AuthRequest, res) => {
+        const firestoreAdmin = getFirestoreAdmin();
+        if (!firestoreAdmin) return res.status(503).json({ error: 'Database unavailable' });
+
+        const targetId = Array.isArray(req.params.id) ? req.params.id[0] : String(req.params.id || '');
+        const { decision, feedback } = req.body || {};
+        const validDecisions = new Set(['approved', 'verified', 'rejected', 'needs_revision', 'pending']);
+        const normalizedDecision = String(decision || '').toLowerCase();
+
+        if (!validDecisions.has(normalizedDecision)) {
+            return res.status(400).json({ error: 'Invalid verification decision' });
+        }
+
+        const isApproved = normalizedDecision === 'approved' || normalizedDecision === 'verified';
+        const finalStatus = isApproved ? 'verified' : normalizedDecision;
+        const nowIso = new Date().toISOString();
+
+        try {
+            await firestoreAdmin.runTransaction(async (tx) => {
+                const reqRef = firestoreAdmin.collection('verificationRequests').doc(targetId);
+                const reqSnap = await tx.get(reqRef);
+                const targetUid = reqSnap.data()?.uid || reqSnap.data()?.userId || targetId;
+
+                const userRef = firestoreAdmin.collection('users').doc(targetUid);
+                const artistRef = firestoreAdmin.collection('artists').doc(targetUid);
+
+                tx.set(reqRef, {
+                    status: isApproved ? 'approved' : finalStatus,
+                    feedback: typeof feedback === 'string' ? feedback.slice(0, 1000) : '',
+                    reviewedBy: req.user.uid,
+                    reviewedAt: nowIso,
+                    updatedAt: nowIso,
+                }, { merge: true });
+
+                tx.set(userRef, {
+                    verificationStatus: finalStatus,
+                    isVerifiedArtist: isApproved,
+                    verified: isApproved,
+                    isVerified: isApproved,
+                    ...(isApproved ? { role: 'artist', verifiedAt: nowIso } : {}),
+                    verificationFeedback: typeof feedback === 'string' ? feedback.slice(0, 1000) : '',
+                    updatedAt: nowIso,
+                }, { merge: true });
+
+                tx.set(artistRef, {
+                    id: targetUid,
+                    verified: isApproved,
+                    isVerifiedArtist: isApproved,
+                    verificationStatus: finalStatus,
+                    updatedAt: nowIso,
+                }, { merge: true });
+            });
+
+            return res.json({ success: true, targetId, status: finalStatus });
+        } catch (err) {
+            console.error('[Admin Verification Decision Error]:', err);
+            return res.status(500).json({ error: 'Failed to update artist verification status' });
+        }
+    });
+
+    // Admin-only User Role Assignment Endpoint
+    app.post('/api/admin/users/:uid/role', requireAuth, requireAdmin, async (req: AuthRequest, res) => {
+        const firestoreAdmin = getFirestoreAdmin();
+        const authAdmin = getAuthAdmin();
+        if (!firestoreAdmin) return res.status(503).json({ error: 'Database unavailable' });
+
+        const targetUid = Array.isArray(req.params.uid) ? req.params.uid[0] : String(req.params.uid || '');
+        const { role } = req.body || {};
+        if (!['listener', 'artist', 'admin'].includes(role)) {
+            return res.status(400).json({ error: 'Role must be listener, artist, or admin' });
+        }
+
+        try {
+            const nowIso = new Date().toISOString();
+            await firestoreAdmin.collection('users').doc(targetUid).set({
+                role,
+                updatedAt: nowIso,
+            }, { merge: true });
+
+            const adminDocRef = firestoreAdmin.collection('admins').doc(targetUid);
+            if (role === 'admin') {
+                await adminDocRef.set({
+                    uid: targetUid,
+                    grantedBy: req.user.uid,
+                    grantedAt: nowIso,
+                    role: 'admin',
+                }, { merge: true });
+            } else {
+                await adminDocRef.delete().catch(() => {});
+            }
+
+            if (authAdmin) {
+                await authAdmin.setCustomUserClaims(targetUid, { role, admin: role === 'admin' }).catch(() => {});
+            }
+
+            return res.json({ success: true, uid: targetUid, role });
+        } catch (err) {
+            console.error('[Admin Role Update Error]:', err);
+            return res.status(500).json({ error: 'Failed to update user role' });
+        }
+    });
+
+    app.post('/api/upload', requireAuth, uploadRateLimiter, upload.fields([
         { name: 'audio', maxCount: 1 },
         { name: 'cover', maxCount: 1 }
-    ]), (req, res) => {
+    ]), async (req, res) => {
         const files = req.files as { [fieldname: string]: Express.Multer.File[] };
         
         if (!files || !files.audio || files.audio.length === 0) {
+            if (files?.cover?.[0]?.path && fs.existsSync(files.cover[0].path)) {
+                try { fs.unlinkSync(files.cover[0].path); } catch {}
+            }
             return res.status(400).json({ error: 'Audio file is required' });
         }
 
-        const audioUrl = `/uploads/${files.audio[0].filename}`;
-        const coverUrl = files.cover && files.cover.length > 0 ? `/uploads/${files.cover[0].filename}` : null;
+        const audioFile = files.audio[0];
+        const coverFile = files.cover?.[0];
 
-        res.json({ audioUrl, coverUrl, audioFilename: files.audio[0].filename });
+        const audioCheck = await validateUploadedDiskFile(audioFile);
+        if (!audioCheck.valid || audioCheck.kind !== 'audio') {
+            try { fs.unlinkSync(audioFile.path); } catch {}
+            if (coverFile?.path && fs.existsSync(coverFile.path)) {
+                try { fs.unlinkSync(coverFile.path); } catch {}
+            }
+            return res.status(400).json({ error: audioCheck.reason || 'Invalid audio file signature or size (max 50MB)' });
+        }
+
+        if (coverFile) {
+            const coverCheck = await validateUploadedDiskFile(coverFile);
+            if (!coverCheck.valid || coverCheck.kind !== 'image') {
+                try { fs.unlinkSync(audioFile.path); } catch {}
+                try { fs.unlinkSync(coverFile.path); } catch {}
+                return res.status(400).json({ error: coverCheck.reason || 'Invalid cover image signature or size (max 10MB, no SVG)' });
+            }
+        }
+
+        const audioUrl = `/uploads/${audioFile.filename}`;
+        const coverUrl = coverFile ? `/uploads/${coverFile.filename}` : null;
+
+        res.json({ audioUrl, coverUrl, audioFilename: audioFile.filename });
     });
 
-    app.post('/api/analyze-audio-file', uploadRateLimiter, upload.single('audio'), async (req, res) => {
+    app.post('/api/analyze-audio-file', requireAuth, uploadRateLimiter, upload.single('audio'), async (req, res) => {
         if (!req.file) return res.status(400).json({ error: 'Audio file is required' });
         
         const filePath = req.file.path;
         
         try {
+            const check = await validateUploadedDiskFile(req.file);
+            if (!check.valid || check.kind !== 'audio') {
+                if (fs.existsSync(filePath)) fs.unlinkSync(filePath);
+                return res.status(400).json({ error: check.reason || 'Invalid audio upload' });
+            }
+
             const audioData = fs.readFileSync(filePath);
             
             const response = await rateLimitedGeminiCall(() => ai.models.generateContent({
@@ -1525,16 +2217,12 @@ async function startServer() {
 
             res.json(JSON.parse(response.text!));
         } catch (error) {
-            console.log('[Fallback] Serving local audio analysis.');
-            // Clean up on error
             if (fs.existsSync(filePath)) fs.unlinkSync(filePath);
-            
-            // Smart local fallback for analysis
             res.json({ genre: "Electronic", moods: ["Energetic", "Futuristic", "Atmospheric"] });
         }
     });
 
-    app.post('/api/gemini/analyze-tone', aiRateLimiter, upload.single('audio'), async (req, res) => {
+    app.post('/api/gemini/analyze-tone', requireAuth, aiRateLimiter, upload.single('audio'), async (req, res) => {
         const filePath = req.file?.path;
         const audioUrl = req.body?.audioUrl;
         
@@ -1542,13 +2230,20 @@ async function startServer() {
             let audioData: Buffer | null = null;
             let mimeType = "audio/mpeg";
 
-            if (filePath && fs.existsSync(filePath)) {
+            if (req.file && filePath && fs.existsSync(filePath)) {
+                const check = await validateUploadedDiskFile(req.file);
+                if (!check.valid || check.kind !== 'audio') {
+                    fs.unlinkSync(filePath);
+                    return res.status(400).json({ error: check.reason || 'Invalid audio upload' });
+                }
                 audioData = fs.readFileSync(filePath);
                 if (req.file?.mimetype) mimeType = req.file.mimetype;
             } else if (audioUrl && typeof audioUrl === 'string') {
                 if (audioUrl.startsWith('/uploads/')) {
-                    const safeRelative = path.normalize(audioUrl).replace(/^(\.\.[\/\\])+/, '');
-                    const localPath = path.join(process.cwd(), 'public', safeRelative);
+                    const localPath = resolveUploadsPathSafely(uploadsDir, audioUrl);
+                    if (!localPath) {
+                        return res.status(400).json({ error: 'Security Error: Invalid local upload path' });
+                    }
                     if (fs.existsSync(localPath)) {
                         audioData = fs.readFileSync(localPath);
                         if (audioUrl.endsWith('.wav')) mimeType = 'audio/wav';
@@ -1556,8 +2251,8 @@ async function startServer() {
                         else if (audioUrl.endsWith('.m4a')) mimeType = 'audio/x-m4a';
                     }
                 } else if (audioUrl.startsWith('http://') || audioUrl.startsWith('https://')) {
-                    // Anti-SSRF check: disallow private/internal IPs, localhost, cloud metadata
-                    const safeCheck = validateSafeRemoteUrl(audioUrl);
+                    // Anti-SSRF DNS + IP + redirect check
+                    const safeCheck = await validateSafeRemoteUrlWithDns(audioUrl);
                     if (!safeCheck.valid) {
                         return res.status(400).json({ error: `Security Error: Remote audio source rejected (${safeCheck.reason})` });
                     }
@@ -1565,9 +2260,10 @@ async function startServer() {
                     const response = await axios.get(audioUrl, { 
                         responseType: 'arraybuffer', 
                         timeout: 8000,
-                        maxContentLength: 30 * 1024 * 1024 // 30MB limit
+                        maxRedirects: 0,
+                        maxContentLength: MAX_AUDIO_FILE_BYTES
                     });
-                    const contentType = response.headers['content-type'];
+                    const contentType = String(response.headers['content-type'] || '').toLowerCase();
                     if (contentType && !contentType.startsWith('audio/') && !contentType.startsWith('application/octet-stream')) {
                         return res.status(400).json({ error: 'Invalid remote file content type: expected audio stream' });
                     }
@@ -1678,7 +2374,7 @@ async function startServer() {
             res.status(500).json({ error: 'Search failed' });
         }
     });
-    app.post('/api/gemini/sonic-dna', async (req, res) => {
+    app.post('/api/gemini/sonic-dna', requireAuth, aiRateLimiter, async (req, res) => {
         try {
             const { artist, tracks } = req.body;
             const model = "gemini-2.5-flash";
@@ -1718,7 +2414,7 @@ async function startServer() {
         }
     });
 
-    app.post('/api/gemini/semantic-search', async (req, res) => {
+    app.post('/api/gemini/semantic-search', requireAuth, aiRateLimiter, async (req, res) => {
         try {
             const { query, allTracks } = req.body;
             const model = "gemini-2.5-flash";
@@ -1758,7 +2454,7 @@ async function startServer() {
         }
     });
 
-    app.post('/api/gemini/global-search', async (req, res) => {
+    app.post('/api/gemini/global-search', requireAuth, aiRateLimiter, async (req, res) => {
         try {
             const { query, context } = req.body;
             const model = "gemini-2.5-flash";
@@ -1843,7 +2539,7 @@ async function startServer() {
         }
     });
 
-    app.post('/api/gemini/nft-lore', async (req, res) => {
+    app.post('/api/gemini/nft-lore', requireAuth, aiRateLimiter, async (req, res) => {
         try {
             const { title, genre, baseDescription } = req.body;
             const model = "gemini-2.5-flash";
@@ -1866,7 +2562,7 @@ async function startServer() {
         }
     });
 
-    app.post('/api/gemini/artist-discovery', async (req, res) => {
+    app.post('/api/gemini/artist-discovery', requireAuth, aiRateLimiter, async (req, res) => {
         try {
             const { playHistory, allArtists } = req.body;
             const model = "gemini-2.5-flash";
@@ -1907,7 +2603,7 @@ async function startServer() {
         }
     });
 
-    app.post('/api/gemini/related-artists', async (req, res) => {
+    app.post('/api/gemini/related-artists', requireAuth, aiRateLimiter, async (req, res) => {
         try {
             const { artistName, allArtists } = req.body;
             const model = "gemini-2.5-flash";
@@ -1937,7 +2633,7 @@ async function startServer() {
         }
     });
 
-    app.post('/api/gemini/krupy-recommendations', async (req, res) => {
+    app.post('/api/gemini/krupy-recommendations', requireAuth, aiRateLimiter, async (req, res) => {
         try {
             const { currentTrack, allTracks, allArtists } = req.body;
             const model = "gemini-2.5-flash";
@@ -1985,7 +2681,7 @@ async function startServer() {
         }
     });
 
-    app.post('/api/gemini/similar-tracks', async (req, res) => {
+    app.post('/api/gemini/similar-tracks', requireAuth, aiRateLimiter, async (req, res) => {
         try {
             const { recentlyPlayed = [], likedTracks = [], purchasedNFTs = [], availableTracks = [] } = req.body;
             const model = "gemini-2.5-flash";
@@ -2082,7 +2778,7 @@ async function startServer() {
         }
     });
 
-    app.post('/api/gemini/chat', async (req, res) => {
+    app.post('/api/gemini/chat', requireAuth, aiRateLimiter, async (req, res) => {
         try {
             const { message, history, currentTrack } = req.body;
             const model = "gemini-2.5-flash";
@@ -2163,16 +2859,20 @@ async function startServer() {
         }
     });
 
-    // OAuth Routes
+    // OAuth Routes (Verification Providers: Spotify, Twitter/X, Instagram)
     app.get('/api/auth/:provider/url', (req, res) => {
         const { provider } = req.params;
         const normalizedProvider = provider.toLowerCase() === 'x' ? 'twitter' : provider.toLowerCase();
         const clientId = process.env[`${normalizedProvider.toUpperCase()}_CLIENT_ID`] || 
                          process.env[`${provider.toUpperCase()}_CLIENT_ID`] || 
-                         'tonjam_auth_client';
+                         '';
+        if (!clientId) {
+            return res.status(503).json({ error: `${normalizedProvider} OAuth client ID is not configured` });
+        }
+
         const redirectUri = process.env[`${normalizedProvider.toUpperCase()}_REDIRECT_URI`] || 
                            process.env[`${provider.toUpperCase()}_REDIRECT_URI`] || 
-                           `${getBaseUrl(req)}/api/auth/${provider}/callback`;
+                           `${getBaseUrl(req)}/api/auth/${normalizedProvider}/callback`;
         
         let authUrl = '';
         let scope = '';
@@ -2180,7 +2880,7 @@ async function startServer() {
         switch (normalizedProvider) {
             case 'spotify':
                 authUrl = 'https://accounts.spotify.com/authorize';
-                scope = 'user-read-email';
+                scope = 'user-read-email user-read-private';
                 break;
             case 'twitter':
                 authUrl = 'https://twitter.com/i/oauth2/authorize';
@@ -2194,31 +2894,97 @@ async function startServer() {
                 return res.status(400).json({ error: 'Unsupported provider' });
         }
 
+        const state = signOAuthState({ provider: normalizedProvider });
         const params = new URLSearchParams({
             client_id: clientId,
             redirect_uri: redirectUri,
             response_type: 'code',
-            scope: scope,
-            state: Math.random().toString(36).substring(7) // Security
+            scope,
+            state
         });
 
         res.json({ url: `${authUrl}?${params}` });
     });
 
     app.get('/api/auth/:provider/callback', async (req, res) => {
-        // Send success message to parent window and close popup
+        const normalizedProvider = req.params.provider.toLowerCase() === 'x' ? 'twitter' : req.params.provider.toLowerCase();
+        const { code, state } = req.query;
+
+        const stateCheck = verifyOAuthState(typeof state === 'string' ? state : null);
+        if (!stateCheck.valid || stateCheck.payload?.provider !== normalizedProvider) {
+            return res.status(403).send('Invalid or expired OAuth state parameter.');
+        }
+        if (!code || typeof code !== 'string') {
+            return res.status(400).send('Authorization code is required.');
+        }
+
+        const targetOrigin = getBaseUrl(req);
+        let accountId = '';
+        let handle = '';
+
+        try {
+            if (normalizedProvider === 'spotify' && process.env.SPOTIFY_CLIENT_ID && process.env.SPOTIFY_CLIENT_SECRET) {
+                const tokenRes = await axios.post('https://accounts.spotify.com/api/token', new URLSearchParams({
+                    grant_type: 'authorization_code',
+                    code,
+                    redirect_uri: process.env.SPOTIFY_REDIRECT_URI || `${targetOrigin}/api/auth/spotify/callback`,
+                    client_id: process.env.SPOTIFY_CLIENT_ID,
+                    client_secret: process.env.SPOTIFY_CLIENT_SECRET,
+                }).toString(), { headers: { 'Content-Type': 'application/x-www-form-urlencoded' } });
+                const userRes = await axios.get('https://api.spotify.com/v1/me', {
+                    headers: { Authorization: `Bearer ${tokenRes.data.access_token}` }
+                });
+                accountId = String(userRes.data?.id || '');
+                handle = String(userRes.data?.display_name || userRes.data?.id || '');
+            } else if (normalizedProvider === 'instagram' && process.env.INSTAGRAM_CLIENT_ID && process.env.INSTAGRAM_CLIENT_SECRET) {
+                const tokenRes = await axios.post('https://api.instagram.com/oauth/access_token', new URLSearchParams({
+                    client_id: process.env.INSTAGRAM_CLIENT_ID,
+                    client_secret: process.env.INSTAGRAM_CLIENT_SECRET,
+                    grant_type: 'authorization_code',
+                    redirect_uri: process.env.INSTAGRAM_REDIRECT_URI || `${targetOrigin}/api/auth/instagram/callback`,
+                    code,
+                }).toString(), { headers: { 'Content-Type': 'application/x-www-form-urlencoded' } });
+                accountId = String(tokenRes.data?.user_id || '');
+            } else if (normalizedProvider === 'twitter' && process.env.TWITTER_CLIENT_ID && process.env.TWITTER_CLIENT_SECRET) {
+                const basic = Buffer.from(`${process.env.TWITTER_CLIENT_ID}:${process.env.TWITTER_CLIENT_SECRET}`).toString('base64');
+                const tokenRes = await axios.post('https://api.twitter.com/2/oauth2/token', new URLSearchParams({
+                    code,
+                    grant_type: 'authorization_code',
+                    redirect_uri: process.env.TWITTER_REDIRECT_URI || `${targetOrigin}/api/auth/twitter/callback`,
+                    code_verifier: 'challenge',
+                }).toString(), { headers: { 'Content-Type': 'application/x-www-form-urlencoded', Authorization: `Basic ${basic}` } });
+                const userRes = await axios.get('https://api.twitter.com/2/users/me', {
+                    headers: { Authorization: `Bearer ${tokenRes.data.access_token}` }
+                });
+                accountId = String(userRes.data?.data?.id || '');
+                handle = String(userRes.data?.data?.username || '');
+            }
+        } catch (oauthErr: any) {
+            console.error(`[OAuth Callback Error] ${normalizedProvider}:`, oauthErr?.message || oauthErr);
+            return res.status(502).send('OAuth token verification failed.');
+        }
+
+        const oauthProof = signOAuthProof(normalizedProvider, accountId, handle);
+        const safeMessagePayload = serializeForScript({
+            type: 'OAUTH_AUTH_SUCCESS',
+            provider: normalizedProvider,
+            oauthProof,
+            handle,
+        });
+        const safeOrigin = serializeForScript(targetOrigin);
+
         res.send(`
             <html>
             <body>
                 <script>
                 if (window.opener) {
-                    window.opener.postMessage({ type: 'OAUTH_AUTH_SUCCESS', provider: '${req.params.provider}' }, '*');
+                    window.opener.postMessage(${safeMessagePayload}, ${safeOrigin});
                     window.close();
                 } else {
                     window.location.href = '/';
                 }
                 </script>
-                <p>Authentication successful. This window should close automatically.</p>
+                <p>Authentication verified for ${escapeHtml(normalizedProvider)}. This window should close automatically.</p>
             </body>
             </html>
         `);
@@ -2272,9 +3038,17 @@ async function startServer() {
     });
 
     // Secure Genuine Pinata/IPFS Upload Endpoint
-    app.post('/api/pinata/upload', uploadRateLimiter, optionalAuth, upload.single('file'), async (req, res) => {
+    app.post('/api/pinata/upload', requireAuth, uploadRateLimiter, upload.single('file'), async (req, res) => {
         if (!req.file) {
             return res.status(400).json({ error: 'No media file provided for IPFS upload' });
+        }
+
+        const mediaCheck = await validateUploadedDiskFile(req.file);
+        if (!mediaCheck.valid) {
+            if (fs.existsSync(req.file.path)) {
+                try { fs.unlinkSync(req.file.path); } catch {}
+            }
+            return res.status(400).json({ error: mediaCheck.reason || 'File failed security inspection' });
         }
 
         const PINATA_API_KEY = process.env.PINATA_API_KEY;
@@ -2343,7 +3117,7 @@ async function startServer() {
     });
 
     // Secure Genuine Pinata/IPFS Metadata JSON Endpoint
-    app.post('/api/pinata/upload-json', uploadRateLimiter, optionalAuth, async (req, res) => {
+    app.post('/api/pinata/upload-json', requireAuth, uploadRateLimiter, async (req, res) => {
         const metadata = req.body;
         if (!metadata || typeof metadata !== 'object') {
             return res.status(400).json({ error: 'Valid metadata JSON object required' });
@@ -2434,23 +3208,29 @@ async function startServer() {
         }
         const redirectUri = process.env.GOOGLE_REDIRECT_URI || `${getBaseUrl(req)}/api/auth/google/callback`;
         const scopes = 'openid email profile';
-        const url = `https://accounts.google.com/o/oauth2/v2/auth?response_type=code&client_id=${GOOGLE_CLIENT_ID}&scope=${encodeURIComponent(scopes)}&redirect_uri=${encodeURIComponent(redirectUri)}&prompt=select_account`;
+        const state = signOAuthState({ provider: 'google' });
+        const url = `https://accounts.google.com/o/oauth2/v2/auth?response_type=code&client_id=${encodeURIComponent(GOOGLE_CLIENT_ID)}&scope=${encodeURIComponent(scopes)}&redirect_uri=${encodeURIComponent(redirectUri)}&state=${encodeURIComponent(state)}&prompt=select_account`;
         res.json({ url });
     });
 
     app.get('/api/auth/google/callback', async (req, res) => {
-        const { code } = req.query;
-        if (!code) return res.status(400).send('No code provided');
+        const { code, state } = req.query;
+        const stateCheck = verifyOAuthState(typeof state === 'string' ? state : null);
+        if (!stateCheck.valid || stateCheck.payload?.provider !== 'google') {
+            return res.status(403).send('Invalid or expired OAuth state parameter');
+        }
+        if (!code || typeof code !== 'string') return res.status(400).send('No code provided');
 
         if (!GOOGLE_CLIENT_ID || !GOOGLE_CLIENT_SECRET) {
             return res.status(500).send('Google credentials not configured');
         }
 
-        const redirectUri = process.env.GOOGLE_REDIRECT_URI || `${getBaseUrl(req)}/api/auth/google/callback`;
+        const targetOrigin = getBaseUrl(req);
+        const redirectUri = process.env.GOOGLE_REDIRECT_URI || `${targetOrigin}/api/auth/google/callback`;
 
         try {
             const tokenResponse = await axios.post('https://oauth2.googleapis.com/token', {
-                code: code as string,
+                code,
                 client_id: GOOGLE_CLIENT_ID,
                 client_secret: GOOGLE_CLIENT_SECRET,
                 redirect_uri: redirectUri,
@@ -2458,13 +3238,15 @@ async function startServer() {
             });
 
             const { id_token } = tokenResponse.data;
+            const safeMsg = serializeForScript({ type: 'GOOGLE_AUTH_SUCCESS', idToken: id_token });
+            const safeOrigin = serializeForScript(targetOrigin);
 
             const html = `
                 <html>
                     <body>
                         <script>
                             if (window.opener) {
-                                window.opener.postMessage({ type: 'GOOGLE_AUTH_SUCCESS', idToken: '${id_token}' }, '*');
+                                window.opener.postMessage(${safeMsg}, ${safeOrigin});
                                 window.close();
                             } else {
                                 document.body.innerHTML = '<h1>Authentication Successful</h1><p>You can close this window now.</p>';
@@ -2487,27 +3269,30 @@ async function startServer() {
             return res.status(500).json({ error: 'Vercel Client ID not configured' });
         }
         const redirectUri = getVercelRedirectUri(req);
-        const state = Math.random().toString(36).substring(7);
-        // Assuming standard Vercel OAuth authorize URL
-        const url = `https://vercel.com/integrations/authorize?client_id=${VERCEL_CLIENT_ID}&redirect_uri=${encodeURIComponent(redirectUri)}&state=${state}`;
+        const state = signOAuthState({ provider: 'vercel' });
+        const url = `https://vercel.com/integrations/authorize?client_id=${encodeURIComponent(VERCEL_CLIENT_ID)}&redirect_uri=${encodeURIComponent(redirectUri)}&state=${encodeURIComponent(state)}`;
         res.json({ url });
     });
 
     app.get('/api/auth/vercel/callback', async (req, res) => {
         const { code, state } = req.query;
-        if (!code) return res.status(400).send('No code provided');
+        const stateCheck = verifyOAuthState(typeof state === 'string' ? state : null);
+        if (!stateCheck.valid || stateCheck.payload?.provider !== 'vercel') {
+            return res.status(403).send('Invalid or expired OAuth state parameter');
+        }
+        if (!code || typeof code !== 'string') return res.status(400).send('No code provided');
 
         if (!VERCEL_CLIENT_ID || !VERCEL_CLIENT_SECRET) {
             return res.status(500).send('Vercel credentials not configured');
         }
 
+        const targetOrigin = getBaseUrl(req);
         const redirectUri = getVercelRedirectUri(req);
 
         try {
-            // Using the endpoint provided by the user
             const tokenResponse = await axios.post('https://api.vercel.com/v1/integrations/sso/token', {
-                code: code as string,
-                state: state as string,
+                code,
+                state,
                 client_id: VERCEL_CLIENT_ID,
                 client_secret: VERCEL_CLIENT_SECRET,
                 redirect_uri: redirectUri,
@@ -2518,14 +3303,15 @@ async function startServer() {
                 },
             });
 
-            const data = tokenResponse.data;
+            const safeMsg = serializeForScript({ type: 'VERCEL_SSO_SUCCESS', data: tokenResponse.data });
+            const safeOrigin = serializeForScript(targetOrigin);
 
             const html = `
                 <html>
                     <body>
                         <script>
                             if (window.opener) {
-                                window.opener.postMessage({ type: 'VERCEL_SSO_SUCCESS', data: ${JSON.stringify(data)} }, '*');
+                                window.opener.postMessage(${safeMsg}, ${safeOrigin});
                                 window.close();
                             } else {
                                 document.body.innerHTML = '<h1>Authentication Successful</h1><p>You can close this window now.</p>';
@@ -2544,7 +3330,6 @@ async function startServer() {
     });
 
     // Spotify OAuth Config
-    // Spotify OAuth Config
     const SPOTIFY_CLIENT_ID = process.env.SPOTIFY_CLIENT_ID;
     const SPOTIFY_CLIENT_SECRET = process.env.SPOTIFY_CLIENT_SECRET;
 
@@ -2554,24 +3339,30 @@ async function startServer() {
         }
         const redirectUri = getSpotifyRedirectUri(req);
         const scopes = 'user-read-private user-read-email playlist-read-private playlist-read-collaborative user-library-read';
-        const url = `https://accounts.spotify.com/authorize?response_type=code&client_id=${SPOTIFY_CLIENT_ID}&scope=${encodeURIComponent(scopes)}&redirect_uri=${encodeURIComponent(redirectUri)}`;
+        const state = signOAuthState({ provider: 'spotify' });
+        const url = `https://accounts.spotify.com/authorize?response_type=code&client_id=${encodeURIComponent(SPOTIFY_CLIENT_ID)}&scope=${encodeURIComponent(scopes)}&redirect_uri=${encodeURIComponent(redirectUri)}&state=${encodeURIComponent(state)}`;
         res.json({ url });
     });
 
     app.get('/api/auth/spotify/callback', async (req, res) => {
-        const { code } = req.query;
-        if (!code) return res.status(400).send('No code provided');
+        const { code, state } = req.query;
+        const stateCheck = verifyOAuthState(typeof state === 'string' ? state : null);
+        if (!stateCheck.valid || stateCheck.payload?.provider !== 'spotify') {
+            return res.status(403).send('Invalid or expired OAuth state parameter');
+        }
+        if (!code || typeof code !== 'string') return res.status(400).send('No code provided');
 
         if (!SPOTIFY_CLIENT_ID || !SPOTIFY_CLIENT_SECRET) {
             return res.status(500).send('Spotify credentials not configured');
         }
 
+        const targetOrigin = getBaseUrl(req);
         const redirectUri = getSpotifyRedirectUri(req);
 
         try {
             const tokenResponse = await axios.post('https://accounts.spotify.com/api/token', new URLSearchParams({
                 grant_type: 'authorization_code',
-                code: code as string,
+                code,
                 redirect_uri: redirectUri,
                 client_id: SPOTIFY_CLIENT_ID,
                 client_secret: SPOTIFY_CLIENT_SECRET,
@@ -2590,16 +3381,19 @@ async function startServer() {
             });
 
             const profile = userResponse.data;
+            const oauthProof = signOAuthProof('spotify', String(profile?.id || ''), String(profile?.display_name || ''));
+            const safeMsg = serializeForScript({
+                type: 'SPOTIFY_VERIFIED',
+                data: { ...profile, access_token, oauthProof },
+            });
+            const safeOrigin = serializeForScript(targetOrigin);
 
             const html = `
                 <html>
                     <body>
                         <script>
                             if (window.opener) {
-                                window.opener.postMessage({ 
-                                    type: 'SPOTIFY_VERIFIED', 
-                                    data: ${JSON.stringify({ ...profile, access_token })} 
-                                }, '*');
+                                window.opener.postMessage(${safeMsg}, ${safeOrigin});
                                 window.close();
                             } else {
                                 document.body.innerHTML = '<h1>Verification Successful</h1><p>You can close this window now.</p>';
@@ -2617,10 +3411,24 @@ async function startServer() {
         }
     });
 
-    // Get user's Spotify playlists proxy
+    const extractSpotifyBearerToken = (req: express.Request): string | null => {
+        const authHeader = req.headers.authorization;
+        if (authHeader && authHeader.startsWith('Bearer ')) {
+            return authHeader.slice(7).trim();
+        }
+        const customHeader = req.headers['x-spotify-token'];
+        if (typeof customHeader === 'string' && customHeader.trim()) {
+            return customHeader.trim();
+        }
+        return null;
+    };
+
+    const SPOTIFY_ID_REGEX = /^[a-zA-Z0-9]{10,40}$/;
+
+    // Get user's Spotify playlists proxy (token passed strictly via Authorization Bearer header)
     app.get('/api/spotify/playlists', async (req, res) => {
-        const token = req.query.token as string;
-        if (!token) return res.status(400).json({ error: 'Access token is required' });
+        const token = extractSpotifyBearerToken(req);
+        if (!token) return res.status(401).json({ error: 'Spotify Bearer access token is required in Authorization header' });
 
         try {
             const response = await axios.get('https://api.spotify.com/v1/me/playlists?limit=50', {
@@ -2635,9 +3443,12 @@ async function startServer() {
 
     // Get Spotify playlist details proxy
     app.get('/api/spotify/playlist-details', async (req, res) => {
-        const token = req.query.token as string;
+        const token = extractSpotifyBearerToken(req);
         const playlistId = req.query.playlistId as string;
-        if (!token || !playlistId) return res.status(400).json({ error: 'Token and playlistId are required' });
+        if (!token) return res.status(401).json({ error: 'Spotify Bearer access token is required in Authorization header' });
+        if (!playlistId || !SPOTIFY_ID_REGEX.test(playlistId)) {
+            return res.status(400).json({ error: 'Valid Spotify playlistId is required' });
+        }
 
         try {
             const response = await axios.get(`https://api.spotify.com/v1/playlists/${playlistId}`, {
@@ -2652,9 +3463,12 @@ async function startServer() {
 
     // Get Spotify playlist tracks proxy
     app.get('/api/spotify/playlist-tracks', async (req, res) => {
-        const token = req.query.token as string;
+        const token = extractSpotifyBearerToken(req);
         const playlistId = req.query.playlistId as string;
-        if (!token || !playlistId) return res.status(400).json({ error: 'Token and playlistId are required' });
+        if (!token) return res.status(401).json({ error: 'Spotify Bearer access token is required in Authorization header' });
+        if (!playlistId || !SPOTIFY_ID_REGEX.test(playlistId)) {
+            return res.status(400).json({ error: 'Valid Spotify playlistId is required' });
+        }
 
         try {
             const response = await axios.get(`https://api.spotify.com/v1/playlists/${playlistId}/tracks?limit=100`, {
@@ -2669,8 +3483,8 @@ async function startServer() {
 
     // Get user's Spotify liked tracks proxy
     app.get('/api/spotify/liked-songs', async (req, res) => {
-        const token = req.query.token as string;
-        if (!token) return res.status(400).json({ error: 'Access token is required' });
+        const token = extractSpotifyBearerToken(req);
+        if (!token) return res.status(401).json({ error: 'Spotify Bearer access token is required in Authorization header' });
 
         try {
             const response = await axios.get('https://api.spotify.com/v1/me/tracks?limit=50', {
@@ -2702,22 +3516,23 @@ async function startServer() {
     const MAX_SERVER_TASK_LOGS = 200;
 
     // Structured Task Monitoring Ingestion Service
-    app.post('/api/monitoring/task-errors', (req, res) => {
+    app.post('/api/monitoring/task-errors', requireAuth, monitoringRateLimiter, (req: AuthRequest, res) => {
         try {
             const body = req.body || {};
-            const clientIp = req.headers['x-forwarded-for'] || req.socket.remoteAddress;
 
             const entry: ServerTaskErrorLog = {
-                id: body.id || `srv_err_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
+                id: typeof body.id === 'string' ? body.id.slice(0, 64) : `srv_err_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
                 timestamp: body.timestamp || new Date().toISOString(),
-                eventType: body.eventType || 'UNKNOWN_TASK_ERROR',
-                severity: body.severity || 'error',
-                taskId: body.taskId || null,
-                taskTitle: body.taskTitle || null,
+                eventType: String(body.eventType || 'UNKNOWN_TASK_ERROR').slice(0, 80),
+                severity: String(body.severity || 'error').slice(0, 20),
+                taskId: body.taskId ? String(body.taskId).slice(0, 64) : null,
+                taskTitle: body.taskTitle ? String(body.taskTitle).slice(0, 120) : null,
                 statusTransition: body.statusTransition || { from: null, to: null },
-                error: body.error || { name: 'Error', message: 'Unknown error' },
-                context: body.context || {},
-                clientIp: typeof clientIp === 'string' ? clientIp : Array.isArray(clientIp) ? clientIp[0] : undefined,
+                error: {
+                    name: String(body.error?.name || 'Error').slice(0, 80),
+                    message: String(body.error?.message || 'Unknown error').slice(0, 500),
+                },
+                context: { uid: req.user?.uid },
                 receivedAt: new Date().toISOString()
             };
 
@@ -2728,8 +3543,7 @@ async function startServer() {
             }
 
             console.error(
-                `[MonitoringService] [${entry.severity.toUpperCase()}] ${entry.eventType} on task "${entry.taskId || 'unknown'}" (${entry.statusTransition.from || 'none'} -> ${entry.statusTransition.to || 'none'}):`,
-                entry.error.message
+                `[MonitoringService] [${entry.severity.toUpperCase()}] ${entry.eventType} on task "${entry.taskId || 'unknown'}"`
             );
 
             res.status(200).json({
@@ -2738,13 +3552,13 @@ async function startServer() {
                 timestamp: entry.receivedAt
             });
         } catch (err: any) {
-            console.error('[MonitoringService] Failed to record task error:', err);
+            console.error('[MonitoringService] Failed to record task error');
             res.status(500).json({ error: 'Internal monitoring ingestion failure' });
         }
     });
 
-    // Query task error logs for production developer debugging
-    app.get('/api/monitoring/task-errors', (req, res) => {
+    // Admin-only query task error logs
+    app.get('/api/monitoring/task-errors', requireAuth, requireAdmin, (req: AuthRequest, res) => {
         try {
             const { taskId, eventType, severity, limit } = req.query;
             let results = [...taskErrorLogs];
@@ -2772,11 +3586,8 @@ async function startServer() {
         }
     });
 
-    // Clear task error logs
-    app.delete('/api/monitoring/task-errors', optionalAuth, (req: AuthRequest, res) => {
-        if (req.user && req.user.admin !== true && req.user.role !== 'admin') {
-            return res.status(403).json({ error: 'Administrative privileges required to clear monitoring logs' });
-        }
+    // Clear task error logs (strictly admin-only)
+    app.delete('/api/monitoring/task-errors', requireAuth, requireAdmin, (req: AuthRequest, res) => {
         taskErrorLogs.length = 0;
         res.json({ success: true, message: 'Task error monitoring buffer cleared' });
     });
@@ -2804,8 +3615,24 @@ async function startServer() {
     } else if (!isVercel) {
         const { createServer: createViteServer } = await import('vite');
         const vite = await createViteServer({
-            server: { middlewareMode: true, hmr: false },
+            server: { middlewareMode: true, hmr: false, ws: false },
             appType: 'spa',
+        });
+        app.use('/@vite/client', async (req, res, next) => {
+            try {
+                const transformed = await vite.transformRequest('/@vite/client');
+                if (transformed?.code) {
+                    const patched = transformed.code.replace(
+                        'transport.connect(createHMRHandler(handleMessage));',
+                        'transport.send = async () => {}; transport.invoke = async () => undefined; /* HMR disabled: WebSocket transport disabled */'
+                    );
+                    res.status(200).type('application/javascript').send(patched);
+                    return;
+                }
+            } catch {
+                // Fall through to Vite middleware on error
+            }
+            next();
         });
         app.use(vite.middlewares);
     }

@@ -668,7 +668,6 @@ export default function NFTLaunchpad() {
                 <h1 className="text-3xl sm:text-4xl font-black tracking-tight uppercase">Music NFT Launchpad</h1>
                 <span className="px-2.5 py-0.5 rounded-full bg-[#0098EA]/20 text-[#00E5FF] text-[10px] font-black uppercase tracking-widest">TON Chain</span>
               </div>
-              <p className="text-xs text-neutral-400 font-mono mt-0.5">SCHEDULE, COUNTDOWN, AND ACCESS VIP EARLY-MINT MUSIC DROPS</p>
             </div>
           </div>
 
@@ -1186,12 +1185,11 @@ export default function NFTLaunchpad() {
           >
             {/* Left: Schedule Drop Form */}
             <div className="lg:col-span-6 bg-neutral-900/40 rounded-[var(--tj-radius-lg,10px)] p-6 sm:p-8 space-y-6 shadow-xl">
-              <div className="space-y-1">
+              <div>
                 <h3 className="text-xl font-black uppercase tracking-tight flex items-center gap-2">
                   <Calendar className="h-5 w-5 text-[#00E5FF]" />
                   Schedule Music NFT Drop
                 </h3>
-                <p className="text-xs text-neutral-400">Launch and countdown your upcoming tracks on TON blockchain with customizable whitelist allocations.</p>
               </div>
 
               <form onSubmit={handleScheduleDrop} className="space-y-4">

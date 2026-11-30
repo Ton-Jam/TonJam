@@ -10,9 +10,9 @@ export const radius = {
   full: '999px',
   pill: '999px',
   // Semantic Aliases
-  button: '6px',
-  card: '8px',
-  input: '8px',
+  button: '4px',
+  card: '2px',
+  input: '6px',
   filter: '999px',
   avatar: '9999px',
   modal: '10px',

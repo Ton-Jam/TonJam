@@ -442,9 +442,6 @@ export const CollectionDetails: React.FC = () => {
               <Music className="w-4 h-4 text-blue-400" />
               Collection NFT Tracks ({collectionTracks.length})
             </h2>
-            <p className="text-xs text-slate-400">
-              Official music NFT items available on the TON Blockchain
-            </p>
           </div>
 
           <div className="relative w-full sm:w-64">

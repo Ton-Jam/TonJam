@@ -52,7 +52,6 @@ import {
 } from '@/services/storageService';
 import {
   TON_NETWORK_MODE,
-  TON_MAINNET_CONFIG,
   TON_TESTNET_CONFIG,
   TonNetwork,
   TonTxConfirmationUpdate,
@@ -147,12 +146,10 @@ export const ArtistStudio: React.FC = () => {
   const [droppedBannerFile, setDroppedBannerFile] = useState<File | null>(null);
   const [isDraggingBannerZone, setIsDraggingBannerZone] = useState(false);
 
-  // Infrastructure & Network State
+  // Infrastructure & Network State (Locked to TON Testnet -3)
   const [selectedNetwork, setSelectedNetwork] = useState<TonNetwork>(TON_NETWORK_MODE);
   const [selectedContractAddress, setSelectedContractAddress] = useState<string>(
-    TON_NETWORK_MODE === 'mainnet'
-      ? TON_MAINNET_CONFIG.collectionAddress
-      : TON_TESTNET_CONFIG.collectionAddress
+    TON_TESTNET_CONFIG.collectionAddress
   );
   const [pinataStatus, setPinataStatus] = useState<PinataStatus | null>(null);
   const [checkingPinata, setCheckingPinata] = useState<boolean>(true);
@@ -271,14 +268,10 @@ export const ArtistStudio: React.FC = () => {
     }
   }, [activeWallet, selectedNetwork]);
 
-  // Switch default protocol contract when toggling Mainnet / Testnet cleanly
-  const handleNetworkSwitch = (nextNet: TonNetwork) => {
-    setSelectedNetwork(nextNet);
-    const defaultAddr =
-      nextNet === 'mainnet'
-        ? TON_MAINNET_CONFIG.collectionAddress
-        : TON_TESTNET_CONFIG.collectionAddress;
-    setSelectedContractAddress(defaultAddr);
+  // Lock protocol contract exclusively to TON Testnet (-3)
+  const handleNetworkSwitch = (_nextNet: TonNetwork) => {
+    setSelectedNetwork('testnet');
+    setSelectedContractAddress(TON_TESTNET_CONFIG.collectionAddress);
   };
 
   // Load Pinata configuration status
@@ -594,7 +587,7 @@ export const ArtistStudio: React.FC = () => {
       { trait_type: 'Royalty Fee', value: `${secondaryRoyaltyPct}%` },
       {
         trait_type: 'TON Network',
-        value: selectedNetwork === 'mainnet' ? 'TON Mainnet (-239)' : 'TON Testnet (-3)',
+        value: 'TON Testnet (-3)',
       },
       { trait_type: 'Collection Contract', value: selectedContractAddress },
       ...customTraits,
@@ -1432,29 +1425,14 @@ export const ArtistStudio: React.FC = () => {
               <RefreshCw className="w-3 h-3 opacity-70" />
             </button>
 
-            {/* TON Network Switcher */}
+            {/* TON Network Badge (Locked to Testnet -3) */}
             <div className="bg-[#151D2C] p-1 rounded-xl flex items-center gap-1">
               <button
                 type="button"
-                onClick={() => handleNetworkSwitch('mainnet')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer border-0 outline-none ${
-                  selectedNetwork === 'mainnet'
-                    ? 'bg-[#0088CC] text-white'
-                    : 'bg-transparent text-slate-400 hover:text-white'
-                }`}
-              >
-                Mainnet
-              </button>
-              <button
-                type="button"
                 onClick={() => handleNetworkSwitch('testnet')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer border-0 outline-none ${
-                  selectedNetwork === 'testnet'
-                    ? 'bg-[#0088CC] text-white'
-                    : 'bg-transparent text-slate-400 hover:text-white'
-                }`}
+                className="px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer border-0 outline-none bg-[#0088CC] text-white"
               >
-                Testnet
+                TON Testnet (-3)
               </button>
             </div>
 
@@ -1611,9 +1589,6 @@ export const ArtistStudio: React.FC = () => {
                     <h2 className="text-sm font-bold text-white tracking-tight">
                       1. Music Master & Cover Artwork
                     </h2>
-                    <p className="text-xs text-slate-400">
-                      Files are pinned directly to Pinata IPFS via secure server upload (max 50 MB audio).
-                    </p>
                   </div>
                   {pinnedAudio && (
                     <span className="text-[11px] font-mono text-emerald-300 bg-emerald-500/15 px-2.5 py-1 rounded-lg">
@@ -1841,9 +1816,6 @@ export const ArtistStudio: React.FC = () => {
                   <h2 className="text-sm font-bold text-white tracking-tight">
                     3. Release Details & Audio Specs
                   </h2>
-                  <p className="text-xs text-slate-400">
-                    Compiled into TEP-64 compliant JSON metadata stored permanently on Pinata IPFS.
-                  </p>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -2010,9 +1982,6 @@ export const ArtistStudio: React.FC = () => {
                     <h2 className="text-sm font-bold text-white tracking-tight">
                       4. Editions, Pricing & Royalty Splits
                     </h2>
-                    <p className="text-xs text-slate-400">
-                      Configure mint supply, listing format, and collaborator payout shares.
-                    </p>
                   </div>
                   <span
                     className={`text-xs font-mono font-bold tabular-nums px-2.5 py-1 rounded-lg ${
@@ -2342,9 +2311,6 @@ export const ArtistStudio: React.FC = () => {
                   <h2 className="text-sm font-bold text-white">
                     Configured & Deployed TON Collection Contracts
                   </h2>
-                  <p className="text-xs text-slate-400">
-                    Active protocol contracts alongside your custom Tact NFT collection deployments.
-                  </p>
                 </div>
                 <button
                   type="button"
@@ -2357,12 +2323,6 @@ export const ArtistStudio: React.FC = () => {
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 {[
-                  {
-                    id: 'env-mainnet',
-                    name: 'Protocol Mainnet Collection Contract',
-                    contractAddress: TON_MAINNET_CONFIG.collectionAddress,
-                    network: 'mainnet' as TonNetwork,
-                  },
                   {
                     id: 'env-testnet',
                     name: 'Protocol Testnet Collection Contract',
@@ -2388,7 +2348,7 @@ export const ArtistStudio: React.FC = () => {
                       href={getTonViewerUrl(
                         col.contractAddress,
                         false,
-                        col.network === 'testnet' ? 'testnet' : 'mainnet'
+                        'testnet'
                       )}
                       target="_blank"
                       rel="noopener noreferrer"

@@ -4,7 +4,6 @@ import { MemoryRouter } from 'react-router-dom';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import * as tonService from '@/services/tonService';
 import {
-  TON_MAINNET_CONFIG,
   TON_TESTNET_CONFIG,
   mintTonJamNFT,
 } from '@/services/tonService';
@@ -26,15 +25,15 @@ vi.mock('@tonconnect/ui-react', () => ({
       connected: true,
       wallet: {
         account: {
-          address: 'EQB3ncyBUTjZUA5EnFKR5_EnOMI9V1tTEAAPaiU71gc4TiUt',
-          chain: '-239',
+          address: 'kQB3ncyBUTjZUA5EnFKR5_EnOMI9V1tTEAAPaiU71gc4Tp6n',
+          chain: '-3',
         },
       },
       sendTransaction: mockSendTransaction,
       openModal: mockOpenModal,
     },
   ],
-  useTonAddress: () => 'EQB3ncyBUTjZUA5EnFKR5_EnOMI9V1tTEAAPaiU71gc4TiUt',
+  useTonAddress: () => 'kQB3ncyBUTjZUA5EnFKR5_EnOMI9V1tTEAAPaiU71gc4Tp6n',
 }));
 
 vi.mock('@/contexts/AuthContext', () => ({
@@ -50,7 +49,7 @@ vi.mock('@/contexts/AudioContext', () => ({
     userProfile: {
       uid: 'artist-uid-1',
       name: 'Nova Pulse',
-      walletAddress: 'EQB3ncyBUTjZUA5EnFKR5_EnOMI9V1tTEAAPaiU71gc4TiUt',
+      walletAddress: 'kQB3ncyBUTjZUA5EnFKR5_EnOMI9V1tTEAAPaiU71gc4Tp6n',
       isVerifiedArtist: true,
     },
     setUserProfile: mockSetUserProfile,
@@ -188,7 +187,7 @@ describe('Artist Studio & Pinata + TON Collection Minting', () => {
 
     expect(screen.getByText('Artist Studio')).toBeDefined();
     expect(screen.getByText('Target TON Collection Contract')).toBeDefined();
-    expect(screen.getByText(TON_MAINNET_CONFIG.collectionAddress)).toBeDefined();
+    expect(screen.getByText(TON_TESTNET_CONFIG.collectionAddress)).toBeDefined();
 
     // Verify 3-pillar real-time progress tracker headings
     const tracker = screen.getByTestId('mint-progress-tracker');
@@ -203,7 +202,7 @@ describe('Artist Studio & Pinata + TON Collection Minting', () => {
     expect(html).not.toMatch(/\bdivide-[xy]\b/);
   });
 
-  it('switches default protocol collection contract when toggling Mainnet to Testnet', async () => {
+  it('locks Artist Studio exclusively to TON Testnet (-3) with no Mainnet toggle', async () => {
     render(
       <MemoryRouter>
         <ArtistStudio />
@@ -211,14 +210,11 @@ describe('Artist Studio & Pinata + TON Collection Minting', () => {
     );
 
     await waitFor(() => {
-      expect(screen.getByText(TON_MAINNET_CONFIG.collectionAddress)).toBeDefined();
+      expect(screen.getByText(TON_TESTNET_CONFIG.collectionAddress)).toBeDefined();
     });
 
-    const testnetBtn = screen.getByRole('button', { name: 'Testnet' });
-    fireEvent.click(testnetBtn);
-
-    expect(screen.getByText(TON_TESTNET_CONFIG.collectionAddress)).toBeDefined();
-    expect(screen.getByText(/TonJam Protocol Collection \(Testnet\)/i)).toBeDefined();
+    expect(screen.queryByRole('button', { name: 'Mainnet' })).toBeNull();
+    expect(screen.getByText(/TonJam Protocol Collection \(Testnet -3\)/i)).toBeDefined();
   });
 
   it('executes full Pinata IPFS pinning and TON collection mint pipeline with real-time progress telemetry', async () => {
@@ -274,7 +270,7 @@ describe('Artist Studio & Pinata + TON Collection Minting', () => {
     expect(uploadFileSpy).toHaveBeenCalledTimes(2);
     expect(mockSendTransaction).toHaveBeenCalledTimes(1);
     const txPayload = mockSendTransaction.mock.calls[0][0];
-    expect(txPayload.messages[0].address).toBe(TON_MAINNET_CONFIG.collectionAddress);
+    expect(txPayload.messages[0].address).toBe(TON_TESTNET_CONFIG.collectionAddress);
 
     await waitFor(() => {
       expect(mockAddUserTrack).toHaveBeenCalledTimes(1);

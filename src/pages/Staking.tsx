@@ -138,7 +138,6 @@ const Staking: React.FC = () => {
             <h2 className="text-2xl sm:text-3xl font-black text-foreground tracking-tight uppercase">
               JAM <span className="text-blue-500">Staking</span>
             </h2>
-            <p className="text-xs font-semibold text-muted-foreground mt-1">Lock your tokens to secure the network and earn rewards</p>
           </div>
           
           <div className="flex items-center gap-3 bg-neutral-500/10 p-3 rounded-2xl">
@@ -246,7 +245,6 @@ const Staking: React.FC = () => {
             </div>
             <div>
               <h3 className="text-xl font-bold text-foreground uppercase tracking-tighter">Stake Tokens</h3>
-              <p className="text-[10px] font-bold text-muted-foreground/50 uppercase tracking-widest">Deposit JAM to start earning</p>
             </div>
           </div>
 
@@ -290,7 +288,6 @@ const Staking: React.FC = () => {
             </div>
             <div>
               <h3 className="text-xl font-bold text-foreground uppercase tracking-tighter">Unstake Tokens</h3>
-              <p className="text-[10px] font-bold text-muted-foreground/50 uppercase tracking-widest">Withdraw your JAM from protocol</p>
             </div>
           </div>
 

@@ -1,12 +1,52 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { motion, AnimatePresence } from 'motion/react';
-import { ChevronRight, Sparkles } from 'lucide-react';
+import { ChevronRight } from 'lucide-react';
 import { collection, getDocs, query, where } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { getPlaceholderImage } from '@/lib/utils';
 import LazyArtworkImage from '@/components/common/LazyArtworkImage';
 import { SponsoredContent } from '@/types';
+
+interface SponsoredCardItem {
+  id: string;
+  tag: string;
+  artistName: string;
+  title: string;
+  description: string;
+  imageUrl?: string;
+  ctaLabel: string;
+  link: string;
+}
+
+const PARTNER_INVITE_CARDS: SponsoredCardItem[] = [
+  {
+    id: 'partner-spotlight-1',
+    tag: 'Sponsored Slot',
+    artistName: 'TonJam Partners',
+    title: 'Promote Music & NFT Drops',
+    description: 'Feature verified releases across global listeners and TON collectors.',
+    ctaLabel: 'Apply Now',
+    link: '/partnerships',
+  },
+  {
+    id: 'partner-spotlight-2',
+    tag: 'Creator Program',
+    artistName: 'TonJam Studio',
+    title: 'Launch Verified Audio NFTs',
+    description: 'Upload studio tracks, configure royalty splits, and mint on TON.',
+    ctaLabel: 'Open Studio',
+    link: '/studio',
+  },
+  {
+    id: 'partner-spotlight-3',
+    tag: 'Community',
+    artistName: 'TonJam Global',
+    title: 'Host Live Listening Rooms',
+    description: 'Engage fans worldwide with live audio spaces and reaction feeds.',
+    ctaLabel: 'Explore JamSpace',
+    link: '/jamspace',
+  },
+];
 
 export const SponsoredBannerCarousel: React.FC = () => {
   const navigate = useNavigate();
@@ -14,15 +54,15 @@ export const SponsoredBannerCarousel: React.FC = () => {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
-  const timerRef = useRef<NodeJS.Timeout | null>(null);
+  const scrollContainerRef = useRef<HTMLDivElement | null>(null);
+  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
-  // Fetch approved, active campaigns strictly from authoritative 'sponsoredContent' collection
   useEffect(() => {
     let isMounted = true;
     async function fetchCampaigns() {
       try {
         const q = query(
-          collection(db, 'sponsoredContent'), 
+          collection(db, 'sponsoredContent'),
           where('status', '==', 'approved')
         );
         const snap = await getDocs(q);
@@ -32,7 +72,6 @@ export const SponsoredBannerCarousel: React.FC = () => {
             const now = new Date().toISOString();
             snap.forEach((docSnap) => {
               const data = docSnap.data() as SponsoredContent;
-              // Validate start and end dates strictly
               const isAfterStart = !data.startDate || data.startDate <= now;
               const isBeforeEnd = !data.endDate || data.endDate >= now;
               if (isAfterStart && isBeforeEnd) {
@@ -59,159 +98,152 @@ export const SponsoredBannerCarousel: React.FC = () => {
     };
   }, []);
 
-  const nextCampaign = useCallback(() => {
-    if (campaigns.length <= 1) return;
-    setCurrentIndex((prev) => (prev + 1) % campaigns.length);
-  }, [campaigns.length]);
+  const cards: SponsoredCardItem[] = React.useMemo(() => {
+    if (campaigns.length > 0) {
+      return campaigns.map((c) => ({
+        id: c.id,
+        tag: 'Sponsored',
+        artistName: c.artistName,
+        title: c.title,
+        description: c.description || 'Featured release on TonJam',
+        imageUrl: c.imageUrl,
+        ctaLabel: 'View Release',
+        link: c.link || (c.targetId ? `/track/${c.targetId}` : '/marketplace'),
+      }));
+    }
+    return isLoading ? [] : PARTNER_INVITE_CARDS;
+  }, [campaigns, isLoading]);
 
-  // Auto advance every 6 seconds unless paused
+  const scrollToIndex = useCallback((index: number) => {
+    const container = scrollContainerRef.current;
+    if (!container) return;
+    const child = container.children[index] as HTMLElement | undefined;
+    if (child && typeof container.scrollTo === 'function') {
+      container.scrollTo({
+        left: Math.max(0, child.offsetLeft - 12),
+        behavior: 'smooth',
+      });
+    }
+  }, []);
+
   useEffect(() => {
-    if (isPaused || campaigns.length <= 1) return;
+    if (isPaused || cards.length <= 1) return;
     timerRef.current = setInterval(() => {
-      nextCampaign();
-    }, 6000);
+      setCurrentIndex((prev) => {
+        const next = (prev + 1) % cards.length;
+        scrollToIndex(next);
+        return next;
+      });
+    }, 4500);
 
     return () => {
       if (timerRef.current) clearInterval(timerRef.current);
     };
-  }, [isPaused, campaigns.length, nextCampaign]);
+  }, [isPaused, cards.length, scrollToIndex]);
 
-  // Empty state when no genuine approved paid campaigns exist (no fake sponsor placeholders)
-  if (!isLoading && campaigns.length === 0) {
-    return (
-      <section className="px-0 w-full select-none">
-        <div
-          onClick={() => navigate('/partnerships')}
-          className="relative w-full h-[120px] sm:h-[135px] rounded-none bg-gradient-to-r from-[#0e285a]/70 via-[#11244e]/60 to-[#0e285a]/70 px-3 sm:px-5 py-4 flex items-center justify-between cursor-pointer group shadow-lg transition-all hover:bg-white/[0.04]"
-        >
-          <div className="space-y-1.5 flex-1 min-w-0">
-            <div className="flex items-center gap-2">
-              <span className="px-2 py-0.5 rounded-full bg-[#00B4D8]/15 text-[#00B4D8] text-[9px] font-black uppercase tracking-widest">
-                Partner Spotlight
-              </span>
-              <span className="text-[10px] text-slate-400">
-                TonJam Verified Sponsorship
-              </span>
-            </div>
-            <h3 className="text-sm sm:text-base font-bold text-white tracking-tight group-hover:text-[#00B4D8] transition-colors">
-              Promote Your Music & NFT Releases
-            </h3>
-            <p className="text-xs text-slate-300 line-clamp-1">
-              Reach thousands of Web3 music fans and TON collectors across the decentralized ecosystem.
-            </p>
-          </div>
-
-          <div className="hidden sm:flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#00B4D8] hover:bg-[#0098EA] active:scale-95 text-[#080D1A] font-bold text-xs transition-all shadow-md">
-            <span>Apply Now</span>
-            <ChevronRight className="w-4 h-4" />
-          </div>
-        </div>
-      </section>
-    );
-  }
-
-  if (campaigns.length === 0) {
+  if (cards.length === 0) {
     return null;
   }
 
-  const currentCampaign = campaigns[currentIndex] || campaigns[0];
-
-  const handleBannerClick = () => {
-    const dest = currentCampaign.link || (currentCampaign.targetId ? `/track/${currentCampaign.targetId}` : '/marketplace');
-    if (dest.startsWith('http')) {
-      window.open(dest, '_blank');
+  const handleCardClick = (link: string) => {
+    if (link.startsWith('http')) {
+      window.open(link, '_blank', 'noopener,noreferrer');
     } else {
-      navigate(dest);
+      navigate(link);
     }
   };
 
   return (
-    <section className="px-0 w-full select-none">
-      <div
-        className="relative w-full h-[150px] sm:h-[165px] md:h-[175px] rounded-none bg-[#0e285a]/90 overflow-hidden group shadow-xl cursor-pointer"
-        onMouseEnter={() => setIsPaused(true)}
-        onMouseLeave={() => setIsPaused(false)}
-        onTouchStart={() => setIsPaused(true)}
-        onTouchEnd={() => setIsPaused(false)}
-        onClick={handleBannerClick}
-        role="region"
-        aria-label="Sponsored Campaign Carousel"
-      >
-        {/* Background Promotional Artwork */}
-        <div className="absolute inset-0 z-0">
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={currentCampaign.id}
-              initial={{ opacity: 0, scale: 1.02 }}
-              animate={{ opacity: 0.7, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.98 }}
-              transition={{ duration: 0.6, ease: 'easeInOut' }}
-              className="absolute inset-0 w-full h-full"
-            >
-              <LazyArtworkImage
-                src={currentCampaign.imageUrl || getPlaceholderImage(currentCampaign.title)}
-                alt={currentCampaign.title}
-                className="w-full h-full object-cover filter brightness-90 group-hover:scale-105 transition-transform duration-700"
+    <section
+      className="w-full space-y-2.5 select-none text-left"
+      aria-label="Sponsored Content Carousel"
+      onMouseEnter={() => setIsPaused(true)}
+      onMouseLeave={() => setIsPaused(false)}
+      onTouchStart={() => setIsPaused(true)}
+      onTouchEnd={() => setIsPaused(false)}
+    >
+      <div className="flex items-center justify-between px-3">
+        <h2 className="text-base sm:text-lg font-bold text-white tracking-tight">
+          Sponsored Music
+        </h2>
+        {cards.length > 1 && (
+          <div className="flex items-center gap-1.5">
+            {cards.map((card, idx) => (
+              <button
+                key={`dot-${card.id}`}
+                type="button"
+                onClick={() => {
+                  setCurrentIndex(idx);
+                  scrollToIndex(idx);
+                }}
+                aria-label={`Show slide ${idx + 1}`}
+                className={`h-1.5 rounded-full transition-all cursor-pointer border-0 ${
+                  idx === currentIndex
+                    ? 'w-4 bg-[#00B4D8]'
+                    : 'w-1.5 bg-white/25 hover:bg-white/50'
+                }`}
               />
-              <div className="absolute inset-0 bg-gradient-to-r from-[#080D1A] via-[#080D1A]/85 to-transparent" />
-            </motion.div>
-          </AnimatePresence>
-        </div>
+            ))}
+          </div>
+        )}
+      </div>
 
-        {/* Content Overlay */}
-        <div className="relative z-10 flex flex-col justify-between h-full p-4 sm:p-5 text-left">
-          {/* Top Row: Sponsored Badge & Sponsor Name */}
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <span className="px-2.5 py-0.5 rounded-full bg-[#00B4D8]/20 text-[#00B4D8] text-[9px] font-black uppercase tracking-widest">
-                Sponsored
-              </span>
-              <span className="text-[11px] font-semibold text-slate-300">
-                {currentCampaign.artistName}
-              </span>
+      <div
+        ref={scrollContainerRef}
+        className="flex gap-3 overflow-x-auto no-scrollbar px-3 pb-1 w-full snap-x snap-mandatory overscroll-x-contain touch-pan-x"
+        style={{ WebkitOverflowScrolling: 'touch' }}
+      >
+        {cards.map((card) => (
+          <div
+            key={card.id}
+            role="button"
+            tabIndex={0}
+            onClick={() => handleCardClick(card.link)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                handleCardClick(card.link);
+              }
+            }}
+            className="relative w-[272px] min-[390px]:w-[300px] sm:w-[340px] h-[132px] sm:h-[144px] shrink-0 snap-start rounded-[4px] border-0 overflow-hidden cursor-pointer group transition-transform"
+          >
+            <div className="absolute inset-0 z-0">
+              <LazyArtworkImage
+                src={card.imageUrl || getPlaceholderImage(card.title)}
+                alt={card.title}
+                className="w-full h-full object-cover opacity-65 group-hover:scale-[1.03] transition-transform duration-500"
+              />
+              <div className="absolute inset-0 bg-gradient-to-r from-[#061426]/95 via-[#061426]/75 to-transparent" />
             </div>
-            
-            {/* Pagination dots */}
-            {campaigns.length > 1 && (
-              <div className="flex items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
-                {campaigns.map((camp, idx) => (
-                  <button
-                    key={`dot-${camp.id}`}
-                    onClick={() => setCurrentIndex(idx)}
-                    className={`h-1.5 rounded-full transition-all cursor-pointer border-none ${
-                      idx === currentIndex ? 'w-4 bg-[#00B4D8]' : 'w-1.5 bg-white/30 hover:bg-white/60'
-                    }`}
-                    aria-label={`Go to slide ${idx + 1}`}
-                  />
-                ))}
+
+            <div className="relative z-10 h-full p-3.5 flex flex-col justify-between">
+              <div className="flex items-center justify-between gap-2 min-w-0">
+                <span className="px-2 py-0.5 rounded-[2px] bg-[#00B4D8]/15 text-[#00B4D8] text-[9px] font-bold uppercase tracking-wider shrink-0">
+                  {card.tag}
+                </span>
+                <span className="text-[10px] font-medium text-[#A8B7CC] truncate">
+                  {card.artistName}
+                </span>
               </div>
-            )}
-          </div>
 
-          {/* Middle/Bottom Row: Title & Description */}
-          <div className="space-y-1 max-w-lg">
-            <h3 className="text-base sm:text-lg lg:text-xl font-bold text-white tracking-tight drop-shadow-sm group-hover:text-[#00B4D8] transition-colors">
-              {currentCampaign.title}
-            </h3>
-            {currentCampaign.description && (
-              <p className="text-[11px] sm:text-xs text-slate-300 line-clamp-2 leading-relaxed">
-                {currentCampaign.description}
-              </p>
-            )}
-          </div>
+              <div className="space-y-0.5 min-w-0">
+                <h3 className="text-sm font-bold text-white truncate group-hover:text-[#00B4D8] transition-colors">
+                  {card.title}
+                </h3>
+                <p className="text-[11px] text-[#A8B7CC] line-clamp-1">
+                  {card.description}
+                </p>
+              </div>
 
-          {/* Action Footer */}
-          <div className="flex items-center justify-between pt-1">
-            <div className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[#00B4D8] text-[#080D1A] hover:bg-[#21C2E8] font-bold text-[11px] sm:text-xs transition-transform active:scale-95 shadow-md">
-              <span>View Release</span>
-              <ChevronRight className="w-3.5 h-3.5" />
+              <div className="flex items-center justify-between pt-0.5">
+                <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#00B4D8] group-hover:text-white transition-colors">
+                  <span>{card.ctaLabel}</span>
+                  <ChevronRight className="w-3.5 h-3.5" />
+                </span>
+              </div>
             </div>
-
-            <span className="text-[9px] font-mono text-slate-400 hidden sm:inline-block">
-              Verified TON Music Campaign
-            </span>
           </div>
-        </div>
+        ))}
       </div>
     </section>
   );

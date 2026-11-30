@@ -4,7 +4,9 @@ import { useAudio } from "@/contexts/AudioContext";
 import { useTonPrice } from "@/contexts/TonPriceContext";
 import { NFTItem } from "@/types";
 import { useTonConnectUI, useTonAddress } from "@tonconnect/ui-react";
-import { placeBid, getTonBalance } from "@/services/tonService";
+import { placeBid, getTonBalance, monitorTransaction, rejectMainnetChain, TONJAM_MARKETPLACE_ADDRESS } from "@/services/tonService";
+import { authFetch } from "@/lib/apiClient";
+import { auth } from "@/lib/firebase";
 import { getPlaceholderImage } from "@/lib/utils";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { toast } from "sonner";
@@ -138,9 +140,24 @@ export const BidNFTModal: React.FC<BidNFTModalProps> = ({
     e.preventDefault();
 
     if (!userAddress) {
-      toast.error("Please connect your TON wallet to place a bid.");
-      addNotification("Connect your TON wallet to place bids.", "warning");
+      toast.error("Please connect your TON Testnet wallet to place a bid.");
+      addNotification("Connect your TON Testnet wallet to place bids.", "warning");
       handleConnectWallet();
+      return;
+    }
+
+    try {
+      rejectMainnetChain(tonConnectUI?.account?.chain);
+    } catch (err: any) {
+      toast.error(err?.message || "Please switch your wallet to TON Testnet (-3).");
+      return;
+    }
+
+    if (
+      (nft.ownerId && userProfile?.uid && nft.ownerId === userProfile.uid) ||
+      (nft.owner && nft.owner === userAddress)
+    ) {
+      toast.error("You cannot bid on your own NFT auction.");
       return;
     }
 
@@ -155,10 +172,42 @@ export const BidNFTModal: React.FC<BidNFTModalProps> = ({
     }
 
     setIsProcessing(true);
-    addNotification(`Broadcasting bid of ${bidAmount} TON to TonJam protocol...`, "info");
+    addNotification(`Broadcasting bid of ${bidAmount} TON to TonJam Testnet protocol...`, "info");
 
     try {
-      await placeBid(tonConnectUI, nft.owner || "", bidAmount);
+      const escrowTarget = TONJAM_MARKETPLACE_ADDRESS || nft.owner || "";
+      const txHash = await placeBid(tonConnectUI, escrowTarget, bidAmount);
+
+      const confirmed = await monitorTransaction(
+        txHash,
+        () => {},
+        escrowTarget,
+        12,
+        3000,
+        { senderAddress: userAddress }
+      );
+      if (!confirmed) {
+        throw new Error("Bid transaction could not be confirmed on TON Testnet (-3).");
+      }
+
+      if (auth.currentUser) {
+        const bidRes = await authFetch('/api/auctions/bid', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            nftId: nft.id,
+            amountTon: bidAmount,
+            bidderWalletAddress: userAddress,
+            txHash,
+            network: 'testnet',
+            chainId: -3,
+          }),
+        });
+        const bidData = await bidRes.json().catch(() => ({}));
+        if (!bidRes.ok || !bidData?.accepted) {
+          throw new Error(bidData?.error || bidData?.message || 'Auction bid validation failed on server.');
+        }
+      }
 
       const newOffer = {
         id: `offer-${Date.now()}`,
@@ -173,7 +222,7 @@ export const BidNFTModal: React.FC<BidNFTModalProps> = ({
         event: "Bid",
         price: `${bidAmount} TON`,
         from: userAddress,
-        to: nft.owner || "Auction Contract",
+        to: escrowTarget || "Auction Contract",
         date: new Date().toISOString(),
       };
 
@@ -181,10 +230,10 @@ export const BidNFTModal: React.FC<BidNFTModalProps> = ({
         price: bidAmount,
         offers: [newOffer, ...(nft.offers || [])],
         history: [newHistoryItem, ...(nft.history || [])],
-      });
+      }, true);
 
       setIsSuccess(true);
-      toast.success(`Bid of ${bidAmount} TON placed successfully!`);
+      toast.success(`Bid of ${bidAmount} TON confirmed on TON Testnet!`);
       addNotification(`Your bid of ${bidAmount} TON is now leading!`, "success");
 
       if (onBidPlaced) {

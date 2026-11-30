@@ -17,6 +17,10 @@ const DEFAULT_NOISE_PATTERNS: (string | RegExp)[] = [
   // Vite HMR disabled in environment
   /\[vite\] failed to connect to websocket/i,
   /\[vite\] connecting\.\.\./i,
+  /WebSocket closed without opened/i,
+  /send was called before connect/i,
+  /invoke was called before connect/i,
+  /\[vite\].*WebSocket/i,
   
   // TonConnect SDK tracking & polling heartbeat failures
   /TON_CONNECT_SDK/i,

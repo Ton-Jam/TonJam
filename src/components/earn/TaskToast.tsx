@@ -28,11 +28,11 @@ export const showTaskCompletionToast = ({
         `}
       >
         {/* TJ COIN ICON WITH GLOW */}
-        <div className="w-10 h-10 rounded-xl bg-[#229ED9]/15 border border-[#229ED9]/30 flex items-center justify-center shrink-0 p-1">
+        <div className="w-12 h-12 rounded-xl bg-[#229ED9]/15 flex items-center justify-center shrink-0 p-1">
           <img
             src={TJ_COIN_ICON}
             alt="TJ Coin"
-            className="w-full h-full object-contain animate-pulse"
+            className="w-full h-full object-contain animate-pulse filter drop-shadow-[0_2px_6px_rgba(0,0,0,0.6)]"
           />
         </div>
 

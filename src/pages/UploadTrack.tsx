@@ -23,6 +23,7 @@ import { mintTonJamNFT } from "@/services/tonService";
 import { validateFile, ALLOWED_IMAGE_TYPES, ALLOWED_AUDIO_TYPES } from "@/lib/utils";
 import { BackButton } from "@/components/BackButton";
 import { RoyaltySplit } from "@/types";
+import { authFetch } from "@/lib/apiClient";
 import { GoogleDriveImportModal } from "@/components/GoogleDriveImportModal";
 import { Folder } from "lucide-react";
 import { toast } from "sonner";
@@ -116,7 +117,7 @@ export default function UploadTrackScreen() {
       formData.append('audio', audioFile);
       formData.append('title', title);
       formData.append('genre', genre || 'Electronic');
-      const res = await fetch('/api/gemini/analyze-tone', {
+      const res = await authFetch('/api/gemini/analyze-tone', {
         method: 'POST',
         body: formData,
       });

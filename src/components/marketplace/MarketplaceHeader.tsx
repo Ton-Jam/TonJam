@@ -80,9 +80,6 @@ export const MarketplaceHeader: React.FC<MarketplaceHeaderProps> = ({
           <h1 className="text-lg sm:text-2xl font-semibold tracking-tight text-[var(--tj-color-text-primary,#FFFFFF)] leading-tight truncate">
             NFT Marketplace
           </h1>
-          <p className="text-[11px] sm:text-xs text-[var(--tj-color-text-secondary,#C2C7CD)] truncate mt-0.5">
-            Discover, collect and trade music NFTs on TON.
-          </p>
         </div>
 
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">

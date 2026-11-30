@@ -2,9 +2,10 @@ import { describe, it, expect, vi } from 'vitest';
 import { 
   verifyPartnershipContributionOnChain, 
   getTonEndpoint, 
-  validateMainnetAddress, 
+  validateTestnetAddress, 
   TON_NETWORK_MODE, 
-  PARTNERSHIP_TREASURY_ADDRESS 
+  PARTNERSHIP_TREASURY_ADDRESS,
+  PARTNERSHIP_TREASURY_TESTNET
 } from '../services/tonService';
 import { CACHE_CONFIG, CORE_UI_ASSETS } from '../registerServiceWorker';
 
@@ -20,8 +21,8 @@ vi.mock('@ton/ton', async () => {
             inMessage: {
               info: {
                 type: 'internal',
-                src: 'EQB3ncyBUTjZUA5EnFKR5_EnOMI9V1tTEAAPaiU71gc4TiUt',
-                dest: 'UQD_VZD-zU7IQ4nLBDPssEzApiFbWpV6lSmkmybWxgzLFkEr',
+                src: 'kQB3ncyBUTjZUA5EnFKR5_EnOMI9V1tTEAAPaiU71gc4Tp6n',
+                dest: 'kQD_VZD-zU7IQ4nLBDPssEzApiFbWpV6lSmkmybWxgzLFqdk',
                 value: { coins: BigInt(25000000000) } // 25 TON in nanotons
               },
               body: {
@@ -77,15 +78,16 @@ vi.mock('firebase/firestore', () => ({
 }));
 
 vi.mock('../lib/firebase', () => ({
-  db: {}
+  db: {},
+  auth: { currentUser: null },
 }));
 
 describe('TON Partnership Transaction Verification Unit Tests', () => {
   const treasuryAddr = PARTNERSHIP_TREASURY_ADDRESS;
-  const validSender = 'EQB3ncyBUTjZUA5EnFKR5_EnOMI9V1tTEAAPaiU71gc4TiUt';
+  const validSender = 'kQB3ncyBUTjZUA5EnFKR5_EnOMI9V1tTEAAPaiU71gc4Tp6n';
   const nanotons25 = '25000000000';
 
-  it('1. verifies a valid mainnet transaction with matching sender, recipient, nanotons, and memo', async () => {
+  it('1. verifies a valid testnet transaction with matching sender, recipient, nanotons, and memo', async () => {
     const res = await verifyPartnershipContributionOnChain(
       'TJ-PARTNER-VALID-123',
       nanotons25,
@@ -98,9 +100,9 @@ describe('TON Partnership Transaction Verification Unit Tests', () => {
     expect(res.txHash).toBe('mock_tx_hash_1234567890');
   });
 
-  it('2. confirms TON network mode is mainnet exclusively', () => {
-    expect(TON_NETWORK_MODE).toBe('mainnet');
-    expect(getTonEndpoint()).toContain('toncenter.com/api/v2/jsonRPC');
+  it('2. confirms TON network mode is testnet exclusively', () => {
+    expect(TON_NETWORK_MODE).toBe('testnet');
+    expect(getTonEndpoint()).toContain('testnet.toncenter.com/api/v2/jsonRPC');
   });
 
   it('3. rejects verification if expected sender address parameter is missing', async () => {
@@ -117,7 +119,7 @@ describe('TON Partnership Transaction Verification Unit Tests', () => {
   });
 
   it('4. rejects verification if expected sender address does not match', async () => {
-    const wrongSender = 'EQD_WRONG_SENDER_ADDRESS_1234567890';
+    const wrongSender = 'kQD_WRONG_SENDER_ADDRESS_1234567890';
     const res = await verifyPartnershipContributionOnChain(
       'TJ-PARTNER-VALID-123',
       nanotons25,
@@ -139,7 +141,7 @@ describe('TON Partnership Transaction Verification Unit Tests', () => {
 
     expect(res.verified).toBe(false);
     expect(res.status).toBe('unverified');
-    expect(res.message).toContain('Invalid treasury receiving address');
+    expect(res.message).toContain('Invalid TON Testnet treasury receiving address');
   });
 
   it('6. rejects verification if nanotons amount does not match exactly', async () => {
@@ -168,9 +170,10 @@ describe('TON Partnership Transaction Verification Unit Tests', () => {
     expect(res.status).toBe('pending');
   });
 
-  it('8. validates mainnet address format helper', () => {
-    expect(validateMainnetAddress(PARTNERSHIP_TREASURY_ADDRESS)).toBe(true);
-    expect(validateMainnetAddress('INVALID_ADDRESS')).toBe(false);
+  it('8. validates testnet address format helper and rejects mainnet treasury', () => {
+    expect(PARTNERSHIP_TREASURY_ADDRESS).toBe(PARTNERSHIP_TREASURY_TESTNET);
+    expect(validateTestnetAddress(PARTNERSHIP_TREASURY_ADDRESS)).toBe(true);
+    expect(validateTestnetAddress('INVALID_ADDRESS')).toBe(false);
   });
 });
 

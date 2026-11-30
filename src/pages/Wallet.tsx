@@ -231,9 +231,6 @@ const Wallet: React.FC = () => {
               <h1 className="text-xl sm:text-2xl font-black text-white tracking-tight leading-tight">
                 Wallet
               </h1>
-              <p className="text-xs text-[#94A3B8] font-medium">
-                Manage your TON, TJ balance, and music assets.
-              </p>
             </div>
           </div>
 

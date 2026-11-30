@@ -43,6 +43,7 @@ import {
 } from "@/utils/audioSource";
 import { updateEngagementScore } from "@/services/engagementService";
 import { recordListeningActivity } from "@/services/recommendationService";
+import { authFetch } from "@/lib/apiClient";
 import {
   db,
   auth,
@@ -4043,6 +4044,160 @@ export const AudioProvider: React.FC<{ children: React.ReactNode }> = ({
     }
   };
 
+  // Sync lock-screen & OS media notifications via Media Session API
+  const mediaSessionActionsRef = useRef({
+    togglePlay,
+    nextTrack,
+    prevTrack,
+    seek,
+  });
+  mediaSessionActionsRef.current = {
+    togglePlay,
+    nextTrack,
+    prevTrack,
+    seek,
+  };
+
+  useEffect(() => {
+    if (typeof navigator === 'undefined' || !('mediaSession' in navigator)) {
+      return;
+    }
+
+    const mediaSession = navigator.mediaSession;
+    if (!currentTrack) {
+      try {
+        mediaSession.metadata = null;
+        mediaSession.playbackState = 'none';
+      } catch {
+        // Ignore unsupported MediaSession states
+      }
+      return;
+    }
+
+    if (typeof MediaMetadata !== 'undefined') {
+      const artworkUrl = currentTrack.coverUrl || '/pwa-512x512.png';
+      try {
+        mediaSession.metadata = new MediaMetadata({
+          title: currentTrack.title || 'TonJam Track',
+          artist: currentTrack.artist || 'TonJam Artist',
+          album: currentTrack.genre ? `TonJam · ${currentTrack.genre}` : 'TonJam Music NFT',
+          artwork: [
+            { src: artworkUrl, sizes: '192x192', type: 'image/png' },
+            { src: artworkUrl, sizes: '512x512', type: 'image/png' },
+          ],
+        });
+      } catch {
+        // Ignore invalid artwork URI in MediaMetadata
+      }
+    }
+
+    try {
+      mediaSession.playbackState = isPlaying ? 'playing' : 'paused';
+    } catch {
+      // Ignore unsupported playbackState
+    }
+  }, [currentTrack, isPlaying]);
+
+  useEffect(() => {
+    if (typeof navigator === 'undefined' || !('mediaSession' in navigator)) {
+      return;
+    }
+
+    const mediaSession = navigator.mediaSession;
+    const setHandlerSafe = (
+      action: MediaSessionAction,
+      handler: MediaSessionActionHandler | null
+    ) => {
+      try {
+        mediaSession.setActionHandler(action, handler);
+      } catch {
+        // Browser does not support this MediaSessionAction
+      }
+    };
+
+    setHandlerSafe('play', () => {
+      if (audioRef.current?.paused) {
+        mediaSessionActionsRef.current.togglePlay();
+      }
+    });
+
+    setHandlerSafe('pause', () => {
+      if (audioRef.current && !audioRef.current.paused) {
+        mediaSessionActionsRef.current.togglePlay();
+      }
+    });
+
+    setHandlerSafe('previoustrack', () => {
+      mediaSessionActionsRef.current.prevTrack();
+    });
+
+    setHandlerSafe('nexttrack', () => {
+      mediaSessionActionsRef.current.nextTrack();
+    });
+
+    setHandlerSafe('seekto', (details) => {
+      const audio = audioRef.current;
+      if (!audio || !isFinite(audio.duration) || audio.duration <= 0) return;
+      if (typeof details.seekTime === 'number' && isFinite(details.seekTime)) {
+        const clamped = Math.max(0, Math.min(audio.duration, details.seekTime));
+        mediaSessionActionsRef.current.seek((clamped / audio.duration) * 100);
+      }
+    });
+
+    setHandlerSafe('seekbackward', (details) => {
+      const audio = audioRef.current;
+      if (!audio || !isFinite(audio.duration) || audio.duration <= 0) return;
+      const offset = details.seekOffset || 10;
+      const clamped = Math.max(0, audio.currentTime - offset);
+      mediaSessionActionsRef.current.seek((clamped / audio.duration) * 100);
+    });
+
+    setHandlerSafe('seekforward', (details) => {
+      const audio = audioRef.current;
+      if (!audio || !isFinite(audio.duration) || audio.duration <= 0) return;
+      const offset = details.seekOffset || 10;
+      const clamped = Math.min(audio.duration, audio.currentTime + offset);
+      mediaSessionActionsRef.current.seek((clamped / audio.duration) * 100);
+    });
+
+    return () => {
+      const actions: MediaSessionAction[] = [
+        'play',
+        'pause',
+        'previoustrack',
+        'nexttrack',
+        'seekto',
+        'seekbackward',
+        'seekforward',
+      ];
+      actions.forEach((action) => setHandlerSafe(action, null));
+    };
+  }, []);
+
+  useEffect(() => {
+    if (
+      typeof navigator === 'undefined' ||
+      !('mediaSession' in navigator) ||
+      typeof navigator.mediaSession.setPositionState !== 'function'
+    ) {
+      return;
+    }
+    const audio = audioRef.current;
+    if (!audio || !currentTrack || !isFinite(audio.duration) || audio.duration <= 0) {
+      return;
+    }
+    try {
+      const position = Math.max(0, Math.min(audio.duration, audio.currentTime || 0));
+      navigator.mediaSession.setPositionState({
+        duration: audio.duration,
+        playbackRate: audio.playbackRate || 1,
+        position,
+      });
+    } catch {
+      // Ignore transient invalid position states
+    }
+  }, [currentTrack, progress, isPlaying]);
+
   const setVolume = (value: number) => {
     const newVolume = Math.max(0, Math.min(1, value));
     setVolumeState(newVolume);
@@ -4603,7 +4758,7 @@ export const AudioProvider: React.FC<{ children: React.ReactNode }> = ({
       let trackIdsToUse: string[] = [];
 
       try {
-        const response = await fetch('/api/gemini/generate-playlist', {
+        const response = await authFetch('/api/gemini/generate-playlist', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ userContext, availableTracks })
@@ -4770,7 +4925,7 @@ export const AudioProvider: React.FC<{ children: React.ReactNode }> = ({
         mood: t.mood
       }));
 
-      const response = await fetch('/api/gemini/generate-playlist', {
+      const response = await authFetch('/api/gemini/generate-playlist', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ userContext, availableTracks })

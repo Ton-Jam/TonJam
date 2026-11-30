@@ -28,16 +28,16 @@ export const TaskRewardBadge: React.FC<TaskRewardBadgeProps> = ({
   };
 
   const iconSizes = {
-    sm: 'w-3 h-3',
-    md: 'w-3.5 h-3.5',
-    lg: 'w-4 h-4',
+    sm: 'w-4 h-4',
+    md: 'w-5 h-5',
+    lg: 'w-6 h-6',
   };
 
   const colorClass = COLOR_MAP[colorOverride] || COLOR_MAP.blue;
 
   return (
     <div className={`inline-flex items-center gap-1.5 rounded-full border font-black tracking-tight shrink-0 ${colorClass} ${sizeClasses[size]}`}>
-      <img src={TJ_COIN_ICON} alt="TJ" className={`${iconSizes[size]} object-contain shrink-0`} />
+      <img src={TJ_COIN_ICON} alt="TJ" className={`${iconSizes[size]} object-contain shrink-0 filter drop-shadow-[0_1px_3px_rgba(0,0,0,0.5)]`} />
       <span>{reward.startsWith('+') ? reward : `+${reward}`}</span>
     </div>
   );

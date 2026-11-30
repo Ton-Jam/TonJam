@@ -139,9 +139,9 @@ export const NFTPriceCard: React.FC<NFTPriceCardProps> = ({
     : "Not Currently Listed";
 
   return (
-    <div className="bg-[var(--tj-color-surface-default,#0D1628)] border-2 border-[rgba(192,192,192,0.22)] rounded-[8px] p-4 sm:p-6 relative overflow-hidden transition-colors text-left">
+    <div className="bg-[var(--tj-color-surface-default,#0D1628)] border-2 border-[rgba(192,192,192,0.22)] rounded-[2px] p-3 min-[360px]:p-4 sm:p-6 relative overflow-hidden transition-colors text-left">
       {/* Main Pricing Header & Sparkline */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-5 relative z-10">
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 relative z-10">
         <div className="space-y-2">
           <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--tj-color-text-secondary,#C2C7CD)] block">
             {priceHeading}
@@ -176,7 +176,7 @@ export const NFTPriceCard: React.FC<NFTPriceCardProps> = ({
           <PriceSparkline basePrice={numericTon} history={nft.history} />
 
           {isAuction && (
-              <div className="bg-[var(--tj-color-surface-elevated,#111F36)] border-2 border-[rgba(192,192,192,0.22)] p-3 rounded-[8px] flex items-center justify-between gap-4 text-xs">
+              <div className="bg-[var(--tj-color-surface-elevated,#111F36)] border-2 border-[rgba(192,192,192,0.22)] p-3 rounded-[2px] flex items-center justify-between gap-4 text-xs">
                 <div className="flex flex-col items-start">
                   <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--tj-color-text-secondary,#C2C7CD)]">
                     Highest Bid
@@ -198,21 +198,21 @@ export const NFTPriceCard: React.FC<NFTPriceCardProps> = ({
             <button
               type="button"
               onClick={nft.listingType ? onManage : onSell}
-              className="flex-1 min-w-[140px] py-3 px-4 bg-[var(--tj-color-brand-primary,#00B4D8)] hover:bg-[var(--tj-color-brand-hover,#21C2E8)] text-white rounded-[8px] font-bold text-xs uppercase tracking-wider transition-colors cursor-pointer border-0 outline-none"
+              className="flex-1 min-w-[120px] sm:min-w-[140px] py-3 px-3.5 sm:px-4 bg-[var(--tj-color-brand-primary,#00B4D8)] hover:bg-[var(--tj-color-brand-hover,#21C2E8)] text-white rounded-[2px] font-bold text-xs uppercase tracking-wider transition-colors cursor-pointer border-0 outline-none"
             >
               {nft.listingType ? "Manage Listing" : "List For Sale"}
             </button>
             <button
               type="button"
               onClick={onManage}
-              className="py-3 px-3.5 bg-[var(--tj-color-surface-elevated,#111F36)] hover:bg-[var(--tj-color-surface-hover,#132B49)] text-white rounded-[8px] border-2 border-[rgba(192,192,192,0.22)] font-bold text-xs uppercase tracking-wider transition-colors cursor-pointer outline-none"
+              className="py-3 px-3 bg-[var(--tj-color-surface-elevated,#111F36)] hover:bg-[var(--tj-color-surface-hover,#132B49)] text-white rounded-[2px] border-2 border-[rgba(192,192,192,0.22)] font-bold text-xs uppercase tracking-wider transition-colors cursor-pointer outline-none"
             >
               Settings
             </button>
             <button
               type="button"
               onClick={onSend}
-              className="py-3 px-3.5 bg-[var(--tj-color-surface-elevated,#111F36)] hover:bg-[var(--tj-color-surface-hover,#132B49)] text-white rounded-[8px] border-2 border-[rgba(192,192,192,0.22)] font-bold text-xs uppercase tracking-wider transition-colors flex items-center gap-1.5 cursor-pointer outline-none"
+              className="py-3 px-3 bg-[var(--tj-color-surface-elevated,#111F36)] hover:bg-[var(--tj-color-surface-hover,#132B49)] text-white rounded-[2px] border-2 border-[rgba(192,192,192,0.22)] font-bold text-xs uppercase tracking-wider transition-colors flex items-center gap-1.5 cursor-pointer outline-none"
             >
               <Send className="h-3.5 w-3.5" /> Send
             </button>
@@ -220,7 +220,7 @@ export const NFTPriceCard: React.FC<NFTPriceCardProps> = ({
               <button
                 type="button"
                 onClick={onCancelListing}
-                className="py-3 px-3.5 bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 rounded-[8px] font-bold text-xs uppercase tracking-wider transition-colors cursor-pointer border-0 outline-none"
+                className="py-3 px-3 bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 rounded-[2px] font-bold text-xs uppercase tracking-wider transition-colors cursor-pointer border-0 outline-none"
               >
                 Cancel Listing
               </button>
@@ -233,7 +233,7 @@ export const NFTPriceCard: React.FC<NFTPriceCardProps> = ({
               onClick={onAction}
               disabled={isPlacingBid || (isAuction && isAuctionEnded) || primaryActionUnavailable}
               title={primaryActionUnavailable ? unavailableReason : undefined}
-              className={`flex-[2] min-w-[160px] py-3 px-5 rounded-[8px] font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 border-0 outline-none transition-colors ${
+              className={`flex-[2] min-w-[120px] sm:min-w-[150px] py-3 px-4 rounded-[2px] font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 border-0 outline-none transition-colors ${
                 (isAuction && isAuctionEnded) || primaryActionUnavailable
                   ? "bg-[var(--tj-color-surface-elevated,#111F36)] text-slate-400 cursor-not-allowed"
                   : "bg-[var(--tj-color-brand-primary,#00B4D8)] hover:bg-[var(--tj-color-brand-hover,#21C2E8)] text-white cursor-pointer"
@@ -270,7 +270,7 @@ export const NFTPriceCard: React.FC<NFTPriceCardProps> = ({
             <button
               type="button"
               onClick={onOffer}
-              className="flex-1 min-w-[125px] py-3 px-4 bg-[var(--tj-color-surface-elevated,#111F36)] hover:bg-[var(--tj-color-surface-hover,#132B49)] text-white rounded-[8px] border-2 border-[rgba(192,192,192,0.22)] font-bold text-xs uppercase tracking-wider transition-colors flex items-center justify-center gap-1.5 cursor-pointer outline-none"
+              className="flex-1 min-w-[115px] sm:min-w-[125px] py-3 px-3 bg-[var(--tj-color-surface-elevated,#111F36)] hover:bg-[var(--tj-color-surface-hover,#132B49)] text-white rounded-[2px] border-2 border-[rgba(192,192,192,0.22)] font-bold text-xs uppercase tracking-wider transition-colors flex items-center justify-center gap-1.5 cursor-pointer outline-none"
             >
               <Handshake className="h-4 w-4 text-[var(--tj-color-brand-primary,#00B4D8)]" /> Make Offer
             </button>
@@ -279,7 +279,7 @@ export const NFTPriceCard: React.FC<NFTPriceCardProps> = ({
               <button
                 type="button"
                 onClick={onCancelBid}
-                className="py-3 px-3.5 bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 rounded-[var(--tj-radius-sm,6px)] font-bold text-xs uppercase tracking-wider transition-colors cursor-pointer border-0 outline-none"
+                className="py-3 px-3 bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 rounded-[2px] font-bold text-xs uppercase tracking-wider transition-colors cursor-pointer border-0 outline-none"
               >
                 Retract Offer
               </button>
@@ -291,7 +291,7 @@ export const NFTPriceCard: React.FC<NFTPriceCardProps> = ({
         <button
           type="button"
           onClick={onStake}
-          className={`py-3 px-3.5 rounded-[var(--tj-radius-sm,6px)] font-bold text-xs uppercase tracking-wider transition-colors flex items-center justify-center gap-1.5 cursor-pointer border-0 outline-none ${
+          className={`py-3 px-3 rounded-[2px] font-bold text-xs uppercase tracking-wider transition-colors flex items-center justify-center gap-1.5 cursor-pointer border-0 outline-none ${
             nft.isStaked
               ? "bg-emerald-500/20 text-emerald-300"
               : "bg-[var(--tj-color-surface-elevated,#111F36)] text-purple-300 hover:bg-[var(--tj-color-surface-hover,#132B49)]"
@@ -305,26 +305,30 @@ export const NFTPriceCard: React.FC<NFTPriceCardProps> = ({
           <button
             type="button"
             onClick={onTip}
-            className="py-3 px-3.5 bg-[var(--tj-color-surface-elevated,#111F36)] hover:bg-[var(--tj-color-surface-hover,#132B49)] text-white rounded-[var(--tj-radius-sm,6px)] font-bold text-xs uppercase tracking-wider transition-colors flex items-center justify-center gap-1.5 cursor-pointer border-0 outline-none"
+            className="py-3 px-3 bg-[var(--tj-color-surface-elevated,#111F36)] hover:bg-[var(--tj-color-surface-hover,#132B49)] text-white rounded-[2px] font-bold text-xs uppercase tracking-wider transition-colors flex items-center justify-center gap-1.5 cursor-pointer border-0 outline-none"
           >
             <Coins className="h-3.5 w-3.5 text-amber-400" /> Tip
           </button>
         )}
       </div>
 
+      <p className="mt-2.5 text-[11px] text-[var(--tj-color-text-secondary,#C2C7CD)]">
+        Buy Now, Place Bid, and Tip settle via TON Testnet (-3); offers and price alerts are stored off-chain in Firestore.
+      </p>
+
       {primaryActionUnavailable && (
-        <div className="mt-3 p-3 rounded-[var(--tj-radius-sm,6px)] bg-[var(--tj-color-surface-elevated,#111F36)] border-0 flex items-center gap-2 text-[11px] text-[var(--tj-color-text-secondary,#C2C7CD)]">
+        <div className="mt-3 p-3 rounded-[2px] bg-[var(--tj-color-surface-elevated,#111F36)] border-0 flex items-center gap-2 text-[11px] text-[var(--tj-color-text-secondary,#C2C7CD)]">
           <AlertCircle className="w-3.5 h-3.5 text-amber-400 shrink-0" />
           <span>{unavailableReason}</span>
         </div>
       )}
 
       {/* Price Drop Alert Settings */}
-      <div className="mt-4 p-3.5 bg-[var(--tj-color-surface-elevated,#111F36)] border-0 rounded-[var(--tj-radius-sm,6px)] space-y-2.5">
+      <div className="mt-4 p-3 sm:p-3.5 bg-[var(--tj-color-surface-elevated,#111F36)] border-0 rounded-[2px] space-y-2.5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
           <div className="flex items-center gap-2.5">
             <div
-              className={`p-2 rounded-[var(--tj-radius-xs,4px)] border-0 ${
+              className={`p-2 rounded-[2px] border-0 ${
                 priceAlertEnabled
                   ? "bg-[var(--tj-color-brand-primary,#00B4D8)]/20 text-[var(--tj-color-brand-primary,#00B4D8)]"
                   : "bg-[var(--tj-color-surface-default,#0D1628)] text-[var(--tj-color-text-secondary,#C2C7CD)]"
@@ -345,7 +349,7 @@ export const NFTPriceCard: React.FC<NFTPriceCardProps> = ({
           <button
             type="button"
             onClick={onTogglePriceAlert}
-            className={`px-3.5 py-2 rounded-[var(--tj-radius-xs,4px)] font-bold text-[11px] uppercase tracking-wider transition-colors cursor-pointer border-0 outline-none shrink-0 ${
+            className={`px-3.5 py-2 rounded-[2px] font-bold text-[11px] uppercase tracking-wider transition-colors cursor-pointer border-0 outline-none shrink-0 ${
               priceAlertEnabled
                 ? "bg-[var(--tj-color-brand-primary,#00B4D8)] text-white hover:bg-[var(--tj-color-brand-hover,#21C2E8)]"
                 : "bg-[var(--tj-color-surface-default,#0D1628)] hover:bg-[var(--tj-color-surface-hover,#132B49)] text-slate-200"
@@ -359,13 +363,13 @@ export const NFTPriceCard: React.FC<NFTPriceCardProps> = ({
           <span className="text-[11px] text-[var(--tj-color-text-secondary,#C2C7CD)]">
             Notify if price dips by <strong className="text-white font-mono">{priceAlertPercent}%</strong>
           </span>
-          <div className="flex gap-1.5">
+          <div className="flex flex-wrap gap-1.5">
             {[5, 10, 15, 25, 40].map((percent) => (
               <button
                 key={percent}
                 type="button"
                 onClick={() => onPercentChange(percent)}
-                className={`px-2.5 py-1 text-[11px] font-mono font-bold rounded-[var(--tj-radius-xs,4px)] transition-colors cursor-pointer border-0 outline-none ${
+                className={`px-2.5 py-1 text-[11px] font-mono font-bold rounded-[2px] transition-colors cursor-pointer border-0 outline-none ${
                   priceAlertPercent === percent
                     ? "bg-[var(--tj-color-brand-primary,#00B4D8)] text-white"
                     : "bg-[var(--tj-color-surface-default,#0D1628)] text-[var(--tj-color-text-secondary,#C2C7CD)] hover:text-white"

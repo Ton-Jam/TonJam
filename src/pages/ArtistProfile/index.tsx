@@ -15,6 +15,7 @@ import { PageHeader } from "@/components/layout/PageHeader";
 import { toast } from "sonner";
 import LazyArtworkImage from "@/components/common/LazyArtworkImage";
 import ArtistAnalyticsDashboard from "@/components/analytics/ArtistAnalyticsDashboard";
+import { MusicCard } from "@/components/common/MusicCard";
 
 // Custom Modals
 import EditArtistProfileModal from "@/components/EditArtistProfileModal";
@@ -105,7 +106,7 @@ export const ArtistProfile: React.FC = () => {
 
   if (isLoading) {
     return (
-      <PageContainer animate={false} className="w-full bg-[#07111F] min-h-screen text-white px-4 py-8 space-y-6 pb-28">
+      <PageContainer animate={false} className="w-full bg-transparent min-h-screen text-white px-4 py-8 space-y-6 pb-28">
         <ProfileHeaderSkeleton />
         <TrackListSkeleton />
       </PageContainer>
@@ -114,7 +115,7 @@ export const ArtistProfile: React.FC = () => {
 
   if (!artist) {
     return (
-      <PageContainer animate={false} className="flex flex-col items-center justify-center p-20 text-center space-y-6 bg-[#07111F] min-h-screen text-white">
+      <PageContainer animate={false} className="flex flex-col items-center justify-center p-20 text-center space-y-6 bg-transparent min-h-screen text-white">
         <h2 className="text-2xl font-bold tracking-tight">Artist Not Found</h2>
         <p className="text-zinc-400 text-xs">Verify your connection or explore another creator.</p>
         <button 
@@ -155,7 +156,7 @@ export const ArtistProfile: React.FC = () => {
   };
 
   return (
-    <PageContainer animate={true} hasPlayerSpacing={true} className="w-full bg-[#07111F] min-h-screen text-white pb-32 font-sans selection:bg-[#0088CC]/30 select-none">
+    <PageContainer animate={true} hasPlayerSpacing={true} className="w-full bg-transparent min-h-screen text-white pb-32 font-sans selection:bg-[#0088CC]/30 select-none">
       <PageHeader
         title="Artist Profile"
         showBack={true}
@@ -205,12 +206,12 @@ export const ArtistProfile: React.FC = () => {
             backgroundSize: "cover"
           }}
         />
-        <div className="absolute inset-0 h-64 sm:h-72 bg-gradient-to-b from-transparent via-[#07111F]/70 to-[#07111F] -z-10 pointer-events-none" />
+        <div className="absolute inset-0 h-64 sm:h-72 bg-gradient-to-b from-transparent via-[#061126]/70 to-[#061126] -z-10 pointer-events-none" />
 
         {/* Hero Content */}
         <div className="flex flex-col items-center text-center px-3 pt-6 pb-6 w-full">
-          {/* Avatar with Glow Shadow */}
-          <div className="relative w-28 h-28 sm:w-32 sm:h-32 rounded-full overflow-hidden bg-neutral-900 shadow-2xl shadow-black/80 mb-3.5 shrink-0 ring-4 ring-[#0088CC]/20">
+          {/* Avatar */}
+          <div className="relative w-28 h-28 sm:w-32 sm:h-32 rounded-full overflow-hidden bg-neutral-900 mb-3.5 shrink-0">
             <LazyArtworkImage 
               src={avatarImage} 
               fallbackSrc={getPlaceholderImage(`artist-${artist.uid}`)}
@@ -248,7 +249,7 @@ export const ArtistProfile: React.FC = () => {
           </div>
 
           {/* Key Metrics Strip (Clean unboxed stats) */}
-          <div className="grid grid-cols-3 sm:grid-cols-4 gap-2 sm:gap-3 w-full py-2.5 px-3 rounded-2xl bg-white/[0.04] backdrop-blur-md mb-5 text-center">
+          <div className="grid grid-cols-3 sm:grid-cols-4 gap-2 sm:gap-3 w-full py-2 px-0 bg-transparent border-0 shadow-none mb-5 text-center">
             <div>
               <p className="text-base sm:text-lg font-black text-white tabular-nums">
                 {formatFollowers(stats?.monthlyListeners || 0)}
@@ -289,7 +290,7 @@ export const ArtistProfile: React.FC = () => {
             <button 
               type="button"
               onClick={handlePrimaryPlayClick}
-              className="px-5 py-2.5 rounded-full bg-[#0088CC] hover:bg-[#0077b3] text-white text-xs sm:text-sm font-bold transition-all cursor-pointer active:scale-95 flex items-center gap-2 shadow-lg shadow-[#0088CC]/30 border-none"
+              className="px-5 py-2.5 rounded-full bg-[#0088CC] hover:bg-[#0077b3] text-white text-xs sm:text-sm font-bold transition-colors cursor-pointer active:scale-95 flex items-center gap-2 border-none"
               aria-label={isCurrentArtistPlaying ? "Pause audio" : "Play all tracks"}
             >
               {isCurrentArtistPlaying ? (
@@ -321,7 +322,7 @@ export const ArtistProfile: React.FC = () => {
               <button 
                 type="button"
                 onClick={handleFollowToggle} 
-                className={`px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold transition-all cursor-pointer active:scale-95 flex items-center gap-1.5 border-none shadow-md ${
+                className={`px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold transition-colors cursor-pointer active:scale-95 flex items-center gap-1.5 border-none ${
                   isFollowing 
                     ? "bg-white/[0.1] text-white hover:bg-white/[0.15]" 
                     : "bg-white text-black hover:bg-zinc-200"
@@ -418,10 +419,10 @@ export const ArtistProfile: React.FC = () => {
                 <div
                   key={track.id}
                   onClick={() => playTrack(track)}
-                  className={`group flex items-center justify-between py-2.5 px-3 rounded-xl transition-all cursor-pointer select-none ${
+                  className={`group flex items-center justify-between py-2 px-1 rounded-[2px] transition-colors cursor-pointer select-none ${
                     isThisTrack 
                       ? "bg-[#0088CC]/15" 
-                      : "hover:bg-white/[0.06] active:bg-white/[0.08]"
+                      : "bg-transparent"
                   }`}
                   role="button"
                   tabIndex={0}
@@ -451,7 +452,7 @@ export const ArtistProfile: React.FC = () => {
                     </div>
 
                     {/* Artwork */}
-                    <div className="relative w-11 h-11 rounded-lg overflow-hidden shrink-0 bg-neutral-900 shadow-md">
+                    <div className="relative w-11 h-11 rounded-[2px] overflow-hidden shrink-0 bg-neutral-900">
                       <LazyArtworkImage
                         src={track.coverUrl || getPlaceholderImage(`track-${track.id}`)}
                         fallbackSrc={getPlaceholderImage(`track-${track.id}`)}
@@ -518,36 +519,21 @@ export const ArtistProfile: React.FC = () => {
         {nfts.length === 0 ? (
           <p className="text-xs text-zinc-500 py-6 text-center">No exclusive NFT drops available currently.</p>
         ) : (
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
             {nfts.map((nft) => (
-              <div
+              <MusicCard
                 key={nft.id}
+                id={nft.id}
+                title={nft.title}
+                artist={artist.name}
+                artistVerified={Boolean(artist.isVerifiedArtist || artist.verified)}
+                imageUrl={nft.imageUrl || nft.coverUrl || getPlaceholderImage(`nft-${nft.id}`)}
+                price={nft.price}
+                edition={nft.edition || "Limited"}
+                type="nft"
+                layout="grid"
                 onClick={() => navigate(`/nft/${nft.id}`)}
-                className="group p-2.5 rounded-2xl bg-white/[0.04] hover:bg-white/[0.08] backdrop-blur-md transition-all cursor-pointer select-none active:scale-[0.98]"
-              >
-                <div className="relative aspect-square rounded-xl overflow-hidden bg-neutral-900 mb-2.5 shadow-md">
-                  <LazyArtworkImage
-                    src={nft.imageUrl || nft.coverUrl || getPlaceholderImage(`nft-${nft.id}`)}
-                    fallbackSrc={getPlaceholderImage(`nft-${nft.id}`)}
-                    alt={nft.title}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                  />
-                  <div className="absolute top-2 right-2 px-2 py-0.5 rounded-full bg-black/70 backdrop-blur-md text-[10px] font-mono font-bold text-[#0088CC]">
-                    NFT
-                  </div>
-                </div>
-                <h3 className="text-xs font-bold text-white truncate group-hover:text-[#0088CC] transition-colors">
-                  {nft.title}
-                </h3>
-                <div className="flex items-center justify-between mt-1 text-[11px] text-zinc-400">
-                  <span className="truncate">{nft.edition || "Limited"}</span>
-                  {nft.price && (
-                    <span className="font-mono text-zinc-200 shrink-0 font-bold">
-                      {nft.price} TON
-                    </span>
-                  )}
-                </div>
-              </div>
+              />
             ))}
           </div>
         )}
@@ -569,57 +555,31 @@ export const ArtistProfile: React.FC = () => {
         {(albums.length === 0 && playlists.length === 0) ? (
           <p className="text-xs text-zinc-500 py-6 text-center">No curated albums or playlists yet.</p>
         ) : (
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
             {albums.map((album) => (
-              <div
+              <MusicCard
                 key={album.id}
+                id={album.id}
+                title={album.title}
+                artist={`${album.releaseYear || 'Album'} · ${album.trackCount || 0} tracks`}
+                imageUrl={album.coverUrl || getPlaceholderImage(`album-${album.id}`)}
+                type="album"
+                layout="grid"
                 onClick={() => navigate(`/album/${album.id}`)}
-                className="group p-2.5 rounded-2xl bg-white/[0.04] hover:bg-white/[0.08] backdrop-blur-md transition-all cursor-pointer select-none active:scale-[0.98]"
-              >
-                <div className="relative aspect-square rounded-xl overflow-hidden bg-neutral-900 mb-2.5 shadow-md">
-                  <LazyArtworkImage
-                    src={album.coverUrl || getPlaceholderImage(`album-${album.id}`)}
-                    fallbackSrc={getPlaceholderImage(`album-${album.id}`)}
-                    alt={album.title}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                  />
-                  <div className="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-black/70 backdrop-blur-md text-[10px] font-bold text-zinc-200">
-                    Album
-                  </div>
-                </div>
-                <h3 className="text-xs font-bold text-white truncate group-hover:text-[#0088CC] transition-colors">
-                  {album.title}
-                </h3>
-                <p className="text-[11px] text-zinc-400 truncate mt-0.5">
-                  {album.releaseYear || 'Album'} · {album.trackCount || 0} tracks
-                </p>
-              </div>
+              />
             ))}
 
             {playlists.map((playlist) => (
-              <div
+              <MusicCard
                 key={playlist.id}
+                id={playlist.id}
+                title={playlist.name}
+                artist={`By ${artist.name} · ${playlist.trackCount || 0} tracks`}
+                imageUrl={playlist.coverUrl || getPlaceholderImage(`playlist-${playlist.id}`)}
+                type="playlist"
+                layout="grid"
                 onClick={() => navigate(`/playlist/${playlist.id}`)}
-                className="group p-2.5 rounded-2xl bg-white/[0.04] hover:bg-white/[0.08] backdrop-blur-md transition-all cursor-pointer select-none active:scale-[0.98]"
-              >
-                <div className="relative aspect-square rounded-xl overflow-hidden bg-neutral-900 mb-2.5 shadow-md">
-                  <LazyArtworkImage
-                    src={playlist.coverUrl || getPlaceholderImage(`playlist-${playlist.id}`)}
-                    fallbackSrc={getPlaceholderImage(`playlist-${playlist.id}`)}
-                    alt={playlist.name}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                  />
-                  <div className="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-black/70 backdrop-blur-md text-[10px] font-bold text-zinc-200">
-                    Playlist
-                  </div>
-                </div>
-                <h3 className="text-xs font-bold text-white truncate group-hover:text-[#0088CC] transition-colors">
-                  {playlist.name}
-                </h3>
-                <p className="text-[11px] text-zinc-400 truncate mt-0.5">
-                  By {artist.name} · {playlist.trackCount || 0} tracks
-                </p>
-              </div>
+              />
             ))}
           </div>
         )}
@@ -629,7 +589,7 @@ export const ArtistProfile: React.FC = () => {
       <div className="w-full px-2 py-4 space-y-3">
         <h2 className="text-lg sm:text-xl font-bold tracking-tight text-white">About</h2>
 
-        <div className="p-5 rounded-2xl bg-white/[0.04] backdrop-blur-md space-y-4">
+        <div className="py-2 px-0 bg-transparent border-0 shadow-none space-y-4">
           <p className="text-xs sm:text-sm text-zinc-300 leading-relaxed font-normal">
             {artist.bio || `${artist.name} is an active creator and recording artist on TonJam, minting exclusive music NFT releases and streaming live on TON blockchain.`}
           </p>

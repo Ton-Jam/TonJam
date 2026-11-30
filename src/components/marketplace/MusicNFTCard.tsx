@@ -193,18 +193,18 @@ export const MusicNFTCard: React.FC<MusicNFTCardProps> = ({
         }
       }}
       className={cn(
-        "group relative flex flex-col justify-between bg-[var(--tj-color-surface-default,#0B1424)] hover:bg-[var(--tj-color-surface-hover,#132B49)] backdrop-blur-none",
-        "rounded-[8px] border-2 border-[rgba(192,192,192,0.22)] hover:border-[rgba(192,192,192,0.35)] p-2 sm:p-2.5",
+        "group relative flex flex-col justify-between bg-transparent backdrop-blur-none",
+        "rounded-[2px] border-0 p-0 shadow-none",
         "transition-colors duration-150 cursor-pointer select-none text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#229ED9]",
         layout === "shelf"
-          ? "w-[164px] sm:w-[184px] shrink-0 snap-start"
+          ? "w-[138px] sm:w-[156px] md:w-[168px] shrink-0 snap-start"
           : "w-full min-w-0",
         className
       )}
     >
       <div>
         {/* Square 1:1 Artwork */}
-        <div className="relative aspect-square w-full rounded-[8px] overflow-hidden bg-[var(--tj-color-surface-elevated,#111C30)]">
+        <div className="relative aspect-square w-full rounded-[2px] overflow-hidden bg-[#0B1424]/40">
           <ProgressiveImage
             src={nft.imageUrl || getPlaceholderImage(`nft-${nft.id}`)}
             fallbackSrc={getPlaceholderImage(`nft-${nft.id}`)}
@@ -214,7 +214,7 @@ export const MusicNFTCard: React.FC<MusicNFTCardProps> = ({
 
           {/* Top Left: Edition Label */}
           {editionText && (
-            <span className="absolute top-1.5 left-1.5 z-10 px-1.5 py-0.5 rounded-[8px] text-[9px] font-mono font-semibold uppercase tracking-wider bg-[#07182B]/90 text-[var(--tj-color-text-secondary,#A8B7CC)] pointer-events-none">
+            <span className="absolute top-1.5 left-1.5 z-10 px-1.5 py-0.5 rounded-[2px] text-[9px] font-mono font-semibold uppercase tracking-wider bg-[#07182B]/85 text-[#CBD5E1] pointer-events-none">
               {editionText}
             </span>
           )}
@@ -225,13 +225,13 @@ export const MusicNFTCard: React.FC<MusicNFTCardProps> = ({
               initialFavourited={isFavourited}
               size="sm"
               onToggle={(next) => onToggleFavourite?.(nft, next)}
-              className="rounded-[8px]"
+              className="rounded-full"
             />
           </div>
 
           {/* Bottom Left: Real Auction Countdown ONLY when applicable */}
           {isAuction && countdownLabel && (
-            <div className="absolute bottom-1.5 left-1.5 z-10 inline-flex items-center gap-1 px-1.5 py-0.5 rounded-[8px] bg-[#07182B]/90 text-[9px] font-mono font-semibold tabular-nums text-[var(--tj-color-brand-primary,#229ED9)]">
+            <div className="absolute bottom-1.5 left-1.5 z-10 inline-flex items-center gap-1 px-1.5 py-0.5 rounded-[2px] bg-[#07182B]/85 text-[9px] font-mono font-semibold tabular-nums text-[var(--tj-color-brand-primary,#229ED9)]">
               <Clock className="w-2.5 h-2.5 shrink-0" />
               <span>{countdownLabel}</span>
             </div>
@@ -244,14 +244,16 @@ export const MusicNFTCard: React.FC<MusicNFTCardProps> = ({
               onClick={handlePlayClick}
               aria-label={isPlaying ? "Pause preview" : "Play preview"}
               className={cn(
-                "absolute bottom-1.5 right-1.5 z-10 w-8 h-8 rounded-[8px] bg-[var(--tj-color-brand-primary,#229ED9)] hover:bg-[var(--tj-color-brand-hover,#21C2E8)] text-[var(--tj-color-text-primary,#F8FAFC)] flex items-center justify-center cursor-pointer transition-opacity",
-                isPlaying ? "opacity-100" : "opacity-90 sm:opacity-0 sm:group-hover:opacity-100"
+                "absolute bottom-2 right-2 z-10 w-9 h-9 rounded-full bg-[#229ED9] hover:bg-[#21C2E8] text-white flex items-center justify-center cursor-pointer border-0 transition-all duration-200",
+                isPlaying
+                  ? "opacity-100 translate-y-0"
+                  : "opacity-90 sm:opacity-0 sm:translate-y-1 sm:group-hover:opacity-100 sm:group-hover:translate-y-0"
               )}
             >
               {isPlaying ? (
-                <Pause className="h-3.5 w-3.5 fill-current" />
+                <Pause className="h-4 w-4 fill-current" />
               ) : (
-                <Play className="h-3.5 w-3.5 fill-current ml-0.5" />
+                <Play className="h-4 w-4 fill-current ml-0.5" />
               )}
             </button>
           )}
@@ -302,7 +304,7 @@ export const MusicNFTCard: React.FC<MusicNFTCardProps> = ({
           type="button"
           onClick={handleActionClick}
           className={cn(
-            "min-h-[32px] px-2.5 py-1 rounded-[8px] text-[10px] font-semibold cursor-pointer transition-colors shrink-0 whitespace-nowrap",
+            "min-h-[32px] px-2 py-1 rounded-[2px] text-[10px] font-semibold cursor-pointer transition-colors shrink-0 whitespace-nowrap",
             isBuyNow || isAuction
               ? "bg-[var(--tj-color-brand-primary,#229ED9)] hover:bg-[var(--tj-color-brand-hover,#21C2E8)] text-[var(--tj-color-text-primary,#F8FAFC)]"
               : "bg-[var(--tj-color-surface-elevated,#111C30)] hover:bg-[var(--tj-color-surface-hover,#132B49)] text-[var(--tj-color-text-primary,#F8FAFC)]"

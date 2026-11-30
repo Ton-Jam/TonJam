@@ -11,6 +11,7 @@ PROGRAM{
   DECLPROC $ReportStaticData$_store_cell
   DECLPROC $TonJamNFTItem$_store
   DECLPROC $TonJamNFTItem$_load
+  DECLPROC $StakingInfo$_to_external
   DECLPROC $GetNftData$_to_external
   DECLPROC $TonJamNFTItem$init$_load
   DECLPROC $TonJamNFTItem$_contract_init
@@ -18,11 +19,14 @@ PROGRAM{
   DECLPROC $TonJamNFTItem$_contract_store
   DECLPROC $GetNftData$_constructor_is_initialized_index_collection_address_owner_address_individual_content_original_owner_previous_owner
   DECLPROC $TonJamNFTItem$_fun_get_nft_data
+  DECLPROC $StakingInfo$_constructor_is_staked_staked_at_lock_period_staked_owner
+  DECLPROC $TonJamNFTItem$_fun_get_staking_info
   DECLPROC $SendParameters$_constructor_to_value_mode_body
   DECLPROC $OwnershipAssigned$_constructor_query_id_prev_owner_forward_payload
   DECLPROC $Excesses$_constructor_query_id
   DECLPROC $ReportStaticData$_constructor_query_id_index_id_collection
   102351 DECLMETHOD %get_nft_data
+  79721 DECLMETHOD %get_staking_info
   DECLPROC recv_internal
   DECLGLOBVAR __tact_context
   DECLGLOBVAR __tact_context_sender
@@ -86,21 +90,27 @@ PROGRAM{
     ENDC
   }>
   $TonJamNFTItem$_store PROCINLINE:<{
-    s6 s7 XCHG2
+    s10 s11 XCHG2
     STSLICE
-    s1 s4 XCHG
+    s1 s8 XCHG
     STSLICE
-    ROT
+    s0 s6 XCHG2
     __tact_store_address_opt INLINECALLDICT
-    SWAP
+    s0 s4 XCHG
     NEWC
     STSLICE
+    s1 s3 XCHG
+    64 STU
+    STREF
+    1 STI
+    s1 s2 XCHG
+    1 STI
     s1 s2 XCHG
     64 STU
     s1 s2 XCHG
-    STREF
-    s1 s2 XCHG
-    1 STI
+    32 STU
+    ROT
+    __tact_store_address_opt INLINECALLDICT
     STBREFR
   }>
   $TonJamNFTItem$_load PROCINLINE:<{
@@ -121,10 +131,22 @@ PROGRAM{
     64 LDU
     LDREF
     1 LDI
-    DROP
-    s4 s7 XCHG
-    s4 s6 XCHG
-    s4 s5 XCHG
+    1 LDI
+    64 LDU
+    32 LDU
+                b{00} SDBEGINSQ
+                IF:<{
+                  PUSHNULL
+                }>ELSE<{
+                  LDMSGADDR
+                  SWAP
+                }>
+    NIP
+    s8 s11 XCHG
+    s8 s10 XCHG
+    s8 s9 XCHG
+  }>
+  $StakingInfo$_to_external PROCINLINE:<{
   }>
   $GetNftData$_to_external PROCINLINE:<{
   }>
@@ -139,8 +161,15 @@ PROGRAM{
   $TonJamNFTItem$_contract_init PROCINLINE:<{
     s3 PUSH
     PUSHNULL
-    3 2 BLKSWAP
     FALSE
+    FALSE
+    0 PUSHINT
+    DUP
+    s5 s9 XCHG
+    s5 s8 XCHG
+    4 4 REVERSE
+    s4 s5 XCHG
+    PUSHNULL
   }>
   $TonJamNFTItem$_contract_load PROCINLINE:<{
     c4 PUSH
@@ -149,7 +178,7 @@ PROGRAM{
     SWAP
     IF:<{
       $TonJamNFTItem$_load INLINECALLDICT
-      1 7 BLKDROP2
+      1 11 BLKDROP2
     }>ELSE<{
       $TonJamNFTItem$init$_load INLINECALLDICT
       s0 s4 XCHG
@@ -163,7 +192,7 @@ PROGRAM{
     TRUE
     SWAP
     1 STI
-    7 -ROLL
+    11 -ROLL
     $TonJamNFTItem$_store INLINECALLDICT
     ENDC
     c4 POP
@@ -171,10 +200,17 @@ PROGRAM{
   $GetNftData$_constructor_is_initialized_index_collection_address_owner_address_individual_content_original_owner_previous_owner PROCINLINE:<{
   }>
   $TonJamNFTItem$_fun_get_nft_data PROCREF:<{
-    s0 s2 s3 PUSH3
-    s9 s4 s8 PUSH3
-    s10 PUSH
+    s4 s6 s7 PUSH3
+    s13 s8 s12 PUSH3
+    s14 PUSH
     $GetNftData$_constructor_is_initialized_index_collection_address_owner_address_individual_content_original_owner_previous_owner INLINECALLDICT
+  }>
+  $StakingInfo$_constructor_is_staked_staked_at_lock_period_staked_owner PROCINLINE:<{
+  }>
+  $TonJamNFTItem$_fun_get_staking_info PROCREF:<{
+    s3 s2 s1 PUSH3
+    s3 PUSH
+    $StakingInfo$_constructor_is_staked_staked_at_lock_period_staked_owner INLINECALLDICT
   }>
   $SendParameters$_constructor_to_value_mode_body PROCINLINE:<{
     2SWAP
@@ -192,8 +228,14 @@ PROGRAM{
   %get_nft_data PROC:<{
     $TonJamNFTItem$_contract_load INLINECALLDICT
     $TonJamNFTItem$_fun_get_nft_data INLINECALLDICT
-    7 7 BLKDROP2
+    11 7 BLKDROP2
     $GetNftData$_to_external INLINECALLDICT
+  }>
+  %get_staking_info PROC:<{
+    $TonJamNFTItem$_contract_load INLINECALLDICT
+    $TonJamNFTItem$_fun_get_staking_info INLINECALLDICT
+    11 4 BLKDROP2
+    $StakingInfo$_to_external INLINECALLDICT
   }>
   recv_internal PROC:<{
     SWAP
@@ -211,11 +253,11 @@ PROGRAM{
     s0 s2 XCHG
     __tact_context_sender SETGLOB
     $TonJamNFTItem$_contract_load INLINECALLDICT
-    s0 s8 XCHG
+    s0 s12 XCHG
     IFJMP:<{
-      8 BLKDROP
+      12 BLKDROP
     }>
-    s0 s6 XCHG
+    s0 s10 XCHG
     32 LDUQ 130 THROWIFNOT
     OVER
     1607220500 PUSHINT
@@ -238,35 +280,37 @@ PROGRAM{
       __tact_context_get INLINECALLDICT
       s2 s3 XCHG
       3 BLKDROP
-      s12 PUSH
+      s8 PUSH
       IF:<{
-        s8 POP
+        s12 POP
         36952 PUSHINT
-        s8 s10 PUSH2
+        s12 s14 PUSH2
         SDEQ
         THROWANYIFNOT
         s3 PUSH
       }>ELSE<{
-        s10 POP
-        s11 POP
+        s8 POP
+        s13 POP
         12308 PUSHINT
-        s9 s6 PUSH2
+        s7 s10 PUSH2
         SDEQ
         THROWANYIFNOT
         TRUE
-        s11 s3 XCPU
-        s8 s10 XCHG
+        s3 PUSH
+        s12 s14 XCHG
+        s1 s8 XCHG
+        s1 s12 XCHG
       }>
       s2 PUSH
       0 GTINT
       IF:<{
         1 PUSHINT
-        s6 s9 s2 PUXC2
+        s6 s13 s2 PUXC2
         $OwnershipAssigned$_constructor_query_id_prev_owner_forward_payload INLINECALLDICT
         NEWC
         $OwnershipAssigned$_store_cell INLINECALLDICT
         s3 s4 XCHG
-        s1 s8 XCHG
+        s1 s12 XCHG
         $SendParameters$_constructor_to_value_mode_body INLINECALLDICT
             NEWC
             b{01} STSLICECONST  // store tag = $0 and ihr_disabled = true
@@ -334,12 +378,12 @@ PROGRAM{
             // Group 5: Sending the message, with `mode` on top
             SWAP
             SENDRAWMSG // https://github.com/tact-lang/tact/issues/1558
-        s0 s4 XCHG
+        s0 s8 XCHG
       }>ELSE<{
-        s3 s8 XCHG
+        s3 s12 XCHG
         4 1 BLKDROP2
       }>
-      s4 PUSH
+      s8 PUSH
       ISNULL
       NOT
       IF:<{
@@ -349,8 +393,8 @@ PROGRAM{
         $Excesses$_constructor_query_id INLINECALLDICT
         NEWC
         $Excesses$_store_cell INLINECALLDICT
-        s3 s6 XCHG
-        s1 s6 s0 XCHG3
+        s3 s10 XCHG
+        s1 s10 s0 XCHG3
         $SendParameters$_constructor_to_value_mode_body INLINECALLDICT
             NEWC
             b{01} STSLICECONST  // store tag = $0 and ihr_disabled = true
@@ -419,23 +463,24 @@ PROGRAM{
             SWAP
             SENDRAWMSG // https://github.com/tact-lang/tact/issues/1558
       }>ELSE<{
-        s4 POP
+        s8 POP
         DROP
       }>
-      s0 s3 s6 XCHG3
-      s1 s5 XCHG
+      5 6 REVERSE
+      2 6 BLKSWAP
       $TonJamNFTItem$_contract_store INLINECALLDICT
     }>
-    SWAP
+    OVER
     801842850 PUSHINT
     EQUAL
     IFJMP:<{
+      NIP
       64 LDU
       DROP
       __tact_context_get_sender INLINECALLDICT
       0 PUSHINT
       64 PUSHINT
-      s3 s4 s5 XCPU2
+      s3 s8 s9 XCPU2
       $ReportStaticData$_constructor_query_id_index_id_collection INLINECALLDICT
       NEWC
       $ReportStaticData$_store_cell INLINECALLDICT
@@ -507,11 +552,93 @@ PROGRAM{
           // Group 5: Sending the message, with `mode` on top
           SWAP
           SENDRAWMSG // https://github.com/tact-lang/tact/issues/1558
-      s4 s6 XCHG
-      2 4 BLKSWAP
+      s8 s10 XCHG
+      2 8 BLKSWAP
       $TonJamNFTItem$_contract_store INLINECALLDICT
     }>
-    8 BLKDROP
+    s2 POP
+    s10 POP
+    s9 PUSH
+    1512925167 PUSHINT
+    EQUAL
+    IFJMP:<{
+      s9 POP
+      s9 POP
+      s0 s7 XCHG
+      64 LDU
+      NIP
+      32 LDU
+      DROP
+      __tact_context_get INLINECALLDICT
+      s2 s3 XCHG
+      3 BLKDROP
+      54066 PUSHINT
+      s1 s8 PUSH2
+      SDEQ
+      THROWANYIFNOT
+      50559 PUSHINT
+      s0 s10 XCHG
+      NOT
+      s1 s10 XCHG
+      THROWANYIFNOT
+      TRUE
+          NOW
+      s8 s10 XCHG
+      s7 s9 XCHG
+      s6 s8 XCHG
+      s5 s7 XCHG
+      s4 s6 XCHG
+      s0 s0 s3 XCHG3
+      s0 s5 XCHG
+      s0 s4 XCHG
+      $TonJamNFTItem$_contract_store INLINECALLDICT
+    }>
+    DROP
+    s0 s8 XCHG
+    1938629359 PUSHINT
+    EQUAL
+    IFJMP:<{
+      __tact_context_get INLINECALLDICT
+      2DROP
+      20356 PUSHINT
+      s2 POP
+      s0 s9 XCHG
+      THROWANYIFNOT
+      7729 PUSHINT
+      s8 s7 PUSH2
+      SDEQ
+      IF:<{
+        s8 POP
+        s8 POP
+        TRUE
+      }>ELSE<{
+        s9 PUSH
+        ISNULL
+        NOT
+        IF:<{
+          s8 s9 XCHG2
+          SDEQ
+        }>ELSE<{
+          s9 POP
+          s7 POP
+          FALSE
+        }>
+        s7 s8 XCHG
+      }>
+      s1 s7 XCHG
+      THROWANYIFNOT
+      FALSE
+      0 PUSHINT
+      DUP
+      s7 s9 XCHG
+      s6 s8 XCHG
+      s5 s7 XCHG
+      s4 s6 XCHG
+      s3 s5 XCHG
+      PUSHNULL
+      $TonJamNFTItem$_contract_store INLINECALLDICT
+    }>
+    9 BLKDROP
     130 THROW
   }>
 }END>c

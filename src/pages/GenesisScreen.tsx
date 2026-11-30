@@ -35,7 +35,7 @@ const GenesisScreen: React.FC = () => {
   }, [artists]);
 
   return (
-    <div className="min-h-screen bg-[#050505] text-white selection:bg-blue-500/30 overflow-x-hidden">
+    <div className="min-h-screen bg-transparent text-white selection:bg-blue-500/30 overflow-x-hidden">
       {/* Immersive Atmospheric background */}
       <div className="fixed inset-0 pointer-events-none z-0">
         <div className="absolute top-0 left-1/4 w-[1000px] h-[1000px] bg-primary/10 blur-[180px] rounded-full -translate-y-1/2 animate-pulse"></div>
@@ -216,7 +216,7 @@ const GenesisScreen: React.FC = () => {
       </section>
 
       {/* Footer Call to Action */}
-      <footer className="relative py-40 overflow-hidden text-center bg-black">
+      <footer className="relative py-40 overflow-hidden text-center bg-transparent">
         <div className="absolute inset-0 bg-gradient-to-b from-transparent to-blue-500/10"></div>
         <div className="relative z-10 w-full max-w-full px-2 space-y-10">
           <div className="inline-flex flex-col items-center">

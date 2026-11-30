@@ -36,6 +36,7 @@ import {
   TON_NETWORK_MODE,
   getTonViewerUrl 
 } from '@/services/tonService';
+import { TON_TESTNET_CHAIN_ID, rejectMainnetChain } from '@/lib/tonConfig';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { toast } from 'sonner';
 
@@ -214,11 +215,26 @@ export const Partnerships: React.FC = () => {
       return;
     }
 
-    // Network validation
+    if (!auth.currentUser) {
+      toast.error("Sign In Required", {
+        description: "Please sign in with your TonJam account before making a verified partnership contribution."
+      });
+      return;
+    }
+
+    // Network validation: TON Testnet (-3) exclusively
     const connectedChain = tonConnectUI.account?.chain;
-    if (connectedChain && connectedChain !== "-239") {
+    try {
+      rejectMainnetChain(connectedChain);
+    } catch (netErr: any) {
+      toast.error("Mainnet Unsupported", {
+        description: netErr?.message || "Mainnet (-239) is blocked. Please switch your wallet to TON Testnet (-3)."
+      });
+      return;
+    }
+    if (connectedChain && String(connectedChain) !== TON_TESTNET_CHAIN_ID) {
       toast.error("Wrong TON Network", {
-        description: `Connected wallet is on Testnet (Chain: ${connectedChain}). Partnership contributions require TON Mainnet (Chain: -239). Please switch your wallet to TON Mainnet.`
+        description: `Connected wallet is on chain ${connectedChain}. Partnership contributions require TON Testnet (Chain: ${TON_TESTNET_CHAIN_ID}).`
       });
       return;
     }
@@ -230,9 +246,9 @@ export const Partnerships: React.FC = () => {
     setPaymentRef(ref);
 
     try {
-      // 1. Authorize transaction via partner's connected wallet to treasury
+      // 1. Authorize transaction via partner's connected wallet to Testnet treasury
       toast.info("Awaiting Wallet Authorization...", {
-        description: `Confirm payment of ${numAmount} TON to TonJam Treasury in your wallet app.`
+        description: `Confirm Testnet contribution of ${numAmount} TON to TonJam Treasury in your wallet app.`
       });
 
       const txResult = await sendPartnershipContributionTransaction(
@@ -242,26 +258,15 @@ export const Partnerships: React.FC = () => {
         TONJAM_TREASURY_ADDRESS
       );
 
-      setVerificationStatus('verifying');
-      toast.info("Transaction Submitted to TON Relay", {
-        description: "Broadcasting payment to TON network for trusted verification..."
-      });
+      const submittedHash = txResult.txHash;
+      setTxHash(submittedHash);
 
-      // 2. Perform trusted blockchain verification
-      const verifyRes = await verifyPartnershipContributionOnChain(
-        ref,
-        txResult.nanotons,
-        TONJAM_TREASURY_ADDRESS,
-        userAddress
-      );
-
-      const generatedHash = verifyRes.txHash || `boc_${txResult.boc.substring(0, 24)}`;
-      setTxHash(generatedHash);
-
-      // 3. Save contribution record in Firestore
+      // 2. Save initial pending contribution record in Firestore (client may only create pending/unverified)
       const docId = ref;
+      const nowIso = new Date().toISOString();
       const contributionData = {
         id: docId,
+        userId: auth.currentUser.uid,
         paymentReference: ref,
         partnerName: partnerName.trim(),
         contactEmail: contactEmail.trim().toLowerCase(),
@@ -271,20 +276,52 @@ export const Partnerships: React.FC = () => {
         amountNanotons: txResult.nanotons,
         senderAddress: userAddress,
         treasuryAddress: TONJAM_TREASURY_ADDRESS,
-        txHash: generatedHash,
-        status: verifyRes.verified ? 'verified' : 'pending',
+        txHash: submittedHash,
+        status: 'pending',
+        verified: false,
+        network: 'testnet',
+        chainId: -3,
         website: website.trim() || null,
         message: message.trim() || null,
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString()
+        createdAt: nowIso,
+        updatedAt: nowIso
       };
 
       await setDoc(doc(db, 'partnershipContributions', docId), contributionData);
 
-      setVerificationStatus('verified');
-      toast.success(`Contribution Confirmed! Thank you, ${partnerName}.`, {
-        description: `Recorded ${numAmount} TON contribution to TonJam Treasury.`
+      setVerificationStatus('verifying');
+      toast.info("Transaction Submitted to TON Testnet Relay", {
+        description: "Verifying transaction independently on TON Testnet (-3)..."
       });
+
+      // 3. Perform trusted server-backed blockchain verification (server atomically marks contribution verified)
+      const verifyRes = await verifyPartnershipContributionOnChain(
+        ref,
+        txResult.nanotons,
+        TONJAM_TREASURY_ADDRESS,
+        userAddress,
+        submittedHash
+      );
+
+      const settledHash = verifyRes.txHash || submittedHash;
+      setTxHash(settledHash);
+
+      if (verifyRes.verified) {
+        setVerificationStatus('verified');
+        toast.success(`Contribution Confirmed! Thank you, ${partnerName}.`, {
+          description: `Verified ${numAmount} TON Testnet contribution to TonJam Treasury.`
+        });
+      } else if (verifyRes.status === 'pending') {
+        setVerificationStatus('verifying');
+        toast.info("Contribution Submitted & Pending Finality", {
+          description: verifyRes.message || "Waiting for TON Testnet finality confirmation."
+        });
+      } else {
+        setVerificationStatus('failed');
+        toast.error("Verification Failed", {
+          description: verifyRes.message || "Could not verify transaction on TON Testnet."
+        });
+      }
     } catch (err: any) {
       console.error("Payment execution error:", err);
       setVerificationStatus('failed');

@@ -146,14 +146,11 @@ const LibraryPage: React.FC = () => {
     <PageLayout containerClassName="w-full px-2 space-y-7" topSpacing="default">
       {/* 1. PAGE HEADER */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-left">
-        <div className="space-y-1 min-w-0">
+        <div className="min-w-0">
           <h1 className="text-2xl sm:text-3xl font-black uppercase tracking-tight text-[var(--tj-color-text-primary,#F8FAFC)] flex items-center gap-2.5">
             <LibraryIcon className="w-6 h-6 sm:w-7 sm:h-7 text-[var(--tj-color-brand-primary,#00B4D8)] shrink-0" />
             <span>My Library</span>
           </h1>
-          <p className="text-xs text-[var(--tj-color-text-secondary,#A8B7CC)] font-medium">
-            Your personal music collection, saved tracks, offline cache, and owned Music NFTs
-          </p>
         </div>
 
         {/* Header Search Trigger & Input */}

@@ -234,7 +234,7 @@ export default function JamUp() {
           >
             <div className="flex flex-col items-end cursor-pointer">
               <div className="flex items-center gap-1.5 bg-blue-600/10 hover:bg-blue-600/20 px-3 py-1.5 rounded-full border border-blue-500/20 transition-colors">
-                <img src={TJ_COIN_ICON} alt="JAM" className="w-4 h-4 object-contain" />
+                <img src={TJ_COIN_ICON} alt="JAM" className="w-5.5 h-5.5 object-contain filter drop-shadow-[0_1px_4px_rgba(0,0,0,0.5)]" />
                 <span className="text-sm font-black font-mono text-blue-400">
                   {parseFloat(String(userProfile?.jamBalance || '0')).toLocaleString()}
                 </span>

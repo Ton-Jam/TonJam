@@ -144,32 +144,40 @@ describe('Marketplace Radius & Library Audit Verification', () => {
     vi.clearAllMocks();
   });
 
-  it('applies global radius tokens and 2px silver Marketplace borders', () => {
+  it('applies global radius tokens and keeps silver borders only on interactive filter/search controls while cards stay free-floating', () => {
     const tokensCss = fs.readFileSync(path.resolve('src/styles/tonjam-tokens.css'), 'utf-8');
-    expect(tokensCss).toContain('--tj-radius-compact: 5px;');
+    expect(tokensCss).toContain('--tj-radius-compact: 2px;');
     expect(tokensCss).toContain('--tj-radius-sm: 8px;');
     expect(tokensCss).toContain('--tj-radius-md: 10px;');
-    expect(tokensCss).toContain('--tj-mkt-card-radius: 8px;');
+    expect(tokensCss).toContain('--tj-mkt-card-radius: 2px;');
 
     const indexCss = fs.readFileSync(path.resolve('src/index.css'), 'utf-8');
     expect(indexCss).toContain('--radius-sm: 8px;');
     expect(indexCss).toContain('--radius: 10px;');
 
-    const silverBorderFiles = [
+    const silverBorderControlFiles = [
       'src/components/marketplace/MarketplaceHeader.tsx',
+      'src/components/marketplace/FilterPill.tsx',
+      'src/pages/Marketplace/index.tsx',
+    ];
+
+    for (const file of silverBorderControlFiles) {
+      const content = fs.readFileSync(path.resolve(file), 'utf-8');
+      expect(content).not.toMatch(/--tj-radius-compact,\s*3px/);
+      expect(content).toMatch(/\bborder-2\b/);
+    }
+
+    const freeFloatingCardFiles = [
       'src/components/marketplace/FeaturedDropBanner.tsx',
       'src/components/marketplace/MusicNFTCard.tsx',
       'src/components/marketplace/AuctionCard.tsx',
       'src/components/marketplace/CollectionCard.tsx',
-      'src/components/marketplace/FilterPill.tsx',
       'src/components/marketplace/MarketplaceTransparency.tsx',
-      'src/pages/Marketplace/index.tsx',
     ];
 
-    for (const file of silverBorderFiles) {
+    for (const file of freeFloatingCardFiles) {
       const content = fs.readFileSync(path.resolve(file), 'utf-8');
-      expect(content).not.toMatch(/--tj-radius-compact,\s*[23]px/);
-      expect(content).toMatch(/\bborder-2\b/);
+      expect(content).toContain('border-0');
     }
   });
 

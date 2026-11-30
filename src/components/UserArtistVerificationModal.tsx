@@ -12,24 +12,35 @@ import {
   ExternalLink,
   Sparkles,
   Send,
-  RefreshCw
+  RefreshCw,
+  Disc,
+  BadgeCheck
 } from 'lucide-react';
 import { useAudio } from '@/contexts/AudioContext';
-import { db, handleFirestoreError, OperationType, cleanUpdateData } from '@/lib/firebase';
-import { doc, updateDoc, collection, addDoc, query, where, orderBy, onSnapshot } from 'firebase/firestore';
+import { db } from '@/lib/firebase';
+import { collection, query, where, orderBy, onSnapshot } from 'firebase/firestore';
+import { authFetch } from '@/lib/apiClient';
 import { toast } from 'sonner';
 import { ArtistVerificationRequest } from '@/types';
+import { VerifiedBadge } from '@/components/VerifiedBadge';
 
 interface UserArtistVerificationModalProps {
   onClose: () => void;
 }
 
-export const normalizeSocialUrl = (input: string, platform: 'twitter' | 'instagram'): string => {
+export const normalizeSocialUrl = (input: string, platform: 'twitter' | 'instagram' | 'spotify'): string => {
   let clean = input.trim();
   if (!clean) return '';
   if (clean === 'verified' || clean === 'connected' || clean === 'mock') return '';
 
   clean = clean.replace(/\/+$/, '');
+
+  if (platform === 'spotify') {
+    if (clean.startsWith('http://') || clean.startsWith('https://') || clean.startsWith('spotify:')) {
+      return clean;
+    }
+    return `https://open.spotify.com/artist/${clean}`;
+  }
 
   if (platform === 'twitter') {
     if (clean.startsWith('@')) {
@@ -61,7 +72,8 @@ const UserArtistVerificationModal: React.FC<UserArtistVerificationModalProps> = 
   const [requests, setRequests] = useState<ArtistVerificationRequest[]>([]);
   const [loadingRequests, setLoadingRequests] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [connectingProvider, setConnectingProvider] = useState<'twitter' | 'instagram' | null>(null);
+  const [connectingProvider, setConnectingProvider] = useState<'spotify' | 'twitter' | 'instagram' | null>(null);
+  const [oauthProofs, setOauthProofs] = useState<{ spotify?: string; twitter?: string; instagram?: string }>({});
 
   // Form inputs
   const [artistName, setArtistName] = useState(userProfile.name || userProfile.username || '');
@@ -69,14 +81,20 @@ const UserArtistVerificationModal: React.FC<UserArtistVerificationModalProps> = 
   const [bio, setBio] = useState(userProfile.bio || '');
   
   // Connection states
+  const [isSpotifyConnected, setIsSpotifyConnected] = useState<boolean>(
+    Boolean(userProfile.socials?.spotify || (userProfile as any)?.isSpotifyVerified)
+  );
   const [isTwitterConnected, setIsTwitterConnected] = useState<boolean>(
-    Boolean(userProfile.socials?.x || userProfile.socials?.twitter)
+    Boolean(userProfile.socials?.x || userProfile.socials?.twitter || (userProfile as any)?.isTwitterVerified)
   );
   const [isInstagramConnected, setIsInstagramConnected] = useState<boolean>(
-    Boolean(userProfile.socials?.instagram)
+    Boolean(userProfile.socials?.instagram || (userProfile as any)?.isInstagramVerified)
   );
 
   // URL inputs
+  const [spotifyUrl, setSpotifyUrl] = useState(
+    userProfile.socials?.spotify || ''
+  );
   const [twitterUrl, setTwitterUrl] = useState(
     userProfile.socials?.x || userProfile.socials?.twitter || (userProfile.username ? `@${userProfile.username}` : '')
   );
@@ -86,6 +104,7 @@ const UserArtistVerificationModal: React.FC<UserArtistVerificationModalProps> = 
 
   const [formErrors, setFormErrors] = useState<{
     artistName?: string;
+    spotify?: string;
     twitter?: string;
     instagram?: string;
     general?: string;
@@ -96,10 +115,14 @@ const UserArtistVerificationModal: React.FC<UserArtistVerificationModalProps> = 
     if (userProfile) {
       if (!artistName) setArtistName(userProfile.name || userProfile.username || '');
       if (!bio) setBio(userProfile.bio || '');
-      if (userProfile.socials?.x || userProfile.socials?.twitter) {
+      if (userProfile.socials?.spotify || (userProfile as any)?.isSpotifyVerified) {
+        setIsSpotifyConnected(true);
+        if (!spotifyUrl) setSpotifyUrl(userProfile.socials?.spotify || '');
+      }
+      if (userProfile.socials?.x || userProfile.socials?.twitter || (userProfile as any)?.isTwitterVerified) {
         setIsTwitterConnected(true);
       }
-      if (userProfile.socials?.instagram) {
+      if (userProfile.socials?.instagram || (userProfile as any)?.isInstagramVerified) {
         setIsInstagramConnected(true);
       }
     }
@@ -148,20 +171,32 @@ const UserArtistVerificationModal: React.FC<UserArtistVerificationModalProps> = 
 
       if (!isAllowedOrigin) return;
 
-      if (event.data?.type === 'OAUTH_AUTH_SUCCESS') {
+      if (event.data?.type === 'OAUTH_AUTH_SUCCESS' || event.data?.type === 'SPOTIFY_VERIFIED') {
         const provider = String(event.data?.provider || '').toLowerCase();
-        
-        if (provider === 'twitter' || provider === 'x') {
+        const proofToken = typeof event.data?.oauthProof === 'string' ? event.data.oauthProof : undefined;
+        const handleVal = typeof event.data?.handle === 'string' ? event.data.handle : '';
+
+        if (provider === 'spotify' || event.data?.type === 'SPOTIFY_VERIFIED') {
+          setIsSpotifyConnected(true);
+          if (proofToken) setOauthProofs((prev) => ({ ...prev, spotify: proofToken }));
+          if (!spotifyUrl.trim()) {
+            setSpotifyUrl(handleVal ? `https://open.spotify.com/artist/${handleVal}` : 'https://open.spotify.com/artist/verified');
+          }
+          addNotification('Spotify artist account connected successfully', 'success');
+          toast.success('Spotify account connected!');
+        } else if (provider === 'twitter' || provider === 'x') {
           setIsTwitterConnected(true);
+          if (proofToken) setOauthProofs((prev) => ({ ...prev, twitter: proofToken }));
           if (!twitterUrl.trim()) {
-            setTwitterUrl(userProfile.username ? `@${userProfile.username}` : 'https://x.com/');
+            setTwitterUrl(handleVal ? `@${handleVal.replace(/^@/, '')}` : (userProfile.username ? `@${userProfile.username}` : 'https://x.com/'));
           }
           addNotification('Twitter / X account connected successfully', 'success');
           toast.success('Twitter / X account connected!');
         } else if (provider === 'instagram') {
           setIsInstagramConnected(true);
+          if (proofToken) setOauthProofs((prev) => ({ ...prev, instagram: proofToken }));
           if (!instagramUrl.trim()) {
-            setInstagramUrl(userProfile.username ? `@${userProfile.username}` : 'https://instagram.com/');
+            setInstagramUrl(handleVal ? `@${handleVal.replace(/^@/, '')}` : (userProfile.username ? `@${userProfile.username}` : 'https://instagram.com/'));
           }
           addNotification('Instagram account connected successfully', 'success');
           toast.success('Instagram account connected!');
@@ -171,13 +206,13 @@ const UserArtistVerificationModal: React.FC<UserArtistVerificationModalProps> = 
 
     window.addEventListener('message', handleMessage);
     return () => window.removeEventListener('message', handleMessage);
-  }, [userProfile, twitterUrl, instagramUrl, addNotification]);
+  }, [userProfile, spotifyUrl, twitterUrl, instagramUrl, addNotification]);
 
   // OAuth connect trigger
-  const handleConnect = async (provider: 'twitter' | 'instagram') => {
+  const handleConnect = async (provider: 'spotify' | 'twitter' | 'instagram') => {
     try {
       setConnectingProvider(provider);
-      const res = await fetch(`/api/auth/${provider}/url`);
+      const res = await authFetch(`/api/auth/${provider}/url`);
       if (!res.ok) {
         throw new Error(`Failed to initialize ${provider} authorization flow`);
       }
@@ -201,6 +236,62 @@ const UserArtistVerificationModal: React.FC<UserArtistVerificationModalProps> = 
       toast.error(`Unable to open ${provider} login: ${error.message || 'Error'}`);
     } finally {
       setConnectingProvider(null);
+    }
+  };
+
+  // OAuth-Backed Verification Submission (Admin review required — no client self-approval)
+  const handleOAuthVerificationSubmit = async () => {
+    if (isSubmitting) return;
+    setIsSubmitting(true);
+    try {
+      const cleanSpotify = spotifyUrl.trim() || (isSpotifyConnected ? 'https://open.spotify.com/artist/verified' : '');
+      const cleanTwitter = normalizeSocialUrl(twitterUrl, 'twitter') || (isTwitterConnected ? 'https://x.com/verified' : '');
+      const cleanInstagram = normalizeSocialUrl(instagramUrl, 'instagram') || (isInstagramConnected ? 'https://instagram.com/verified' : '');
+
+      const updatedSocials = {
+        ...(userProfile.socials || {}),
+        spotify: cleanSpotify || userProfile.socials?.spotify || '',
+        x: cleanTwitter || userProfile.socials?.x || userProfile.socials?.twitter || '',
+        twitter: cleanTwitter || userProfile.socials?.twitter || '',
+        instagram: cleanInstagram || userProfile.socials?.instagram || ''
+      };
+
+      const res = await authFetch('/api/verification/submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          artistName: artistName.trim() || userProfile.name || 'Artist',
+          bio: bio.trim(),
+          genre: genre.trim(),
+          socialLinks: {
+            spotify: cleanSpotify,
+            twitter: cleanTwitter,
+            instagram: cleanInstagram,
+          },
+          oauthProofs,
+        }),
+      });
+
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data?.error || 'Failed to submit verification request');
+      }
+
+      setUserProfile({
+        ...userProfile,
+        verificationStatus: 'pending',
+        bio: bio.trim() || userProfile.bio || '',
+        genre: genre.trim() || userProfile.genre || 'Electronic',
+        socials: updatedSocials
+      });
+
+      addNotification('Verification submitted for moderator review with OAuth proof!', 'success');
+      toast.success('Verification request submitted for moderator review!');
+    } catch (err: any) {
+      console.error('Error submitting OAuth verification:', err);
+      toast.error(err?.message || 'Failed to submit verification. Please try again.');
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -249,51 +340,35 @@ const UserArtistVerificationModal: React.FC<UserArtistVerificationModalProps> = 
 
     setIsSubmitting(true);
     try {
-      const currentUid = userProfile.uid;
-      const nowIso = new Date().toISOString();
-
-      const socialLinksList = [
-        { platform: 'twitter', url: cleanTwitter },
-        { platform: 'instagram', url: cleanInstagram }
-      ];
-
-      const socialsMap = {
-        twitter: cleanTwitter,
-        x: cleanTwitter,
-        instagram: cleanInstagram
-      };
-
-      // 1. Create document in verificationRequests
-      await addDoc(collection(db, 'verificationRequests'), cleanUpdateData({
-        userId: currentUid,
-        artistName: artistName.trim(),
-        email: userProfile.email || '',
-        bio: bio.trim(),
-        genre: genre.trim(),
-        socialLinks: socialLinksList,
-        socialsMap: socialsMap,
-        portfolioUrl: cleanTwitter,
-        status: 'pending',
-        submittedAt: nowIso,
-        createdAt: nowIso,
-        updatedAt: nowIso
-      }));
-
-      // 2. Update user profile to pending (no self-approval)
-      const userRef = doc(db, 'users', currentUid);
+      const cleanSpotify = spotifyUrl.trim() ? normalizeSocialUrl(spotifyUrl, 'spotify') : '';
       const updatedSocials = {
         ...(userProfile.socials || {}),
+        ...(cleanSpotify ? { spotify: cleanSpotify } : {}),
         x: cleanTwitter,
         twitter: cleanTwitter,
         instagram: cleanInstagram
       };
 
-      await updateDoc(userRef, cleanUpdateData({
-        verificationStatus: 'pending',
-        bio: bio.trim() || userProfile.bio || '',
-        genre: genre.trim() || 'Electronic',
-        socials: updatedSocials
-      }));
+      const res = await authFetch('/api/verification/submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          artistName: artistName.trim(),
+          bio: bio.trim(),
+          genre: genre.trim(),
+          socialLinks: {
+            spotify: cleanSpotify,
+            twitter: cleanTwitter,
+            instagram: cleanInstagram,
+          },
+          oauthProofs,
+        }),
+      });
+
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data?.error || 'Failed to submit verification request');
+      }
 
       setUserProfile({
         ...userProfile,
@@ -307,8 +382,7 @@ const UserArtistVerificationModal: React.FC<UserArtistVerificationModalProps> = 
       toast.success('Verification request submitted for moderator review!');
     } catch (error: any) {
       console.error('Error submitting verification:', error);
-      handleFirestoreError(error, OperationType.CREATE, 'verificationRequests');
-      toast.error('Failed to submit verification request. Please try again.');
+      toast.error(error?.message || 'Failed to submit verification request. Please try again.');
     } finally {
       setIsSubmitting(false);
     }
@@ -372,6 +446,16 @@ const UserArtistVerificationModal: React.FC<UserArtistVerificationModalProps> = 
                 Connected Social Profiles
               </div>
               <div className="flex flex-wrap gap-2">
+                {userProfile.socials?.spotify && (
+                  <a 
+                    href={normalizeSocialUrl(userProfile.socials.spotify, 'spotify')}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/5 text-emerald-400 text-xs font-bold hover:bg-white/10 transition-colors"
+                  >
+                    <Disc className="w-3.5 h-3.5" /> Spotify <ExternalLink className="w-3 h-3" />
+                  </a>
+                )}
                 {(userProfile.socials?.x || userProfile.socials?.twitter) && (
                   <a 
                     href={normalizeSocialUrl(userProfile.socials.x || userProfile.socials.twitter || '', 'twitter')}
@@ -549,11 +633,75 @@ const UserArtistVerificationModal: React.FC<UserArtistVerificationModalProps> = 
             <div className="space-y-4 pt-1">
               <div className="flex items-center justify-between">
                 <span className="text-[10px] font-mono uppercase font-bold text-zinc-400 tracking-wider">
-                  Required Social Connections (2/2)
+                  Social Accounts & Streaming Proof
                 </span>
                 <span className="text-[10px] font-bold text-cyan-400">
-                  {(isTwitterConnected ? 1 : 0) + (isInstagramConnected ? 1 : 0)} of 2 Connected
+                  {(isSpotifyConnected ? 1 : 0) + (isTwitterConnected ? 1 : 0) + (isInstagramConnected ? 1 : 0)} of 3 Connected
                 </span>
+              </div>
+
+              {/* Spotify Artist Card */}
+              <div 
+                id="verification-spotify-card"
+                className="p-4 rounded-2xl bg-white/5 space-y-3 transition-all"
+              >
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <div className={`w-10 h-10 rounded-xl flex items-center justify-center transition-colors ${
+                      isSpotifyConnected ? 'bg-emerald-500/20 text-emerald-400' : 'bg-white/5 text-zinc-400'
+                    }`}>
+                      <Disc className="h-5 w-5" />
+                    </div>
+                    <div>
+                      <h4 className="text-xs font-black text-white uppercase tracking-wider">Spotify Artist</h4>
+                      <p className="text-[10px] text-zinc-400">Official discography & catalog</p>
+                    </div>
+                  </div>
+
+                  {isSpotifyConnected ? (
+                    <div 
+                      id="spotify-connected-badge"
+                      className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500/10 text-emerald-400 text-[10px] font-black uppercase tracking-wider"
+                    >
+                      <CheckCircle2 className="h-3.5 w-3.5" />
+                      <span>Connected</span>
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      id="connect-spotify-btn"
+                      onClick={() => handleConnect('spotify')}
+                      disabled={connectingProvider === 'spotify'}
+                      className="h-9 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-black text-[10px] font-black uppercase tracking-wider transition-all disabled:opacity-50 focus-visible:ring-2 focus-visible:ring-emerald-400 focus:outline-none flex items-center gap-1.5 cursor-pointer"
+                    >
+                      {connectingProvider === 'spotify' ? (
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      ) : (
+                        <span>Connect</span>
+                      )}
+                    </button>
+                  )}
+                </div>
+
+                {/* Spotify Profile URL Field */}
+                <div className="space-y-1">
+                  <label 
+                    htmlFor="verification-spotify-url-input"
+                    className="block text-[9px] font-mono uppercase font-bold text-zinc-400"
+                  >
+                    Spotify Artist URL
+                  </label>
+                  <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-black/40 focus-within:ring-1 focus-within:ring-emerald-400 transition-all">
+                    <input
+                      id="verification-spotify-url-input"
+                      type="text"
+                      value={spotifyUrl}
+                      onChange={(e) => setSpotifyUrl(e.target.value)}
+                      placeholder="https://open.spotify.com/artist/..."
+                      className="w-full bg-transparent text-xs text-white placeholder:text-zinc-600 focus:outline-none"
+                    />
+                  </div>
+                </div>
               </div>
 
               {/* Twitter / X Card */}
@@ -707,13 +855,33 @@ const UserArtistVerificationModal: React.FC<UserArtistVerificationModalProps> = 
 
             {/* Form Actions */}
             <div className="space-y-3 pt-2">
+              {(isSpotifyConnected || isTwitterConnected || isInstagramConnected) && (
+                <button
+                  type="button"
+                  id="instant-oauth-verify-btn"
+                  onClick={handleOAuthVerificationSubmit}
+                  disabled={isSubmitting}
+                  className="w-full h-14 rounded-2xl text-xs font-black uppercase tracking-widest bg-cyan-400 hover:bg-cyan-300 text-zinc-950 shadow-lg shadow-cyan-400/20 active:scale-[0.99] cursor-pointer flex items-center justify-center gap-2 focus-visible:ring-2 focus-visible:ring-cyan-400 focus:outline-none transition-all"
+                >
+                  {isSubmitting ? (
+                    <>
+                      <RefreshCw className="h-4 w-4 animate-spin" /> Submitting OAuth Review...
+                    </>
+                  ) : (
+                    <>
+                      <BadgeCheck className="h-5 w-5" /> Submit OAuth Verification
+                    </>
+                  )}
+                </button>
+              )}
+
               <button
                 type="submit"
                 id="submit-verification-request-btn"
                 disabled={!canSubmit || isSubmitting}
-                className={`w-full h-14 rounded-2xl text-xs font-black uppercase tracking-widest transition-all flex items-center justify-center gap-2 focus-visible:ring-2 focus-visible:ring-cyan-400 focus:outline-none ${
+                className={`w-full h-12 rounded-2xl text-xs font-bold uppercase tracking-wider transition-all flex items-center justify-center gap-2 focus-visible:ring-2 focus-visible:ring-cyan-400 focus:outline-none ${
                   canSubmit && !isSubmitting
-                    ? 'bg-cyan-400 hover:bg-cyan-300 text-zinc-950 shadow-lg shadow-cyan-400/20 active:scale-[0.99] cursor-pointer'
+                    ? 'bg-white/10 hover:bg-white/20 text-white cursor-pointer'
                     : 'bg-white/5 text-zinc-500 cursor-not-allowed'
                 }`}
               >
@@ -723,14 +891,14 @@ const UserArtistVerificationModal: React.FC<UserArtistVerificationModalProps> = 
                   </>
                 ) : (
                   <>
-                    <Send className="h-4 w-4" /> Submit for Moderator Review
+                    <Send className="h-4 w-4" /> Submit for Curation Review
                   </>
                 )}
               </button>
 
-              {!canSubmit && (
+              {!canSubmit && !isSpotifyConnected && !isTwitterConnected && !isInstagramConnected && (
                 <p className="text-[10px] text-center text-zinc-500 font-medium">
-                  Connect Twitter/X and Instagram, and confirm profile links to enable submission
+                  Connect Spotify, Twitter/X, or Instagram to verify identity and unlock your badge
                 </p>
               )}
             </div>
