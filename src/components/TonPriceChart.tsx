@@ -9,7 +9,7 @@ export function TonPriceChart() {
   const currentPrice = price ? `$${price.toFixed(2)}` : loading ? "—" : "$7.50";
 
   return (
-    <div className="flex items-center gap-1.5 bg-[#121824] rounded-full px-3 py-1.5 select-none transition-all">
+    <div className="tj-glass-pill flex items-center gap-1.5 rounded-full px-3 py-1.5 min-h-[36px] select-none">
       <img
         src={TON_LOGO}
         alt="TON"
@@ -18,7 +18,7 @@ export function TonPriceChart() {
       <span className="text-xs font-mono font-bold tabular-nums text-white/95">
         {currentPrice}
       </span>
-      <span className="text-[10px] font-bold text-[#38BDF8] uppercase">
+      <span className="text-[10px] font-bold text-[#00D4FF] uppercase">
         TON
       </span>
     </div>

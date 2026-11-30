@@ -254,26 +254,27 @@ export const MiniPlayer: React.FC<MiniPlayerProps> = ({
       >
         <div 
           onClick={() => setIsDroppedDown(false)}
-          className="group relative flex items-center gap-2 p-1.5 pr-2 text-white rounded-full border-none shadow-[0_8px_30px_rgba(0,0,0,0.8)] cursor-pointer transition-all hover:scale-105 active:scale-95 select-none overflow-hidden bg-[var(--tj-color-player-background,#061426)]"
+          className="group relative flex items-center gap-2 p-1.5 pr-2 text-white rounded-full tj-glass-panel tj-neon-border cursor-pointer transition-all hover:scale-105 active:scale-95 select-none overflow-hidden"
           style={{
-            backgroundColor: "var(--tj-color-player-background, #061426)",
-            opacity: 1,
+            background: "linear-gradient(155deg, rgba(24, 28, 38, 0.82) 0%, rgba(12, 15, 22, 0.78) 100%)",
+            backdropFilter: "blur(22px) saturate(165%)",
+            WebkitBackdropFilter: "blur(22px) saturate(165%)",
           }}
           title="Click to expand Mini Player"
         >
-          {/* Elevated Player Surface */}
-          <div className="absolute inset-0 pointer-events-none bg-[var(--tj-color-player-background,#061426)] z-0 select-none" />
-
-          {/* Sleek top progress indicator on collapsed pill */}
-          <div className="absolute top-0 left-0 right-0 h-[2px] bg-[var(--tj-color-player-progress-track,#29415C)] z-10">
+          {/* Sleek top electric-blue neon progress indicator on collapsed pill */}
+          <div className="absolute top-0 left-0 right-0 h-[2px] bg-white/10 z-10">
             <div 
-              className="h-full bg-[#00B4D8]" 
-              style={{ width: `${localProgress}%` }} 
+              className="h-full" 
+              style={{
+                width: `${localProgress}%`,
+                background: "linear-gradient(90deg, #0066FF 0%, #00D4FF 100%)",
+              }} 
             />
           </div>
           {/* Artwork thumbnail */}
           <div className="relative flex-shrink-0 z-10">
-            <div className="w-9 h-9 rounded-full overflow-hidden">
+            <div className="w-9 h-9 rounded-full overflow-hidden ring-1 ring-[#00D4FF]/40">
               <img 
                 src={coverUrl} 
                 alt={currentTrack.title}
@@ -285,7 +286,7 @@ export const MiniPlayer: React.FC<MiniPlayerProps> = ({
           {/* Track Info */}
           <div className="relative z-10 flex flex-col min-w-0 pr-1 max-w-[100px] sm:max-w-[130px]">
             <div className="flex items-center gap-1 min-w-0">
-              <Music2 className="w-3 h-3 text-[#00B4D8] shrink-0" />
+              <Music2 className="w-3 h-3 text-[#00D4FF] shrink-0" />
               <ScrollingText
                 text={currentTrack.title}
                 className="text-[11px] font-bold text-white"
@@ -294,7 +295,7 @@ export const MiniPlayer: React.FC<MiniPlayerProps> = ({
             </div>
             <ScrollingText
               text={currentTrack.artist}
-              className="text-[9.5px] font-medium text-[#C2C7CD]"
+              className="text-[9.5px] font-medium text-[#B4BECE]"
               containerClassName="w-full pl-4"
             />
           </div>
@@ -309,7 +310,7 @@ export const MiniPlayer: React.FC<MiniPlayerProps> = ({
             className="relative z-10 min-w-[44px] min-h-[44px] flex items-center justify-center shrink-0 cursor-pointer border-none bg-transparent active:scale-90 transition-transform"
             title={isPlaying ? "Pause" : "Play"}
           >
-            <span className="w-8 h-8 rounded-full bg-[#00B4D8] hover:bg-[#009CC0] text-white flex items-center justify-center shadow-md">
+            <span className="w-8 h-8 rounded-full tj-neon-btn text-white flex items-center justify-center">
               {isPlaying ? (
                 <Pause className="w-3.5 h-3.5 fill-current" />
               ) : (
@@ -325,10 +326,10 @@ export const MiniPlayer: React.FC<MiniPlayerProps> = ({
               setIsDroppedDown(false);
             }}
             aria-label="Expand Mini Player"
-            className="relative z-10 min-w-[44px] min-h-[44px] flex items-center justify-center text-[#8C8C8C] hover:text-white transition-colors shrink-0 cursor-pointer border-none bg-transparent"
+            className="relative z-10 min-w-[44px] min-h-[44px] flex items-center justify-center text-[#8A94A6] hover:text-white transition-colors shrink-0 cursor-pointer border-none bg-transparent"
             title="Expand Mini Player"
           >
-            <ChevronUp className="w-4 h-4 text-[#00B4D8]" />
+            <ChevronUp className="w-4 h-4 text-[#00D4FF]" />
           </button>
         </div>
 
@@ -366,21 +367,19 @@ export const MiniPlayer: React.FC<MiniPlayerProps> = ({
       onDragEnd={handleDragEnd}
       onClick={() => setFullPlayerOpen(true)}
       whileTap={{ scale: 0.995 }}
-      className={`fixed left-0 right-0 lg:left-64 text-[#FFFFFF] font-sans border-t-2 border-[rgba(192,199,212,0.16)] select-none z-40 flex flex-col overflow-hidden transition-all duration-200 ease-in-out cursor-pointer bg-[var(--tj-color-player-background,#061426)] ${
+      className={`fixed left-0 right-0 lg:left-64 text-[#FFFFFF] font-sans tj-glass-panel border-t border-[#00A3FF]/30 select-none z-40 flex flex-col overflow-hidden transition-all duration-200 ease-in-out cursor-pointer ${
         isMobileNavHidden
           ? "is-nav-hidden bottom-0 pb-[env(safe-area-inset-bottom,0px)]"
           : "bottom-[var(--tonjam-mini-player-bottom,calc(var(--tj-nav-height,64px)+env(safe-area-inset-bottom,0px)))] lg:bottom-0"
       }`}
       style={{
         touchAction: "none",
-        backgroundColor: "var(--tj-color-player-background, #061426)",
-        opacity: 1,
+        background: "linear-gradient(155deg, rgba(22, 26, 36, 0.82) 0%, rgba(11, 13, 18, 0.78) 100%)",
+        backdropFilter: "blur(22px) saturate(165%)",
+        WebkitBackdropFilter: "blur(22px) saturate(165%)",
       }}
       id="tonjam-mini-player"
     >
-      {/* Background Player Surface */}
-      <div className="absolute inset-0 pointer-events-none bg-[var(--tj-color-player-background,#061426)] z-0 select-none" />
-
       {/* Interactive Flush Top Progress Bar / Scrubber */}
       <div 
         ref={progressBarRef}
@@ -411,7 +410,7 @@ export const MiniPlayer: React.FC<MiniPlayerProps> = ({
             if (typeof seek === 'function') seek(next);
           }
         }}
-        className="relative w-full h-[3px] bg-[var(--tj-color-player-progress-track,#29415C)] group/seek cursor-pointer select-none z-30 touch-none outline-none border-none" 
+        className="relative w-full h-[3px] bg-white/12 group/seek cursor-pointer select-none z-30 touch-none outline-none border-none" 
         id="mini-progress-track"
         title="Click or drag to scrub playback position"
       >
@@ -421,22 +420,25 @@ export const MiniPlayer: React.FC<MiniPlayerProps> = ({
         {/* Scrub tooltip */}
         {(isScrubbing || hoverPos !== null) && duration > 0 && (
           <div 
-            className="absolute top-2.5 -translate-x-1/2 px-1.5 py-0.5 bg-[#07111F]/95 text-white text-[10px] font-mono font-bold rounded shadow-lg pointer-events-none z-40 transition-opacity"
+            className="absolute top-2.5 -translate-x-1/2 px-1.5 py-0.5 bg-[#0B0D12]/95 border border-[#00A3FF]/40 text-white text-[10px] font-mono font-bold rounded shadow-lg pointer-events-none z-40 transition-opacity"
             style={{ left: `${Math.max(5, Math.min(95, isScrubbing ? localProgress : (hoverPos ?? localProgress)))}%` }}
           >
             {formatTime(((isScrubbing ? localProgress : (hoverPos ?? localProgress)) / 100) * duration)}
           </div>
         )}
 
-        {/* Progress Fill */}
+        {/* Electric Blue Neon Gradient Progress Fill */}
         <div
-          className="h-full bg-[#00B4D8] relative transition-all"
-          style={{ width: `${localProgress}%` }}
+          className="h-full relative transition-all shadow-[0_0_10px_rgba(0,212,255,0.65)]"
+          style={{
+            width: `${localProgress}%`,
+            background: "linear-gradient(90deg, #0066FF 0%, #00A3FF 50%, #00D4FF 100%)",
+          }}
           id="mini-progress-indicator"
         >
           {/* Scrubber Thumb knob */}
           <div 
-            className={`absolute right-0 top-1/2 -translate-y-1/2 translate-x-1/2 w-2.5 h-2.5 bg-white rounded-full transition-transform duration-100 ${
+            className={`absolute right-0 top-1/2 -translate-y-1/2 translate-x-1/2 w-2.5 h-2.5 bg-white rounded-full shadow-[0_0_8px_#00D4FF] transition-transform duration-100 ${
               isScrubbing ? 'scale-100' : 'scale-0 group-hover/seek:scale-100'
             }`} 
           />
@@ -451,7 +453,7 @@ export const MiniPlayer: React.FC<MiniPlayerProps> = ({
             <img
               src={coverUrl}
               alt={currentTrack.title}
-              className="w-10 h-10 sm:w-11 sm:h-11 object-cover rounded-[2px] shrink-0 bg-[#0A1628]"
+              className="w-10 h-10 sm:w-11 sm:h-11 object-cover rounded-[4px] shrink-0 bg-[#121620] ring-1 ring-white/10"
               onError={(e) => {
                 (e.target as HTMLImageElement).src = getPlaceholderImage("cover");
               }}
@@ -468,7 +470,7 @@ export const MiniPlayer: React.FC<MiniPlayerProps> = ({
                 id="mini-track-title"
               />
               {currentTrack.isHighFidelity && (
-                <span className="hidden min-[360px]:inline-block px-1 py-0.2 bg-[#00B4D8]/20 text-[#00B4D8] text-[8px] font-bold rounded-[2px] uppercase shrink-0">
+                <span className="hidden min-[360px]:inline-block px-1.5 py-0.2 bg-[#00A3FF]/20 border border-[#00D4FF]/35 text-[#38BDF8] text-[8px] font-bold rounded-[3px] uppercase shrink-0">
                   Hi-Fi
                 </span>
               )}
@@ -476,7 +478,7 @@ export const MiniPlayer: React.FC<MiniPlayerProps> = ({
             <div className="flex items-center gap-1 min-w-0">
               <ScrollingText
                 text={currentTrack.artist}
-                className="text-[11px] sm:text-xs font-medium text-[#C2C7CD]"
+                className="text-[11px] sm:text-xs font-medium text-[#B4BECE]"
                 containerClassName="min-w-0"
                 id="mini-track-artist"
               />
@@ -498,7 +500,7 @@ export const MiniPlayer: React.FC<MiniPlayerProps> = ({
               togglePlay();
             }}
             aria-label={isPlaying ? "Pause track" : "Play track"}
-            className="min-w-[44px] min-h-[44px] w-11 h-11 rounded-full bg-[#00B4D8] hover:bg-[#009CC0] text-white flex items-center justify-center transition-transform active:scale-90 cursor-pointer border-none shrink-0"
+            className="min-w-[44px] min-h-[44px] w-11 h-11 rounded-full tj-neon-btn text-white flex items-center justify-center transition-transform active:scale-90 cursor-pointer shrink-0"
             title={isPlaying ? "Pause" : "Play"}
           >
             {isPlaying ? (
@@ -519,7 +521,7 @@ export const MiniPlayer: React.FC<MiniPlayerProps> = ({
               }
             }}
             aria-label="Track queue"
-            className="min-w-[44px] min-h-[44px] w-11 h-11 rounded-full text-[#8C8C8C] hover:text-white hover:bg-white/10 transition-colors flex items-center justify-center cursor-pointer border-none bg-transparent active:scale-90 shrink-0"
+            className="min-w-[44px] min-h-[44px] w-11 h-11 rounded-full text-[#9CA7B8] hover:text-white hover:bg-white/10 transition-colors flex items-center justify-center cursor-pointer border-none bg-transparent active:scale-90 shrink-0"
             title="Queue"
           >
             <ListMusic className="w-4 h-4" />

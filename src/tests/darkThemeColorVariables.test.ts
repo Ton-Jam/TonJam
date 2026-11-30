@@ -151,19 +151,23 @@ describe('TonJam — Dark Theme Enhancement Color Variables', () => {
     expect(REQUIRED_NEW_VARIABLES['chip/active-background'].value).toBe('#063C55');
   });
 
-  it('6. Confirms global app background is unified dark navy blue', () => {
+  it('6. Confirms global app background is deep charcoal dark glassmorphism with electric blue neon gradients', () => {
     const indexHtml = fs.readFileSync(path.resolve(process.cwd(), 'index.html'), 'utf-8');
     const tokensCss = fs.readFileSync(path.resolve(process.cwd(), 'src/styles/tonjam-tokens.css'), 'utf-8');
     const indexCss = fs.readFileSync(path.resolve(process.cwd(), 'src/index.css'), 'utf-8');
     const layoutTsx = fs.readFileSync(path.resolve(process.cwd(), 'src/components/Layout.tsx'), 'utf-8');
 
-    expect(indexHtml).toContain('background-color: #061126;');
-    expect(indexHtml).toContain('linear-gradient(180deg, #07132A 0%, #050E22 100%)');
-    expect(tokensCss).toContain('--tj-bg: #061126;');
-    expect(indexCss).toContain('--tj-color-bg-primary: #061126;');
-    expect(indexCss).toContain('--tj-bg-deep: #061126;');
-    expect(indexCss).toContain('background-color: #061126 !important;');
-    expect(indexCss).toContain('linear-gradient(180deg, #07132A 0%, #050E22 100%) !important;');
-    expect(layoutTsx).toContain('linear-gradient(180deg, #07132A 0%, #050E22 100%)');
+    expect(indexHtml).toContain('background-color: #0B0D12;');
+    expect(indexHtml).toContain('linear-gradient(180deg, #10131B 0%, #080A0F 100%)');
+    expect(tokensCss).toContain('--tj-bg: #0B0D12;');
+    expect(tokensCss).toContain('--tj-neon-gradient:');
+    expect(indexCss).toContain('--tj-color-bg-primary: #0B0D12;');
+    expect(indexCss).toContain('--tj-bg-deep: #0B0D12;');
+    expect(indexCss).toContain('.tj-glass-panel');
+    expect(indexCss).toContain('.tj-neon-btn');
+    expect(indexCss).toContain('.tj-neon-active');
+    expect(indexCss).toContain('background-color: #0B0D12 !important;');
+    expect(indexCss).toContain('linear-gradient(180deg, #10131B 0%, #080A0F 100%) !important;');
+    expect(layoutTsx).toContain('linear-gradient(180deg, #10131B 0%, #080A0F 100%)');
   });
 });

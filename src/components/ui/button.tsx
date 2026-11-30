@@ -7,17 +7,17 @@ import { colors, radius, typography, spacing } from "@/design"
 
 // Consume design system tokens explicitly for custom style attributes if needed
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm font-semibold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--tj-color-border-focus,#00B4D8)] disabled:pointer-events-none disabled:bg-[var(--tj-color-brand-disabled,#24536B)] disabled:text-[var(--tj-color-text-disabled,#64748B)] active:scale-[0.98]",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm font-semibold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00D4FF] disabled:pointer-events-none disabled:opacity-50 active:scale-[0.98]",
   {
     variants: {
       variant: {
-        primary: "bg-[var(--tj-color-brand-primary,#00B4D8)] hover:bg-[var(--tj-color-brand-hover,#21C2E8)] active:bg-[var(--tj-color-brand-pressed,#009CC0)] text-black",
-        secondary: "bg-[var(--tj-color-surface-elevated,#111F36)] hover:bg-[var(--tj-color-surface-hover,#132B49)] active:bg-[var(--tj-color-surface-pressed,#193657)] text-white",
-        ghost: "bg-transparent hover:bg-[var(--tj-color-surface-hover,#132B49)] text-white",
-        outline: "bg-transparent hover:bg-[var(--tj-color-surface-hover,#132B49)] text-white",
-        destructive: "hover:opacity-90",
-        success: "hover:opacity-90",
-        default: "bg-[var(--tj-color-brand-primary,#00B4D8)] hover:bg-[var(--tj-color-brand-hover,#21C2E8)] active:bg-[var(--tj-color-brand-pressed,#009CC0)] text-black",
+        primary: "text-white border border-[#00D4FF]/50 shadow-[0_0_18px_rgba(0,136,255,0.34)] hover:shadow-[0_0_24px_rgba(0,180,255,0.5)]",
+        secondary: "bg-[#171B26]/75 backdrop-blur-md border border-[#00A3FF]/25 hover:border-[#00D4FF]/55 hover:bg-[#1E2433]/85 text-white",
+        ghost: "bg-transparent hover:bg-white/[0.06] text-white",
+        outline: "bg-[#121620]/60 backdrop-blur-md border border-[#00A3FF]/35 hover:border-[#00D4FF]/70 hover:bg-[#00A3FF]/10 text-white",
+        destructive: "hover:opacity-90 text-white",
+        success: "hover:opacity-90 text-white",
+        default: "text-white border border-[#00D4FF]/50 shadow-[0_0_18px_rgba(0,136,255,0.34)] hover:shadow-[0_0_24px_rgba(0,180,255,0.5)]",
         link: "underline-offset-4 hover:underline",
       },
       size: {
@@ -48,19 +48,21 @@ function Button({
   }) {
   const Comp = asChild ? Slot.Root : "button"
 
-  // Explicitly map component style properties to design system tokens
+  // Explicitly map component style properties to dark glassmorphism & electric blue neon tokens
   const getVariantStyles = (v: string): React.CSSProperties => {
     switch (v) {
       case "primary":
       case "default":
         return {
-          backgroundColor: 'var(--tj-color-brand-primary, #00B4D8)',
-          color: colors.dark.background,
+          background: 'linear-gradient(135deg, #0099FF 0%, #0057FF 58%, #00C8FF 100%)',
+          color: '#FFFFFF',
+          borderColor: 'rgba(0, 212, 255, 0.5)',
         };
       case "secondary":
         return {
-          backgroundColor: colors.dark.elevated,
+          background: 'linear-gradient(155deg, rgba(28, 33, 46, 0.78) 0%, rgba(16, 20, 29, 0.7) 100%)',
           color: colors.dark.textPrimary,
+          borderColor: 'rgba(0, 163, 255, 0.25)',
         };
       case "ghost":
         return {
@@ -69,8 +71,9 @@ function Button({
         };
       case "outline":
         return {
-          backgroundColor: colors.dark.transparent,
+          background: 'rgba(18, 22, 32, 0.6)',
           color: colors.dark.textPrimary,
+          borderColor: 'rgba(0, 163, 255, 0.35)',
         };
       case "destructive":
         return {
@@ -85,7 +88,7 @@ function Button({
       case "link":
         return {
           backgroundColor: colors.dark.transparent,
-          color: colors.dark.primary,
+          color: '#38BDF8',
         };
       default:
         return {};

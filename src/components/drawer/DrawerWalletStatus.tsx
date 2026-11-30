@@ -22,7 +22,7 @@ export const DrawerWalletStatus: React.FC<DrawerWalletStatusProps> = ({
   const formattedTj = typeof tjBalance === 'number' ? tjBalance.toLocaleString() : '0';
 
   return (
-    <div className="w-full rounded-2xl bg-white/[0.04] p-3 flex flex-col gap-2.5 text-left select-none">
+    <div className="w-full rounded-2xl tj-glass-panel tj-neon-border p-3 flex flex-col gap-2.5 text-left select-none">
       {/* WALLET STATUS ROW */}
       <button
         type="button"
@@ -30,7 +30,7 @@ export const DrawerWalletStatus: React.FC<DrawerWalletStatusProps> = ({
         className="w-full flex items-center justify-between group cursor-pointer outline-none text-left"
       >
         <div className="flex items-center gap-2 min-w-0">
-          <div className="w-8 h-8 rounded-xl bg-[#229ED9]/15 flex items-center justify-center shrink-0">
+          <div className="w-8 h-8 rounded-xl bg-[#00A3FF]/15 border border-[#00D4FF]/30 flex items-center justify-center shrink-0">
             <img src={TON_LOGO} alt="TON" className="w-4 h-4 object-contain" />
           </div>
 

@@ -6,25 +6,30 @@
 
 :root {
   /* =========================================================
-     BRAND COLORS & GRADIENTS
-     TonJam TON-native identity (#229ED9)
+     BRAND COLORS & ELECTRIC BLUE NEON GRADIENTS
+     TonJam Dark Glassmorphism + Electric Blue Neon identity
      ========================================================= */
-  --tj-brand: #229ED9;
-  --tj-brand-hover: #168AC4;
-  --tj-brand-soft: rgba(34, 158, 217, 0.12);
-  --tj-brand-glow: rgba(34, 158, 217, 0.10);
-  --tj-color-brand-primary: var(--tj-brand);
-  --tj-color-brand-pressed: var(--tj-brand-hover);
+  --tj-brand: #00A3FF;
+  --tj-brand-hover: #24B8FF;
+  --tj-brand-soft: rgba(0, 163, 255, 0.15);
+  --tj-brand-glow: rgba(0, 163, 255, 0.32);
+  --tj-neon-gradient: linear-gradient(135deg, #00A3FF 0%, #0066FF 52%, #00D4FF 100%);
+  --tj-neon-gradient-hover: linear-gradient(135deg, #29BAFF 0%, #0077FF 52%, #33E3FF 100%);
+  --tj-neon-border-gradient: linear-gradient(135deg, rgba(0, 212, 255, 0.65) 0%, rgba(0, 102, 255, 0.42) 55%, rgba(0, 163, 255, 0.18) 100%);
+  --tj-neon-active-bg: linear-gradient(135deg, rgba(0, 163, 255, 0.24) 0%, rgba(0, 102, 255, 0.14) 100%);
+  --tj-color-brand-primary: #00A3FF;
+  --tj-color-brand-pressed: #0077E6;
 
   /* =========================================================
      DARK THEME SURFACES & BACKGROUNDS
-     Deep navy tonal architecture
+     Deep charcoal tonal architecture
      ========================================================= */
-  --tj-bg: #061126;
-  --tj-bg-elevated: #0B1424;
-  --tj-surface: #111C30;
-  --tj-surface-hover: #17243A;
-  --tj-surface-active: #1B2C45;
+  --tj-bg: #0B0D12;
+  --tj-bg-deep: #080A0F;
+  --tj-bg-elevated: #121620;
+  --tj-surface: #171B26;
+  --tj-surface-hover: #1E2433;
+  --tj-surface-active: #252D40;
 
   --tj-color-bg-primary: var(--tj-bg);
   --tj-color-bg-secondary: var(--tj-bg-elevated);
@@ -35,24 +40,24 @@
      TYPOGRAPHIC TOKENS & CONTRAST
      ========================================================= */
   --tj-text-primary: #F8FAFC;
-  --tj-text-secondary: #A8B7CC;
-  --tj-text-muted: #7F91AA;
-  --tj-text-inverse: #07111F;
+  --tj-text-secondary: #B4BECE;
+  --tj-text-muted: #7F8B9E;
+  --tj-text-inverse: #0B0D12;
 
   --tj-color-text-primary: var(--tj-text-primary);
   --tj-color-text-secondary: var(--tj-text-secondary);
   --tj-color-text-muted: var(--tj-text-muted);
 
   /* =========================================================
-     BORDER DISCIPLINE (SUBTLE SILVER 1PX / 2PX BORDERS)
+     BORDER DISCIPLINE (ELECTRIC BLUE NEON & SUBTLE GLASS EDGES)
      ========================================================= */
-  --tj-border: 1px solid rgba(192, 192, 192, 0.22);
-  --tj-border-subtle: 1px solid rgba(192, 192, 192, 0.15);
-  --tj-border-strong: 1px solid rgba(192, 192, 192, 0.35);
+  --tj-border: 1px solid rgba(0, 163, 255, 0.24);
+  --tj-border-subtle: 1px solid rgba(255, 255, 255, 0.09);
+  --tj-border-strong: 1px solid rgba(0, 212, 255, 0.48);
   --tj-border-silver-2: 2px solid rgba(192, 192, 192, 0.22);
-  --tj-border-silver-2-strong: 2px solid rgba(192, 192, 192, 0.35);
-  --tj-color-border-subtle: rgba(192, 192, 192, 0.22);
-  --tj-color-border-strong: rgba(192, 192, 192, 0.35);
+  --tj-border-silver-2-strong: 2px solid rgba(0, 212, 255, 0.5);
+  --tj-color-border-subtle: rgba(255, 255, 255, 0.12);
+  --tj-color-border-strong: rgba(0, 163, 255, 0.36);
 
   /* =========================================================
      ACCENTS & EXPRESSIVE IDENTITY
@@ -70,22 +75,23 @@
   --tj-success: #34D399;
   --tj-warning: #FFC857;
   --tj-danger: #F87171;
-  --tj-info: #60A5FA;
+  --tj-info: #38BDF8;
   --tj-color-state-success: var(--tj-success);
   --tj-color-state-warning: var(--tj-warning);
   --tj-color-state-danger: var(--tj-danger);
 
   /* Glassmorphism & Overlays */
-  --tj-glass-bg: rgba(17, 28, 48, 0.75);
-  --tj-glass-blur: 16px;
-  --tj-overlay: rgba(8, 13, 26, 0.82);
-  --tj-color-overlay-glass: var(--tj-surface);
+  --tj-glass-bg: linear-gradient(155deg, rgba(24, 28, 38, 0.74) 0%, rgba(13, 16, 23, 0.64) 100%);
+  --tj-glass-bg-strong: linear-gradient(155deg, rgba(24, 28, 40, 0.86) 0%, rgba(12, 15, 22, 0.78) 100%);
+  --tj-glass-blur: 20px;
+  --tj-overlay: rgba(8, 10, 15, 0.82);
+  --tj-color-overlay-glass: #121620;
 
-  /* Soft Elevation & Shadows */
-  --tj-shadow-sm: 0 1px 4px rgba(0, 0, 0, 0.20);
-  --tj-shadow-md: 0 4px 12px rgba(0, 0, 0, 0.25);
-  --tj-shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.35);
-  --tj-shadow-glow: 0 0 8px rgba(34, 158, 217, 0.10);
+  /* Soft Elevation & Neon Shadows */
+  --tj-shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.32);
+  --tj-shadow-md: 0 8px 24px rgba(0, 0, 0, 0.42);
+  --tj-shadow-lg: 0 12px 36px rgba(0, 0, 0, 0.56);
+  --tj-shadow-glow: 0 0 18px rgba(0, 163, 255, 0.28);
 
   /* =========================================================
      SPACING TOKENS (Figma scale: 4, 8, 12, 16, 20, 24, 32px)

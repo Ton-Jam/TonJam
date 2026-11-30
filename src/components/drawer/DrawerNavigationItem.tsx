@@ -28,11 +28,11 @@ export const DrawerNavigationItem: React.FC<DrawerNavigationItemProps> = ({
       onClick={onClick}
       className={`
         w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl min-h-[44px] transition-all text-left cursor-pointer outline-none select-none
-        focus-visible:ring-2 focus-visible:ring-[#229ED9]
+        focus-visible:ring-2 focus-visible:ring-[#00D4FF]
         ${
           isActive
-            ? 'bg-[#229ED9]/15 text-[#229ED9] font-bold'
-            : 'text-slate-400 hover:text-white hover:bg-white/[0.04] font-medium'
+            ? 'tj-neon-active text-white font-bold'
+            : 'text-slate-400 hover:text-white hover:bg-white/[0.05] border border-transparent font-medium'
         }
         ${className}
       `}
@@ -41,7 +41,7 @@ export const DrawerNavigationItem: React.FC<DrawerNavigationItemProps> = ({
       <div className="flex items-center gap-3 min-w-0">
         <Icon
           className={`w-5 h-5 shrink-0 transition-transform ${
-            isActive ? 'text-[#229ED9] scale-105' : 'text-slate-400'
+            isActive ? 'text-[#00D4FF] scale-105' : 'text-slate-400'
           }`}
           strokeWidth={isActive ? 2.4 : 1.8}
         />
@@ -63,7 +63,7 @@ export const DrawerNavigationItem: React.FC<DrawerNavigationItemProps> = ({
           <DrawerNotificationBadge count={badgeCount} />
         )}
         {badgeLabel && (
-          <span className="px-1.5 py-0.5 rounded-md text-[9px] font-black uppercase tracking-wider bg-[#229ED9]/20 text-[#229ED9]">
+          <span className="px-1.5 py-0.5 rounded-md text-[9px] font-black uppercase tracking-wider bg-[#00A3FF]/20 border border-[#00D4FF]/30 text-[#38BDF8]">
             {badgeLabel}
           </span>
         )}

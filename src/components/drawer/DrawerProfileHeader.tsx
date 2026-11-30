@@ -39,7 +39,7 @@ export const DrawerProfileHeader: React.FC<DrawerProfileHeaderProps> = ({
   return (
     <div
       onClick={() => onNavigate?.('/profile')}
-      className="w-full rounded-2xl bg-white/[0.04] hover:bg-white/[0.07] p-3.5 flex flex-col gap-3 transition-colors cursor-pointer group text-left select-none relative"
+      className="w-full rounded-2xl tj-glass-panel tj-neon-border hover:bg-[#1E2433]/80 p-3.5 flex flex-col gap-3 transition-colors cursor-pointer group text-left select-none relative"
       role="button"
       tabIndex={0}
       onKeyDown={(e) => {
@@ -54,9 +54,9 @@ export const DrawerProfileHeader: React.FC<DrawerProfileHeaderProps> = ({
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
           <div className="relative shrink-0">
-            <Avatar className="w-12 h-12 rounded-full ring-2 ring-[#229ED9]/30 group-hover:ring-[#229ED9] transition-all">
+            <Avatar className="w-12 h-12 rounded-full ring-2 ring-[#00A3FF]/45 group-hover:ring-[#00D4FF] transition-all">
               <AvatarImage src={avatarUrl} alt={displayName} className="object-cover rounded-full" />
-              <AvatarFallback className="bg-[#229ED9]/20 text-[#229ED9] font-black text-sm rounded-full">
+              <AvatarFallback className="bg-[#00A3FF]/20 text-[#38BDF8] font-black text-sm rounded-full">
                 {initials}
               </AvatarFallback>
             </Avatar>

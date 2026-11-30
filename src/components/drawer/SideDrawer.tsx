@@ -117,17 +117,31 @@ export const SideDrawer: React.FC<SideDrawerProps> = ({ isOpen, onClose }) => {
               aria-hidden="true"
             />
 
-            {/* SIDE DRAWER CONTAINER - NO BORDER LINES */}
+            {/* SIDE DRAWER CONTAINER — TRANSLUCENT FROSTED CHARCOAL GLASS */}
             <motion.div
               initial={{ x: '100%' }}
               animate={{ x: 0 }}
               exit={{ x: '100%' }}
               transition={{ type: 'spring', damping: 32, stiffness: 320, mass: 0.8 }}
-              className="fixed top-0 right-0 bottom-0 w-[84vw] max-w-[340px] bg-[#080D1A] z-[90] flex flex-col shadow-2xl overflow-hidden"
+              className="fixed top-0 right-0 bottom-0 w-[84vw] max-w-[340px] tj-glass-panel border-l border-[#00A3FF]/30 z-[90] flex flex-col shadow-2xl overflow-hidden"
+              style={{
+                background: 'linear-gradient(165deg, rgba(20, 24, 34, 0.86) 0%, rgba(10, 12, 18, 0.9) 100%)',
+                backdropFilter: 'blur(26px) saturate(165%)',
+                WebkitBackdropFilter: 'blur(26px) saturate(165%)',
+              }}
               role="dialog"
               aria-modal="true"
               aria-label="Side Navigation Drawer"
             >
+              {/* Electric Blue Neon Left Edge Accent */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute top-0 bottom-0 left-0 w-[1.5px]"
+                style={{
+                  background: 'linear-gradient(180deg, rgba(0, 212, 255, 0.65) 0%, rgba(0, 102, 255, 0.25) 55%, rgba(0, 212, 255, 0.5) 100%)',
+                }}
+              />
+
               {/* DRAWER TOP BAR: BRAND LOGO + CLOSE BUTTON */}
               <div className="flex items-center justify-between px-4 pt-[max(env(safe-area-inset-top,16px),16px)] pb-2 shrink-0">
                 <button
@@ -138,13 +152,13 @@ export const SideDrawer: React.FC<SideDrawerProps> = ({ isOpen, onClose }) => {
                   <img
                     src={APP_LOGO}
                     alt="TonJam"
-                    className="w-8 h-8 object-contain drop-shadow-[0_2px_8px_rgba(34,158,217,0.35)]"
+                    className="w-8 h-8 object-contain drop-shadow-[0_2px_8px_rgba(0,180,255,0.45)]"
                   />
                   <div className="flex items-center gap-1.5">
-                    <span className="font-black text-base tracking-tight text-white group-hover:text-[#229ED9] transition-colors">
+                    <span className="font-black text-base tracking-tight text-white group-hover:text-[#38BDF8] transition-colors">
                       TonJam
                     </span>
-                    <span className="text-[9px] font-mono font-bold text-[#229ED9] bg-[#229ED9]/15 px-1.5 py-0.5 rounded-md">
+                    <span className="text-[9px] font-mono font-bold text-[#00D4FF] bg-[#00A3FF]/15 border border-[#00D4FF]/30 px-1.5 py-0.5 rounded-md">
                       TON
                     </span>
                   </div>
@@ -153,7 +167,7 @@ export const SideDrawer: React.FC<SideDrawerProps> = ({ isOpen, onClose }) => {
                 <button
                   type="button"
                   onClick={onClose}
-                  className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-full bg-white/[0.06] hover:bg-white/[0.12] text-slate-400 hover:text-white flex items-center justify-center transition-colors cursor-pointer outline-none"
+                  className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-full tj-glass-pill text-slate-300 hover:text-white flex items-center justify-center transition-colors cursor-pointer outline-none"
                   aria-label="Close navigation drawer"
                 >
                   <X className="w-4 h-4" />

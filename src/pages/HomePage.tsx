@@ -61,14 +61,14 @@ export const HomePage: React.FC = () => {
           key={refreshKey}
           className="w-full max-w-full space-y-6 sm:space-y-7 pt-2"
         >
-          {/* 1. TOP UTILITY & QUICK NAVIGATION STRIP (Free-floating) */}
+          {/* 1. TOP UTILITY & QUICK NAVIGATION STRIP */}
           <div className="px-3 pt-1 w-full">
             <div className="flex items-center justify-between gap-2 flex-wrap">
               <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
                 <button
                   type="button"
                   onClick={() => navigate("/tasks")}
-                  className="flex items-center gap-1.5 px-3 py-1.5 min-h-[36px] rounded-full bg-white/[0.06] hover:bg-white/[0.12] active:scale-95 transition-colors text-white cursor-pointer border-0"
+                  className="tj-glass-pill flex items-center gap-1.5 px-3 py-1.5 min-h-[36px] rounded-full active:scale-95 text-white cursor-pointer whitespace-nowrap shrink-0"
                   aria-label="Tasks & Rewards"
                   title="Earn TonJam Coins"
                 >
@@ -77,7 +77,7 @@ export const HomePage: React.FC = () => {
                     alt="TJ Coin"
                     className="w-5 h-5 object-contain shrink-0"
                   />
-                  <span className="text-xs font-bold text-slate-200">Tasks</span>
+                  <span className="text-xs font-bold text-slate-100">Tasks</span>
                 </button>
                 <TonPriceChart />
               </div>
@@ -86,15 +86,15 @@ export const HomePage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => navigate("/marketplace")}
-                  className="flex items-center gap-1.5 px-3 py-1.5 min-h-[36px] rounded-full bg-white/[0.06] hover:bg-white/[0.12] active:scale-95 transition-colors text-xs font-bold text-slate-200 hover:text-white cursor-pointer border-0 whitespace-nowrap"
+                  className="tj-glass-pill flex items-center gap-1.5 px-3 py-1.5 min-h-[36px] rounded-full active:scale-95 text-xs font-bold text-slate-200 hover:text-white cursor-pointer whitespace-nowrap shrink-0"
                 >
-                  <Compass className="w-3.5 h-3.5 text-[#38BDF8] shrink-0" />
+                  <Compass className="w-3.5 h-3.5 text-[#00D4FF] shrink-0" />
                   <span>Marketplace</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => navigate("/studio")}
-                  className="flex items-center gap-1.5 px-3 py-1.5 min-h-[36px] rounded-full bg-[#0088CC]/20 hover:bg-[#0088CC]/30 active:scale-95 transition-colors text-xs font-bold text-[#38BDF8] hover:text-white cursor-pointer border-0 whitespace-nowrap"
+                  className="tj-neon-btn flex items-center gap-1.5 px-3.5 py-1.5 min-h-[36px] rounded-full active:scale-95 text-xs font-bold text-white cursor-pointer whitespace-nowrap shrink-0"
                 >
                   <Sparkles className="w-3.5 h-3.5 shrink-0" />
                   <span>Artist Studio</span>
@@ -103,7 +103,7 @@ export const HomePage: React.FC = () => {
             </div>
           </div>
 
-          {/* 2. FREE-FLOATING HERO TITLE & SPOTLIGHT TRACK */}
+          {/* 2. HERO TITLE & FROSTED GLASS SPOTLIGHT TRACK PANEL */}
           <div className="px-3 w-full flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <div className="text-left flex-1 min-w-0">
               <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black tracking-tight text-white leading-tight">
@@ -116,7 +116,7 @@ export const HomePage: React.FC = () => {
                 onClick={() =>
                   currentTrack ? togglePlay() : playTrack(spotlightTrack)
                 }
-                className="w-full lg:w-[340px] flex items-center justify-between py-1 bg-transparent transition-colors cursor-pointer select-none active:scale-[0.99] shrink-0 group"
+                className="w-full lg:w-[350px] flex items-center justify-between px-3 py-2 rounded-2xl tj-glass-panel tj-neon-border transition-all cursor-pointer select-none active:scale-[0.99] shrink-0 group"
                 role="button"
                 tabIndex={0}
                 onKeyDown={(e) => {
@@ -127,7 +127,7 @@ export const HomePage: React.FC = () => {
                 }}
               >
                 <div className="flex items-center gap-3 min-w-0 flex-1 mr-2">
-                  <div className="relative w-12 h-12 rounded-[2px] overflow-hidden shrink-0 bg-[#0B1424]/40">
+                  <div className="relative w-12 h-12 rounded-[6px] overflow-hidden shrink-0 bg-[#121620] ring-1 ring-white/10">
                     <LazyArtworkImage
                       src={
                         spotlightTrack.coverUrl ||
@@ -141,7 +141,7 @@ export const HomePage: React.FC = () => {
                     />
                   </div>
                   <div className="min-w-0 flex-1 text-left">
-                    <span className="text-[10px] uppercase font-bold tracking-wider text-[#229ED9] block">
+                    <span className="text-[10px] uppercase font-bold tracking-wider text-[#00D4FF] block">
                       {currentTrack
                         ? isPlaying
                           ? "Now Jamming"
@@ -151,7 +151,7 @@ export const HomePage: React.FC = () => {
                     <p className="text-sm font-bold text-white group-hover:text-[#38BDF8] truncate transition-colors">
                       {spotlightTrack.title}
                     </p>
-                    <p className="text-xs text-[#94A3B8] truncate">
+                    <p className="text-xs text-[#9CA7B8] truncate">
                       {spotlightTrack.artist}
                     </p>
                   </div>
@@ -164,7 +164,7 @@ export const HomePage: React.FC = () => {
                       e.stopPropagation();
                       navigate(`/track/${spotlightTrack.id}`);
                     }}
-                    className="w-9 h-9 rounded-full bg-transparent hover:bg-white/[0.08] text-slate-300 hover:text-white flex items-center justify-center transition-colors border-0 cursor-pointer"
+                    className="w-9 h-9 rounded-full bg-white/[0.04] hover:bg-white/[0.1] text-slate-300 hover:text-white flex items-center justify-center transition-colors border border-white/10 cursor-pointer"
                     title="Open Track Details"
                     aria-label="Open Track Details"
                   >
@@ -176,7 +176,7 @@ export const HomePage: React.FC = () => {
                       e.stopPropagation();
                       currentTrack ? togglePlay() : playTrack(spotlightTrack);
                     }}
-                    className="w-10 h-10 rounded-full bg-[#229ED9] hover:bg-[#21C2E8] text-white flex items-center justify-center transition-transform active:scale-95 border-0 cursor-pointer shadow-none"
+                    className="w-10 h-10 rounded-full tj-neon-btn text-white flex items-center justify-center transition-transform active:scale-95 cursor-pointer"
                     aria-label={
                       currentTrack && isPlaying ? "Pause track" : "Play track"
                     }

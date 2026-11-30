@@ -551,11 +551,11 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
         </main>
       ) : (
         <div className="flex min-h-[100dvh] w-full bg-transparent text-foreground transition-colors duration-300 relative overflow-x-hidden">
-          {/* Ambient Background Effects */}
+          {/* Ambient Background Effects — Deep Charcoal with Restrained Electric Blue Glow */}
       <div 
         className="fixed inset-0 z-0 pointer-events-none overflow-hidden" 
         style={{
-          background: "linear-gradient(180deg, #07132A 0%, #050E22 100%)"
+          background: "radial-gradient(circle at 14% 12%, rgba(0, 149, 255, 0.09) 0%, transparent 42%), radial-gradient(circle at 86% 84%, rgba(0, 212, 255, 0.06) 0%, transparent 45%), linear-gradient(180deg, #10131B 0%, #080A0F 100%)"
         }}
       />
 
@@ -563,23 +563,27 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
         Skip to content
       </a>
 
-      {/* Header - Only for Home Screen */}
+      {/* Header - Translucent Frosted Charcoal Glass with Electric Blue Neon Bottom Hairline */}
       {isHome && !isAuthModalOpen && !isTippingModalOpen && !isDJKrupy && !isLoginPage && (
         <motion.header 
           className={cn(
-            "fixed top-0 left-0 right-0 z-40 h-14 sm:h-16 px-4 sm:px-6 flex items-center justify-between transition-all duration-300 ease-out border-none backdrop-blur-xl",
+            "fixed top-0 left-0 right-0 z-40 h-14 sm:h-16 px-4 sm:px-6 flex items-center justify-between transition-all duration-300 ease-out tj-glass-panel",
             "lg:left-64",
-            isScrolled ? "shadow-[0_6px_24px_rgba(4,10,24,0.35)]" : "shadow-none",
+            isScrolled ? "shadow-[0_10px_30px_rgba(0,0,0,0.55)]" : "shadow-none",
             isHeaderHidden ? "-translate-y-full" : "translate-y-0"
           )}
           style={{
             background: isScrolled
-              ? "rgba(5, 14, 34, 0.86)"
-              : "rgba(7, 19, 42, 0.72)",
-            backdropFilter: "blur(18px) saturate(160%)",
-            WebkitBackdropFilter: "blur(18px) saturate(160%)",
+              ? "linear-gradient(180deg, rgba(16, 19, 27, 0.86) 0%, rgba(11, 13, 18, 0.78) 100%)"
+              : "linear-gradient(180deg, rgba(18, 22, 32, 0.72) 0%, rgba(11, 13, 18, 0.60) 100%)",
+            backdropFilter: "blur(20px) saturate(165%)",
+            WebkitBackdropFilter: "blur(20px) saturate(165%)",
+            borderBottom: "1px solid rgba(0, 180, 255, 0.24)",
           }}
         >
+          {/* Electric Blue Neon Bottom Hairline */}
+          <div className="pointer-events-none absolute bottom-0 left-0 right-0 h-[1px] tj-neon-line opacity-75" />
+
           {/* LEFT: TonJam Logo & Brand */}
           <div className="flex items-center gap-1 sm:gap-2">
             <Tooltip>
@@ -590,12 +594,12 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
                   className="flex items-center gap-2.5 p-1 px-1.5 rounded-full hover:bg-white/5 active:scale-95 transition-all flex-shrink-0 cursor-pointer border-none outline-none group"
                   aria-label="TonJam Home"
                 >
-                  <div className="relative w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center rounded-full bg-[#0088CC]/15 group-hover:bg-[#0088CC]/25 transition-colors">
+                  <div className="relative w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center rounded-full bg-gradient-to-br from-[#00A3FF]/25 to-[#0057FF]/15 border border-[#00D4FF]/35 group-hover:border-[#00D4FF]/70 transition-all shadow-[0_0_14px_rgba(0,163,255,0.22)]">
                     <motion.img 
                       layoutId="app-logo"
                       src={APP_LOGO} 
                       alt="TonJam Logo" 
-                      className="w-6 h-6 sm:w-7 sm:h-7 object-contain drop-shadow-[0_2px_8px_rgba(0,180,216,0.35)]" 
+                      className="w-6 h-6 sm:w-7 sm:h-7 object-contain drop-shadow-[0_2px_8px_rgba(0,180,255,0.45)]" 
                     />
                   </div>
                   <span className="font-black text-base sm:text-lg tracking-tight text-white select-none">
@@ -618,16 +622,16 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
                   animate={isTjPulsing ? {
                     scale: [1, 1.08, 0.96, 1.04, 1],
                     backgroundColor: [
-                      'rgba(255, 255, 255, 0.06)',
-                      'rgba(0, 180, 216, 0.25)',
-                      'rgba(0, 180, 216, 0.15)',
-                      'rgba(255, 255, 255, 0.06)'
+                      'rgba(24, 28, 38, 0.72)',
+                      'rgba(0, 163, 255, 0.25)',
+                      'rgba(0, 163, 255, 0.15)',
+                      'rgba(24, 28, 38, 0.72)'
                     ]
                   } : {}}
                   transition={{ duration: 0.8, ease: "easeInOut" }}
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
-                  className="min-h-[38px] sm:min-h-[40px] px-2.5 sm:px-3 py-1.5 flex items-center gap-1.5 rounded-full bg-white/[0.06] hover:bg-white/[0.1] transition-all text-xs font-bold text-white border border-white/10 hover:border-white/20 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#0098EA] select-none shrink-0"
+                  className="tj-glass-pill min-h-[38px] sm:min-h-[40px] px-2.5 sm:px-3 py-1.5 flex items-center gap-1.5 rounded-full text-xs font-bold text-white cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#00D4FF] select-none shrink-0"
                   aria-label="Open Earn TJ daily tasks"
                 >
                   <motion.img
@@ -639,7 +643,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
                   />
                   <span className={cn(
                     "font-mono font-bold tracking-tight text-xs sm:text-sm transition-colors duration-300",
-                    isTjPulsing ? "text-cyan-200 drop-shadow-[0_0_8px_rgba(0,180,216,0.6)]" : "text-cyan-300"
+                    isTjPulsing ? "text-cyan-200 drop-shadow-[0_0_8px_rgba(0,212,255,0.6)]" : "text-[#38BDF8]"
                   )}>
                     {displayTj}
                   </span>
@@ -697,10 +701,13 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
         </motion.header>
       )}
 
-      {/* Sidebar - Desktop */}
+      {/* Sidebar - Desktop Translucent Frosted Charcoal Glass */}
       {!isPostDetail && (
         <ErrorBoundary>
-          <aside className="hidden lg:flex fixed top-0 left-0 bottom-0 w-64 bg-background border-r border-white/10 dark:border-white/10 flex-col p-4 z-50 overflow-y-auto transition-colors duration-300" aria-label="Main Sidebar">
+          <aside
+            className="hidden lg:flex fixed top-0 left-0 bottom-0 w-64 tj-glass-panel border-r border-[#00A3FF]/20 flex-col p-4 z-50 overflow-y-auto transition-colors duration-300"
+            aria-label="Main Sidebar"
+          >
             <SidebarContent user={user} userProfile={userProfile} signOut={signOut} onOpenTestnetModal={() => setIsTestnetModalOpen(true)} />
           </aside>
         </ErrorBoundary>
@@ -852,26 +859,26 @@ const SidebarContent = ({ user, userProfile, signOut, onNavigate, onOpenTestnetM
       <Link 
         to="/profile" 
         onClick={onNavigate}
-        className="flex items-center gap-3 p-3 mb-6 rounded-xl bg-muted/30 border border-border/50 hover:bg-muted/50 transition-all group"
+        className="flex items-center gap-3 p-3 mb-6 rounded-xl tj-glass-panel tj-neon-border hover:bg-[#1E2433]/80 transition-all group"
       >
-        <Avatar className="w-10 h-10 rounded-full">
+        <Avatar className="w-10 h-10 rounded-full ring-2 ring-[#00A3FF]/35 group-hover:ring-[#00D4FF]/70 transition-all">
           <AvatarImage src={userProfile?.avatar || user.photoURL || ''} alt="" className="object-cover rounded-full" />
-          <AvatarFallback className="bg-blue-600/10 text-blue-500 rounded-full text-xs font-bold">
+          <AvatarFallback className="bg-[#00A3FF]/15 text-[#38BDF8] rounded-full text-xs font-bold">
             {user.displayName ? user.displayName.slice(0, 2).toUpperCase() : '??'}
           </AvatarFallback>
         </Avatar>
         <div className="flex flex-col min-w-0">
-          <span className="text-[10px] font-black uppercase tracking-widest text-muted-foreground opacity-60">Session Active</span>
-          <span className="text-xs font-black tracking-tighter truncate text-foreground group-hover:text-blue-500 transition-colors">{user.displayName}</span>
+          <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Session Active</span>
+          <span className="text-xs font-black tracking-tighter truncate text-white group-hover:text-[#38BDF8] transition-colors">{user.displayName}</span>
         </div>
-        <ChevronRightIcon className="w-4 h-4 ml-auto text-muted-foreground/30 group-hover:text-blue-500 transition-colors" />
+        <ChevronRightIcon className="w-4 h-4 ml-auto text-slate-400 group-hover:text-[#00D4FF] transition-colors" />
       </Link>
     )}
 
-    <nav className="flex-1 space-y-3" aria-label="Main Navigation">
+    <nav className="flex-1 space-y-2" aria-label="Main Navigation">
       <NavItem to="/" icon={HomeIcon} label={t('nav.home')} onClick={onNavigate} />
       <NavItem to="/discover" icon={MagnifyingGlassIcon} label={t('nav.discover')} onClick={onNavigate} />
-      <NavItem to="/dj-krupy" icon={SparklesLucide} label="DJ Krupy AI" onClick={onNavigate} className="text-blue-500 bg-blue-500/5 border border-blue-500/10 shadow-[0_0_15px_rgba(59,130,246,0.1)]" />
+      <NavItem to="/dj-krupy" icon={SparklesLucide} label="DJ Krupy AI" onClick={onNavigate} className="text-[#38BDF8] bg-[#00A3FF]/10 border border-[#00A3FF]/25 shadow-[0_0_15px_rgba(0,163,255,0.14)]" />
       <NavItem to="/jamspace" icon={PaperAirplaneIcon} label={t('nav.jamspace')} onClick={onNavigate} />
       <NavItem to="/auctions" icon={StarIcon} label={t('nav.auctions')} onClick={onNavigate} />
       <NavItem to="/genesis-forge" icon={TicketIcon} label={t('nav.genesis')} onClick={onNavigate} />
@@ -927,7 +934,7 @@ const SidebarContent = ({ user, userProfile, signOut, onNavigate, onOpenTestnetM
           <Link 
             to="/artist-dashboard"
             onClick={onNavigate}
-            className="w-full flex items-center gap-3 px-4 py-2.5 rounded-[4px] bg-blue-600 text-white font-bold hover:bg-blue-500 transition-all shadow-lg shadow-blue-600/20 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-500"
+            className="w-full flex items-center gap-3 px-4 py-2.5 rounded-lg tj-neon-btn font-bold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00D4FF]"
             aria-label="Creator Dashboard"
           >
             <Squares2X2Icon className="h-4 w-4" />
@@ -937,20 +944,20 @@ const SidebarContent = ({ user, userProfile, signOut, onNavigate, onOpenTestnetM
           <Link 
             to="/upload"
             onClick={onNavigate}
-            className="w-full flex items-center gap-3 px-4 py-2.5 rounded-[4px] bg-muted/50 text-muted-foreground font-bold hover:bg-muted transition-all border-0 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-500 text-left"
+            className="w-full flex items-center gap-3 px-4 py-2.5 rounded-lg tj-glass-pill text-slate-200 font-bold hover:text-white transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00D4FF] text-left"
             aria-label="Upload new track"
           >
-            <ArrowUpTrayIcon className="h-4 w-4" />
+            <ArrowUpTrayIcon className="h-4 w-4 text-[#38BDF8]" />
             <span className="text-[10px] uppercase font-bold tracking-widest">{t('nav.upload_track')}</span>
           </Link>
           
           <Link 
             to="/mint"
             onClick={onNavigate}
-            className="w-full flex items-center gap-3 px-4 py-2.5 rounded-[4px] bg-muted/50 text-muted-foreground font-bold hover:bg-muted transition-all border-0 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-500 text-left"
+            className="w-full flex items-center gap-3 px-4 py-2.5 rounded-lg tj-glass-pill text-slate-200 font-bold hover:text-white transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00D4FF] text-left"
             aria-label="Mint new NFT"
           >
-            <PlusCircleIcon className="h-4 w-4" />
+            <PlusCircleIcon className="h-4 w-4 text-[#38BDF8]" />
             <span className="text-[10px] uppercase font-bold tracking-widest">{t('nav.mint_nft')}</span>
           </Link>
         </div>
@@ -959,7 +966,7 @@ const SidebarContent = ({ user, userProfile, signOut, onNavigate, onOpenTestnetM
           <Link 
             to="/artist-onboarding"
             onClick={onNavigate}
-            className="w-full flex items-center gap-3 px-4 py-2.5 rounded-[4px] bg-gradient-to-r from-blue-600 to-indigo-600 hover:opacity-90 text-white font-bold transition-all shadow-lg shadow-blue-600/20 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-500"
+            className="w-full flex items-center gap-3 px-4 py-2.5 rounded-lg tj-neon-btn font-bold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00D4FF]"
             aria-label="Become a Creator"
           >
             <StarIcon className="h-4 w-4" />
@@ -968,27 +975,27 @@ const SidebarContent = ({ user, userProfile, signOut, onNavigate, onOpenTestnetM
         </div>
       )}
 
-      {/* TJ Coin Price Widget */}
-      <div className="mt-2 p-2 rounded-[4px] bg-muted/50 border-0 space-y-2" role="complementary" aria-label="Token Price Info">
+      {/* TJ Coin Price Widget — Frosted Charcoal Glass with Neon Border */}
+      <div className="mt-2 p-3 rounded-xl tj-glass-panel tj-neon-border space-y-2" role="complementary" aria-label="Token Price Info">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <img src={TJ_COIN_ICON} alt="JAM Token" className="w-9 h-9 object-contain filter drop-shadow-[0_2px_6px_rgba(0,0,0,0.6)]" />
             <div>
-              <p className="text-[8px] font-bold text-muted-foreground uppercase tracking-widest">{t('nav.jam_price')}</p>
-              <p className="text-sm font-bold text-foreground tracking-tighter">${JAM_PRICE_USD.toFixed(3)}</p>
+              <p className="text-[8px] font-bold text-slate-400 uppercase tracking-widest">{t('nav.jam_price')}</p>
+              <p className="text-sm font-bold text-white tracking-tighter">${JAM_PRICE_USD.toFixed(3)}</p>
             </div>
           </div>
           <div className="text-right">
-            <p className="text-[9px] font-bold text-muted-foreground uppercase tracking-widest" aria-label="Token symbol">JAM</p>
+            <p className="text-[9px] font-bold text-[#38BDF8] uppercase tracking-widest" aria-label="Token symbol">JAM</p>
           </div>
         </div>
         
-        <div className="pt-2 flex items-center justify-between">
+        <div className="pt-2 border-t border-white/[0.08] flex items-center justify-between">
           <div>
-            <p className="text-[8px] font-bold text-muted-foreground uppercase tracking-widest">{t('nav.your_balance')}</p>
-            <p className="text-sm font-bold text-blue-500 tracking-tighter">{parseFloat(String(userProfile?.jamBalance || '0')).toLocaleString()} JAM</p>
+            <p className="text-[8px] font-bold text-slate-400 uppercase tracking-widest">{t('nav.your_balance')}</p>
+            <p className="text-sm font-bold text-[#38BDF8] tracking-tighter">{parseFloat(String(userProfile?.jamBalance || '0')).toLocaleString()} JAM</p>
           </div>
-          <Link to="/wallet" className="p-3 rounded-full bg-blue-500/10 text-blue-500 hover:bg-blue-500/20 transition-colors">
+          <Link to="/wallet" className="p-2.5 rounded-full tj-neon-btn hover:scale-105 transition-transform">
             <PlusCircleIcon className="h-3.5 w-3.5" />
           </Link>
         </div>
@@ -1001,10 +1008,10 @@ const SidebarContent = ({ user, userProfile, signOut, onNavigate, onOpenTestnetM
           if (onNavigate) onNavigate();
           if (onOpenTestnetModal) onOpenTestnetModal();
         }}
-        className="mt-2 w-full p-2.5 rounded-[6px] bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/20 text-left transition-all cursor-pointer flex items-center justify-between group active:scale-98"
+        className="mt-2 w-full p-2.5 rounded-xl tj-glass-panel border border-emerald-400/25 hover:border-emerald-400/55 text-left transition-all cursor-pointer flex items-center justify-between group active:scale-98"
       >
         <div className="flex items-center gap-2">
-          <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0" />
+          <span className="w-2 h-2 rounded-full bg-emerald-400 shrink-0" />
           <div>
             <p className="text-[9px] font-mono font-bold text-emerald-400 uppercase tracking-wider">TON Testnet Active</p>
             <p className="text-[10px] text-slate-400 font-medium">Faucet & Smart Contracts</p>
@@ -1023,14 +1030,14 @@ function NavItem({ to, icon: Icon, label, onClick, className = "" }: { to: strin
       to={to} 
       onClick={onClick}
       className={({ isActive }) => `
-        flex items-center gap-3 px-4 py-2.5 rounded-[4px] transition-all focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-500
-        ${isActive ? 'text-blue-500 font-black' : 'text-muted-foreground/60 hover:text-foreground'}
+        flex items-center gap-3 px-3.5 py-2.5 rounded-lg transition-all focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#00D4FF]
+        ${isActive ? 'tj-neon-active text-white font-semibold' : 'text-slate-400 hover:text-white hover:bg-white/[0.04]'}
         ${className}
       `}
     >
       {({ isActive }) => (
         <>
-          <Icon className={`h-4 w-4 transition-all ${isActive ? 'text-blue-500 scale-110' : 'text-muted-foreground/40'}`} strokeWidth={isActive ? 3 : 2} />
+          <Icon className={`h-4 w-4 transition-all ${isActive ? 'text-[#00D4FF] scale-105' : 'text-slate-400'}`} strokeWidth={isActive ? 2.6 : 2} />
           <span className="text-[10px] uppercase font-bold tracking-widest">{label}</span>
         </>
       )}

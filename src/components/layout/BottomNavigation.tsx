@@ -147,11 +147,19 @@ export const BottomNavigation: React.FC<BottomNavigationProps> = ({
   return (
     <nav 
       id="tonjam-bottom-navigation"
-      className={`fixed bottom-0 left-0 right-0 z-50 bg-[var(--tj-color-navigation-background,#07172A)] backdrop-blur-none border-t-2 border-[rgba(192,199,212,0.26)] pb-[env(safe-area-inset-bottom,0px)] select-none transition-transform duration-200 ${
+      className={`fixed bottom-0 left-0 right-0 z-50 tj-glass-panel pb-[env(safe-area-inset-bottom,0px)] select-none transition-transform duration-200 ${
         isHidden ? 'translate-y-full opacity-0 pointer-events-none' : 'translate-y-0 opacity-100'
       }`}
+      style={{
+        background: 'linear-gradient(180deg, rgba(16, 20, 29, 0.84) 0%, rgba(9, 11, 16, 0.9) 100%)',
+        backdropFilter: 'blur(22px) saturate(165%)',
+        WebkitBackdropFilter: 'blur(22px) saturate(165%)',
+      }}
       aria-label="Bottom Navigation"
     >
+      {/* Electric Blue Neon Gradient Top Divider */}
+      <div className="pointer-events-none absolute top-0 left-0 right-0 h-[1px] tj-neon-line opacity-85" />
+
       <div className="w-full max-w-full h-[var(--tj-nav-height,64px)] px-1 min-[360px]:px-2 pl-[max(0.25rem,env(safe-area-inset-left,0px))] pr-[max(0.25rem,env(safe-area-inset-right,0px))] flex items-center justify-around relative">
         {tabs.map((tab) => {
           const Icon = tab.icon;
@@ -168,16 +176,27 @@ export const BottomNavigation: React.FC<BottomNavigationProps> = ({
               aria-label={tab.label}
               aria-current={isActive ? 'page' : undefined}
             >
+              {/* Active Electric Blue Neon Top Glow Indicator */}
+              {isActive && (
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute top-0 w-10 h-[2.5px] rounded-full shadow-[0_0_12px_rgba(0,212,255,0.85)]"
+                  style={{
+                    background: 'linear-gradient(90deg, #0066FF 0%, #00D4FF 100%)',
+                  }}
+                />
+              )}
+
               {/* Native-like Ripple Container */}
               <div className="absolute inset-0 pointer-events-none overflow-hidden rounded-[2px]">
                 {(ripples[tab.id] || []).map((ripple) => (
                   <motion.span
                     key={ripple.id}
-                    initial={{ scale: 0, opacity: 0.25 }}
+                    initial={{ scale: 0, opacity: 0.28 }}
                     animate={{ scale: 4, opacity: 0 }}
                     transition={{ duration: 0.4, ease: 'easeOut' }}
                     onAnimationComplete={() => clearRipple(tab.id, ripple.id)}
-                    className="absolute bg-[#229ED9]/25 rounded-full pointer-events-none"
+                    className="absolute bg-[#00A3FF]/30 rounded-full pointer-events-none"
                     style={{
                       top: ripple.y - 20,
                       left: ripple.x - 20,
@@ -190,9 +209,9 @@ export const BottomNavigation: React.FC<BottomNavigationProps> = ({
 
               {/* Icon Container with consistent scaling and stroke density */}
               <div
-                className={`relative pointer-events-none flex items-center justify-center shrink-0 ${
-                  isBrandTab ? 'w-7 h-7' : 'w-6 h-6'
-                }`}
+                className={`relative pointer-events-none flex items-center justify-center shrink-0 rounded-xl transition-all ${
+                  isBrandTab ? 'w-8 h-7' : 'w-8 h-6'
+                } ${isActive ? 'bg-[#00A3FF]/15 shadow-[0_0_14px_rgba(0,163,255,0.22)]' : ''}`}
               >
                 <motion.div
                   animate={{
@@ -202,10 +221,10 @@ export const BottomNavigation: React.FC<BottomNavigationProps> = ({
                   transition={{ duration: 0.16, ease: 'easeOut' }}
                   className={`flex items-center justify-center w-full h-full ${
                     isActive
-                      ? 'text-[var(--tj-color-navigation-active,#00B4D8)]'
+                      ? 'text-[#00D4FF] drop-shadow-[0_0_8px_rgba(0,212,255,0.5)]'
                       : isBrandTab
-                      ? 'text-[#B5C1CF] group-hover:text-white'
-                      : 'text-[#8C8C8C] group-hover:text-[#C2C7CD]'
+                      ? 'text-[#B4BECE] group-hover:text-white'
+                      : 'text-[#8A94A6] group-hover:text-[#D5DCE6]'
                   } transition-colors`}
                 >
                   <Icon
@@ -230,10 +249,10 @@ export const BottomNavigation: React.FC<BottomNavigationProps> = ({
               <span
                 className={`text-[9px] min-[360px]:text-[10px] font-medium tracking-tight mt-0.5 transition-colors pointer-events-none truncate max-w-full px-0.5 ${
                   isActive
-                    ? 'text-[var(--tj-color-navigation-active,#00B4D8)] font-bold'
+                    ? 'text-[#38BDF8] font-bold'
                     : isBrandTab
-                    ? 'text-[#B5C1CF] group-hover:text-white'
-                    : 'text-[#8C8C8C] group-hover:text-[#C2C7CD]'
+                    ? 'text-[#B4BECE] group-hover:text-white'
+                    : 'text-[#8A94A6] group-hover:text-[#D5DCE6]'
                 }`}
               >
                 {tab.label}
