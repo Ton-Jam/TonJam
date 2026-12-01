@@ -60,8 +60,8 @@ export const AppLayout: React.FC<AppLayoutProps> = ({
     <div className="min-h-screen w-full bg-transparent text-slate-100 flex flex-col relative overflow-hidden font-sans">
           {/* Ambient Background Glow Particles */}
           <div className="fixed inset-0 pointer-events-none overflow-hidden z-0">
-            <div className="absolute top-[-10%] left-[-10%] w-[60%] h-[40%] bg-blue-900/15 rounded-full blur-[140px]" />
-            <div className="absolute bottom-[-10%] right-[-10%] w-[50%] h-[50%] bg-purple-900/15 rounded-full blur-[140px]" />
+            <div className="absolute top-[-10%] left-[-10%] w-[60%] h-[40%] bg-blue-900/3 rounded-full blur-[140px]" />
+            <div className="absolute bottom-[-10%] right-[-10%] w-[50%] h-[50%] bg-purple-900/3 rounded-full blur-[140px]" />
           </div>
 
           {/* Sticky Unified Global Header */}

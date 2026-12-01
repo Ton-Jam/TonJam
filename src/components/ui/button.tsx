@@ -11,13 +11,13 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        primary: "text-white border border-[#00D4FF]/50 shadow-[0_0_18px_rgba(0,136,255,0.34)] hover:shadow-[0_0_24px_rgba(0,180,255,0.5)]",
+        primary: "text-white border border-[#00D4FF]/50 shadow-[0_0_6px_rgba(0,136,255,0.12)] hover:shadow-[0_0_10px_rgba(0,180,255,0.2)]",
         secondary: "bg-[#171B26]/75 backdrop-blur-md border border-[#00A3FF]/25 hover:border-[#00D4FF]/55 hover:bg-[#1E2433]/85 text-white",
         ghost: "bg-transparent hover:bg-white/[0.06] text-white",
         outline: "bg-[#121620]/60 backdrop-blur-md border border-[#00A3FF]/35 hover:border-[#00D4FF]/70 hover:bg-[#00A3FF]/10 text-white",
         destructive: "hover:opacity-90 text-white",
         success: "hover:opacity-90 text-white",
-        default: "text-white border border-[#00D4FF]/50 shadow-[0_0_18px_rgba(0,136,255,0.34)] hover:shadow-[0_0_24px_rgba(0,180,255,0.5)]",
+        default: "text-white border border-[#00D4FF]/50 shadow-[0_0_6px_rgba(0,136,255,0.12)] hover:shadow-[0_0_10px_rgba(0,180,255,0.2)]",
         link: "underline-offset-4 hover:underline",
       },
       size: {

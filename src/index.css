@@ -181,8 +181,8 @@
   --tj-brand-hover: #29BAFF;
   --tj-brand-pressed: #0077E6;
   --tj-brand-disabled: #1F354B;
-  --tj-brand-soft: rgba(0, 163, 255, 0.16);
-  --tj-brand-glow: rgba(0, 163, 255, 0.34);
+  --tj-brand-soft: rgba(0, 163, 255, 0.10);
+  --tj-brand-glow: rgba(0, 163, 255, 0.12);
   --tj-neon-gradient: linear-gradient(135deg, #00A3FF 0%, #0066FF 52%, #00D4FF 100%);
   --tj-neon-gradient-hover: linear-gradient(135deg, #29BAFF 0%, #0077FF 52%, #33E3FF 100%);
   --tj-neon-border-gradient: linear-gradient(135deg, rgba(0, 212, 255, 0.65) 0%, rgba(0, 102, 255, 0.42) 55%, rgba(0, 163, 255, 0.18) 100%);
@@ -227,8 +227,8 @@
   --tj-navigation-active: #00D4FF;
 
   /* Visible subtle glass & neon borders */
-  --tj-border: 1px solid rgba(0, 163, 255, 0.24);
-  --tj-border-subtle: 1px solid rgba(255, 255, 255, 0.09);
+  --tj-border: 0px solid rgba(0, 163, 255, 0.24);
+  --tj-border-subtle: 0px solid rgba(255, 255, 255, 0.09);
   --tj-border-strong: 1px solid rgba(0, 212, 255, 0.48);
   --tj-border-focus: #00A3FF;
   --tj-border-interactive: rgba(0, 163, 255, 0.36);
@@ -914,14 +914,14 @@
   .dark .bg-primary {
     background: linear-gradient(135deg, #0099FF 0%, #0057FF 58%, #00C8FF 100%) !important;
     color: #FFFFFF !important;
-    box-shadow: 0 0 18px rgba(0, 136, 255, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.25) !important;
+    box-shadow: 0 0 6px rgba(0, 136, 255, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.15) !important;
     border: 1px solid rgba(0, 212, 255, 0.45) !important;
     transition: all 0.2s ease-in-out;
   }
   .dark .btn-primary:hover,
   .dark .bg-primary:hover {
     background: linear-gradient(135deg, #24B8FF 0%, #006BFF 55%, #33DEFF 100%) !important;
-    box-shadow: 0 0 24px rgba(0, 180, 255, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.32) !important;
+    box-shadow: 0 0 10px rgba(0, 180, 255, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.2) !important;
   }
 
   /* Borderless inputs inside search bars and transparent fields */
@@ -1353,19 +1353,19 @@
     background: linear-gradient(135deg, #0099FF 0%, #0057FF 58%, #00C8FF 100%);
     color: #FFFFFF;
     border: 1px solid rgba(0, 212, 255, 0.48);
-    box-shadow: 0 0 18px rgba(0, 136, 255, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    box-shadow: 0 0 6px rgba(0, 136, 255, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.15);
     transition: transform 160ms ease, box-shadow 180ms ease, filter 180ms ease;
   }
   .tj-neon-btn:hover {
     background: linear-gradient(135deg, #24B8FF 0%, #006BFF 55%, #33DEFF 100%);
-    box-shadow: 0 0 24px rgba(0, 180, 255, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.32);
+    box-shadow: 0 0 10px rgba(0, 180, 255, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.2);
   }
 
   /* Electric Blue Neon Active Surface State */
   .tj-neon-active {
-    background: linear-gradient(135deg, rgba(0, 163, 255, 0.22) 0%, rgba(0, 102, 255, 0.14) 100%);
-    border: 1px solid rgba(0, 212, 255, 0.5);
-    box-shadow: 0 0 16px rgba(0, 163, 255, 0.22), inset 0 1px 0 rgba(0, 212, 255, 0.18);
+    background: linear-gradient(135deg, rgba(0, 163, 255, 0.15) 0%, rgba(0, 102, 255, 0.08) 100%);
+    border: 1px solid rgba(0, 212, 255, 0.4);
+    box-shadow: 0 0 4px rgba(0, 163, 255, 0.08), inset 0 1px 0 rgba(0, 212, 255, 0.08);
     color: #FFFFFF;
   }
 

@@ -180,7 +180,7 @@ export const BottomNavigation: React.FC<BottomNavigationProps> = ({
               {isActive && (
                 <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute top-0 w-10 h-[2.5px] rounded-full shadow-[0_0_12px_rgba(0,212,255,0.85)]"
+                  className="pointer-events-none absolute top-0 w-8 h-[2px] rounded-full shadow-[0_0_4px_rgba(0,212,255,0.25)]"
                   style={{
                     background: 'linear-gradient(90deg, #0066FF 0%, #00D4FF 100%)',
                   }}
@@ -192,11 +192,11 @@ export const BottomNavigation: React.FC<BottomNavigationProps> = ({
                 {(ripples[tab.id] || []).map((ripple) => (
                   <motion.span
                     key={ripple.id}
-                    initial={{ scale: 0, opacity: 0.28 }}
+                    initial={{ scale: 0, opacity: 0.2 }}
                     animate={{ scale: 4, opacity: 0 }}
                     transition={{ duration: 0.4, ease: 'easeOut' }}
                     onAnimationComplete={() => clearRipple(tab.id, ripple.id)}
-                    className="absolute bg-[#00A3FF]/30 rounded-full pointer-events-none"
+                    className="absolute bg-[#00A3FF]/20 rounded-full pointer-events-none"
                     style={{
                       top: ripple.y - 20,
                       left: ripple.x - 20,
@@ -211,17 +211,17 @@ export const BottomNavigation: React.FC<BottomNavigationProps> = ({
               <div
                 className={`relative pointer-events-none flex items-center justify-center shrink-0 rounded-xl transition-all ${
                   isBrandTab ? 'w-8 h-7' : 'w-8 h-6'
-                } ${isActive ? 'bg-[#00A3FF]/15 shadow-[0_0_14px_rgba(0,163,255,0.22)]' : ''}`}
+                } ${isActive ? 'bg-[#00A3FF]/6 shadow-[0_0_4px_rgba(0,163,255,0.08)]' : ''}`}
               >
                 <motion.div
                   animate={{
-                    scale: isActive ? 1.06 : 1.0,
+                    scale: isActive ? 1.04 : 1.0,
                     y: isActive ? -1 : 0,
                   }}
                   transition={{ duration: 0.16, ease: 'easeOut' }}
                   className={`flex items-center justify-center w-full h-full ${
                     isActive
-                      ? 'text-[#00D4FF] drop-shadow-[0_0_8px_rgba(0,212,255,0.5)]'
+                      ? 'text-[#00D4FF] drop-shadow-[0_0_2px_rgba(0,212,255,0.2)]'
                       : isBrandTab
                       ? 'text-[#B4BECE] group-hover:text-white'
                       : 'text-[#8A94A6] group-hover:text-[#D5DCE6]'
@@ -229,7 +229,7 @@ export const BottomNavigation: React.FC<BottomNavigationProps> = ({
                 >
                   <Icon
                     className={`${isBrandTab ? 'w-6 h-6' : 'w-5 h-5'} shrink-0 [vector-effect:non-scaling-stroke] [shape-rendering:geometricPrecision]`}
-                    strokeWidth={isActive ? 2.75 : 2.25}
+                    strokeWidth={isActive ? 2.5 : 2.25}
                   />
                 </motion.div>
 

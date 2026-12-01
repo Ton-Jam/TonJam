@@ -51,11 +51,11 @@
   /* =========================================================
      BORDER DISCIPLINE (ELECTRIC BLUE NEON & SUBTLE GLASS EDGES)
      ========================================================= */
-  --tj-border: 1px solid rgba(0, 163, 255, 0.24);
-  --tj-border-subtle: 1px solid rgba(255, 255, 255, 0.09);
+  --tj-border: 0px solid rgba(0, 163, 255, 0.24);
+  --tj-border-subtle: 0px solid rgba(255, 255, 255, 0.09);
   --tj-border-strong: 1px solid rgba(0, 212, 255, 0.48);
-  --tj-border-silver-2: 2px solid rgba(192, 192, 192, 0.22);
-  --tj-border-silver-2-strong: 2px solid rgba(0, 212, 255, 0.5);
+  --tj-border-silver-2: 1px solid rgba(192, 192, 192, 0.22);
+  --tj-border-silver-2-strong: 1px solid rgba(0, 212, 255, 0.5);
   --tj-color-border-subtle: rgba(255, 255, 255, 0.12);
   --tj-color-border-strong: rgba(0, 163, 255, 0.36);
 
@@ -117,7 +117,7 @@
 
   /* Unified Track & NFT Card 2px Radius Tokens */
   --tj-card-radius: 2px;
-  --tj-divider-silver-2: 2px solid rgba(192, 199, 212, 0.26);
+  --tj-divider-silver-2: 1px solid rgba(192, 199, 212, 0.26);
   --tj-mkt-radius-compact: 2px;
   --tj-mkt-radius-sm: 2px;
   --tj-mkt-radius-md: 4px;

@@ -130,7 +130,7 @@ export const MusicNftGallery: React.FC<MusicNftGalleryProps> = ({
           className="absolute -top-40 left-1/2 -translate-x-1/2 w-[800px] h-[480px] rounded-full blur-[140px] transition-all duration-1000 ease-out"
           style={{
             backgroundColor: primaryColor,
-            opacity: 0.18,
+            opacity: 0.04,
           }}
         />
         {/* Secondary ambient aura */}
@@ -138,7 +138,7 @@ export const MusicNftGallery: React.FC<MusicNftGalleryProps> = ({
           className="absolute top-1/3 -right-20 w-[550px] h-[550px] rounded-full blur-[150px] transition-all duration-1000 ease-out"
           style={{
             backgroundColor: secondaryColor,
-            opacity: 0.12,
+            opacity: 0.03,
           }}
         />
         {/* Bottom accent glow */}
@@ -146,7 +146,7 @@ export const MusicNftGallery: React.FC<MusicNftGalleryProps> = ({
           className="absolute -bottom-20 -left-20 w-[500px] h-[500px] rounded-full blur-[140px] transition-all duration-1000 ease-out"
           style={{
             backgroundColor: accentColor,
-            opacity: 0.10,
+            opacity: 0.02,
           }}
         />
         {/* Gradient backdrop mesh */}

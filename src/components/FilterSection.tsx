@@ -113,8 +113,8 @@ export const FilterSection: React.FC<FilterSectionProps> = ({
     <Sheet open={isOpen} onOpenChange={onOpenChange}>
       <SheetContent className="w-full sm:max-w-md bg-zinc-950 p-0 overflow-hidden flex flex-col font-sans border-none shadow-2xl">
         {/* Dynamic ambient highlights without strict border lines */}
-        <div className="absolute top-0 right-1/4 w-[300px] h-[300px] bg-blue-600/10 blur-[130px] rounded-full pointer-events-none" />
-        <div className="absolute bottom-1/4 left-1/4 w-[250px] h-[250px] bg-purple-600/10 blur-[110px] rounded-full pointer-events-none" />
+        <div className="absolute top-0 right-1/4 w-[300px] h-[300px] bg-blue-600/3 blur-[130px] rounded-full pointer-events-none" />
+        <div className="absolute bottom-1/4 left-1/4 w-[250px] h-[250px] bg-purple-600/3 blur-[110px] rounded-full pointer-events-none" />
         
         <SheetHeader className="p-6 relative bg-zinc-950/80 backdrop-blur-3xl">
           <div className="flex items-center justify-between">
