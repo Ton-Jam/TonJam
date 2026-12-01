@@ -4,6 +4,68 @@ import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { VitePWA } from 'vite-plugin-pwa';
+import type { Plugin } from 'vite';
+
+function tonjamEarlyBufferPolyfillPlugin(): Plugin {
+  return {
+    name: 'tonjam-early-buffer-polyfill',
+    apply: 'build',
+    generateBundle(_options, bundle) {
+      const bufferChunk = Object.values(bundle).find(
+        (item): item is Extract<typeof item, { type: 'chunk' }> =>
+          item.type === 'chunk' && item.name === 'vendor-buffer'
+      );
+      if (!bufferChunk) return;
+
+      const bufferBaseName = path.posix.basename(bufferChunk.fileName);
+      const bufferImportStmt = `import './${bufferBaseName}';\n`;
+
+      for (const item of Object.values(bundle)) {
+        if (item.type !== 'chunk' || item === bufferChunk) continue;
+        const needsEarlyPolyfill =
+          item.isEntry ||
+          item.name === 'vendor-ton' ||
+          item.name === 'vendor-firebase' ||
+          item.name === 'vendor-charts' ||
+          /\bBuffer\b/.test(item.code);
+
+        if (!needsEarlyPolyfill) continue;
+
+        const alreadyImportsBuffer =
+          item.imports.includes(bufferChunk.fileName) ||
+          item.code.includes(`./${bufferBaseName}`);
+
+        if (!alreadyImportsBuffer) {
+          item.code = bufferImportStmt + item.code;
+          item.imports.unshift(bufferChunk.fileName);
+        } else if (item.code.includes(`./${bufferBaseName}`)) {
+          // Ensure buffer-shim executes before any other static imports in this chunk
+          const importLineRegex = new RegExp(
+            `import(?:\\s+[^;]*?\\s+from\\s+|\\s*)['"]\\.\\/${bufferBaseName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}['"];?`
+          );
+          const match = item.code.match(importLineRegex);
+          if (match && match.index && match.index > 0) {
+            item.code = bufferImportStmt + item.code;
+          }
+        }
+      }
+    },
+    transformIndexHtml(html, ctx) {
+      if (!ctx?.bundle) return html;
+      const bufferChunk = Object.values(ctx.bundle).find(
+        (item): item is Extract<typeof item, { type: 'chunk' }> =>
+          item.type === 'chunk' && item.name === 'vendor-buffer'
+      );
+      if (!bufferChunk) return html;
+      const preloadHref = `/${bufferChunk.fileName}`;
+      if (html.includes(preloadHref)) return html;
+      return html.replace(
+        /<\/head>/i,
+        `  <link rel="modulepreload" crossorigin href="${preloadHref}">\n  </head>`
+      );
+    },
+  };
+}
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -25,6 +87,7 @@ export default defineConfig(({ mode }) => {
       plugins: [
         react(),
         tailwindcss(),
+        tonjamEarlyBufferPolyfillPlugin(),
         VitePWA({
           registerType: 'autoUpdate',
           injectRegister: false,
@@ -157,8 +220,17 @@ export default defineConfig(({ mode }) => {
           maxParallelFileOps: 4,
           output: {
             manualChunks(id) {
-              if (!id.includes('node_modules')) return undefined;
-              if (id.includes('/react/') || id.includes('/react-dom/') || id.includes('/react-router')) {
+              const normalizedId = id.replace(/\\/g, '/');
+              if (
+                normalizedId.endsWith('/src/buffer-shim.ts') ||
+                normalizedId.includes('/node_modules/buffer/') ||
+                normalizedId.includes('/node_modules/base64-js/') ||
+                normalizedId.includes('/node_modules/ieee754/')
+              ) {
+                return 'vendor-buffer';
+              }
+              if (!normalizedId.includes('node_modules')) return undefined;
+              if (normalizedId.includes('/react/') || normalizedId.includes('/react-dom/') || normalizedId.includes('/react-router')) {
                 return 'vendor-react';
               }
               if (id.includes('@tonconnect') || id.includes('@ton/') || id.includes('viem') || id.includes('wagmi')) {

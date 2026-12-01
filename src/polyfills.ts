@@ -1,21 +1,7 @@
-import { Buffer } from 'buffer';
+import './buffer-shim';
 import { memoryLocalStorage, memorySessionStorage } from './lib/safeStorage';
 
 if (typeof window !== 'undefined') {
-  window.Buffer = window.Buffer || Buffer;
-  
-  if (typeof window.global === 'undefined') {
-    (window as any).global = window;
-  }
-  
-  if (typeof window.process === 'undefined') {
-    (window as any).process = {
-      env: { NODE_DEBUG: undefined },
-      browser: true,
-      version: '',
-      nextTick: (cb: any) => setTimeout(cb, 0),
-    };
-  }
 
   // Safe fallback for localStorage/sessionStorage in cross-origin sandboxed iframes
   try {

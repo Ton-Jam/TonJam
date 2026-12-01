@@ -1,55 +1,57 @@
 {
-  "version": 2,
-  "routes": [
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "vite",
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "headers": [
     {
-      "src": "/api/(.*)",
-      "dest": "server.ts"
+      "source": "/tonconnect-manifest.json",
+      "headers": [
+        { "key": "Content-Type", "value": "application/json; charset=utf-8" },
+        { "key": "Access-Control-Allow-Origin", "value": "*" },
+        { "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }
+      ]
     },
     {
-      "src": "/uploads/(.*)",
-      "dest": "/uploads/$1"
+      "source": "/manifest.json",
+      "headers": [
+        { "key": "Content-Type", "value": "application/manifest+json; charset=utf-8" },
+        { "key": "Access-Control-Allow-Origin", "value": "*" },
+        { "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }
+      ]
     },
     {
-      "src": "/socket.io/(.*)",
-      "dest": "server.ts"
+      "source": "/sw.js",
+      "headers": [
+        { "key": "Content-Type", "value": "application/javascript; charset=utf-8" },
+        { "key": "Cache-Control", "value": "no-cache, no-store, must-revalidate" }
+      ]
     },
     {
-      "src": "/tonconnect-manifest.json",
-      "dest": "/tonconnect-manifest.json",
-      "headers": {
-        "Content-Type": "application/json; charset=utf-8",
-        "Access-Control-Allow-Origin": "*",
-        "Cache-Control": "public, max-age=0, must-revalidate"
-      }
+      "source": "/icon-tonjam.png",
+      "headers": [
+        { "key": "Content-Type", "value": "image/png" },
+        { "key": "Access-Control-Allow-Origin", "value": "*" },
+        { "key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800" }
+      ]
     },
     {
-      "src": "/icon-tonjam.png",
-      "dest": "/icon-tonjam.png",
-      "headers": {
-        "Content-Type": "image/png",
-        "Access-Control-Allow-Origin": "*",
-        "Cache-Control": "public, max-age=86400, stale-while-revalidate=604800"
-      }
+      "source": "/tonjam-icon.png",
+      "headers": [
+        { "key": "Content-Type", "value": "image/png" },
+        { "key": "Access-Control-Allow-Origin", "value": "*" },
+        { "key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800" }
+      ]
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/socket.io/(.*)",
+      "destination": "/api/index"
     },
     {
-      "src": "/tonjam-icon.png",
-      "dest": "/tonjam-icon.png",
-      "headers": {
-        "Content-Type": "image/png",
-        "Access-Control-Allow-Origin": "*",
-        "Cache-Control": "public, max-age=86400, stale-while-revalidate=604800"
-      }
-    },
-    {
-      "handle": "filesystem"
-    },
-    {
-      "src": "/assets/(.*)",
-      "status": 404
-    },
-    {
-      "src": "/((?!tonconnect-manifest\\.json|assets/).*)",
-      "dest": "/index.html"
+      "source": "/((?!api/|assets/|uploads/|tonconnect-manifest\\.json|manifest\\.json|sw\\.js|workbox-.*|icon-tonjam\\.png|tonjam-icon\\.png|pwa-.*|apple-touch-icon\\.png|default_tonjam_banner\\.jpg|empty_queue_illustration\\.jpg|tonjam-offline-audio\\..*).*)",
+      "destination": "/index.html"
     }
   ]
 }

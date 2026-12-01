@@ -145,11 +145,18 @@ const ai = {
 };
 
 const PORT = 3000;
+const isVercelRuntime = Boolean(process.env.VERCEL);
 
-// Ensure uploads directory exists
-const uploadsDir = path.join(process.cwd(), 'public', 'uploads');
-if (!fs.existsSync(uploadsDir)) {
-    fs.mkdirSync(uploadsDir, { recursive: true });
+// Ensure uploads directory exists (Vercel serverless /var/task is read-only, so use /tmp)
+const uploadsDir = isVercelRuntime
+    ? path.join('/tmp', 'tonjam-uploads')
+    : path.join(process.cwd(), 'public', 'uploads');
+try {
+    if (!fs.existsSync(uploadsDir)) {
+        fs.mkdirSync(uploadsDir, { recursive: true });
+    }
+} catch (dirErr) {
+    console.warn('[Server] Unable to initialize uploads directory:', dirErr);
 }
 
 // Allowed MIME types and strictly blocked executable extensions
@@ -238,6 +245,14 @@ async function startServer() {
     app.use(cookieParser());
     app.use(express.json({ limit: '50mb' }));
     app.use(express.urlencoded({ limit: '50mb', extended: true }));
+
+    app.get('/api/health', (_req, res) => {
+        res.json({
+            status: 'ok',
+            runtime: isVercelRuntime ? 'vercel' : 'node',
+            timestamp: new Date().toISOString(),
+        });
+    });
 
     // Socket.io Strict Firebase Authentication Middleware
     io.use(async (socket, next) => {
@@ -3606,7 +3621,7 @@ async function startServer() {
 
     const isVercel = !!process.env.VERCEL;
 
-    if (process.env.NODE_ENV === 'production') {
+    if (process.env.NODE_ENV === 'production' && !isVercel) {
         const distPath = path.join(process.cwd(), 'dist');
         app.use(express.static(distPath));
         app.get('/{*splat}', (req, res, next) => {
