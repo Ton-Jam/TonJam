@@ -538,7 +538,7 @@ export const MusicNftCard: React.FC<MusicNftCardProps> = ({
           <div className="flex items-center gap-2 mt-2.5">
             <button
               onClick={handleFullPlay}
-              className="flex-1 py-2 px-3 rounded-xl bg-[#0052FF] hover:bg-[#1a66ff] active:scale-95 text-white font-black text-[11px] uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all shadow-lg shadow-blue-500/25 cursor-pointer"
+              className="flex-1 py-2 px-3 rounded-xl bg-[#00A3FF] hover:bg-[#24B8FF] active:scale-95 text-white font-black text-[11px] uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all shadow-none cursor-pointer"
             >
               <Play className="w-3.5 h-3.5 fill-current" />
               <span>Full Track</span>

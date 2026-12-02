@@ -78,13 +78,7 @@ const MoodPlaylist: React.FC<MoodPlaylistProps> = ({
               </span>
               <button
                 onClick={() => onPlayAll(tracks)}
-                className={`h-8 font-black text-[10px] uppercase tracking-widest px-4 rounded-full cursor-pointer border-none flex items-center gap-1.5 shadow-md transition-opacity hover:opacity-90 bg-gradient-to-r ${
-                  selectedMood === 'chill' ? 'from-[#00F2FE] to-[#4FACFE] text-white' :
-                  selectedMood === 'energetic' ? 'from-[#FF0844] to-[#FFB199] text-white' :
-                  selectedMood === 'focus' ? 'from-[#00CDAC] to-[#8DDAD3] text-white' :
-                  selectedMood === 'happy' ? 'from-[#FAD961] to-[#F76B1C] text-white' :
-                  'from-[#B352E4] to-[#761AC2] text-white'
-                }`}
+                className="h-8 font-black text-[10px] uppercase tracking-widest px-4 rounded-full cursor-pointer border-none flex items-center gap-1.5 shadow-none transition-colors bg-[#00A3FF] hover:bg-[#24B8FF] text-white"
               >
                 <Play className="w-3.5 h-3.5 fill-current" /> Stream Mix
               </button>
@@ -122,7 +116,7 @@ const MoodPlaylist: React.FC<MoodPlaylistProps> = ({
                     </span>
                     <button
                       onClick={() => onPlayTrack(track)}
-                      className="w-7 h-7 rounded-full bg-white/5 hover:bg-[#5B6BFF] hover:text-white flex items-center justify-center transition-all duration-200 cursor-pointer border-none outline-none group-hover:scale-105"
+                      className="w-7 h-7 rounded-full bg-white/5 hover:bg-[#00A3FF] hover:text-white flex items-center justify-center transition-all duration-200 cursor-pointer border-none outline-none group-hover:scale-105"
                     >
                       <Play className="w-3 h-3 fill-current ml-0.5 text-white" />
                     </button>

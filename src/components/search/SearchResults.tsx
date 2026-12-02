@@ -150,7 +150,7 @@ export const SearchResults: React.FC<SearchResultsProps> = ({
                   alt="Top Result"
                   className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
                 />
-                <div className="absolute bottom-2 right-2 w-9 h-9 rounded-full bg-[#229ED9] text-white flex items-center justify-center pl-0.5 opacity-95 group-hover:scale-105 transition-transform">
+                <div className="absolute bottom-2 right-2 w-9 h-9 rounded-full bg-[#00A3FF] text-white flex items-center justify-center pl-0.5 opacity-95 group-hover:scale-105 transition-transform shadow-none">
                   <Play className="w-4 h-4 fill-current" />
                 </div>
               </div>
@@ -161,7 +161,7 @@ export const SearchResults: React.FC<SearchResultsProps> = ({
                 </h3>
                 
                 <div className="flex items-center gap-1.5 text-xs text-zinc-400">
-                  <span className="font-semibold uppercase tracking-wider text-[10px] text-[#229ED9]">
+                  <span className="font-semibold uppercase tracking-wider text-[10px] text-[#00A3FF]">
                     {isTopResultTrack ? 'Song' : 'Artist'}
                   </span>
                   <span className="text-zinc-600">·</span>

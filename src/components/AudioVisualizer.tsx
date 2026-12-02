@@ -446,7 +446,7 @@ export const AudioVisualizer: React.FC<AudioVisualizerProps> = ({
               onClick={() => setActiveMode(mode.id)}
               className={`p-1.5 px-2.5 rounded-lg text-[10px] font-bold uppercase tracking-wider transition-all flex items-center gap-1 select-none cursor-pointer border-0 outline-none ${
                 activeMode === mode.id
-                  ? 'bg-[#0088CC] text-white shadow-sm'
+                  ? 'bg-[#00A3FF] text-white shadow-none'
                   : 'text-slate-400 hover:text-white hover:bg-white/[0.06]'
               }`}
               title={mode.label}

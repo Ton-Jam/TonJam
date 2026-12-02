@@ -173,7 +173,7 @@ export const ArtistAnalyticsDashboard: React.FC<ArtistAnalyticsDashboardProps> =
                 onClick={() => setTimeRange(range.id)}
                 className={`px-3 py-1 text-xs font-bold rounded-full transition-all cursor-pointer select-none ${
                   isActive
-                    ? 'bg-[#229ED9] text-white shadow-md shadow-[#229ED9]/30'
+                    ? 'bg-[#00A3FF] text-white shadow-none'
                     : 'text-zinc-400 hover:text-white hover:bg-white/[0.08]'
                 }`}
               >

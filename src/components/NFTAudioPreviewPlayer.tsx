@@ -262,10 +262,10 @@ export const NFTAudioPreviewPlayer: React.FC<NFTAudioPreviewPlayerProps> = ({
               onClick={togglePlay}
               disabled={isLoading}
               className={cn(
-                "w-9 h-9 rounded-full flex items-center justify-center transition-all shrink-0 cursor-pointer shadow-md",
+                "w-9 h-9 rounded-full flex items-center justify-center transition-all shrink-0 cursor-pointer shadow-none",
                 isPlaying
-                  ? "bg-blue-500 text-white shadow-blue-500/30 scale-105"
-                  : "bg-white/10 hover:bg-white/20 text-white"
+                  ? "bg-[#00A3FF] text-white scale-105"
+                  : "bg-[#00A3FF] hover:bg-[#24B8FF] text-white"
               )}
               title={isPlaying ? "Pause 30s Preview" : "Play 30s Snippet"}
             >
@@ -355,10 +355,10 @@ export const NFTAudioPreviewPlayer: React.FC<NFTAudioPreviewPlayerProps> = ({
           onClick={togglePlay}
           disabled={isLoading}
           className={cn(
-            "w-11 h-11 rounded-[var(--tj-radius-sm,6px)] flex items-center justify-center transition-colors shrink-0 cursor-pointer border-0",
+            "w-11 h-11 rounded-[var(--tj-radius-sm,6px)] flex items-center justify-center transition-colors shrink-0 cursor-pointer border-0 shadow-none",
             isPlaying
-              ? "bg-[var(--tj-color-brand-primary,#00B4D8)] text-white"
-              : "bg-[var(--tj-color-surface-elevated,#111F36)] hover:bg-[var(--tj-color-surface-hover,#132B49)] text-white"
+              ? "bg-[#00A3FF] text-white"
+              : "bg-[#00A3FF] hover:bg-[#24B8FF] text-white"
           )}
           title={isPlaying ? "Pause snippet" : "Listen to 30-second snippet"}
           aria-label={isPlaying ? "Pause 30s preview" : "Play 30s preview"}

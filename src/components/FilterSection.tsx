@@ -203,14 +203,14 @@ export const FilterSection: React.FC<FilterSectionProps> = ({
                     className={cn(
                       "relative py-2.5 px-3 rounded-xl text-[9px] font-black uppercase tracking-wider transition-all flex items-center gap-2 justify-center cursor-pointer whitespace-nowrap border overflow-hidden",
                       activeFilter === cat.id 
-                        ? "bg-blue-600 text-white border-[#c0c0c0]/40 shadow-lg shadow-blue-600/20" 
+                        ? "bg-[#00A3FF] text-white border-[#c0c0c0]/40 shadow-none" 
                         : "bg-white/[0.04] text-zinc-400 hover:text-white hover:bg-white/[0.08] border-[#c0c0c0]/25"
                     )}
                   >
                     {activeFilter === cat.id && (
                       <motion.div
                         layoutId="active-pill-background"
-                        className="absolute inset-0 bg-blue-600 rounded-xl z-0 shadow-lg shadow-blue-600/20"
+                        className="absolute inset-0 bg-[#00A3FF] rounded-xl z-0 shadow-none"
                         transition={{ type: "spring", stiffness: 300, damping: 30 }}
                       />
                     )}
@@ -249,14 +249,14 @@ export const FilterSection: React.FC<FilterSectionProps> = ({
                     className={cn(
                       "relative py-2.5 px-3 rounded-xl text-[9px] font-black uppercase tracking-wider transition-all flex items-center gap-2 justify-center cursor-pointer border overflow-hidden",
                       sortOption === opt.id 
-                        ? "bg-blue-600 text-white border-[#c0c0c0]/40 shadow-md shadow-blue-600/20" 
+                        ? "bg-[#00A3FF] text-white border-[#c0c0c0]/40 shadow-none" 
                         : "bg-white/[0.04] text-zinc-400 hover:text-white hover:bg-white/[0.08] border-[#c0c0c0]/25"
                     )}
                   >
                     {sortOption === opt.id && (
                       <motion.div
                         layoutId="active-sort-pill-background"
-                        className="absolute inset-0 bg-blue-600 rounded-xl z-0 shadow-md shadow-blue-600/20"
+                        className="absolute inset-0 bg-[#00A3FF] rounded-xl z-0 shadow-none"
                         transition={{ type: "spring", stiffness: 300, damping: 30 }}
                       />
                     )}
@@ -336,7 +336,7 @@ export const FilterSection: React.FC<FilterSectionProps> = ({
                       className={cn(
                         "py-2.5 rounded-xl text-[9px] font-black uppercase tracking-wider transition-all cursor-pointer border",
                         filters.rarity === rarity 
-                          ? "bg-blue-600 text-white shadow-lg shadow-blue-500/15 border-[#c0c0c0]/40" 
+                          ? "bg-[#00A3FF] text-white shadow-none border-[#c0c0c0]/40" 
                           : "bg-white/[0.04] text-zinc-400 hover:text-white hover:bg-white/[0.08] border-[#c0c0c0]/25"
                       )}
                     >
@@ -364,7 +364,7 @@ export const FilterSection: React.FC<FilterSectionProps> = ({
                       className={cn(
                         "py-2.5 rounded-xl text-[9px] font-black uppercase tracking-wider transition-all cursor-pointer border",
                         filters.status === status 
-                          ? "bg-blue-600 text-white shadow-lg shadow-blue-500/15 border-[#c0c0c0]/40" 
+                          ? "bg-[#00A3FF] text-white shadow-none border-[#c0c0c0]/40" 
                           : "bg-white/[0.04] text-zinc-400 hover:text-white hover:bg-white/[0.08] border-[#c0c0c0]/25"
                       )}
                     >
@@ -391,7 +391,7 @@ export const FilterSection: React.FC<FilterSectionProps> = ({
                       className={cn(
                         "px-2.5 py-1 cursor-pointer text-[8px] font-black uppercase tracking-widest rounded-full transition-all border shadow-none",
                         (filters.selectedGenres?.includes('All') || !filters.selectedGenres || filters.selectedGenres.length === 0)
-                          ? "bg-blue-600 text-white border-[#c0c0c0]/40" 
+                          ? "bg-[#00A3FF] text-white border-[#c0c0c0]/40" 
                           : "bg-white/5 text-zinc-400 hover:bg-white/10 hover:text-white border-[#c0c0c0]/25"
                       )}
                     >
@@ -414,7 +414,7 @@ export const FilterSection: React.FC<FilterSectionProps> = ({
                           className={cn(
                             "px-2.5 py-1 cursor-pointer text-[8px] font-black uppercase tracking-widest rounded-full transition-all border shadow-none",
                             isSelected 
-                              ? "bg-blue-600 text-white border-[#c0c0c0]/40" 
+                              ? "bg-[#00A3FF] text-white border-[#c0c0c0]/40" 
                               : "bg-white/5 text-zinc-400 hover:bg-white/10 hover:text-white border-[#c0c0c0]/25"
                           )}
                         >
@@ -450,7 +450,7 @@ export const FilterSection: React.FC<FilterSectionProps> = ({
                           className={cn(
                             "px-2.5 py-1 cursor-pointer text-[8px] font-black uppercase tracking-widest rounded-full transition-all border shadow-none",
                             isSelected 
-                              ? "bg-purple-600 text-white border-[#c0c0c0]/40" 
+                              ? "bg-[#00A3FF] text-white border-[#c0c0c0]/40" 
                               : "bg-white/5 text-zinc-400 hover:bg-white/10 hover:text-white border-[#c0c0c0]/25"
                           )}
                         >
@@ -473,7 +473,7 @@ export const FilterSection: React.FC<FilterSectionProps> = ({
                   id="verified-filter" 
                   checked={filters.onlyVerified} 
                   onCheckedChange={(v) => filters.setOnlyVerified!(!!v)}
-                  className="h-4.5 w-4.5 border-white/20 data-[state=checked]:bg-blue-600 data-[state=checked]:border-blue-500 rounded-sm"
+                  className="h-4.5 w-4.5 border-white/20 data-[state=checked]:bg-[#00A3FF] data-[state=checked]:border-[#00A3FF] rounded-sm"
                 />
               </div>
             )}
@@ -504,7 +504,7 @@ export const FilterSection: React.FC<FilterSectionProps> = ({
           </motion.div>
           <motion.div className="flex-1" whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
             <Button 
-              className="w-full rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-[9px] font-black uppercase tracking-widest h-10 shadow-lg shadow-blue-600/20 cursor-pointer border-none"
+              className="w-full rounded-xl bg-[#00A3FF] hover:bg-[#24B8FF] text-white text-[9px] font-black uppercase tracking-widest h-10 shadow-none cursor-pointer border-none"
               onClick={() => onOpenChange(false)}
             >
               Engage

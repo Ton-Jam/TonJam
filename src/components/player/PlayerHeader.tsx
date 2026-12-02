@@ -32,7 +32,7 @@ export const PlayerHeader: React.FC<PlayerHeaderProps> = React.memo(({
         type="button"
         onClick={onClose}
         aria-label="Minimize player"
-        className="w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full text-[#FFFFFF] hover:bg-white/10 transition-colors active:scale-95 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#229ED9] border-none bg-transparent"
+        className="w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full text-[#FFFFFF] hover:bg-white/10 transition-colors active:scale-95 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00A3FF] border-none bg-transparent"
         style={{ backgroundColor: "transparent", border: "none" }}
       >
         <ChevronDown className="w-6 h-6 stroke-[2.25]" />
@@ -40,14 +40,10 @@ export const PlayerHeader: React.FC<PlayerHeaderProps> = React.memo(({
 
       {/* Center: Playing-Source Label */}
       <div className="flex flex-col items-center justify-center min-w-0 px-2 text-center bg-transparent">
-        <span className="text-[10px] uppercase tracking-[0.14em] font-semibold text-[#8FA3BF] flex items-center gap-1.5 truncate">
-          <span
-            aria-hidden="true"
-            className="w-1.5 h-1.5 rounded-full bg-[#229ED9]"
-          />
+        <span className="text-[10px] uppercase tracking-[0.16em] font-medium text-white/65 truncate">
           NOW PLAYING
         </span>
-        <span className="text-xs font-semibold text-[#FFFFFF] truncate max-w-[200px] sm:max-w-[240px]">
+        <span className="text-xs font-bold text-[#FFFFFF] truncate max-w-[200px] sm:max-w-[260px]">
           {contextSubtitle}
         </span>
       </div>
@@ -58,7 +54,7 @@ export const PlayerHeader: React.FC<PlayerHeaderProps> = React.memo(({
         onClick={handleMoreAction}
         aria-label="More options"
         title="Track Options"
-        className="w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full text-[#C2C7CD] hover:text-[#FFFFFF] hover:bg-white/10 transition-colors active:scale-95 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#229ED9] border-none bg-transparent"
+        className="w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full text-white/80 hover:text-[#FFFFFF] hover:bg-white/10 transition-colors active:scale-95 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00A3FF] border-none bg-transparent"
         style={{ backgroundColor: "transparent", border: "none" }}
       >
         <MoreHorizontal className="w-5 h-5 stroke-[2.25]" />

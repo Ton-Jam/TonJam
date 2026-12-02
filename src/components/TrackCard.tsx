@@ -403,14 +403,14 @@ export const TrackCard: React.FC<TrackCardProps> = ({
                 {isActive && isAudioLoading ? (
                   <img src={TJ_COIN_ICON} className="h-4 w-4 animate-spin" alt="Loading" />
                 ) : isActive && isPlaying ? (
-                  <Pause className="h-4 w-4 fill-current text-blue-400" />
+                  <Pause className="h-4 w-4 fill-current text-[#00A3FF]" />
                 ) : (
                   <Play className="h-4 w-4 fill-current ml-0.5" />
                 )}
               </button>
             </div>
             <div className="flex-1 min-w-0">
-              <h4 className={`text-[11px] font-medium leading-tight truncate ${isActive ? 'text-blue-400 font-semibold' : 'text-white/90'}`}>
+              <h4 className={`text-[11px] font-medium leading-tight truncate ${isActive ? 'text-[#00A3FF] font-semibold' : 'text-white/90'}`}>
                 {track.title}
               </h4>
               <p 
@@ -476,7 +476,7 @@ export const TrackCard: React.FC<TrackCardProps> = ({
                 {isActive && isAudioLoading ? (
                   <img src={TJ_COIN_ICON} className="h-5 w-5 animate-spin" alt="Loading" />
                 ) : isActive && isPlaying ? (
-                  <Pause className="h-4 w-4 fill-current text-blue-400" />
+                  <Pause className="h-4 w-4 fill-current text-[#00A3FF]" />
                 ) : (
                   <Play className="h-4 w-4 text-white fill-current ml-0.5" />
                 )}
@@ -484,7 +484,7 @@ export const TrackCard: React.FC<TrackCardProps> = ({
             </div>
 
             <div className="flex-1 min-w-0">
-              <h4 className={`text-[11px] font-medium leading-tight truncate ${isActive ? 'text-blue-400 font-semibold' : 'text-white/95'}`}>
+              <h4 className={`text-[11px] font-medium leading-tight truncate ${isActive ? 'text-[#00A3FF] font-semibold' : 'text-white/95'}`}>
                 {track.title}
               </h4>
               <p 
@@ -545,7 +545,7 @@ export const TrackCard: React.FC<TrackCardProps> = ({
                   : "opacity-0 translate-y-1.5 group-hover:opacity-100 group-hover:translate-y-0"
               )}>
                 <button 
-                  className="w-9 h-9 rounded-full bg-[#229ED9] hover:bg-[#1E8EC4] text-white flex items-center justify-center hover:scale-105 active:scale-95 transition-transform"
+                  className="w-9 h-9 rounded-full bg-[#00A3FF] hover:bg-[#24B8FF] text-white flex items-center justify-center hover:scale-105 active:scale-95 transition-transform shadow-none border-none"
                   onClick={handlePlay}
                   aria-label={isActive && isPlaying ? "Pause track" : "Play track"}
                 >

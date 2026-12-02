@@ -133,13 +133,13 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
                     <div className="w-5 text-center text-xs font-semibold text-neutral-400 flex items-center justify-center shrink-0">
                       {isCurrentPlaying ? (
                         <div className="w-3.5 h-3.5 flex items-center justify-center">
-                          <span className="w-1 h-3 bg-[#1DB954] animate-pulse rounded-full mr-0.5" />
-                          <span className="w-1 h-4 bg-[#1DB954] animate-pulse rounded-full delay-75 mr-0.5" />
-                          <span className="w-1 h-2 bg-[#1DB954] animate-pulse rounded-full delay-150" />
+                          <span className="w-1 h-3 bg-[#00A3FF] animate-pulse rounded-full mr-0.5" />
+                          <span className="w-1 h-4 bg-[#00A3FF] animate-pulse rounded-full delay-75 mr-0.5" />
+                          <span className="w-1 h-2 bg-[#00A3FF] animate-pulse rounded-full delay-150" />
                         </div>
                       ) : (
                         <>
-                          <span className={`group-hover:hidden ${isThisTrack ? "text-[#1DB954]" : ""}`}>
+                          <span className={`group-hover:hidden ${isThisTrack ? "text-[#00A3FF]" : ""}`}>
                             {index + 1}
                           </span>
                           <Play className="w-3.5 h-3.5 fill-current text-white hidden group-hover:block ml-0.5" />
@@ -156,7 +156,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
                     <div className="min-w-0 pr-2 space-y-0.5">
                       <div className="flex items-center gap-2">
                         <h4 className={`text-xs sm:text-sm font-semibold truncate transition-colors ${
-                          isThisTrack ? "text-[#1DB954]" : "text-white group-hover:text-[#1DB954]"
+                          isThisTrack ? "text-[#00A3FF]" : "text-white group-hover:text-[#00A3FF]"
                         }`}>
                           {track.title}
                         </h4>
@@ -183,7 +183,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
                       onClick={(e) => toggleLike(track.id, e)}
                       className={`p-1 transition-colors cursor-pointer ${
                         isLiked 
-                          ? "text-[#1DB954]" 
+                          ? "text-[#00A3FF]" 
                           : "text-neutral-400 opacity-0 group-hover:opacity-100 hover:text-white"
                       }`}
                       title={isLiked ? "Remove from Liked Songs" : "Save to Liked Songs"}
@@ -233,10 +233,10 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
                 alt="Artist Pick"
               />
               <div className="flex-1 min-w-0 space-y-1">
-                <span className="text-[10px] uppercase font-bold tracking-widest text-[#1DB954] bg-[#1DB954]/10 px-2 py-0.5 rounded-full inline-block">
+                <span className="text-[10px] uppercase font-bold tracking-widest text-[#00A3FF] bg-[#00A3FF]/10 px-2 py-0.5 rounded-full inline-block">
                   Latest Master
                 </span>
-                <h4 className="text-sm font-bold text-white truncate group-hover:text-[#1DB954] transition-colors">
+                <h4 className="text-sm font-bold text-white truncate group-hover:text-[#00A3FF] transition-colors">
                   {tracks[0]?.title || albums[0]?.title || "No Releases Yet"}
                 </h4>
                 <p className="text-xs text-neutral-400">{tracks[0] ? "Single" : albums[0] ? "Album" : "Release"}</p>
@@ -250,7 +250,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
                   e.stopPropagation();
                   if (tracks[0]) onPlayTrack(tracks[0]);
                 }}
-                className="w-10 h-10 rounded-full bg-[#1DB954] hover:bg-[#1ed760] text-black flex items-center justify-center shadow-lg transition-transform hover:scale-105 cursor-pointer"
+                className="w-10 h-10 rounded-full bg-[#00A3FF] hover:bg-[#24B8FF] text-white flex items-center justify-center shadow-none transition-transform hover:scale-105 cursor-pointer"
               >
                 <Play className="w-4 h-4 fill-current ml-0.5" />
               </button>
@@ -280,7 +280,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
               aria-pressed={discographyFilter === "popular"}
               className={`px-3.5 py-1.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer border ${
                 discographyFilter === "popular"
-                  ? "bg-[#0088CC] text-white border-[#c0c0c0]/40"
+                  ? "bg-[#00A3FF] text-white border-[#c0c0c0]/40"
                   : "bg-white/[0.04] text-neutral-300 hover:bg-white/[0.08] hover:text-white border-[#c0c0c0]/25"
               }`}
             >
@@ -291,7 +291,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
               aria-pressed={discographyFilter === "albums"}
               className={`px-3.5 py-1.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer border ${
                 discographyFilter === "albums"
-                  ? "bg-[#0088CC] text-white border-[#c0c0c0]/40"
+                  ? "bg-[#00A3FF] text-white border-[#c0c0c0]/40"
                   : "bg-white/[0.04] text-neutral-300 hover:bg-white/[0.08] hover:text-white border-[#c0c0c0]/25"
               }`}
             >
@@ -302,7 +302,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
               aria-pressed={discographyFilter === "singles"}
               className={`px-3.5 py-1.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer border ${
                 discographyFilter === "singles"
-                  ? "bg-[#0088CC] text-white border-[#c0c0c0]/40"
+                  ? "bg-[#00A3FF] text-white border-[#c0c0c0]/40"
                   : "bg-white/[0.04] text-neutral-300 hover:bg-white/[0.08] hover:text-white border-[#c0c0c0]/25"
               }`}
             >
@@ -326,14 +326,14 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
                     alt={album.title}
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                   />
-                  <div className="absolute right-2 bottom-2 translate-y-2 opacity-0 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-200 shadow-xl">
-                    <button className="w-10 h-10 rounded-full bg-[#1DB954] text-black flex items-center justify-center shadow-lg hover:scale-105 cursor-pointer">
+                  <div className="absolute right-2 bottom-2 translate-y-2 opacity-0 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-200">
+                    <button className="w-10 h-10 rounded-full bg-[#00A3FF] hover:bg-[#24B8FF] text-white flex items-center justify-center shadow-none hover:scale-105 cursor-pointer">
                       <Play className="w-4 h-4 fill-current ml-0.5" />
                     </button>
                   </div>
                 </div>
                 <div className="space-y-1">
-                  <h4 className="text-xs sm:text-sm font-bold text-white truncate group-hover:text-[#1DB954] transition-colors">
+                  <h4 className="text-xs sm:text-sm font-bold text-white truncate group-hover:text-[#00A3FF] transition-colors">
                     {album.title}
                   </h4>
                   <p className="text-[11px] text-neutral-400">{album.releaseYear} • Album</p>
@@ -353,14 +353,14 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
                     alt={single.title}
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                   />
-                  <div className="absolute right-2 bottom-2 translate-y-2 opacity-0 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-200 shadow-xl">
-                    <button className="w-10 h-10 rounded-full bg-[#1DB954] text-black flex items-center justify-center shadow-lg hover:scale-105 cursor-pointer">
+                  <div className="absolute right-2 bottom-2 translate-y-2 opacity-0 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-200">
+                    <button className="w-10 h-10 rounded-full bg-[#00A3FF] hover:bg-[#24B8FF] text-white flex items-center justify-center shadow-none hover:scale-105 cursor-pointer">
                       <Play className="w-4 h-4 fill-current ml-0.5" />
                     </button>
                   </div>
                 </div>
                 <div className="space-y-1">
-                  <h4 className="text-xs sm:text-sm font-bold text-white truncate group-hover:text-[#1DB954] transition-colors">
+                  <h4 className="text-xs sm:text-sm font-bold text-white truncate group-hover:text-[#00A3FF] transition-colors">
                     {single.title}
                   </h4>
                   <p className="text-[11px] text-neutral-400">2026 • Single</p>
@@ -382,14 +382,14 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
                       alt={item.title}
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                     />
-                    <div className="absolute right-2 bottom-2 translate-y-2 opacity-0 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-200 shadow-xl">
-                      <button className="w-10 h-10 rounded-full bg-[#1DB954] text-black flex items-center justify-center shadow-lg hover:scale-105 cursor-pointer">
+                    <div className="absolute right-2 bottom-2 translate-y-2 opacity-0 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-200">
+                      <button className="w-10 h-10 rounded-full bg-[#00A3FF] hover:bg-[#24B8FF] text-white flex items-center justify-center shadow-none hover:scale-105 cursor-pointer">
                         <Play className="w-4 h-4 fill-current ml-0.5" />
                       </button>
                     </div>
                   </div>
                   <div className="space-y-1">
-                    <h4 className="text-xs sm:text-sm font-bold text-white truncate group-hover:text-[#1DB954] transition-colors">
+                    <h4 className="text-xs sm:text-sm font-bold text-white truncate group-hover:text-[#00A3FF] transition-colors">
                       {item.title}
                     </h4>
                     <p className="text-[11px] text-neutral-400">
@@ -423,14 +423,14 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
                     alt={playlist.name}
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                   />
-                  <div className="absolute right-2 bottom-2 translate-y-2 opacity-0 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-200 shadow-xl">
-                    <button className="w-10 h-10 rounded-full bg-[#1DB954] text-black flex items-center justify-center shadow-lg hover:scale-105 cursor-pointer">
+                  <div className="absolute right-2 bottom-2 translate-y-2 opacity-0 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-200">
+                    <button className="w-10 h-10 rounded-full bg-[#00A3FF] hover:bg-[#24B8FF] text-white flex items-center justify-center shadow-none hover:scale-105 cursor-pointer">
                       <Play className="w-4 h-4 fill-current ml-0.5" />
                     </button>
                   </div>
                 </div>
                 <div className="space-y-1">
-                  <h4 className="text-xs sm:text-sm font-bold text-white truncate group-hover:text-[#1DB954] transition-colors">
+                  <h4 className="text-xs sm:text-sm font-bold text-white truncate group-hover:text-[#00A3FF] transition-colors">
                     {playlist.name}
                   </h4>
                   <p className="text-[11px] text-neutral-400 truncate">
@@ -463,14 +463,14 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
                     alt={otherArtist.name}
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                   />
-                  <div className="absolute right-1 bottom-1 translate-y-2 opacity-0 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-200 shadow-xl">
-                    <div className="w-8 h-8 rounded-full bg-[#1DB954] text-black flex items-center justify-center shadow-lg">
+                  <div className="absolute right-1 bottom-1 translate-y-2 opacity-0 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-200">
+                    <div className="w-8 h-8 rounded-full bg-[#00A3FF] text-white flex items-center justify-center shadow-none">
                       <Play className="w-3.5 h-3.5 fill-current ml-0.5" />
                     </div>
                   </div>
                 </div>
                 <div className="space-y-0.5 w-full">
-                  <h4 className="text-xs sm:text-sm font-bold text-white truncate group-hover:text-[#1DB954] transition-colors">
+                  <h4 className="text-xs sm:text-sm font-bold text-white truncate group-hover:text-[#00A3FF] transition-colors">
                     {otherArtist.name}
                   </h4>
                   <p className="text-[11px] text-neutral-400">Artist</p>

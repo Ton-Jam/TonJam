@@ -104,8 +104,8 @@ const LimitedNFTs: React.FC = () => {
                  className={cn(
                    "px-6 h-12 rounded-full text-[10px] font-black uppercase tracking-widest transition-all whitespace-nowrap border cursor-pointer",
                    filterType === type 
-                     ? "bg-[#0088CC] text-white border-[#c0c0c0]/40 shadow-lg shadow-[#0088CC]/30" 
-                     : "bg-transparent text-silver border-[#c0c0c0]/25 hover:bg-[#0088CC]/20 hover:text-white"
+                     ? "bg-[#00A3FF] text-white border-[#c0c0c0]/40 shadow-none" 
+                     : "bg-transparent text-silver border-[#c0c0c0]/25 hover:bg-[#00A3FF]/20 hover:text-white"
                  )}
                >
                  {type.replace('-', ' ')}

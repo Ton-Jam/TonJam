@@ -160,7 +160,7 @@ export const FeaturedArtistCard: React.FC<{
 
         <div className="flex items-center gap-2 shrink-0">
           {artist.featuredTrackTitle && (
-            <button onClick={() => onPlayHit?.(artist)} className="p-3 bg-blue-600 hover:bg-blue-500 text-white rounded-full shadow-lg active:scale-95 transition-transform">
+            <button onClick={() => onPlayHit?.(artist)} className="p-3 bg-[#00A3FF] hover:bg-[#24B8FF] text-white rounded-full shadow-none active:scale-95 transition-transform">
               <Play className="w-4 h-4 fill-current ml-0.5" />
             </button>
           )}

@@ -666,8 +666,8 @@ export const ArtistSpotlightSection: React.FC = () => {
                           }
                           className={`min-h-[40px] min-w-[40px] rounded-full flex items-center justify-center transition-transform active:scale-95 border-0 cursor-pointer shrink-0 ${
                             isTrackPlaying
-                              ? "bg-[#00B4D8] text-[#050B18]"
-                              : "bg-[#0D1628] hover:bg-[#00B4D8] text-white hover:text-[#050B18]"
+                              ? "bg-[#00A3FF] text-white"
+                              : "bg-[#0D1628] hover:bg-[#00A3FF] text-white"
                           }`}
                         >
                           {isTrackPlaying ? (

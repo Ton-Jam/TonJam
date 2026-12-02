@@ -55,14 +55,14 @@ export const ArtistPreviewCard: React.FC<ArtistPreviewCardProps> = React.memo(({
   };
 
   return (
-    <div className="w-full bg-[#0A113A] rounded-[var(--tj-radius-md,10px)] p-4 text-[#F2F4F8] select-none flex flex-col sm:flex-row items-center justify-between gap-4 border-none">
+    <div className="w-full bg-white/[0.07] rounded-2xl p-4 text-[#F2F4F8] select-none flex flex-col sm:flex-row items-center justify-between gap-4 border-none">
       {/* Left: Avatar & Info */}
       <div className="flex items-center gap-3.5 w-full sm:w-auto min-w-0">
         <img
           src={avatarUrl}
           alt={artistName}
           referrerPolicy="no-referrer"
-          className="w-14 h-14 rounded-full object-cover shadow-md flex-shrink-0"
+          className="w-14 h-14 rounded-full object-cover flex-shrink-0"
           onError={(e) => {
             (e.target as HTMLImageElement).src = getPlaceholderImage("avatar");
           }}
@@ -72,18 +72,18 @@ export const ArtistPreviewCard: React.FC<ArtistPreviewCardProps> = React.memo(({
           <div className="flex items-center gap-1.5">
             <h4 className="text-sm font-bold text-[#F2F4F8] truncate">{artistName}</h4>
             {isVerified && (
-              <CheckCircle2 className="w-4 h-4 text-[var(--tj-color-brand-primary,#00B4D8)] fill-[#00B4D8]/20 flex-shrink-0" />
+              <CheckCircle2 className="w-4 h-4 text-[#00A3FF] fill-[#00A3FF]/20 flex-shrink-0" />
             )}
           </div>
 
-          <div className="flex items-center gap-3 text-[11px] text-[#9AA0AE] mt-0.5 flex-wrap">
+          <div className="flex items-center gap-3 text-[11px] text-white/65 mt-0.5 flex-wrap">
             {typeof followerCount === "number" && (
-              <span className="flex items-center gap-1">
-                <Users className="w-3 h-3 text-[var(--tj-color-brand-primary,#00B4D8)]" />
+              <span className="flex items-center gap-1 tabular-nums">
+                <Users className="w-3 h-3 text-[#00A3FF]" />
                 {followerCount.toLocaleString()} Followers
               </span>
             )}
-            <span className="flex items-center gap-1">
+            <span className="flex items-center gap-1 tabular-nums">
               <Music className="w-3 h-3 text-emerald-400" />
               {artistTracksCount} {artistTracksCount === 1 ? "Track" : "Tracks"}
             </span>
@@ -96,7 +96,7 @@ export const ArtistPreviewCard: React.FC<ArtistPreviewCardProps> = React.memo(({
         <button
           type="button"
           onClick={() => setShowTipModal(true)}
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-[var(--tj-radius-sm,8px)] bg-gradient-to-r from-amber-500/20 to-blue-600/30 hover:from-amber-500/30 hover:to-blue-600/40 text-amber-300 hover:text-white text-xs font-bold transition-all active:scale-95 border-none cursor-pointer"
+          className="flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white/[0.1] hover:bg-white/[0.16] text-amber-300 hover:text-white text-xs font-bold transition-all active:scale-95 border-none cursor-pointer"
           title="Tip Artist in TON"
         >
           <Coins className="w-3.5 h-3.5 text-amber-400 fill-amber-400/20" />
@@ -108,10 +108,10 @@ export const ArtistPreviewCard: React.FC<ArtistPreviewCardProps> = React.memo(({
             type="button"
             onClick={() => toggleFollowUser(artistId)}
             aria-pressed={isFollowed}
-            className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-[var(--tj-radius-sm,8px)] text-xs font-bold transition-all active:scale-95 border-none cursor-pointer ${
+            className={`flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold transition-all active:scale-95 border-none cursor-pointer ${
               isFollowed
-                ? "bg-[#16244F] text-[#F2F4F8]"
-                : "bg-[var(--tj-color-brand-primary,#00B4D8)] text-white hover:bg-[var(--tj-color-brand-hover,#21C2E8)]"
+                ? "bg-white/[0.14] text-[#F2F4F8]"
+                : "bg-[#00A3FF] hover:bg-[#24B8FF] text-white"
             }`}
           >
             {isFollowed ? (
@@ -132,10 +132,10 @@ export const ArtistPreviewCard: React.FC<ArtistPreviewCardProps> = React.memo(({
           <button
             type="button"
             onClick={handleViewProfile}
-            className="flex items-center gap-1 px-3 py-1.5 bg-[#050A24] hover:bg-[#16244F] text-[#F2F4F8] rounded-[var(--tj-radius-sm,8px)] text-xs font-semibold transition-all active:scale-95 border-none cursor-pointer"
+            className="flex items-center gap-1 px-3.5 py-2 bg-black/25 hover:bg-white/[0.12] text-[#F2F4F8] rounded-full text-xs font-semibold transition-all active:scale-95 border-none cursor-pointer"
           >
             <span>Profile</span>
-            <ArrowRight className="w-3.5 h-3.5 text-[#9AA0AE]" />
+            <ArrowRight className="w-3.5 h-3.5 text-white/65" />
           </button>
         )}
       </div>

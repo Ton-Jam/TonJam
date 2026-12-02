@@ -53,7 +53,7 @@
      ========================================================= */
   --tj-border: 0px solid rgba(0, 163, 255, 0.24);
   --tj-border-subtle: 0px solid rgba(255, 255, 255, 0.09);
-  --tj-border-strong: 1px solid rgba(0, 212, 255, 0.48);
+  --tj-border-strong: 0px solid transparent;
   --tj-border-silver-2: 1px solid rgba(192, 192, 192, 0.22);
   --tj-border-silver-2-strong: 1px solid rgba(0, 212, 255, 0.5);
   --tj-color-border-subtle: rgba(255, 255, 255, 0.12);
@@ -91,7 +91,7 @@
   --tj-shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.32);
   --tj-shadow-md: 0 8px 24px rgba(0, 0, 0, 0.42);
   --tj-shadow-lg: 0 12px 36px rgba(0, 0, 0, 0.56);
-  --tj-shadow-glow: 0 0 18px rgba(0, 163, 255, 0.28);
+  --tj-shadow-glow: none;
 
   /* =========================================================
      SPACING TOKENS (Figma scale: 4, 8, 12, 16, 20, 24, 32px)
@@ -117,7 +117,7 @@
 
   /* Unified Track & NFT Card 2px Radius Tokens */
   --tj-card-radius: 2px;
-  --tj-divider-silver-2: 1px solid rgba(192, 199, 212, 0.26);
+  --tj-divider-silver-2: 0px solid transparent;
   --tj-mkt-radius-compact: 2px;
   --tj-mkt-radius-sm: 2px;
   --tj-mkt-radius-md: 4px;
@@ -153,14 +153,14 @@
   --tj-color-surface-overlay: #07182BCC;
 
   /* Brand States */
-  --tj-color-brand-hover: #21C2E8;
+  --tj-color-brand-hover: #24B8FF;
   --tj-color-brand-disabled: #24536B;
 
   /* Text States */
   --tj-color-text-disabled: #64748B;
 
   /* Borders & Focus */
-  --tj-color-border-focus: #00B4D8;
+  --tj-color-border-focus: #00A3FF;
   --tj-color-border-interactive: #245078;
 
   /* Semantic Status & Backgrounds */
@@ -175,7 +175,7 @@
 
   /* Bottom Navigation */
   --tj-color-navigation-background: #07172A;
-  --tj-color-navigation-active: #00B4D8;
+  --tj-color-navigation-active: #00A3FF;
 
   /* Inputs & Form Controls */
   --tj-color-input-background: #0B1F36;
@@ -183,7 +183,7 @@
 
   /* Filter Pills & Chips */
   --tj-color-chip-background: #102943;
-  --tj-color-chip-active-background: #063C55;
+  --tj-color-chip-active-background: #00A3FF;
 
   /* Header & Back Arrow Tokens */
   --tj-header-bg: transparent;

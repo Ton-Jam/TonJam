@@ -138,7 +138,7 @@ export const RecommendationCard: React.FC<{
           </div>
         </div>
       </div>
-      <button onClick={onPlay} className="w-full py-1.5 bg-blue-600 hover:bg-blue-500 text-white font-black text-[10px] uppercase tracking-wider rounded-[6px] transition-all flex items-center justify-center gap-1">
+      <button onClick={onPlay} className="w-full py-1.5 bg-[#00A3FF] hover:bg-[#24B8FF] text-white font-black text-[10px] uppercase tracking-wider rounded-[6px] shadow-none transition-all flex items-center justify-center gap-1">
         <Play className="w-3 h-3 fill-current ml-0.5" /> Listen Now
       </button>
     </div>
@@ -244,7 +244,7 @@ export const ContinueListeningCard: React.FC<{
             <div className="h-full bg-blue-500" style={{ width: `${track.progressPercent}%` }} />
           </div>
         </div>
-        <button onClick={onTogglePlay} className="p-2.5 bg-blue-600 hover:bg-blue-500 text-white rounded-full shadow-lg active:scale-95 shrink-0">
+        <button onClick={onTogglePlay} className="p-2.5 bg-[#00A3FF] hover:bg-[#24B8FF] text-white rounded-full shadow-none active:scale-95 shrink-0">
           {isPlaying ? <Pause className="w-3.5 h-3.5 fill-current" /> : <Play className="w-3.5 h-3.5 fill-current ml-0.5" />}
         </button>
       </div>

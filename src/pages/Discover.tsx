@@ -410,7 +410,7 @@ export const Discover: React.FC = () => {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -6 }}
                 transition={{ duration: 0.18 }}
-                className="absolute left-0 right-0 top-full mt-2 z-50 bg-[var(--tj-color-surface-elevated,#111F36)] rounded-[2px] border-2 border-[rgba(192,199,212,0.22)] p-3.5 sm:p-4 space-y-4 max-h-[75vh] overflow-y-auto"
+                className="absolute left-0 right-0 top-full mt-2 z-50 bg-[var(--tj-color-surface-elevated,#111F36)] rounded-[2px] border border-[rgba(192,199,212,0.22)] p-3.5 sm:p-4 space-y-4 max-h-[75vh] overflow-y-auto"
                 onMouseDown={(e) => e.preventDefault()}
               >
                 {/* 1. Recently Searched / Played Tracks */}
@@ -454,7 +454,7 @@ export const Discover: React.FC = () => {
                                 isCurrentPlaying ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'
                               }`}>
                                 {isCurrentPlaying ? (
-                                  <Pause className="w-4 h-4 text-[var(--tj-color-brand-primary,#00B4D8)] fill-current" />
+                                  <Pause className="w-4 h-4 text-[#00A3FF] fill-current" />
                                 ) : (
                                   <Play className="w-4 h-4 text-white fill-current" />
                                 )}
@@ -510,9 +510,9 @@ export const Discover: React.FC = () => {
                   key={pill.id}
                   onClick={() => setActiveFilter(pill.id)}
                   aria-pressed={isActive}
-                  className={`filter-btn filter-silver-border border-silver-2 border-2 shadow-none px-3.5 sm:px-4 py-1.5 rounded-full text-xs font-semibold shrink-0 transition-colors select-none cursor-pointer ${
+                  className={`filter-btn filter-silver-border border-silver-2 border shadow-none px-3.5 sm:px-4 py-1.5 rounded-full text-xs font-semibold shrink-0 transition-colors select-none cursor-pointer ${
                     isActive
-                      ? 'active bg-[var(--tj-color-brand-primary,#00B4D8)] border-[rgba(192,192,192,0.35)] text-white'
+                      ? 'active bg-[#00A3FF] border-[rgba(192,192,192,0.35)] text-white'
                       : 'bg-[var(--tj-color-chip-background,#102943)] border-[rgba(192,192,192,0.22)] text-[var(--tj-color-text-secondary,#C2C7CD)] hover:text-white hover:bg-[var(--tj-color-surface-hover,#132B49)] hover:border-[rgba(192,192,192,0.35)]'
                   }`}
                 >
@@ -533,9 +533,9 @@ export const Discover: React.FC = () => {
                     key={vibe.query}
                     onClick={() => handleSelectSearchTerm(vibe.query)}
                     aria-pressed={isSelected}
-                    className={`filter-btn filter-silver-border border-silver-2 border-2 shadow-none px-3 py-1 rounded-full text-[11px] font-medium shrink-0 transition-colors select-none cursor-pointer ${
+                    className={`filter-btn filter-silver-border border-silver-2 border shadow-none px-3 py-1 rounded-full text-[11px] font-medium shrink-0 transition-colors select-none cursor-pointer ${
                       isSelected
-                        ? 'active bg-[var(--tj-color-chip-active-background,#063C55)] border-[rgba(192,192,192,0.35)] text-white'
+                        ? 'active bg-[#00A3FF] border-[rgba(192,192,192,0.35)] text-white'
                         : 'bg-[var(--tj-color-chip-background,#102943)] border-[rgba(192,192,192,0.22)] text-[var(--tj-color-text-secondary,#C2C7CD)] hover:text-white hover:bg-[var(--tj-color-surface-hover,#132B49)] hover:border-[rgba(192,192,192,0.35)]'
                     }`}
                   >
@@ -703,7 +703,7 @@ export const Discover: React.FC = () => {
                             className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
                           />
                           <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
-                            <div className="w-8 h-8 rounded-full bg-[#229ED9] text-white flex items-center justify-center pl-0.5">
+                            <div className="w-8 h-8 rounded-full bg-[#00A3FF] text-white flex items-center justify-center pl-0.5">
                               <Play className="w-4 h-4 fill-current" />
                             </div>
                           </div>

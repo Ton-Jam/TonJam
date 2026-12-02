@@ -137,9 +137,9 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
                 </span>
                 <button 
                   onClick={() => navigate(`/playlist/${pinnedPlaylist.id}`)}
-                  className="p-2.5 bg-slate-100 text-[#050A24] rounded-full hover:scale-105 active:scale-95 transition-all cursor-pointer"
+                  className="p-2.5 bg-[#00A3FF] hover:bg-[#24B8FF] text-white rounded-full shadow-none hover:scale-105 active:scale-95 transition-all cursor-pointer"
                 >
-                  <Play className="w-4 h-4 fill-current text-[#050A24]" />
+                  <Play className="w-4 h-4 fill-current text-white" />
                 </button>
               </div>
             </div>

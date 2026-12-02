@@ -120,8 +120,8 @@ export const NFTSection: React.FC<NFTSectionProps> = ({
               aria-pressed={activeFilter === filter}
               className={`px-4 py-2 rounded-full text-[10px] font-black uppercase tracking-wider transition-all cursor-pointer border ${
                 activeFilter === filter 
-                  ? 'bg-[#0088CC] text-white shadow-[0_0_15px_rgba(0,136,204,0.4)] border-[#c0c0c0]/40' 
-                  : 'text-slate-400 hover:text-white hover:bg-[#0088CC]/20 border-[#c0c0c0]/25'
+                  ? 'bg-[#00A3FF] text-white shadow-none border-[#c0c0c0]/40' 
+                  : 'text-slate-400 hover:text-white hover:bg-[#00A3FF]/20 border-[#c0c0c0]/25'
               }`}
             >
               {filter}
@@ -146,7 +146,7 @@ export const NFTSection: React.FC<NFTSectionProps> = ({
                 initial={{ opacity: 0, y: 15 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.3 }}
-                className="bg-white/[0.04] backdrop-blur-xl rounded-[24px] overflow-hidden flex flex-col justify-between group hover:bg-white/[0.07] hover:shadow-[0_0_30px_rgba(0,180,216,0.15)] transition-all duration-300"
+                className="bg-white/[0.04] backdrop-blur-xl rounded-[24px] overflow-hidden flex flex-col justify-between group hover:bg-white/[0.07] transition-all duration-300"
               >
                 {/* Visual Cover Header */}
                 <div className="relative aspect-square w-full bg-slate-900/60 overflow-hidden">
@@ -189,7 +189,7 @@ export const NFTSection: React.FC<NFTSectionProps> = ({
                   <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between">
                     <button
                       onClick={() => handlePlayNFT(nft)}
-                      className="w-11 h-11 bg-white hover:bg-[#00B4D8] text-[#050A24] hover:text-white rounded-full flex items-center justify-center transition-all duration-300 cursor-pointer shadow-[0_4px_15px_rgba(0,0,0,0.35)] group-hover:scale-105"
+                      className="w-11 h-11 bg-[#00A3FF] hover:bg-[#24B8FF] text-white rounded-full flex items-center justify-center transition-all duration-300 cursor-pointer shadow-none group-hover:scale-105"
                     >
                       {isThisPlaying ? (
                         <Pause className="w-5 h-5 fill-current" />

@@ -36,11 +36,11 @@ export const AlbumsTab: React.FC<AlbumsTabProps> = ({ albums, onPlayAlbum }) => 
                   alt={album.title} 
                 />
                 
-                {/* Floating Spotify Play Button */}
-                <div className="absolute right-2 bottom-2 translate-y-2 opacity-0 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-200 shadow-2xl">
+                {/* Floating TonJam Play Button */}
+                <div className="absolute right-2 bottom-2 translate-y-2 opacity-0 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-200">
                   <button 
                     onClick={(e) => handlePlay(album.title, e)}
-                    className="w-11 h-11 rounded-full bg-[#1DB954] text-black flex items-center justify-center shadow-xl hover:scale-105 transition-transform cursor-pointer"
+                    className="w-11 h-11 rounded-full bg-[#00A3FF] hover:bg-[#24B8FF] text-white flex items-center justify-center shadow-none hover:scale-105 transition-transform cursor-pointer"
                   >
                     <Play className="w-5 h-5 fill-current ml-0.5" />
                   </button>
@@ -54,7 +54,7 @@ export const AlbumsTab: React.FC<AlbumsTabProps> = ({ albums, onPlayAlbum }) => 
               </div>
 
               <div className="space-y-1">
-                <h4 className="text-sm font-bold text-white group-hover:text-[#1DB954] transition-colors truncate">
+                <h4 className="text-sm font-bold text-white group-hover:text-[#00A3FF] transition-colors truncate">
                   {album.title}
                 </h4>
                 <div className="flex items-center justify-between text-xs text-neutral-400">

@@ -128,7 +128,7 @@ export const ArtistCard: React.FC<ArtistCardProps> = ({
         <div className="absolute inset-0 bg-black/40 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
           <button
             onClick={handlePlayClick}
-            className="p-2.5 bg-blue-600 hover:bg-blue-500 rounded-full text-white shadow-lg active:scale-90"
+            className="p-2.5 bg-[#00A3FF] hover:bg-[#24B8FF] rounded-full text-white shadow-none active:scale-90"
           >
             <Play className="w-4 h-4 fill-current ml-0.5" />
           </button>

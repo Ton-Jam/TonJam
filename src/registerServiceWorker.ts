@@ -30,18 +30,17 @@ export function registerServiceWorker(): void {
     return;
   }
 
-  // In Vite dev preview, guard against stale manually registered sw.js while allowing dev-sw if enabled
+  // In Vite dev preview, unregister any service worker and skip SW registration so stale assets are never cached across server restarts
   if (import.meta.env.DEV) {
     navigator.serviceWorker
       .getRegistrations()
       .then((registrations) => {
         for (const registration of registrations) {
-          if (registration.active?.scriptURL.endsWith('/sw.js')) {
-            registration.unregister().catch(() => {});
-          }
+          registration.unregister().catch(() => {});
         }
       })
       .catch(() => {});
+    return;
   }
 
   import('virtual:pwa-register')

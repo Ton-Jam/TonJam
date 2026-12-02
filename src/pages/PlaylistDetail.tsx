@@ -475,7 +475,7 @@ export const PlaylistDetail: React.FC = () => {
                 {/* Large Vibrant Play Button */}
                 <button 
                   onClick={handlePlayAll} 
-                  className="w-14 h-14 flex items-center justify-center bg-[#00B4D8] hover:bg-[#0098EA] active:scale-95 text-white rounded-full transition-colors cursor-pointer border-none"
+                  className="w-14 h-14 flex items-center justify-center bg-[#00A3FF] hover:bg-[#24B8FF] active:scale-95 text-white rounded-full shadow-none transition-colors cursor-pointer border-none"
                   title={isPlaylistPlaying ? "Pause" : "Play Playlist"}
                   aria-label={isPlaylistPlaying ? "Pause Playlist" : "Play Playlist"}
                 >
@@ -611,10 +611,10 @@ export const PlaylistDetail: React.FC = () => {
                 {/* Index / Play indicator */}
                 <div className="w-7 sm:w-8 shrink-0 flex items-center justify-center text-center">
                   {isTrackActive && isPlaying ? (
-                    <div className="flex items-end gap-0.5 h-4 text-[#00B4D8]">
-                      <span className="w-0.5 h-full bg-[#00B4D8] animate-pulse" />
-                      <span className="w-0.5 h-2/3 bg-[#00B4D8] animate-pulse" style={{ animationDelay: '150ms' }} />
-                      <span className="w-0.5 h-5/6 bg-[#00B4D8] animate-pulse" style={{ animationDelay: '300ms' }} />
+                    <div className="flex items-end gap-0.5 h-4 text-[#00A3FF]">
+                      <span className="w-0.5 h-full bg-[#00A3FF] animate-pulse" />
+                      <span className="w-0.5 h-2/3 bg-[#00A3FF] animate-pulse" style={{ animationDelay: '150ms' }} />
+                      <span className="w-0.5 h-5/6 bg-[#00A3FF] animate-pulse" style={{ animationDelay: '300ms' }} />
                     </div>
                   ) : (
                     <>
@@ -625,7 +625,7 @@ export const PlaylistDetail: React.FC = () => {
                         onClick={(e) => { e.stopPropagation(); handleTrackClick(track); }}
                         className="hidden group-hover:flex items-center justify-center text-white cursor-pointer border-none bg-transparent"
                       >
-                        <Play className="w-3.5 h-3.5 fill-current ml-0.5 text-[#00B4D8]" />
+                        <Play className="w-3.5 h-3.5 fill-current ml-0.5 text-[#00A3FF]" />
                       </button>
                     </>
                   )}
@@ -642,7 +642,7 @@ export const PlaylistDetail: React.FC = () => {
                 <div className="flex-1 min-w-0 pr-2">
                   <p className={cn(
                     "text-xs sm:text-sm font-semibold truncate leading-tight",
-                    isTrackActive ? "text-[#00B4D8]" : "text-white"
+                    isTrackActive ? "text-[#00A3FF]" : "text-white"
                   )}>
                     {track.title}
                   </p>

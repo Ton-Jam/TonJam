@@ -67,21 +67,19 @@ export const NFTCard: React.FC<NFTCardProps> = React.memo(({
   };
 
   return (
-    <div className="w-full bg-[#0A113A] rounded-[var(--tj-radius-md,10px)] p-4 text-[#F2F4F8] select-none space-y-4 border-none">
+    <div className="w-full bg-white/[0.07] rounded-2xl p-4 text-[#F2F4F8] select-none space-y-4 border-none">
       {/* Header */}
-      <div className="flex items-center justify-between pb-2">
+      <div className="flex items-center justify-between pb-1">
         <div className="flex items-center gap-2">
-          <Gem className="w-4 h-4 text-[var(--tj-color-brand-primary,#00B4D8)]" />
+          <Gem className="w-4 h-4 text-[#00A3FF]" />
           <h4 className="text-xs font-bold uppercase tracking-wider text-[#F2F4F8]">
             Music NFT Collectible
           </h4>
         </div>
 
         <span
-          className={`px-2.5 py-0.5 rounded-[var(--tj-radius-compact,5px)] text-[10px] font-black uppercase tracking-wider ${
-            isNFT
-              ? "bg-emerald-950/40 text-emerald-400"
-              : "bg-[#050A24] text-[#9AA0AE]"
+          className={`text-[11px] font-bold uppercase tracking-wider ${
+            isNFT ? "text-emerald-400" : "text-white/60"
           }`}
         >
           {isNFT ? "Minted On TON" : "Standard Track"}
@@ -89,15 +87,15 @@ export const NFTCard: React.FC<NFTCardProps> = React.memo(({
       </div>
 
       {/* Collection Info & Navigation */}
-      <div className="flex items-center justify-between bg-[#050A24] rounded-[var(--tj-radius-sm,8px)] p-3 gap-3">
+      <div className="flex items-center justify-between bg-black/25 rounded-xl p-3 gap-3">
         <div className="flex flex-col min-w-0">
-          <span className="text-[10px] text-[#9AA0AE] font-semibold">Collection</span>
+          <span className="text-[10px] text-white/60 font-semibold">Collection</span>
           <span className="text-xs font-bold text-[#F2F4F8] truncate">{collectionName}</span>
         </div>
         <button
           type="button"
           onClick={handleOpenDetails}
-          className="flex items-center gap-1 px-3 py-1.5 bg-[var(--tj-color-brand-primary,#00B4D8)] hover:bg-[var(--tj-color-brand-hover,#21C2E8)] text-white rounded-[var(--tj-radius-sm,8px)] text-xs font-bold transition-all active:scale-95 shrink-0 border-none cursor-pointer"
+          className="flex items-center gap-1 px-3.5 py-2 bg-[#00A3FF] hover:bg-[#24B8FF] text-white rounded-full text-xs font-bold transition-all active:scale-95 shrink-0 border-none shadow-none cursor-pointer"
         >
           <span>{matchedNFT || track.nftId ? "View NFT" : isNFT ? "Marketplace" : "Track Details"}</span>
           <ArrowUpRight className="w-3.5 h-3.5" />
@@ -106,32 +104,32 @@ export const NFTCard: React.FC<NFTCardProps> = React.memo(({
 
       {/* Key Metrics Grid */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
-        <div className="bg-[#050A24] rounded-[var(--tj-radius-sm,8px)] p-2.5">
-          <span className="text-[10px] text-[#9AA0AE] flex items-center gap-1 mb-1">
-            <Coins className="w-3 h-3 text-[var(--tj-color-brand-primary,#00B4D8)]" /> Price
+        <div className="bg-black/25 rounded-xl p-2.5">
+          <span className="text-[10px] text-white/60 flex items-center gap-1 mb-1">
+            <Coins className="w-3 h-3 text-[#00A3FF]" /> Price
           </span>
-          <span className="text-xs font-bold text-emerald-400 truncate block">{priceDisplay}</span>
+          <span className="text-xs font-bold text-emerald-400 truncate block tabular-nums">{priceDisplay}</span>
         </div>
 
-        <div className="bg-[#050A24] rounded-[var(--tj-radius-sm,8px)] p-2.5">
-          <span className="text-[10px] text-[#9AA0AE] flex items-center gap-1 mb-1">
+        <div className="bg-black/25 rounded-xl p-2.5">
+          <span className="text-[10px] text-white/60 flex items-center gap-1 mb-1">
             <Tag className="w-3 h-3 text-amber-400" /> Status
           </span>
           <span className="text-xs font-bold text-[#F2F4F8] truncate block">{listingStatus}</span>
         </div>
 
-        <div className="bg-[#050A24] rounded-[var(--tj-radius-sm,8px)] p-2.5">
-          <span className="text-[10px] text-[#9AA0AE] flex items-center gap-1 mb-1">
+        <div className="bg-black/25 rounded-xl p-2.5">
+          <span className="text-[10px] text-white/60 flex items-center gap-1 mb-1">
             <Layers className="w-3 h-3 text-cyan-400" /> Edition
           </span>
-          <span className="text-xs font-bold text-[#F2F4F8] truncate block">{editionDisplay}</span>
+          <span className="text-xs font-bold text-[#F2F4F8] truncate block tabular-nums">{editionDisplay}</span>
         </div>
 
-        <div className="bg-[#050A24] rounded-[var(--tj-radius-sm,8px)] p-2.5">
-          <span className="text-[10px] text-[#9AA0AE] flex items-center gap-1 mb-1">
+        <div className="bg-black/25 rounded-xl p-2.5">
+          <span className="text-[10px] text-white/60 flex items-center gap-1 mb-1">
             <Percent className="w-3 h-3 text-white" /> Royalty
           </span>
-          <span className="text-xs font-bold text-[#F2F4F8] truncate block">{royaltyPct}</span>
+          <span className="text-xs font-bold text-[#F2F4F8] truncate block tabular-nums">{royaltyPct}</span>
         </div>
       </div>
     </div>

@@ -21,7 +21,7 @@ const FILTER_PILLS: FilterPillConfig[] = [
     id: 'all',
     label: 'All',
     icon: Sparkles,
-    accentColor: 'text-[#229ED9]',
+    accentColor: 'text-[#00A3FF]',
   },
   {
     id: 'verified_artists',
@@ -33,7 +33,7 @@ const FILTER_PILLS: FilterPillConfig[] = [
     id: 'mentions',
     label: 'Mentions',
     icon: AtSign,
-    accentColor: 'text-[#229ED9]',
+    accentColor: 'text-[#00A3FF]',
   },
   {
     id: 'music_nfts',
@@ -71,7 +71,7 @@ export const NotificationFilterPills: React.FC<NotificationFilterPillsProps> = (
               transition-all duration-200 cursor-pointer shrink-0 whitespace-nowrap outline-none
               ${
                 isActive
-                  ? 'active bg-[var(--tj-color-chip-active-background,#063C55)] border-[rgba(192,192,192,0.35)] text-white shadow-sm shadow-[#063C55]/25 font-bold'
+                  ? 'active bg-[#00A3FF] border-[rgba(192,192,192,0.35)] text-white shadow-none font-bold'
                   : 'bg-[var(--tj-color-chip-background,#102943)] border-[rgba(192,192,192,0.22)] text-[#94A3B8] hover:text-[#F5F7FB] hover:bg-[var(--tj-color-surface-hover,#132B49)] hover:border-[rgba(192,192,192,0.35)]'
               }
             `}

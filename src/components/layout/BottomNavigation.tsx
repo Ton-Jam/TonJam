@@ -157,9 +157,6 @@ export const BottomNavigation: React.FC<BottomNavigationProps> = ({
       }}
       aria-label="Bottom Navigation"
     >
-      {/* Electric Blue Neon Gradient Top Divider */}
-      <div className="pointer-events-none absolute top-0 left-0 right-0 h-[1px] tj-neon-line opacity-85" />
-
       <div className="w-full max-w-full h-[var(--tj-nav-height,64px)] px-1 min-[360px]:px-2 pl-[max(0.25rem,env(safe-area-inset-left,0px))] pr-[max(0.25rem,env(safe-area-inset-right,0px))] flex items-center justify-around relative">
         {tabs.map((tab) => {
           const Icon = tab.icon;
@@ -176,14 +173,11 @@ export const BottomNavigation: React.FC<BottomNavigationProps> = ({
               aria-label={tab.label}
               aria-current={isActive ? 'page' : undefined}
             >
-              {/* Active Electric Blue Neon Top Glow Indicator */}
+              {/* Active TonJam Blue Top Indicator */}
               {isActive && (
                 <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute top-0 w-8 h-[2px] rounded-full shadow-[0_0_4px_rgba(0,212,255,0.25)]"
-                  style={{
-                    background: 'linear-gradient(90deg, #0066FF 0%, #00D4FF 100%)',
-                  }}
+                  className="pointer-events-none absolute top-0 w-8 h-[2px] rounded-full bg-[#00A3FF]"
                 />
               )}
 
@@ -207,11 +201,11 @@ export const BottomNavigation: React.FC<BottomNavigationProps> = ({
                 ))}
               </div>
 
-              {/* Icon Container with consistent scaling and stroke density */}
+              {/* Icon Container without backdrop */}
               <div
-                className={`relative pointer-events-none flex items-center justify-center shrink-0 rounded-xl transition-all ${
+                className={`relative pointer-events-none flex items-center justify-center shrink-0 transition-all ${
                   isBrandTab ? 'w-8 h-7' : 'w-8 h-6'
-                } ${isActive ? 'bg-[#00A3FF]/6 shadow-[0_0_4px_rgba(0,163,255,0.08)]' : ''}`}
+                }`}
               >
                 <motion.div
                   animate={{
@@ -221,7 +215,7 @@ export const BottomNavigation: React.FC<BottomNavigationProps> = ({
                   transition={{ duration: 0.16, ease: 'easeOut' }}
                   className={`flex items-center justify-center w-full h-full ${
                     isActive
-                      ? 'text-[#00D4FF] drop-shadow-[0_0_2px_rgba(0,212,255,0.2)]'
+                      ? 'text-[#00A3FF]'
                       : isBrandTab
                       ? 'text-[#B4BECE] group-hover:text-white'
                       : 'text-[#8A94A6] group-hover:text-[#D5DCE6]'

@@ -92,7 +92,7 @@ export const FeaturedMusicHero: React.FC = () => {
               <button
                 type="button"
                 onClick={handlePlayToggle}
-                className="w-12 h-12 rounded-full bg-[#0088CC] hover:bg-[#0077b3] text-white flex items-center justify-center shadow-lg shadow-[#0088CC]/40 active:scale-95 transition-transform"
+                className="w-12 h-12 rounded-full bg-[#00A3FF] hover:bg-[#24B8FF] text-white flex items-center justify-center shadow-none active:scale-95 transition-transform"
                 aria-label={isThisPlaying ? "Pause featured track" : "Play featured track"}
               >
                 {isThisPlaying ? (
@@ -153,7 +153,7 @@ export const FeaturedMusicHero: React.FC = () => {
               <button
                 type="button"
                 onClick={handlePlayToggle}
-                className="flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-[#0088CC] hover:bg-[#0077b3] active:scale-95 text-white font-bold text-sm shadow-lg shadow-[#0088CC]/30 transition-all cursor-pointer"
+                className="flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-[#00A3FF] hover:bg-[#24B8FF] active:scale-95 text-white font-bold text-sm shadow-none transition-all cursor-pointer"
                 aria-label={isThisPlaying ? "Pause" : "Play Now"}
               >
                 {isThisPlaying ? (

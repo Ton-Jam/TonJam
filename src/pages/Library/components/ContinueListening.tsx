@@ -27,13 +27,13 @@ export const ContinueListening: React.FC<ContinueListeningProps> = ({ tracks, on
     <div className="space-y-3">
       <div className="flex items-center justify-between px-1">
         <div className="flex items-center gap-2">
-          <Disc className="w-4 h-4 text-[var(--tj-color-brand-primary,#00B4D8)]" />
+          <Disc className="w-4 h-4 text-[#00A3FF]" />
           <h2 className="section-title">Continue Listening</h2>
         </div>
         <button
           type="button"
           onClick={() => navigate('/explore/tracks?title=Continue+Listening&filter=recent')}
-          className="text-xs font-semibold text-[var(--tj-color-brand-primary,#00B4D8)] hover:text-[var(--tj-color-brand-hover,#21C2E8)] flex items-center gap-0.5 border-none bg-transparent outline-none cursor-pointer min-h-[36px] px-1.5"
+          className="text-xs font-semibold text-[#00A3FF] hover:text-[#24B8FF] flex items-center gap-0.5 border-none bg-transparent outline-none cursor-pointer min-h-[36px] px-1.5"
         >
           <span>More</span>
           <ChevronRight className="w-3.5 h-3.5" />
@@ -49,13 +49,13 @@ export const ContinueListening: React.FC<ContinueListeningProps> = ({ tracks, on
               key={track.id}
               whileTap={{ scale: 0.99 }}
               onClick={() => onPlay(track)}
-              className={`flex-shrink-0 w-64 snap-start p-3 rounded-[var(--tj-radius-lg,10px)] flex gap-3 items-center cursor-pointer group transition-colors text-left border-0 ${
+              className={`flex-shrink-0 w-64 snap-start p-2.5 rounded-[10px] flex gap-3 items-center cursor-pointer group transition-colors text-left border-0 ${
                 isCurrent
-                  ? 'bg-[var(--tj-color-chip-active-background,#063C55)]'
-                  : 'bg-[var(--tj-color-surface-elevated,#111C30)] hover:bg-[var(--tj-color-surface-hover,#132B49)]'
+                  ? 'bg-[#00A3FF]/18'
+                  : 'bg-[#111C30]/75 hover:bg-[#132B49]'
               }`}
             >
-              <div className="relative w-14 h-14 shrink-0 rounded-[var(--tj-radius-md,8px)] overflow-hidden bg-[var(--tj-color-bg-secondary,#0B1424)]">
+              <div className="relative w-14 h-14 shrink-0 rounded-[8px] overflow-hidden bg-[var(--tj-color-bg-secondary,#0B1424)]">
                 <img
                   src={track.coverUrl}
                   alt={track.title}
@@ -68,7 +68,7 @@ export const ContinueListening: React.FC<ContinueListeningProps> = ({ tracks, on
                   }`}
                 >
                   {isCurrent && isPlaying ? (
-                    <Pause className="w-5 h-5 text-[var(--tj-color-brand-primary,#00B4D8)] fill-current" />
+                    <Pause className="w-5 h-5 text-[#00A3FF] fill-current" />
                   ) : (
                     <Play className="w-5 h-5 text-white fill-current ml-0.5" />
                   )}
@@ -79,7 +79,7 @@ export const ContinueListening: React.FC<ContinueListeningProps> = ({ tracks, on
                 <h4
                   className={`text-[13px] font-semibold truncate leading-snug ${
                     isCurrent
-                      ? 'text-[var(--tj-color-brand-primary,#00B4D8)]'
+                      ? 'text-[#00A3FF]'
                       : 'text-[var(--tj-color-text-primary,#F8FAFC)]'
                   }`}
                 >

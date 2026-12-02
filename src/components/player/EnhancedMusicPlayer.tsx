@@ -258,7 +258,7 @@ export const EnhancedMusicPlayer: React.FC<EnhancedMusicPlayerProps> = ({
         {/* Play / Pause Toggle */}
         <button
           onClick={togglePlay}
-          className="w-14 h-14 rounded-full bg-gradient-to-tr from-[#0098EA] to-blue-500 text-white flex items-center justify-center shadow-[0_0_20px_rgba(0,152,234,0.5)] hover:scale-105 active:scale-95 transition-all"
+          className="w-14 h-14 rounded-full bg-[#00A3FF] hover:bg-[#24B8FF] text-white flex items-center justify-center shadow-none hover:scale-105 active:scale-95 transition-all"
         >
           {isPlaying ? <Pause className="w-6 h-6 fill-current" /> : <Play className="w-6 h-6 fill-current ml-0.5" />}
         </button>

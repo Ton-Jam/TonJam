@@ -8,6 +8,10 @@ import App from './App';
 import { runFirebaseDiagnostics } from './lib/firebase-debug';
 import { registerServiceWorker } from './registerServiceWorker';
 
+if (typeof performance !== 'undefined' && typeof performance.setResourceTimingBufferSize === 'function') {
+  performance.setResourceTimingBufferSize(2000);
+}
+
 // Clear any legacy local mock data caches once so Firestore is the source of truth
 resetStaleMockStateOnce();
 

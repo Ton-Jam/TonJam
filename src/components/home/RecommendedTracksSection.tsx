@@ -102,7 +102,7 @@ export const RecommendedTracksSection: React.FC = () => {
                           : "opacity-0 group-hover:opacity-100"
                       }`}
                     >
-                      <div className="w-9 h-9 rounded-full bg-[#0088CC] text-white flex items-center justify-center shadow-lg transform active:scale-95 transition-transform">
+                      <div className="w-9 h-9 rounded-full bg-[#00A3FF] text-white flex items-center justify-center shadow-none transform active:scale-95 transition-transform">
                         {isCurrentActive && isPlaying ? (
                           <Pause className="w-4 h-4 fill-current" />
                         ) : (

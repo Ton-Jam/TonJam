@@ -1,6 +1,6 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
-import { Search, X, Wallet, Sparkles, Activity } from "lucide-react";
+import { Search, X, Wallet, Sparkles } from "lucide-react";
 import { useTonAddress, useTonConnectUI } from "@tonconnect/ui-react";
 import { useOptionalWallet } from "@/contexts/WalletContext";
 import { safeOpenTonConnectModal } from "@/lib/tonConnectGuard";
@@ -19,7 +19,7 @@ export const MarketplaceHeader: React.FC<MarketplaceHeaderProps> = ({
   searchTerm,
   onSearchChange,
   onMintClick,
-  onActivityClick,
+  onActivityClick: _onActivityClick,
   className,
 }) => {
   const navigate = useNavigate();
@@ -48,21 +48,6 @@ export const MarketplaceHeader: React.FC<MarketplaceHeaderProps> = ({
     }
   };
 
-  const handleActivityShortcut = () => {
-    if (onActivityClick) {
-      onActivityClick();
-      return;
-    }
-    if (typeof document !== "undefined") {
-      const target = document.getElementById("marketplace-recent-trades");
-      if (target) {
-        target.scrollIntoView({ behavior: "smooth", block: "start" });
-        return;
-      }
-    }
-    navigate("/notifications");
-  };
-
   return (
     <header
       style={{
@@ -85,21 +70,11 @@ export const MarketplaceHeader: React.FC<MarketplaceHeaderProps> = ({
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           <button
             type="button"
-            onClick={handleActivityShortcut}
-            className="relative w-10 h-10 min-w-[40px] min-h-[40px] rounded-[var(--tj-radius-pill,999px)] inline-flex items-center justify-center bg-white/[0.04] hover:bg-white/[0.08] active:bg-white/[0.12] text-[#FFFFFF] transition-colors cursor-pointer border-2 border-[rgba(192,192,192,0.22)] hover:border-[rgba(192,192,192,0.35)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--tj-color-border-focus,#00B4D8)] shrink-0"
-            aria-label="Marketplace Activity"
-            title="Recent Marketplace Activity"
-          >
-            <Activity className="w-4 h-4 shrink-0" />
-          </button>
-
-          <button
-            type="button"
             onClick={handleWalletClick}
             className={cn(
-              "relative w-10 h-10 min-w-[40px] min-h-[40px] rounded-[var(--tj-radius-pill,999px)] inline-flex items-center justify-center bg-white/[0.04] hover:bg-white/[0.08] active:bg-white/[0.12] transition-colors cursor-pointer border-2 border-[rgba(192,192,192,0.22)] hover:border-[rgba(192,192,192,0.35)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--tj-color-border-focus,#00B4D8)] shrink-0",
+              "relative w-10 h-10 min-w-[40px] min-h-[40px] rounded-[var(--tj-radius-pill,999px)] inline-flex items-center justify-center bg-white/[0.04] hover:bg-white/[0.08] active:bg-white/[0.12] transition-colors cursor-pointer border border-[rgba(192,192,192,0.22)] hover:border-[rgba(192,192,192,0.35)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--tj-color-border-focus,#00A3FF)] shrink-0",
               isConnected
-                ? "text-[var(--tj-color-brand-primary,#00B4D8)]"
+                ? "text-[var(--tj-color-brand-primary,#00A3FF)]"
                 : "text-[#FFFFFF]"
             )}
             aria-label={isConnected ? "TON Wallet Connected" : "Connect TON Wallet"}
@@ -114,7 +89,7 @@ export const MarketplaceHeader: React.FC<MarketplaceHeaderProps> = ({
 
       <div className="px-3 sm:px-4 space-y-2">
         <div
-          className="search-input-wrapper relative flex items-center w-full h-11 bg-[var(--tj-color-input-background,#0B1F36)] rounded-[8px] border-2 border-[rgba(192,192,192,0.22)] focus-within:border-[var(--tj-color-brand-primary,#00B4D8)] transition-colors"
+          className="search-input-wrapper relative flex items-center w-full h-11 bg-[var(--tj-color-input-background,#0B1F36)] rounded-[8px] border border-[rgba(192,192,192,0.22)] focus-within:border-[var(--tj-color-brand-primary,#00A3FF)] transition-colors"
         >
           <Search className="ml-3.5 w-4 h-4 text-[var(--tj-color-text-secondary,#C2C7CD)] shrink-0 pointer-events-none" />
           <input

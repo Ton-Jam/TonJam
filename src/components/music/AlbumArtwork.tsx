@@ -166,7 +166,7 @@ export const AlbumArtwork: React.FC<AlbumArtworkProps> = ({
             onClick={handlePlayClick}
             aria-label={isPlaying ? 'Pause' : 'Play'}
             className={cn(
-              'flex items-center justify-center rounded-full bg-[#00B4D8] text-white shadow-[0_4px_16px_rgba(0,180,216,0.45)] transition-transform duration-150 hover:scale-110 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00B4D8]',
+              'flex items-center justify-center rounded-full bg-[#00A3FF] hover:bg-[#24B8FF] text-white shadow-none transition-transform duration-150 hover:scale-110 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00A3FF]',
               sizeConfig.playBtn
             )}
             data-testid="artwork-play-button"

@@ -28,7 +28,7 @@ export const TaskCategoryPill: React.FC<TaskCategoryFiltersProps> = ({
               onClick={() => onSelectCategory(category)}
               className={`px-3.5 py-1.5 rounded-full text-xs font-semibold tracking-tight transition-all shrink-0 ${
                 isActive
-                  ? 'bg-[#2E8CEB] text-white shadow-sm'
+                  ? 'bg-[#00A3FF] text-white shadow-none'
                   : 'bg-white/[0.05] text-[#91A8C5] hover:bg-white/[0.08] hover:text-[#F5F7FB]'
               }`}
             >

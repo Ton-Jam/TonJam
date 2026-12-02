@@ -119,9 +119,9 @@ const DiscoveryFeed: React.FC = () => {
                         playAll(tracks);
                       }
                     }}
-                    className="h-14 w-14 sm:h-20 sm:w-20 rounded-full bg-white text-black flex items-center justify-center hover:scale-110 active:scale-95 transition-all duration-500 group/play"
+                    className="h-14 w-14 sm:h-20 sm:w-20 rounded-full bg-[#00A3FF] hover:bg-[#24B8FF] text-white flex items-center justify-center shadow-none hover:scale-110 active:scale-95 transition-all duration-500 group/play"
                   >
-                    <Play className="h-6 w-6 sm:h-10 sm:w-10 fill-black translate-x-0.5 group-hover:scale-110 transition-transform" />
+                    <Play className="h-6 w-6 sm:h-10 sm:w-10 fill-white translate-x-0.5 group-hover:scale-110 transition-transform" />
                   </button>
                 </div>
               </div>
@@ -192,7 +192,7 @@ const DiscoveryFeed: React.FC = () => {
             </div>
             <button 
               onClick={() => playAll(recommendedTracks)}
-              className="p-2 bg-blue-600 hover:bg-blue-500 text-foreground rounded-full transition-all active:scale-95"
+              className="p-2 bg-[#00A3FF] hover:bg-[#24B8FF] text-white rounded-full shadow-none transition-all active:scale-95"
             >
               <PlayIcon className="h-4 w-4 text-white" />
             </button>

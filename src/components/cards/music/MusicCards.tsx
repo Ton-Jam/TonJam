@@ -240,12 +240,12 @@ export const CompactTrackCard: React.FC<{
         )}
 
         <div className={`absolute inset-0 bg-black/40 flex items-center justify-center transition-opacity duration-300 ${isPlaying ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'}`}>
-          <div className="p-2 bg-blue-600 rounded-full text-white">
+          <div className="p-2 bg-[#00A3FF] rounded-full text-white shadow-none">
             {isPlaying ? <Pause className="w-4 h-4 fill-current" /> : <Play className="w-4 h-4 fill-current ml-0.5" />}
           </div>
         </div>
       </div>
-      <h4 className={`text-[13px] font-bold truncate ${isPlaying ? 'text-blue-400' : 'text-white'}`}>{track.title}</h4>
+      <h4 className={`text-[13px] font-bold truncate ${isPlaying ? 'text-[#00A3FF]' : 'text-white'}`}>{track.title}</h4>
       <p className="text-[11px] text-[#9AA0AE] truncate mt-0.5">{track.artist}</p>
     </motion.div>
   );
@@ -355,7 +355,7 @@ export const NowPlayingCard: React.FC<{
           <button onClick={onPrev} className="p-2 text-white/80 hover:text-white active:scale-90 transition-transform">
             <SkipBack className="w-6 h-6 fill-current" />
           </button>
-          <button onClick={onTogglePlay} className="p-4 bg-blue-600 hover:bg-blue-500 text-white rounded-full shadow-lg active:scale-95 transition-all">
+          <button onClick={onTogglePlay} className="p-4 bg-[#00A3FF] hover:bg-[#24B8FF] text-white rounded-full shadow-none active:scale-95 transition-all">
             {isPlaying ? <Pause className="w-6 h-6 fill-current" /> : <Play className="w-6 h-6 fill-current ml-0.5" />}
           </button>
           <button onClick={onNext} className="p-2 text-white/80 hover:text-white active:scale-90 transition-transform">
@@ -555,7 +555,7 @@ export const AlbumCard: React.FC<{
           )}
         </div>
         <div className={`absolute inset-0 bg-black/45 flex items-center justify-center transition-opacity duration-300 ${isPlaying ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'}`}>
-          <button onClick={(e) => { e.stopPropagation(); onPlay?.(album); }} className="p-3 bg-blue-600 hover:bg-blue-500 rounded-full text-white shadow-lg">
+          <button onClick={(e) => { e.stopPropagation(); onPlay?.(album); }} className="p-3 bg-[#00A3FF] hover:bg-[#24B8FF] rounded-full text-white shadow-none">
             {isPlaying ? <Pause className="w-5 h-5 fill-current" /> : <Play className="w-5 h-5 fill-current ml-0.5" />}
           </button>
         </div>
@@ -637,7 +637,7 @@ export const PlaylistCard: React.FC<{
           )}
         </div>
         <div className={`absolute inset-0 bg-black/45 flex items-center justify-center transition-opacity duration-300 ${isPlaying ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'}`}>
-          <button onClick={(e) => { e.stopPropagation(); onPlay?.(playlist); }} className="p-3 bg-blue-600 hover:bg-blue-500 rounded-full text-white shadow-lg">
+          <button onClick={(e) => { e.stopPropagation(); onPlay?.(playlist); }} className="p-3 bg-[#00A3FF] hover:bg-[#24B8FF] rounded-full text-white shadow-none">
             {isPlaying ? <Pause className="w-5 h-5 fill-current" /> : <Play className="w-5 h-5 fill-current ml-0.5" />}
           </button>
         </div>
@@ -681,7 +681,7 @@ export const FavoritePlaylistCard: React.FC<{
           <p className="text-[11px] text-white/60 font-mono mt-0.5">{playlist.trackCount} Sync Tracks</p>
         </div>
       </div>
-      <button onClick={() => onPlay?.(playlist)} className="p-3 bg-blue-500 hover:bg-blue-400 text-white rounded-full shadow-lg active:scale-95 shrink-0 ml-2">
+      <button onClick={() => onPlay?.(playlist)} className="p-3 bg-[#00A3FF] hover:bg-[#24B8FF] text-white rounded-full shadow-none active:scale-95 shrink-0 ml-2">
         <Play className="w-4 h-4 fill-current ml-0.5" />
       </button>
     </motion.div>

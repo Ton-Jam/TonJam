@@ -202,7 +202,7 @@ export const DownloadedTracks: React.FC = () => {
               type="button"
               onClick={handleShufflePlay}
               className={`p-2.5 rounded-full transition-colors cursor-pointer active:scale-95 bg-white/[0.04] hover:bg-white/[0.08] ${
-                isShuffle ? 'text-[#00B4D8]' : 'text-zinc-400 hover:text-white'
+                isShuffle ? 'text-[#00A3FF]' : 'text-zinc-400 hover:text-white'
               }`}
               title="Shuffle"
               aria-label="Shuffle play"
@@ -212,7 +212,7 @@ export const DownloadedTracks: React.FC = () => {
             <button
               type="button"
               onClick={handlePlayAll}
-              className="flex items-center gap-2 px-4 py-2 rounded-full bg-[var(--tj-color-brand-primary,#00B4D8)] hover:bg-[var(--tj-color-brand-hover,#21C2E8)] text-white text-xs font-bold uppercase tracking-wider cursor-pointer active:scale-95 transition-all border-0"
+              className="flex items-center gap-2 px-4 py-2 rounded-full bg-[#00A3FF] hover:bg-[#24B8FF] text-white text-xs font-bold uppercase tracking-wider shadow-none cursor-pointer active:scale-95 transition-all border-0"
               title="Play All"
               aria-label="Play all"
             >
@@ -230,7 +230,7 @@ export const DownloadedTracks: React.FC = () => {
           onClick={() => handleTabChange('downloaded')}
           className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-bold tracking-wide transition-all cursor-pointer ${
             activeTab === 'downloaded'
-              ? 'bg-[#0088CC] text-white shadow-sm'
+              ? 'bg-[#00A3FF] text-white shadow-none'
               : 'text-zinc-400 hover:text-white'
           }`}
         >

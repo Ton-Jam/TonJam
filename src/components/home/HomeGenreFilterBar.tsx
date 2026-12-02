@@ -43,7 +43,7 @@ export const HomeGenreFilterBar: React.FC<HomeGenreFilterBarProps> = ({
               whileTap={{ scale: 0.95 }}
               onClick={() => handleSelect(category)}
               aria-pressed={isSelected}
-              className={`filter-btn filter-silver-border border-2 shrink-0 snap-start px-4 py-1.5 min-h-[36px] rounded-full text-xs font-semibold transition-all duration-200 cursor-pointer outline-none whitespace-nowrap ${
+              className={`filter-btn filter-silver-border border shrink-0 snap-start px-4 py-1.5 min-h-[36px] rounded-full text-xs font-semibold transition-all duration-200 cursor-pointer outline-none whitespace-nowrap ${
                 isSelected
                   ? "active text-white"
                   : "tj-glass-pill text-[var(--tj-text-secondary,#B4BECE)] hover:text-white"

@@ -221,7 +221,7 @@ export const FeaturedAuctionCard: React.FC<FeaturedAuctionCardProps> = ({
           className="absolute inset-0 z-10 flex items-center justify-center bg-black/40 opacity-0 group-hover/img:opacity-100 transition-opacity duration-300 cursor-pointer"
           title={isThisPlaying ? 'Pause Preview' : 'Play Audio Preview'}
         >
-          <div className="p-3.5 rounded-full bg-blue-600/90 text-white shadow-xl hover:scale-110 transition-transform">
+          <div className="p-3.5 rounded-full bg-[#00A3FF] hover:bg-[#24B8FF] text-white shadow-none hover:scale-110 transition-transform">
             {isThisPlaying ? <Pause className="w-6 h-6 fill-current" /> : <Play className="w-6 h-6 fill-current ml-0.5" />}
           </div>
         </button>

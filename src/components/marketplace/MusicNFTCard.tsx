@@ -244,7 +244,7 @@ export const MusicNFTCard: React.FC<MusicNFTCardProps> = ({
               onClick={handlePlayClick}
               aria-label={isPlaying ? "Pause preview" : "Play preview"}
               className={cn(
-                "absolute bottom-2 right-2 z-10 w-9 h-9 rounded-full bg-[#229ED9] hover:bg-[#21C2E8] text-white flex items-center justify-center cursor-pointer border-0 transition-all duration-200",
+                "absolute bottom-2 right-2 z-10 w-9 h-9 rounded-full bg-[#00A3FF] hover:bg-[#24B8FF] text-white flex items-center justify-center cursor-pointer border-0 shadow-none transition-all duration-200",
                 isPlaying
                   ? "opacity-100 translate-y-0"
                   : "opacity-90 sm:opacity-0 sm:translate-y-1 sm:group-hover:opacity-100 sm:group-hover:translate-y-0"

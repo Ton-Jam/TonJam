@@ -351,21 +351,21 @@ export const PlayerScreen: React.FC = () => {
           className="fixed inset-0 z-50 h-dvh w-full bg-[#061426] text-[#FFFFFF] font-sans flex flex-col overflow-hidden"
           style={{ height: "100dvh" }}
         >
-          {/* Dark TON-Blue Ambient Background */}
+          {/* Spotify-Inspired Dynamic Album-Art Gradient Backdrop into Deep TonJam Night */}
           <div className="absolute inset-0 pointer-events-none overflow-hidden -z-10 select-none">
             <div
               className="absolute inset-0 transition-all duration-700 ease-out"
               style={{
-                background: `radial-gradient(circle at 50% 22%, ${coverColor}28 0%, rgba(14, 40, 90, 0.55) 45%, #061426 100%)`,
+                background: `linear-gradient(180deg, ${coverColor}66 0%, ${coverColor}2E 34%, rgba(8, 20, 42, 0.94) 68%, #040B16 100%)`,
               }}
             />
-            <div className="absolute inset-0 bg-gradient-to-b from-[#091C38]/65 via-[#061426]/90 to-[#040D1B]" />
+            <div className="absolute inset-0 bg-gradient-to-b from-black/15 via-black/35 to-[#040B16]/90" />
           </div>
 
-          {/* Fixed Top Stage: Compact Header & Stationary Square Artwork */}
+          {/* Fixed Top Header */}
           <div
             data-testid="full-player-fixed-stage"
-            className="shrink-0 relative z-10 w-full max-w-md mx-auto px-3 min-[360px]:px-4 pt-[max(env(safe-area-inset-top,8px),8px)] pb-1 flex flex-col items-center gap-1"
+            className="shrink-0 relative z-10 w-full max-w-md sm:max-w-lg mx-auto px-4 sm:px-6 pt-[max(env(safe-area-inset-top,8px),8px)] pb-1 flex flex-col items-center"
           >
             <PlayerHeader
               onClose={handleClose}
@@ -374,94 +374,112 @@ export const PlayerScreen: React.FC = () => {
               queueCount={queue.length}
               track={currentTrack}
             />
-
-            <PlayerArtwork
-              track={currentTrack}
-              isPlaying={isPlaying}
-              isLiked={isLiked}
-              onDoubleTapLike={handleLikeToggle}
-              onLongPress={handleOpenOptions}
-            />
           </div>
 
-          {/* Smooth Scrollable Lower Region */}
+          {/* Smooth Scrollable Full Player Region (Cover Art scrolls up smoothly with content) */}
           <div
             ref={scrollContainerRef}
             data-testid="full-player-scroll-region"
             className="flex-1 min-h-0 relative z-10 w-full overflow-y-auto overflow-x-hidden scroll-smooth overscroll-y-contain touch-pan-y no-scrollbar"
             style={{ WebkitOverflowScrolling: "touch", scrollBehavior: "smooth" }}
           >
-            <div className="max-w-md mx-auto w-full px-3 min-[360px]:px-4 pt-1.5 pb-[calc(env(safe-area-inset-bottom,16px)+20px)] flex flex-col gap-2.5">
-              {/* Track Title, Artist Name & Like Control Row */}
-              <div className="w-full flex items-center justify-between gap-3">
+            <div className="max-w-md sm:max-w-lg mx-auto w-full px-4 sm:px-6 pt-2 pb-[calc(env(safe-area-inset-bottom,16px)+24px)] flex flex-col gap-3.5">
+              <PlayerArtwork
+                track={currentTrack}
+                isPlaying={isPlaying}
+                isLiked={isLiked}
+                onDoubleTapLike={handleLikeToggle}
+                onLongPress={handleOpenOptions}
+              />
+
+              {/* Spotify-Style Track Title, Artist Name, Playlist + & Like Control Row */}
+              <div className="w-full flex items-start justify-between gap-3">
                 <div className="min-w-0 flex-1 text-left">
                   <MarqueeTitle
                     text={currentTrack.title}
-                    className="text-[18px] sm:text-[20px] font-semibold text-[#FFFFFF] tracking-tight"
+                    className="text-[21px] sm:text-[24px] font-bold text-[#FFFFFF] tracking-tight leading-tight"
                     containerClassName="w-full"
                   />
                   <div className="flex items-center gap-1.5 min-w-0 mt-0.5">
                     <MarqueeTitle
                       text={currentTrack.artist}
-                      className="text-[13px] sm:text-[14px] font-medium text-[#9BB0CB]"
+                      className="text-[14px] sm:text-[15px] font-medium text-white/75"
                       containerClassName="min-w-0 max-w-full"
                     />
                     {currentTrack.artistVerified && (
                       <span
                         title="Verified Artist"
-                        className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-[#229ED9]/20 border border-[#229ED9]/40 shrink-0"
+                        className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-[#00A3FF] shrink-0"
                       >
-                        <Check className="w-2.5 h-2.5 text-[#229ED9]" />
+                        <Check className="w-2.5 h-2.5 text-white stroke-[3]" />
                       </span>
                     )}
                   </div>
+
+                  {/* Clean Unboxed TonJam Track Metadata (Zero Pill Enclosures) */}
+                  {(streamsCount > 0 || currentTrack.isNFT || isHiFiActive) && (
+                    <div className="flex items-center gap-2 flex-wrap mt-1.5 text-[11px] font-medium text-white/65">
+                      {streamsCount > 0 && (
+                        <span className="inline-flex items-center gap-1 text-[#F4BD50] tabular-nums">
+                          <Flame className="w-3 h-3 fill-current" />
+                          {formatCompactCount(streamsCount)} {streamsCount === 1 ? "Stream" : "Streams"}
+                        </span>
+                      )}
+                      {streamsCount > 0 && (currentTrack.isNFT || isHiFiActive) && (
+                        <span aria-hidden="true" className="text-white/35">·</span>
+                      )}
+                      {currentTrack.isNFT && (
+                        <span className="inline-flex items-center gap-1 text-[#35C98A]">
+                          <Gem className="w-3 h-3" /> Music NFT
+                        </span>
+                      )}
+                      {currentTrack.isNFT && isHiFiActive && (
+                        <span aria-hidden="true" className="text-white/35">·</span>
+                      )}
+                      {isHiFiActive && (
+                        <span className="inline-flex items-center gap-1 text-white/80">
+                          <Award className="w-3 h-3 text-[#00A3FF]" /> Lossless Hi-Fi
+                        </span>
+                      )}
+                    </div>
+                  )}
                 </div>
 
-                {/* Prominent Like / Favourite Control */}
-                <button
-                  type="button"
-                  onClick={handleLikeToggle}
-                  aria-label={isLiked ? "Remove from favourites" : "Add to favourites"}
-                  aria-pressed={isLiked}
-                  className={`shrink-0 min-h-[44px] min-w-[44px] px-3 rounded-full flex items-center justify-center gap-1.5 border transition-colors cursor-pointer ${
-                    isLiked
-                      ? "bg-[#229ED9]/20 border-[#229ED9]/60 text-[#229ED9]"
-                      : "bg-[#0B1C34]/90 border-[rgba(192,192,192,0.22)] text-[#C2C7CD] hover:text-[#FFFFFF]"
-                  }`}
-                >
-                  <AnimatedHeart
-                    liked={isLiked}
-                    className={`w-4 h-4 ${isLiked ? "fill-current" : ""}`}
-                  />
-                  {likesCount > 0 && (
-                    <span className="text-[11px] font-semibold tabular-nums whitespace-nowrap">
-                      Like {formatCompactCount(likesCount)}
-                    </span>
-                  )}
-                </button>
+                {/* Right Action Icons: Add to Playlist (+) & Like */}
+                <div className="flex items-center gap-1.5 shrink-0 pt-0.5">
+                  <button
+                    type="button"
+                    onClick={handleAddToPlaylist}
+                    aria-label="Add to playlist"
+                    title="Add to playlist"
+                    className="min-w-[44px] min-h-[44px] w-11 h-11 rounded-full flex items-center justify-center bg-transparent hover:bg-white/[0.08] text-white/80 hover:text-white border-none transition-colors cursor-pointer"
+                  >
+                    <Plus className="w-5 h-5" />
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={handleLikeToggle}
+                    aria-label={isLiked ? "Remove from favourites" : "Add to favourites"}
+                    aria-pressed={isLiked}
+                    className={`shrink-0 min-h-[44px] min-w-[44px] px-3 rounded-full flex items-center justify-center gap-1.5 border-none transition-colors cursor-pointer ${
+                      isLiked
+                        ? "bg-[#00A3FF]/20 text-[#00A3FF]"
+                        : "bg-white/[0.08] hover:bg-white/[0.14] text-white/85 hover:text-[#FFFFFF]"
+                    }`}
+                  >
+                    <AnimatedHeart
+                      liked={isLiked}
+                      className={`w-4 h-4 ${isLiked ? "fill-current" : ""}`}
+                    />
+                    {likesCount > 0 && (
+                      <span className="text-[11px] font-semibold tabular-nums whitespace-nowrap">
+                        Like {formatCompactCount(likesCount)}
+                      </span>
+                    )}
+                  </button>
+                </div>
               </div>
-
-              {/* Compact Real Track Metadata Badges */}
-              {(streamsCount > 0 || currentTrack.isNFT || isHiFiActive) && (
-                <div className="flex items-center gap-1.5 flex-wrap">
-                  {streamsCount > 0 && (
-                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 bg-[#0B1C34] border border-[rgba(192,192,192,0.22)] rounded-full text-[10px] font-semibold text-[#F4BD50] tabular-nums">
-                      <Flame className="w-3 h-3 fill-current" />
-                      {formatCompactCount(streamsCount)} {streamsCount === 1 ? "Stream" : "Streams"}
-                    </span>
-                  )}
-                  {currentTrack.isNFT && (
-                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 bg-[#0B1C34] border border-[rgba(192,192,192,0.22)] rounded-full text-[10px] font-semibold text-[#35C98A]">
-                      <Gem className="w-3 h-3" /> Music NFT
-                    </span>
-                  )}
-                  {isHiFiActive && (
-                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 bg-[#0B1C34] border border-[rgba(192,192,192,0.22)] rounded-full text-[10px] font-semibold text-[#FFFFFF]">
-                      <Award className="w-3 h-3 text-[#229ED9]" /> Lossless Hi-Fi
-                    </span>
-                  )}
-                </div>
-              )}
 
               {/* Seekable Playback Progress Bar */}
               <PlayerProgress
@@ -476,19 +494,19 @@ export const PlayerScreen: React.FC = () => {
               {/* Primary Playback Controls Row */}
               <PlayerControls showAuxiliaryBar={false} />
 
-              {/* Primary Actions: High Quality, Queue, Lyrics */}
-              <div className="w-full grid grid-cols-3 gap-1.5 min-[360px]:gap-2 pt-0.5">
+              {/* Spotify-Style Bottom Utility Bar: Primary Actions (Lyrics, Queue, High Quality) */}
+              <div className="w-full grid grid-cols-3 gap-2 pt-1">
                 <button
                   type="button"
                   onClick={() => handleTabToggle("audio_info")}
                   aria-pressed={activeTab === "audio_info"}
-                  className={`min-h-[44px] px-1.5 min-[360px]:px-2.5 py-2 rounded-full border flex items-center justify-center gap-1 min-[360px]:gap-1.5 text-[10px] min-[360px]:text-[11px] font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+                  className={`min-h-[44px] px-2.5 py-2 rounded-full border-none flex items-center justify-center gap-1.5 text-[11px] font-semibold whitespace-nowrap transition-colors cursor-pointer ${
                     activeTab === "audio_info"
-                      ? "bg-[#229ED9] border-[#229ED9] text-[#FFFFFF]"
-                      : "bg-[#0B1C34]/90 border-[rgba(192,192,192,0.22)] text-[#C2C7CD] hover:text-[#FFFFFF]"
+                      ? "bg-[#00A3FF] text-[#FFFFFF]"
+                      : "bg-white/[0.08] hover:bg-white/[0.14] text-white/85 hover:text-[#FFFFFF]"
                   }`}
                 >
-                  <Award className={`w-3.5 h-3.5 shrink-0 ${activeTab === "audio_info" ? "text-white" : "text-[#229ED9]"}`} />
+                  <Award className={`w-3.5 h-3.5 shrink-0 ${activeTab === "audio_info" ? "text-white" : "text-[#00A3FF]"}`} />
                   <span>High Quality</span>
                 </button>
 
@@ -496,18 +514,18 @@ export const PlayerScreen: React.FC = () => {
                   type="button"
                   onClick={() => handleTabToggle("queue")}
                   aria-pressed={activeTab === "queue"}
-                  className={`min-h-[44px] px-1.5 min-[360px]:px-2.5 py-2 rounded-full border flex items-center justify-center gap-1 min-[360px]:gap-1.5 text-[10px] min-[360px]:text-[11px] font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+                  className={`min-h-[44px] px-2.5 py-2 rounded-full border-none flex items-center justify-center gap-1.5 text-[11px] font-semibold whitespace-nowrap transition-colors cursor-pointer ${
                     activeTab === "queue"
-                      ? "bg-[#229ED9] border-[#229ED9] text-[#FFFFFF]"
-                      : "bg-[#0B1C34]/90 border-[rgba(192,192,192,0.22)] text-[#C2C7CD] hover:text-[#FFFFFF]"
+                      ? "bg-[#00A3FF] text-[#FFFFFF]"
+                      : "bg-white/[0.08] hover:bg-white/[0.14] text-white/85 hover:text-[#FFFFFF]"
                   }`}
                 >
-                  <ListMusic className={`w-3.5 h-3.5 shrink-0 ${activeTab === "queue" ? "text-white" : "text-[#229ED9]"}`} />
+                  <ListMusic className={`w-3.5 h-3.5 shrink-0 ${activeTab === "queue" ? "text-white" : "text-[#00A3FF]"}`} />
                   <span>Queue</span>
                   {queue.length > 0 && (
                     <span
                       className={`px-1.5 py-0.5 rounded-full text-[10px] font-semibold leading-none tabular-nums ${
-                        activeTab === "queue" ? "bg-white/20 text-white" : "bg-[#152E4D] text-[#FFFFFF]"
+                        activeTab === "queue" ? "bg-white/20 text-white" : "bg-white/15 text-[#FFFFFF]"
                       }`}
                     >
                       {queue.length}
@@ -519,13 +537,13 @@ export const PlayerScreen: React.FC = () => {
                   type="button"
                   onClick={() => handleTabToggle("lyrics")}
                   aria-pressed={activeTab === "lyrics"}
-                  className={`min-h-[44px] px-1.5 min-[360px]:px-2.5 py-2 rounded-full border flex items-center justify-center gap-1 min-[360px]:gap-1.5 text-[10px] min-[360px]:text-[11px] font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+                  className={`min-h-[44px] px-2.5 py-2 rounded-full border-none flex items-center justify-center gap-1.5 text-[11px] font-semibold whitespace-nowrap transition-colors cursor-pointer ${
                     activeTab === "lyrics"
-                      ? "bg-[#229ED9] border-[#229ED9] text-[#FFFFFF]"
-                      : "bg-[#0B1C34]/90 border-[rgba(192,192,192,0.22)] text-[#C2C7CD] hover:text-[#FFFFFF]"
+                      ? "bg-[#00A3FF] text-[#FFFFFF]"
+                      : "bg-white/[0.08] hover:bg-white/[0.14] text-white/85 hover:text-[#FFFFFF]"
                   }`}
                 >
-                  <Mic2 className={`w-3.5 h-3.5 shrink-0 ${activeTab === "lyrics" ? "text-white" : "text-[#229ED9]"}`} />
+                  <Mic2 className={`w-3.5 h-3.5 shrink-0 ${activeTab === "lyrics" ? "text-white" : "text-[#00A3FF]"}`} />
                   <span>Lyrics</span>
                 </button>
               </div>
@@ -533,12 +551,12 @@ export const PlayerScreen: React.FC = () => {
               {/* Audio Output / Device Selection Card */}
               <AudioOutputCard />
 
-              {/* Compact Edge-to-Edge Secondary Social & Audio Utilities Strip */}
-              <div className="self-stretch -mx-4 px-4 flex items-center gap-2 overflow-x-auto py-0.5 text-[#C2C7CD] no-scrollbar snap-x touch-pan-x after:content-[''] after:shrink-0 after:w-1">
+              {/* Compact Edge-to-Edge TonJam Social, Web3 & Audio Utilities Strip (Borderless) */}
+              <div className="self-stretch -mx-4 sm:-mx-6 px-4 sm:px-6 flex items-center gap-2 overflow-x-auto py-0.5 text-white/80 no-scrollbar snap-x touch-pan-x after:content-[''] after:shrink-0 after:w-1">
                 <button
                   type="button"
                   onClick={() => setShowTipModal(true)}
-                  className="shrink-0 snap-start min-h-[44px] flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#0B1C34]/90 border border-[rgba(192,192,192,0.22)] text-[#F4BD50] hover:text-white text-[11px] font-semibold whitespace-nowrap cursor-pointer"
+                  className="shrink-0 snap-start min-h-[44px] flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/[0.08] hover:bg-white/[0.14] border-none text-[#F4BD50] hover:text-white text-[11px] font-semibold whitespace-nowrap cursor-pointer transition-colors"
                 >
                   <Coins className="w-3.5 h-3.5" />
                   <span>Tip Artist</span>
@@ -546,12 +564,40 @@ export const PlayerScreen: React.FC = () => {
 
                 <button
                   type="button"
+                  onClick={() => handleTabToggle("nft")}
+                  aria-pressed={activeTab === "nft"}
+                  className={`shrink-0 snap-start min-h-[44px] flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border-none text-[11px] font-semibold whitespace-nowrap cursor-pointer transition-colors ${
+                    activeTab === "nft"
+                      ? "bg-[#00A3FF] text-white"
+                      : "bg-white/[0.08] hover:bg-white/[0.14] text-white/80 hover:text-white"
+                  }`}
+                >
+                  <Gem className={`w-3.5 h-3.5 ${activeTab === "nft" ? "text-white" : "text-[#F4BD50]"}`} />
+                  <span>NFT</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => handleTabToggle("artist")}
+                  aria-pressed={activeTab === "artist"}
+                  className={`shrink-0 snap-start min-h-[44px] flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border-none text-[11px] font-semibold whitespace-nowrap cursor-pointer transition-colors ${
+                    activeTab === "artist"
+                      ? "bg-[#00A3FF] text-white"
+                      : "bg-white/[0.08] hover:bg-white/[0.14] text-white/80 hover:text-white"
+                  }`}
+                >
+                  <User className={`w-3.5 h-3.5 ${activeTab === "artist" ? "text-white" : "text-[#35C98A]"}`} />
+                  <span>Artist</span>
+                </button>
+
+                <button
+                  type="button"
                   onClick={() => handleTabToggle("equalizer")}
                   aria-pressed={activeTab === "equalizer"}
-                  className={`shrink-0 snap-start min-h-[44px] flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-[11px] font-semibold whitespace-nowrap cursor-pointer ${
+                  className={`shrink-0 snap-start min-h-[44px] flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border-none text-[11px] font-semibold whitespace-nowrap cursor-pointer transition-colors ${
                     activeTab === "equalizer"
-                      ? "bg-[#229ED9] border-[#229ED9] text-white"
-                      : "bg-[#0B1C34]/90 border-[rgba(192,192,192,0.22)] text-[#C2C7CD] hover:text-white"
+                      ? "bg-[#00A3FF] text-white"
+                      : "bg-white/[0.08] hover:bg-white/[0.14] text-white/80 hover:text-white"
                   }`}
                 >
                   <Sliders className="w-3.5 h-3.5" />
@@ -562,10 +608,10 @@ export const PlayerScreen: React.FC = () => {
                   type="button"
                   onClick={() => handleTabToggle("visualizer")}
                   aria-pressed={activeTab === "visualizer"}
-                  className={`shrink-0 snap-start min-h-[44px] flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-[11px] font-semibold whitespace-nowrap cursor-pointer ${
+                  className={`shrink-0 snap-start min-h-[44px] flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border-none text-[11px] font-semibold whitespace-nowrap cursor-pointer transition-colors ${
                     activeTab === "visualizer"
-                      ? "bg-[#229ED9] border-[#229ED9] text-white"
-                      : "bg-[#0B1C34]/90 border-[rgba(192,192,192,0.22)] text-[#C2C7CD] hover:text-white"
+                      ? "bg-[#00A3FF] text-white"
+                      : "bg-white/[0.08] hover:bg-white/[0.14] text-white/80 hover:text-white"
                   }`}
                 >
                   <Activity className="w-3.5 h-3.5" />
@@ -576,13 +622,13 @@ export const PlayerScreen: React.FC = () => {
                   type="button"
                   onClick={() => handleTabToggle("radio")}
                   aria-pressed={activeTab === "radio"}
-                  className={`shrink-0 snap-start min-h-[44px] flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-[11px] font-semibold whitespace-nowrap cursor-pointer ${
+                  className={`shrink-0 snap-start min-h-[44px] flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border-none text-[11px] font-semibold whitespace-nowrap cursor-pointer transition-colors ${
                     activeTab === "radio"
-                      ? "bg-[#229ED9] border-[#229ED9] text-white"
-                      : "bg-[#0B1C34]/90 border-[rgba(192,192,192,0.22)] text-[#C2C7CD] hover:text-white"
+                      ? "bg-[#00A3FF] text-white"
+                      : "bg-white/[0.08] hover:bg-white/[0.14] text-white/80 hover:text-white"
                   }`}
                 >
-                  <Radio className={`w-3.5 h-3.5 ${isSmartRadio ? "text-[#35C98A]" : ""}`} />
+                  <Radio className={`w-3.5 h-3.5 ${isSmartRadio && activeTab !== "radio" ? "text-[#35C98A]" : ""}`} />
                   <span>Smart Radio</span>
                 </button>
 
@@ -590,10 +636,10 @@ export const PlayerScreen: React.FC = () => {
                   type="button"
                   onClick={handleCycleSpeed}
                   aria-label={`Playback speed ${speed}x`}
-                  className={`shrink-0 snap-start min-h-[44px] flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-[11px] font-semibold whitespace-nowrap cursor-pointer ${
+                  className={`shrink-0 snap-start min-h-[44px] flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border-none text-[11px] font-semibold whitespace-nowrap cursor-pointer transition-colors ${
                     speed !== 1.0
-                      ? "bg-[#229ED9] border-[#229ED9] text-white"
-                      : "bg-[#0B1C34]/90 border-[rgba(192,192,192,0.22)] text-[#C2C7CD] hover:text-white"
+                      ? "bg-[#00A3FF] text-white"
+                      : "bg-white/[0.08] hover:bg-white/[0.14] text-white/80 hover:text-white"
                   }`}
                 >
                   <Gauge className="w-3.5 h-3.5" />
@@ -604,10 +650,10 @@ export const PlayerScreen: React.FC = () => {
                   type="button"
                   onClick={handleRepostToggle}
                   aria-pressed={isReposted}
-                  className={`shrink-0 snap-start min-h-[44px] flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-[11px] font-semibold whitespace-nowrap cursor-pointer ${
+                  className={`shrink-0 snap-start min-h-[44px] flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border-none text-[11px] font-semibold whitespace-nowrap cursor-pointer transition-colors ${
                     isReposted
-                      ? "bg-[#35C98A]/20 border-[#35C98A]/50 text-[#35C98A]"
-                      : "bg-[#0B1C34]/90 border-[rgba(192,192,192,0.22)] text-[#C2C7CD] hover:text-white"
+                      ? "bg-[#35C98A]/20 text-[#35C98A]"
+                      : "bg-white/[0.08] hover:bg-white/[0.14] text-white/80 hover:text-white"
                   }`}
                 >
                   <Repeat2 className="w-3.5 h-3.5" />
@@ -618,10 +664,10 @@ export const PlayerScreen: React.FC = () => {
                   type="button"
                   onClick={() => handleTabToggle("comments")}
                   aria-pressed={activeTab === "comments"}
-                  className={`shrink-0 snap-start min-h-[44px] flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-[11px] font-semibold whitespace-nowrap cursor-pointer ${
+                  className={`shrink-0 snap-start min-h-[44px] flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border-none text-[11px] font-semibold whitespace-nowrap cursor-pointer transition-colors ${
                     activeTab === "comments"
-                      ? "bg-[#229ED9] border-[#229ED9] text-white"
-                      : "bg-[#0B1C34]/90 border-[rgba(192,192,192,0.22)] text-[#C2C7CD] hover:text-white"
+                      ? "bg-[#00A3FF] text-white"
+                      : "bg-white/[0.08] hover:bg-white/[0.14] text-white/80 hover:text-white"
                   }`}
                 >
                   <MessageSquare className="w-3.5 h-3.5" />
@@ -630,21 +676,12 @@ export const PlayerScreen: React.FC = () => {
 
                 <button
                   type="button"
-                  onClick={handleAddToPlaylist}
-                  className="shrink-0 snap-start min-h-[44px] flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#0B1C34]/90 border border-[rgba(192,192,192,0.22)] text-[#C2C7CD] hover:text-white text-[11px] font-semibold whitespace-nowrap cursor-pointer"
-                >
-                  <Plus className="w-3.5 h-3.5 text-[#229ED9]" />
-                  <span>Playlist</span>
-                </button>
-
-                <button
-                  type="button"
                   onClick={handleDownloadToggle}
                   disabled={isDownloading}
-                  className={`shrink-0 snap-start min-h-[44px] flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-[11px] font-semibold whitespace-nowrap cursor-pointer disabled:opacity-50 ${
+                  className={`shrink-0 snap-start min-h-[44px] flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border-none text-[11px] font-semibold whitespace-nowrap cursor-pointer transition-colors disabled:opacity-50 ${
                     isCached
-                      ? "bg-[#35C98A]/20 border-[#35C98A]/50 text-[#35C98A]"
-                      : "bg-[#0B1C34]/90 border-[rgba(192,192,192,0.22)] text-[#C2C7CD] hover:text-white"
+                      ? "bg-[#35C98A]/20 text-[#35C98A]"
+                      : "bg-white/[0.08] hover:bg-white/[0.14] text-white/80 hover:text-white"
                   }`}
                 >
                   <Download className="w-3.5 h-3.5" />
@@ -654,38 +691,10 @@ export const PlayerScreen: React.FC = () => {
                 <button
                   type="button"
                   onClick={handleShare}
-                  className="shrink-0 snap-start min-h-[44px] flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#0B1C34]/90 border border-[rgba(192,192,192,0.22)] text-[#C2C7CD] hover:text-white text-[11px] font-semibold whitespace-nowrap cursor-pointer"
+                  className="shrink-0 snap-start min-h-[44px] flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/[0.08] hover:bg-white/[0.14] border-none text-white/80 hover:text-white text-[11px] font-semibold whitespace-nowrap cursor-pointer transition-colors"
                 >
-                  <Share2 className="w-3.5 h-3.5 text-[#229ED9]" />
+                  <Share2 className="w-3.5 h-3.5 text-[#00A3FF]" />
                   <span>Share</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => handleTabToggle("nft")}
-                  aria-pressed={activeTab === "nft"}
-                  className={`shrink-0 snap-start min-h-[44px] flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-[11px] font-semibold whitespace-nowrap cursor-pointer ${
-                    activeTab === "nft"
-                      ? "bg-[#229ED9] border-[#229ED9] text-white"
-                      : "bg-[#0B1C34]/90 border-[rgba(192,192,192,0.22)] text-[#C2C7CD] hover:text-white"
-                  }`}
-                >
-                  <Gem className="w-3.5 h-3.5 text-[#F4BD50]" />
-                  <span>NFT</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => handleTabToggle("artist")}
-                  aria-pressed={activeTab === "artist"}
-                  className={`shrink-0 snap-start min-h-[44px] flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-[11px] font-semibold whitespace-nowrap cursor-pointer ${
-                    activeTab === "artist"
-                      ? "bg-[#229ED9] border-[#229ED9] text-white"
-                      : "bg-[#0B1C34]/90 border-[rgba(192,192,192,0.22)] text-[#C2C7CD] hover:text-white"
-                  }`}
-                >
-                  <User className="w-3.5 h-3.5 text-[#35C98A]" />
-                  <span>Artist</span>
                 </button>
               </div>
 
@@ -698,7 +707,7 @@ export const PlayerScreen: React.FC = () => {
                     animate={{ opacity: 1, height: "auto" }}
                     exit={{ opacity: 0, height: 0 }}
                     transition={{ duration: 0.22, ease: "easeOut" }}
-                    className="w-full my-1 rounded-[12px] overflow-hidden"
+                    className="w-full my-1 rounded-2xl overflow-hidden"
                   >
                     {activeTab === "visualizer" && (
                       <div className="w-full">

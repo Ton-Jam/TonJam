@@ -614,9 +614,9 @@ const Settings: React.FC = () => {
                     value={tab.id}
                     aria-pressed={isSelected}
                     className={cn(
-                      'filter-btn filter-pill filter-silver-border border-silver-2 border-2 min-h-[38px] rounded-full px-4 py-2 text-xs font-semibold tracking-tight transition-all shadow-none flex items-center gap-2 whitespace-nowrap shrink-0 cursor-pointer',
+                      'filter-btn filter-pill filter-silver-border border-silver-2 border min-h-[38px] rounded-full px-4 py-2 text-xs font-semibold tracking-tight transition-all shadow-none flex items-center gap-2 whitespace-nowrap shrink-0 cursor-pointer',
                       isSelected
-                        ? 'active bg-[#00B4D8] border-[rgba(192,192,192,0.35)] text-white'
+                        ? 'active bg-[#00A3FF] border-[rgba(192,192,192,0.35)] text-white shadow-none'
                         : 'bg-[#102943] border-[rgba(192,192,192,0.22)] text-[#C2C7CD] hover:text-white hover:bg-[#132B49] hover:border-[rgba(192,192,192,0.35)]'
                     )}
                   >

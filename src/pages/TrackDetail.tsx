@@ -501,7 +501,7 @@ const TrackDetail: React.FC = () => {
                 whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.97 }}
                 onClick={handlePlay}
-                className="flex-1 min-w-[140px] h-12 px-5 bg-[var(--tj-color-brand-primary,#00B4D8)] hover:bg-[var(--tj-color-brand-hover,#21C2E8)] text-white rounded-[var(--tj-radius-md,8px)] font-bold text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-2 border-0 cursor-pointer"
+                className="flex-1 min-w-[140px] h-12 px-5 bg-[#00A3FF] hover:bg-[#24B8FF] text-white rounded-[var(--tj-radius-md,8px)] font-bold text-xs uppercase tracking-wider shadow-none transition-all flex items-center justify-center gap-2 border-0 cursor-pointer"
                 aria-label={isActive && isPlaying ? "Pause Track" : "Play Track"}
               >
                 {isActive && isPlaying ? (

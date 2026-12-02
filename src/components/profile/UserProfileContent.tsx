@@ -99,7 +99,7 @@ export const UserProfileContent: React.FC<UserProfileContentProps> = ({
                         <div className={`absolute inset-0 bg-black/40 flex items-center justify-center transition-opacity ${
                           isCurrent && isPlaying ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'
                         }`}>
-                          <div className="w-9 h-9 rounded-full bg-[#0052FF] text-white flex items-center justify-center shadow-lg">
+                          <div className="w-9 h-9 rounded-full bg-[#00A3FF] text-white flex items-center justify-center shadow-none">
                             {isCurrent && isPlaying ? (
                               <Pause className="w-4 h-4 fill-current" />
                             ) : (

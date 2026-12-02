@@ -127,12 +127,12 @@ export const PlayerProgress: React.FC<PlayerProgressProps> = React.memo(({
         onPointerLeave={() => setHoverTime(null)}
         onKeyDown={handleKeyDown}
         style={{ touchAction: "none" }}
-        className="relative min-h-[36px] py-3 w-full flex flex-col justify-center cursor-pointer group focus:outline-none focus-visible:ring-2 focus-visible:ring-[#229ED9] rounded-[var(--tj-radius-compact,5px)]"
+        className="relative min-h-[36px] py-3 w-full flex flex-col justify-center cursor-pointer group focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00A3FF] rounded-full"
       >
         {/* Scrubbing Hover Time Tooltip */}
         {hoverTime && (
           <div
-            className="absolute -top-6 px-2 py-0.5 bg-[#0A182E] border border-[rgba(192,192,192,0.22)] text-[#FFFFFF] text-[10px] font-semibold rounded-[5px] pointer-events-none -translate-x-1/2 z-30 tabular-nums"
+            className="absolute -top-6 px-2 py-0.5 bg-[#101827]/95 border-none text-[#FFFFFF] text-[10px] font-semibold rounded-md pointer-events-none -translate-x-1/2 z-30 tabular-nums shadow-md"
             style={{ left: `${hoverPos}%` }}
           >
             {hoverTime}
@@ -140,16 +140,18 @@ export const PlayerProgress: React.FC<PlayerProgressProps> = React.memo(({
         )}
 
         {/* Progress Bar Track */}
-        <div className="w-full h-1.5 group-hover:h-2 bg-[#1A314D] rounded-full overflow-hidden relative transition-all duration-150">
+        <div className="w-full h-1 group-hover:h-1.5 bg-white/20 rounded-full overflow-hidden relative transition-all duration-150">
           {/* Buffered Progress Layer */}
           <div
-            className="absolute left-0 top-0 bottom-0 bg-[#325173] rounded-full pointer-events-none transition-[width] duration-200"
+            className="absolute left-0 top-0 bottom-0 bg-white/25 rounded-full pointer-events-none transition-[width] duration-200"
             style={{ width: `${clampedBuffered}%` }}
           />
 
-          {/* TonJam Blue Played Progress */}
+          {/* Spotify-crisp White Fill with TonJam Blue Seek Accent */}
           <div
-            className="h-full bg-[#229ED9] rounded-full relative transition-[width] duration-75"
+            className={`h-full rounded-full relative transition-[width,background-color] duration-75 ${
+              isSeeking ? "bg-[#00A3FF]" : "bg-[#FFFFFF] group-hover:bg-[#00A3FF]"
+            }`}
             style={{ width: `${localProgress}%` }}
           />
         </div>
@@ -161,19 +163,19 @@ export const PlayerProgress: React.FC<PlayerProgressProps> = React.memo(({
           animate={{ scale: isSeeking ? 1.25 : 1 }}
           transition={{ type: "spring", stiffness: 400, damping: 25 }}
         >
-          <div className="w-3.5 h-3.5 bg-[#FFFFFF] rounded-full border border-[rgba(192,192,192,0.35)] group-hover:scale-115 transition-transform" />
+          <div className="w-3 h-3 bg-[#FFFFFF] rounded-full border-none shadow-sm group-hover:scale-125 transition-transform" />
         </motion.div>
       </div>
 
       {/* Elapsed & Remaining Time Row */}
-      <div className="flex justify-between items-center text-[11px] font-medium text-[#8FA3BF] px-0.5 tabular-nums">
+      <div className="flex justify-between items-center text-[11px] font-medium text-white/65 px-0.5 tabular-nums">
         <span data-testid="player-elapsed-time">{formatTime(currentTime)}</span>
         <button
           type="button"
           data-testid="player-remaining-time"
           onClick={() => setShowTotalDuration((prev) => !prev)}
           aria-label={showTotalDuration ? "Show remaining time" : "Show total duration"}
-          className="text-[11px] font-medium text-[#8FA3BF] hover:text-[#FFFFFF] bg-transparent border-none p-0 cursor-pointer tabular-nums"
+          className="text-[11px] font-medium text-white/65 hover:text-[#FFFFFF] bg-transparent border-none p-0 cursor-pointer tabular-nums"
         >
           {showTotalDuration ? formatTime(safeDuration) : `-${formatTime(remainingTime)}`}
         </button>

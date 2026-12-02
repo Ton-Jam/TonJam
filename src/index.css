@@ -145,10 +145,10 @@
   --tj-color-surface-hover: #132B49;
   --tj-color-surface-pressed: #193657;
   --tj-color-surface-overlay: #07182BCC;
-  --tj-color-brand-hover: #21C2E8;
+  --tj-color-brand-hover: #24B8FF;
   --tj-color-brand-disabled: #24536B;
   --tj-color-text-disabled: #64748B;
-  --tj-color-border-focus: #00B4D8;
+  --tj-color-border-focus: #00A3FF;
   --tj-color-border-interactive: #245078;
   --tj-color-state-info: #38BDF8;
   --tj-color-state-success-bg: #103B32;
@@ -157,11 +157,11 @@
   --tj-color-player-background: #061426;
   --tj-color-player-progress-track: #29415C;
   --tj-color-navigation-background: #07172A;
-  --tj-color-navigation-active: #00B4D8;
+  --tj-color-navigation-active: #00A3FF;
   --tj-color-input-background: #0B1F36;
   --tj-color-input-placeholder: #8193A8;
   --tj-color-chip-background: #102943;
-  --tj-color-chip-active-background: #063C55;
+  --tj-color-chip-active-background: #00A3FF;
 
   /* Core Dark Glassmorphism & Electric Blue Neon Tokens */
   --tj-bg: #0B0D12;
@@ -229,7 +229,7 @@
   /* Visible subtle glass & neon borders */
   --tj-border: 0px solid rgba(0, 163, 255, 0.24);
   --tj-border-subtle: 0px solid rgba(255, 255, 255, 0.09);
-  --tj-border-strong: 1px solid rgba(0, 212, 255, 0.48);
+  --tj-border-strong: 0px solid transparent;
   --tj-border-focus: #00A3FF;
   --tj-border-interactive: rgba(0, 163, 255, 0.36);
   --tj-border-visible: rgba(0, 212, 255, 0.48);
@@ -239,14 +239,14 @@
   --input-placeholder: var(--tj-color-input-placeholder, #8193A8);
   --input-border: var(--tj-color-border-interactive, #245078);
   --input-radius: var(--tj-radius-md, 10px);
-  --input-focus-border: var(--tj-color-border-focus, #00B4D8);
+  --input-focus-border: var(--tj-color-border-focus, #00A3FF);
 
   --filter-background: var(--tj-color-chip-background, #102943);
-  --filter-active-background: var(--tj-color-chip-active-background, #063C55);
-  --filter-border: 2px solid rgba(192, 192, 192, 0.22);
+  --filter-active-background: var(--tj-color-chip-active-background, #00A3FF);
+  --filter-border: 1px solid rgba(192, 192, 192, 0.22);
   --filter-radius: 999px;
   --filter-text: var(--tj-text-secondary);
-  --filter-active-border: 2px solid rgba(192, 192, 192, 0.35);
+  --filter-active-border: 1px solid rgba(192, 192, 192, 0.35);
 
   /* Consistent subtle component radii */
   --button-radius: var(--tj-radius-sm, 8px);
@@ -293,7 +293,7 @@
   --card-action-radius: 2px;
 
   /* Borders */
-  --card-border-width: 1px;
+  --card-border-width: 0px;
   --card-border-color: var(--tj-border);
 
   /* Color Tokens */
@@ -643,23 +643,22 @@
     box-shadow: none !important;
   }
 
-  /* Search containers: frosted charcoal glass + electric blue neon focus border */
+  /* Search containers: frosted charcoal glass (1px global border reduced to 0px) */
   .search-input-wrapper,
   [data-slot="input-group"] {
-    border: 1px solid rgba(0, 163, 255, 0.24);
+    border: none;
     border-radius: var(--input-radius);
     background: linear-gradient(145deg, rgba(24, 28, 38, 0.74) 0%, rgba(14, 17, 24, 0.68) 100%);
     backdrop-filter: blur(18px) saturate(160%);
     -webkit-backdrop-filter: blur(18px) saturate(160%);
-    transition: border-color 180ms ease, box-shadow 180ms ease;
+    transition: background 180ms ease;
   }
 
   /* Visible keyboard and interaction focus */
   .search-input-wrapper:focus-within,
   [data-slot="input-group"]:focus-within {
-    border-color: rgba(0, 212, 255, 0.75);
     outline: none;
-    box-shadow: 0 0 18px rgba(0, 163, 255, 0.24);
+    box-shadow: none;
   }
 
   /* Inputs inside search containers remain borderless */
@@ -909,19 +908,19 @@
     background: rgba(30, 36, 51, 0.82) !important;
   }
 
-  /* Electric Blue Neon Gradient for Primary Buttons & Accents */
+  /* TonJam Blue for Primary Buttons & Accents */
   .dark .btn-primary,
   .dark .bg-primary {
-    background: linear-gradient(135deg, #0099FF 0%, #0057FF 58%, #00C8FF 100%) !important;
+    background: #00A3FF !important;
     color: #FFFFFF !important;
-    box-shadow: 0 0 6px rgba(0, 136, 255, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.15) !important;
-    border: 1px solid rgba(0, 212, 255, 0.45) !important;
+    box-shadow: none !important;
+    border: none !important;
     transition: all 0.2s ease-in-out;
   }
   .dark .btn-primary:hover,
   .dark .bg-primary:hover {
-    background: linear-gradient(135deg, #24B8FF 0%, #006BFF 55%, #33DEFF 100%) !important;
-    box-shadow: 0 0 10px rgba(0, 180, 255, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.2) !important;
+    background: #24B8FF !important;
+    box-shadow: none !important;
   }
 
   /* Borderless inputs inside search bars and transparent fields */
@@ -1304,8 +1303,8 @@
     background: linear-gradient(155deg, rgba(24, 28, 38, 0.74) 0%, rgba(13, 16, 23, 0.64) 100%);
     backdrop-filter: blur(20px) saturate(165%);
     -webkit-backdrop-filter: blur(20px) saturate(165%);
-    border: 1px solid rgba(0, 163, 255, 0.24);
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    border: none;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
   }
 
   /* TonJam Core Layout Translucent Frosted-Glass Panels */
@@ -1314,58 +1313,49 @@
     background: linear-gradient(155deg, rgba(24, 28, 38, 0.74) 0%, rgba(13, 16, 23, 0.64) 100%);
     backdrop-filter: blur(20px) saturate(165%);
     -webkit-backdrop-filter: blur(20px) saturate(165%);
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
   }
 
   .tj-glass-pill {
     background: linear-gradient(145deg, rgba(28, 33, 46, 0.72) 0%, rgba(15, 18, 26, 0.66) 100%);
     backdrop-filter: blur(16px) saturate(155%);
     -webkit-backdrop-filter: blur(16px) saturate(155%);
-    border: 1px solid rgba(0, 163, 255, 0.22);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
-    transition: border-color 180ms ease, background 180ms ease, box-shadow 180ms ease;
+    border: none;
+    box-shadow: none;
+    transition: background 180ms ease;
   }
 
   .tj-glass-pill:hover {
-    border-color: rgba(0, 212, 255, 0.55);
-    box-shadow: 0 0 14px rgba(0, 163, 255, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    background: linear-gradient(145deg, rgba(36, 42, 58, 0.84) 0%, rgba(20, 24, 34, 0.78) 100%);
+    box-shadow: none;
   }
 
-  /* Electric Blue Neon Gradient Border Ring */
+  /* Electric Blue Neon Gradient Border Ring (reduced by 1px to 0px) */
   .tj-neon-border {
     position: relative;
   }
   .tj-neon-border::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    padding: 1px;
-    background: linear-gradient(135deg, rgba(0, 212, 255, 0.62) 0%, rgba(0, 102, 255, 0.36) 50%, rgba(255, 255, 255, 0.08) 100%);
-    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-    -webkit-mask-composite: xor;
-    mask-composite: exclude;
-    pointer-events: none;
+    display: none;
   }
 
-  /* Electric Blue Neon Gradient CTA Button */
+  /* TonJam Blue CTA Button */
   .tj-neon-btn {
-    background: linear-gradient(135deg, #0099FF 0%, #0057FF 58%, #00C8FF 100%);
+    background: #00A3FF;
     color: #FFFFFF;
-    border: 1px solid rgba(0, 212, 255, 0.48);
-    box-shadow: 0 0 6px rgba(0, 136, 255, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.15);
-    transition: transform 160ms ease, box-shadow 180ms ease, filter 180ms ease;
+    border: none;
+    box-shadow: none;
+    transition: transform 160ms ease, background-color 180ms ease;
   }
   .tj-neon-btn:hover {
-    background: linear-gradient(135deg, #24B8FF 0%, #006BFF 55%, #33DEFF 100%);
-    box-shadow: 0 0 10px rgba(0, 180, 255, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    background: #24B8FF;
+    box-shadow: none;
   }
 
-  /* Electric Blue Neon Active Surface State */
+  /* TonJam Blue Active Surface State */
   .tj-neon-active {
-    background: linear-gradient(135deg, rgba(0, 163, 255, 0.15) 0%, rgba(0, 102, 255, 0.08) 100%);
-    border: 1px solid rgba(0, 212, 255, 0.4);
-    box-shadow: 0 0 4px rgba(0, 163, 255, 0.08), inset 0 1px 0 rgba(0, 212, 255, 0.08);
+    background: rgba(0, 163, 255, 0.16);
+    border: none;
+    box-shadow: none;
     color: #FFFFFF;
   }
 
@@ -1376,7 +1366,7 @@
 
   .glass-card {
     border-radius: var(--tj-radius-md, 10px) !important;
-    border: 1px solid rgba(192, 192, 192, 0.18) !important;
+    border: none !important;
     box-shadow: none !important;
     background: transparent !important;
     backdrop-filter: none !important;
@@ -1384,7 +1374,6 @@
   }
 
   .glass-card:hover {
-    border-color: rgba(0, 212, 255, 0.42) !important;
     box-shadow: none !important;
   }
 
@@ -1410,16 +1399,16 @@
   }
 
   .glass-input {
-    @apply bg-[#121620]/75 border border-[#00A3FF]/25 rounded-lg px-4 py-3 text-sm outline-none focus:bg-[#171B26]/85 focus:border-[#00D4FF]/70 transition-all placeholder:text-white/35;
+    @apply bg-[#121620]/75 border-0 rounded-lg px-4 py-3 text-sm outline-none focus:bg-[#171B26]/85 transition-all placeholder:text-white/35;
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
   }
 
   .glass-button {
     @apply text-white active:scale-95 transition-all rounded-full px-6 py-2.5 text-xs font-semibold uppercase tracking-widest;
-    background: linear-gradient(135deg, #0099FF 0%, #0057FF 58%, #00C8FF 100%);
-    border: 1px solid rgba(0, 212, 255, 0.48);
-    box-shadow: 0 0 18px rgba(0, 136, 255, 0.34);
+    background: #00A3FF;
+    border: none;
+    box-shadow: none;
   }
 
   .page-container {
@@ -1739,12 +1728,12 @@ button,
 }
 
 /* =========================================================
-   SUBTLE SILVER 2PX BORDER FOR GLOBAL FILTER BUTTONS
+   SUBTLE SILVER 1PX BORDER FOR GLOBAL FILTER BUTTONS
    ========================================================= */
 .border-silver-2,
 .filter-silver-border,
 .border-silver-2px {
-  border: 2px solid rgba(192, 192, 192, 0.22) !important;
+  border: 1px solid rgba(192, 192, 192, 0.22) !important;
 }
 
 .border-silver-2:hover,
@@ -1759,7 +1748,7 @@ button,
   border-color: rgba(192, 192, 192, 0.35) !important;
 }
 
-/* Pill Component Design — Translucent Charcoal Glass with Electric Blue Active Gradient */
+/* Pill Component Design — Translucent Charcoal Glass with Electric Blue Active State */
 .pill,
 .filter-btn,
 .filter-button,
@@ -1773,7 +1762,7 @@ button,
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   color: var(--tj-text-secondary, #B4BECE);
-  border: 2px solid rgba(192, 192, 192, 0.22) !important;
+  border: 1px solid rgba(192, 192, 192, 0.22) !important;
   background-clip: padding-box !important;
   padding: 0.38rem 0.85rem;
   border-radius: var(--tj-radius-pill, 999px);
@@ -1787,7 +1776,7 @@ button,
   scroll-snap-align: center;
 }
 
-/* Active State — Electric Blue Neon Gradient */
+/* Active State — TonJam Blue */
 .pill.active,
 .filter-btn.active,
 .filter-button.active,
@@ -1802,12 +1791,12 @@ button,
 .filter-chip[aria-pressed="true"],
 .category-filter-btn[aria-pressed="true"],
 .tab-filter-btn[aria-pressed="true"] {
-  background: linear-gradient(135deg, #0099FF 0%, #0057FF 58%, #00C8FF 100%) !important;
+  background: var(--tj-brand, #00A3FF) !important;
   color: #FFFFFF !important;
-  border: 2px solid rgba(0, 212, 255, 0.65) !important;
+  border-color: rgba(0, 163, 255, 0.45) !important;
   transform: none !important;
   z-index: 2;
-  box-shadow: 0 0 16px rgba(0, 163, 255, 0.35) !important;
+  box-shadow: none !important;
 }
 
 /* Hover/Focus State for Desktop */
@@ -1824,7 +1813,7 @@ button,
   .filter-silver-border:hover,
   .border-silver-2px:hover {
     background: rgba(30, 36, 51, 0.85);
-    border-color: rgba(0, 212, 255, 0.5) !important;
+    border-color: rgba(0, 163, 255, 0.45) !important;
     color: #FFFFFF;
     transform: none;
   }
@@ -1841,8 +1830,8 @@ button,
   background: linear-gradient(155deg, rgba(24, 28, 38, 0.88) 0%, rgba(12, 15, 22, 0.84) 100%) !important;
   backdrop-filter: blur(22px) saturate(165%) !important;
   -webkit-backdrop-filter: blur(22px) saturate(165%) !important;
-  border: 1px solid rgba(0, 163, 255, 0.3) !important;
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+  border: none !important;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55) !important;
 }
 
 /* Ensure inner container panels in modals match frosted charcoal glass */
@@ -1906,7 +1895,7 @@ button,
   border-left: none !important;
   border-right: none !important;
   border-bottom: none !important;
-  border-top: 1px solid rgba(0, 180, 255, 0.28) !important;
+  border-top: none !important;
 }
 
 #tonjam-mobile-nav-bar {

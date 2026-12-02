@@ -312,7 +312,7 @@ export default function JamUp() {
                 key={filter.id}
                 onClick={() => setActiveFilter(filter.id)}
                 aria-pressed={isActive}
-                className={`filter-btn filter-chip filter-silver-border border-silver-2 border-2 relative px-5 py-2.5 text-[11px] font-black uppercase tracking-widest rounded-xl transition-all cursor-pointer ${
+                className={`filter-btn filter-chip filter-silver-border border-silver-2 border relative px-5 py-2.5 text-[11px] font-black uppercase tracking-widest rounded-xl transition-all cursor-pointer ${
                   isActive 
                     ? 'active text-white border-[rgba(192,192,192,0.35)]' 
                     : 'text-muted-foreground hover:text-foreground bg-muted/20 border-[rgba(192,192,192,0.22)] hover:border-[rgba(192,192,192,0.35)]'
@@ -321,7 +321,7 @@ export default function JamUp() {
                 {isActive && (
                   <motion.div
                     layoutId="activeFilterBg"
-                    className="absolute inset-0 bg-[#0088CC] rounded-xl -z-10 shadow-lg shadow-[#0088CC]/30"
+                    className="absolute inset-0 bg-[#00A3FF] rounded-xl -z-10 shadow-none"
                     transition={{ type: "spring", stiffness: 380, damping: 30 }}
                   />
                 )}

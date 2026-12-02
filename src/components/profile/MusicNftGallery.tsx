@@ -198,7 +198,7 @@ export const MusicNftGallery: React.FC<MusicNftGalleryProps> = ({
               onClick={() => setFilterRarity('all')}
               className={`px-3 py-1.5 rounded-lg text-[10px] font-mono uppercase font-black transition-all cursor-pointer ${
                 filterRarity === 'all'
-                  ? 'bg-cyan-500 text-zinc-950 shadow-md shadow-cyan-500/20'
+                  ? 'bg-[#00A3FF] text-white shadow-none'
                   : 'text-slate-400 hover:text-white hover:bg-white/[0.06]'
               }`}
             >
@@ -208,7 +208,7 @@ export const MusicNftGallery: React.FC<MusicNftGalleryProps> = ({
               onClick={() => setFilterRarity('stems')}
               className={`px-3 py-1.5 rounded-lg text-[10px] font-mono uppercase font-black transition-all cursor-pointer ${
                 filterRarity === 'stems'
-                  ? 'bg-emerald-500 text-zinc-950 shadow-md shadow-emerald-500/20'
+                  ? 'bg-[#00A3FF] text-white shadow-none'
                   : 'text-slate-400 hover:text-white hover:bg-white/[0.06]'
               }`}
             >
@@ -218,7 +218,7 @@ export const MusicNftGallery: React.FC<MusicNftGalleryProps> = ({
               onClick={() => setFilterRarity('rare')}
               className={`px-3 py-1.5 rounded-lg text-[10px] font-mono uppercase font-black transition-all cursor-pointer ${
                 filterRarity === 'rare'
-                  ? 'bg-purple-500 text-white shadow-md shadow-purple-500/20'
+                  ? 'bg-[#00A3FF] text-white shadow-none'
                   : 'text-slate-400 hover:text-white hover:bg-white/[0.06]'
               }`}
             >
@@ -242,7 +242,7 @@ export const MusicNftGallery: React.FC<MusicNftGalleryProps> = ({
           {filteredNFTs.length > 0 && (
             <button
               onClick={handlePlayAll}
-              className="px-4 py-2 rounded-xl bg-[#0052FF] hover:bg-[#1a66ff] active:scale-95 text-white font-extrabold text-xs uppercase tracking-wider flex items-center gap-1.5 shadow-lg shadow-blue-500/30 transition-all cursor-pointer"
+              className="px-4 py-2 rounded-xl bg-[#00A3FF] hover:bg-[#24B8FF] active:scale-95 text-white font-extrabold text-xs uppercase tracking-wider flex items-center gap-1.5 shadow-none transition-all cursor-pointer"
             >
               <Play className="w-3.5 h-3.5 fill-current" />
               <span>Play All</span>

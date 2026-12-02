@@ -217,8 +217,8 @@ export const PlayerControls: React.FC<PlayerControlsProps> = React.memo(({
 
   return (
     <div ref={controlsContainerRef} className="w-full flex flex-col items-center gap-2 my-0.5 select-none font-sans">
-      {/* Primary 5-Button Playback Row */}
-      <div className="w-full flex items-center justify-between px-1 sm:px-3">
+      {/* Primary 5-Button Spotify-Style Playback Row */}
+      <div className="w-full flex items-center justify-between px-0 sm:px-2">
         {/* Shuffle */}
         <button
           type="button"
@@ -228,15 +228,15 @@ export const PlayerControls: React.FC<PlayerControlsProps> = React.memo(({
           }}
           aria-label="Toggle shuffle"
           aria-pressed={isShuffle}
-          className={`relative min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full transition-colors cursor-pointer border-none ${
+          className={`relative min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full transition-colors cursor-pointer border-none bg-transparent ${
             isShuffle
-              ? "text-[#229ED9] bg-[#229ED9]/15"
-              : "text-[#8FA3BF] hover:text-[#FFFFFF] bg-transparent hover:bg-white/[0.06]"
+              ? "text-[#00A3FF]"
+              : "text-white/65 hover:text-[#FFFFFF]"
           }`}
         >
           <Shuffle className="w-5 h-5" />
           {isShuffle && (
-            <span aria-hidden="true" className="absolute bottom-1.5 w-1 h-1 rounded-full bg-[#229ED9]" />
+            <span aria-hidden="true" className="absolute bottom-1.5 w-1 h-1 rounded-full bg-[#00A3FF]" />
           )}
         </button>
 
@@ -248,12 +248,12 @@ export const PlayerControls: React.FC<PlayerControlsProps> = React.memo(({
             prevTrack();
           }}
           aria-label="Previous track"
-          className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full text-[#FFFFFF] hover:text-[#229ED9] hover:bg-white/[0.06] transition-all active:scale-90 border-none bg-transparent cursor-pointer"
+          className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full text-[#FFFFFF] hover:text-white/80 transition-all active:scale-90 border-none bg-transparent cursor-pointer"
         >
-          <SkipBack className="w-6 h-6 fill-current" />
+          <SkipBack className="w-7 h-7 fill-current" />
         </button>
 
-        {/* Large Central Telegram/TonJam Blue Play/Pause */}
+        {/* Large Central TonJam Blue Play/Pause */}
         <motion.button
           type="button"
           onClick={() => {
@@ -264,7 +264,7 @@ export const PlayerControls: React.FC<PlayerControlsProps> = React.memo(({
           whileTap={{ scale: 0.94 }}
           aria-label={isPlaying ? "Pause playback" : "Start playback"}
           aria-pressed={isPlaying}
-          className="relative w-[62px] h-[62px] sm:w-[66px] sm:h-[66px] rounded-full bg-[#229ED9] hover:bg-[#1A8EC6] text-[#FFFFFF] flex items-center justify-center border border-white/20 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+          className="relative w-16 h-16 sm:w-[68px] sm:h-[68px] rounded-full bg-[#00A3FF] hover:bg-[#24B8FF] text-[#FFFFFF] flex items-center justify-center border-none shadow-none cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
         >
           {isPlaying ? (
             <Pause className="w-7 h-7 fill-current" />
@@ -281,9 +281,9 @@ export const PlayerControls: React.FC<PlayerControlsProps> = React.memo(({
             nextTrack();
           }}
           aria-label="Next track"
-          className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full text-[#FFFFFF] hover:text-[#229ED9] hover:bg-white/[0.06] transition-all active:scale-90 border-none bg-transparent cursor-pointer"
+          className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full text-[#FFFFFF] hover:text-white/80 transition-all active:scale-90 border-none bg-transparent cursor-pointer"
         >
-          <SkipForward className="w-6 h-6 fill-current" />
+          <SkipForward className="w-7 h-7 fill-current" />
         </button>
 
         {/* Repeat */}
@@ -295,10 +295,10 @@ export const PlayerControls: React.FC<PlayerControlsProps> = React.memo(({
           }}
           aria-label={repeatLabel}
           aria-pressed={repeatMode !== "off"}
-          className={`relative min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full transition-colors cursor-pointer border-none ${
+          className={`relative min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full transition-colors cursor-pointer border-none bg-transparent ${
             repeatMode !== "off"
-              ? "text-[#229ED9] bg-[#229ED9]/15"
-              : "text-[#8FA3BF] hover:text-[#FFFFFF] bg-transparent hover:bg-white/[0.06]"
+              ? "text-[#00A3FF]"
+              : "text-white/65 hover:text-[#FFFFFF]"
           }`}
         >
           {repeatMode === "one" ? (
@@ -307,7 +307,7 @@ export const PlayerControls: React.FC<PlayerControlsProps> = React.memo(({
             <Repeat className="w-5 h-5" />
           )}
           {repeatMode !== "off" && (
-            <span aria-hidden="true" className="absolute bottom-1.5 w-1 h-1 rounded-full bg-[#229ED9]" />
+            <span aria-hidden="true" className="absolute bottom-1.5 w-1 h-1 rounded-full bg-[#00A3FF]" />
           )}
         </button>
       </div>

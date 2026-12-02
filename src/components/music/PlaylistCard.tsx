@@ -159,7 +159,7 @@ export const PlaylistCard: React.FC<PlaylistCardProps> = ({
               aria-label={isPlaying ? `Pause ${playlist.title}` : `Play ${playlist.title}`}
               className={cn(
                 'absolute inset-0 z-20 flex items-center justify-center rounded-[14px] bg-black/45 text-white transition-opacity duration-150 border-none cursor-pointer',
-                isPlaying ? 'opacity-100 bg-[#00B4D8]/80' : 'opacity-0 group-hover:opacity-100'
+                isPlaying ? 'opacity-100 bg-[#00A3FF]/85' : 'opacity-0 group-hover:opacity-100'
               )}
             >
               {isPlaying ? (
@@ -173,7 +173,7 @@ export const PlaylistCard: React.FC<PlaylistCardProps> = ({
           <div className="min-w-0 flex-1 flex flex-col justify-center">
             <h4 className={cn(
               'text-sm font-semibold truncate transition-colors duration-150',
-              isPlaying ? 'text-[#00B4D8]' : 'text-white group-hover:text-white'
+              isPlaying ? 'text-[#00A3FF]' : 'text-white group-hover:text-white'
             )}>
               {playlist.title}
             </h4>
@@ -357,7 +357,7 @@ export const PlaylistCard: React.FC<PlaylistCardProps> = ({
               type="button"
               onClick={handlePlayToggle}
               aria-label={isPlaying ? 'Pause playlist' : 'Play playlist'}
-              className="flex items-center justify-center w-11 h-11 rounded-full bg-[#00B4D8] text-white shadow-[0_4px_16px_rgba(0,180,216,0.45)] transition-transform duration-150 hover:scale-110 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00B4D8]"
+              className="flex items-center justify-center w-11 h-11 rounded-full bg-[#00A3FF] hover:bg-[#24B8FF] text-white shadow-none transition-transform duration-150 hover:scale-110 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00A3FF]"
               data-testid="playlist-play-button"
             >
               {isPlaying ? (

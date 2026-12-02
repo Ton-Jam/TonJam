@@ -642,7 +642,7 @@ export const ArtistMinting: React.FC = () => {
                           <button
                             type="button"
                             onClick={handleAudioPlaybackToggle}
-                            className="w-10 h-10 rounded-full bg-[#0052FF] hover:bg-[#1a66ff] text-white flex items-center justify-center shrink-0 transition-all cursor-pointer shadow-md"
+                            className="w-10 h-10 rounded-full bg-[#00A3FF] hover:bg-[#24B8FF] text-white flex items-center justify-center shrink-0 transition-all cursor-pointer shadow-none"
                           >
                             {isPlayingPreview ? <Square className="w-4 h-4 fill-white" /> : <Play className="w-4 h-4 fill-white ml-0.5" />}
                           </button>

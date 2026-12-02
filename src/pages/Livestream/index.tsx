@@ -139,9 +139,9 @@ export const LivestreamHub: React.FC = () => {
                 <div className="pt-2 flex items-center gap-3">
                   <button
                     onClick={() => navigate(`/live/${featuredStream.id}`)}
-                    className="px-6 py-3 bg-[#00B4D8] hover:bg-[#00B4D8]/90 text-black font-black text-xs uppercase tracking-wider rounded-xl transition-all cursor-pointer flex items-center gap-2 shadow-lg shadow-[#00B4D8]/20"
+                    className="px-6 py-3 bg-[#00A3FF] hover:bg-[#24B8FF] text-white font-black text-xs uppercase tracking-wider rounded-xl transition-all cursor-pointer flex items-center gap-2 shadow-none"
                   >
-                    <Play className="w-4 h-4 fill-black" />
+                    <Play className="w-4 h-4 fill-white" />
                     <span>Join Stage & Chat</span>
                   </button>
 
@@ -176,7 +176,7 @@ export const LivestreamHub: React.FC = () => {
                   onClick={() => setSelectedCategory(cat)}
                   className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
                     selectedCategory === cat
-                      ? 'bg-[#00B4D8] text-black font-black'
+                      ? 'bg-[#00A3FF] text-white font-black'
                       : 'bg-white/5 text-zinc-400 hover:text-white hover:bg-white/10'
                   }`}
                 >

@@ -46,7 +46,7 @@ export const FeaturedPlaylistSection: React.FC<FeaturedPlaylistSectionProps> = (
                     e.stopPropagation();
                     onPlayPlaylist(playlist);
                   }}
-                  className="absolute bottom-2 right-2 w-8 h-8 rounded-full bg-[#00B4D8] text-[#050A24] flex items-center justify-center scale-90 opacity-0 group-hover:opacity-100 group-hover:scale-100 hover:scale-110 active:scale-95 transition-all shadow-lg"
+                  className="absolute bottom-2 right-2 w-8 h-8 rounded-full bg-[#00A3FF] hover:bg-[#24B8FF] text-white flex items-center justify-center scale-90 opacity-0 group-hover:opacity-100 group-hover:scale-100 hover:scale-110 active:scale-95 transition-all shadow-none"
                 >
                   <Play className="w-4 h-4 fill-current ml-0.5" />
                 </button>

@@ -262,7 +262,7 @@ export const TopArtistsSection: React.FC<TopArtistsSectionProps> = ({
                     onClick={() => setSortMetric(tab.id as SortMetric)}
                     className={`flex items-center gap-1 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider rounded-[5px] transition-colors cursor-pointer whitespace-nowrap border ${
                       isActive
-                        ? 'bg-[#0088CC] text-white border-[#0088CC]'
+                        ? 'bg-[#00A3FF] text-white border-[#00A3FF]'
                         : 'text-white/60 hover:text-white hover:bg-white/5 border-transparent'
                     }`}
                   >
@@ -318,7 +318,7 @@ export const TopArtistsSection: React.FC<TopArtistsSectionProps> = ({
                 onClick={() => setSortMetric(tab.id as SortMetric)}
                 className={`flex items-center gap-1 px-3 py-1 text-[10px] font-semibold uppercase tracking-wider rounded-[5px] transition-colors cursor-pointer whitespace-nowrap shrink-0 border ${
                   isActive
-                    ? 'bg-[#0088CC] text-white border-[#0088CC]'
+                    ? 'bg-[#00A3FF] text-white border-[#00A3FF]'
                     : 'bg-[#0A0A0A] text-white/60 hover:text-white border-white/12'
                 }`}
               >

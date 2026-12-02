@@ -116,7 +116,7 @@ export const AlbumCard: React.FC<AlbumCardProps> = ({
         <div className={`absolute inset-0 bg-black/45 flex items-center justify-center transition-opacity duration-300 ${isPlaying ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'}`}>
           <button
             onClick={handlePlayClick}
-            className="p-3 bg-blue-600 hover:bg-blue-500 rounded-full text-white shadow-lg active:scale-90"
+            className="p-3 bg-[#00A3FF] hover:bg-[#24B8FF] rounded-full text-white shadow-none active:scale-90"
           >
             {isPlaying ? (
               <Pause className="w-5 h-5 fill-current" />

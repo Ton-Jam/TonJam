@@ -213,7 +213,7 @@ export const MarketplaceNFTCard: React.FC<MarketplaceNFTCardProps> = ({
         <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
           <button
             onClick={handlePlayClick}
-            className="p-3 bg-[#5B6BFF] hover:bg-[#5B6BFF]/90 text-white rounded-full transition-transform duration-200 transform hover:scale-110"
+            className="p-3 bg-[#00A3FF] hover:bg-[#24B8FF] text-white rounded-full shadow-none transition-transform duration-200 transform hover:scale-110"
             title={isCurrentlyPlaying ? "Pause preview" : "Play preview"}
           >
             {isCurrentlyPlaying ? (

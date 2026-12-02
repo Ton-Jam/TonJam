@@ -94,12 +94,12 @@ export const LyricsSheet: React.FC<LyricsSheetProps> = React.memo(({
   };
 
   return (
-    <div className="w-full flex flex-col bg-[#061426] backdrop-blur-none text-[#F2F4F8] select-none rounded-[2px] p-3.5 sm:p-4 border-2 border-[rgba(192,199,212,0.20)]">
+    <div className="w-full flex flex-col bg-white/[0.08] backdrop-blur-none text-[#F2F4F8] select-none rounded-2xl p-4 sm:p-5 border-none">
       {/* Header Toolbar */}
-      <div className="flex items-center justify-between pb-2.5 mb-2 border-b-2 border-[rgba(192,199,212,0.16)]">
+      <div className="flex items-center justify-between pb-3 mb-2">
         <div className="flex items-center gap-2">
-          <Mic2 className="w-4 h-4 text-[var(--tj-color-brand-primary,#00B4D8)]" />
-          <span className="text-xs font-bold uppercase tracking-wider text-[#9BB0CB]">
+          <Mic2 className="w-4 h-4 text-[#00A3FF]" />
+          <span className="text-xs font-bold uppercase tracking-wider text-white/80">
             {hasTimestamps ? "Synced Lyrics" : "Lyrics"}
           </span>
         </div>
@@ -112,7 +112,7 @@ export const LyricsSheet: React.FC<LyricsSheetProps> = React.memo(({
               const next = sizes[(sizes.indexOf(fontSize) + 1) % sizes.length];
               setFontSize(next);
             }}
-            className="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-[2px] text-[#9BB0CB] hover:text-[#F2F4F8] hover:bg-white/10 transition-colors cursor-pointer border-none bg-transparent"
+            className="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-full text-white/70 hover:text-[#FFFFFF] hover:bg-white/10 transition-colors cursor-pointer border-none bg-transparent"
             title="Cycle font size"
             aria-label="Cycle lyrics font size"
           >
@@ -124,7 +124,7 @@ export const LyricsSheet: React.FC<LyricsSheetProps> = React.memo(({
               type="button"
               onClick={onClose}
               aria-label="Close lyrics"
-              className="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-[2px] text-[#9BB0CB] hover:text-[#F2F4F8] hover:bg-white/10 transition-colors cursor-pointer border-none bg-transparent"
+              className="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-full text-white/70 hover:text-[#FFFFFF] hover:bg-white/10 transition-colors cursor-pointer border-none bg-transparent"
             >
               <X className="w-4 h-4" />
             </button>
@@ -135,13 +135,13 @@ export const LyricsSheet: React.FC<LyricsSheetProps> = React.memo(({
       {/* Lyrics Content */}
       <div
         ref={containerRef}
-        className="space-y-4 py-3 px-2"
+        className="space-y-3 py-2 px-1"
       >
         {lyrics.length === 0 ? (
           <div className="text-center py-10 space-y-2">
-            <Mic2 className="w-7 h-7 text-[#9AA0AE]/50 mx-auto" />
+            <Mic2 className="w-7 h-7 text-white/40 mx-auto" />
             <p className="text-xs font-semibold text-[#F2F4F8]">No lyrics available for this track.</p>
-            <p className="text-[11px] text-[#9AA0AE]">
+            <p className="text-[11px] text-white/60">
               Lyrics will appear here when provided by the artist.
             </p>
           </div>
@@ -161,20 +161,20 @@ export const LyricsSheet: React.FC<LyricsSheetProps> = React.memo(({
                   }
                 }}
                 animate={{
-                  scale: isActive ? 1.03 : 1,
-                  opacity: isActive ? 1 : isPast ? 0.55 : hasTimestamps ? 0.65 : 0.9,
+                  scale: isActive ? 1.02 : 1,
+                  opacity: isActive ? 1 : isPast ? 0.45 : hasTimestamps ? 0.6 : 0.9,
                 }}
                 transition={{ duration: 0.2 }}
-                className={`group flex items-start gap-2.5 px-2 py-1.5 rounded-[2px] transition-colors duration-200 ${
-                  isSeekable ? "cursor-pointer hover:text-[#F2F4F8] hover:bg-white/[0.04]" : ""
+                className={`group flex items-start gap-2.5 px-2.5 py-1.5 rounded-xl transition-colors duration-200 ${
+                  isSeekable ? "cursor-pointer hover:text-[#FFFFFF] hover:bg-white/[0.06]" : ""
                 } ${fontSizeClasses[fontSize]} ${
                   isActive
-                    ? "text-[#FFFFFF] font-bold bg-[#00B4D8]/12"
-                    : "text-[#9BB0CB] font-medium"
+                    ? "text-[#FFFFFF] font-bold bg-white/[0.1]"
+                    : "text-white/70 font-semibold"
                 }`}
               >
                 {isSeekable && (
-                  <Play className={`w-3 h-3 mt-1.5 text-[var(--tj-color-brand-primary,#00B4D8)] transition-opacity flex-shrink-0 ${isActive ? "opacity-100" : "opacity-0 group-hover:opacity-100"}`} />
+                  <Play className={`w-3 h-3 mt-1.5 text-[#00A3FF] transition-opacity flex-shrink-0 ${isActive ? "opacity-100" : "opacity-0 group-hover:opacity-100"}`} />
                 )}
                 <span className="leading-snug flex-1">{line.text}</span>
               </motion.p>

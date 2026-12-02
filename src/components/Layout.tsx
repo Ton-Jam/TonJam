@@ -578,30 +578,19 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
               : "linear-gradient(180deg, rgba(18, 22, 32, 0.72) 0%, rgba(11, 13, 18, 0.60) 100%)",
             backdropFilter: "blur(20px) saturate(165%)",
             WebkitBackdropFilter: "blur(20px) saturate(165%)",
-            borderBottom: "1px solid rgba(0, 180, 255, 0.24)",
+            borderBottom: "none",
           }}
         >
-          {/* Electric Blue Neon Bottom Hairline */}
-          <div className="pointer-events-none absolute bottom-0 left-0 right-0 h-[1px] tj-neon-line opacity-75" />
-
-          {/* LEFT: TonJam Logo & Brand */}
+          {/* LEFT: TonJam Brand */}
           <div className="flex items-center gap-1 sm:gap-2">
             <Tooltip>
               <TooltipTrigger asChild>
                 <button 
                   type="button"
                   onClick={() => navigate('/')}
-                  className="flex items-center gap-2.5 p-1 px-1.5 rounded-full hover:bg-white/5 active:scale-95 transition-all flex-shrink-0 cursor-pointer border-none outline-none group"
+                  className="flex items-center gap-2 p-1 px-1.5 rounded-full hover:bg-white/5 active:scale-95 transition-all flex-shrink-0 cursor-pointer border-none outline-none group"
                   aria-label="TonJam Home"
                 >
-                  <div className="relative w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center rounded-full bg-gradient-to-br from-[#00A3FF]/25 to-[#0057FF]/15 border border-[#00D4FF]/35 group-hover:border-[#00D4FF]/70 transition-all shadow-[0_0_14px_rgba(0,163,255,0.22)]">
-                    <motion.img 
-                      layoutId="app-logo"
-                      src={APP_LOGO} 
-                      alt="TonJam Logo" 
-                      className="w-6 h-6 sm:w-7 sm:h-7 object-contain drop-shadow-[0_2px_8px_rgba(0,180,255,0.45)]" 
-                    />
-                  </div>
                   <span className="font-black text-base sm:text-lg tracking-tight text-white select-none">
                     TonJam
                   </span>
@@ -643,7 +632,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
                   />
                   <span className={cn(
                     "font-mono font-bold tracking-tight text-xs sm:text-sm transition-colors duration-300",
-                    isTjPulsing ? "text-cyan-200 drop-shadow-[0_0_8px_rgba(0,212,255,0.6)]" : "text-[#38BDF8]"
+                    isTjPulsing ? "text-cyan-200" : "text-[#38BDF8]"
                   )}>
                     {displayTj}
                   </span>
@@ -705,7 +694,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
       {!isPostDetail && (
         <ErrorBoundary>
           <aside
-            className="hidden lg:flex fixed top-0 left-0 bottom-0 w-64 tj-glass-panel border-r border-[#00A3FF]/20 flex-col p-4 z-50 overflow-y-auto transition-colors duration-300"
+            className="hidden lg:flex fixed top-0 left-0 bottom-0 w-64 tj-glass-panel flex-col p-4 z-50 overflow-y-auto transition-colors duration-300"
             aria-label="Main Sidebar"
           >
             <SidebarContent user={user} userProfile={userProfile} signOut={signOut} onOpenTestnetModal={() => setIsTestnetModalOpen(true)} />
@@ -878,7 +867,7 @@ const SidebarContent = ({ user, userProfile, signOut, onNavigate, onOpenTestnetM
     <nav className="flex-1 space-y-2" aria-label="Main Navigation">
       <NavItem to="/" icon={HomeIcon} label={t('nav.home')} onClick={onNavigate} />
       <NavItem to="/discover" icon={MagnifyingGlassIcon} label={t('nav.discover')} onClick={onNavigate} />
-      <NavItem to="/dj-krupy" icon={SparklesLucide} label="DJ Krupy AI" onClick={onNavigate} className="text-[#38BDF8] bg-[#00A3FF]/10 border border-[#00A3FF]/25 shadow-[0_0_15px_rgba(0,163,255,0.14)]" />
+      <NavItem to="/dj-krupy" icon={SparklesLucide} label="DJ Krupy AI" onClick={onNavigate} className="text-[#38BDF8] bg-[#00A3FF]/10 border border-[#00A3FF]/25" />
       <NavItem to="/jamspace" icon={PaperAirplaneIcon} label={t('nav.jamspace')} onClick={onNavigate} />
       <NavItem to="/auctions" icon={StarIcon} label={t('nav.auctions')} onClick={onNavigate} />
       <NavItem to="/genesis-forge" icon={TicketIcon} label={t('nav.genesis')} onClick={onNavigate} />

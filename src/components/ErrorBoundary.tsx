@@ -39,6 +39,25 @@ class ErrorBoundary extends Component<Props, State> {
 
   componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
     console.error('[ErrorBoundary] Caught error:', error, errorInfo);
+    if (typeof window !== 'undefined') {
+      const msg = String(error?.message || '');
+      const isStaleChunkOrReactMismatch =
+        msg.includes("reading 'useContext'") ||
+        msg.includes('Invalid hook call') ||
+        msg.includes('Failed to fetch dynamically imported module') ||
+        msg.includes('Importing a module script failed');
+      if (isStaleChunkOrReactMismatch) {
+        try {
+          const lastReload = Number(sessionStorage.getItem('tonjam_chunk_reload_ts') || '0');
+          if (Date.now() - lastReload > 15000) {
+            sessionStorage.setItem('tonjam_chunk_reload_ts', String(Date.now()));
+            window.location.reload();
+          }
+        } catch {
+          // Ignore sessionStorage errors
+        }
+      }
+    }
   }
 
   componentWillUnmount() {

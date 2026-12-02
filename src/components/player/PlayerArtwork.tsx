@@ -74,15 +74,15 @@ export const PlayerArtwork: React.FC<PlayerArtworkProps> = React.memo(({
   }, [onDoubleTapLike]);
 
   return (
-    <div className="relative w-full shrink-0 flex flex-col items-center justify-center my-0.5 sm:my-1 select-none">
-      {/* Stationary Square Artwork Frame (~16px corner radius + subtle silver border) */}
+    <div className="relative w-full shrink-0 flex flex-col items-center justify-center my-1.5 sm:my-2.5 select-none">
+      {/* Bold Full-Width Hero Artwork Frame (Borderless, Crisp Elevation) */}
       <div
         onPointerDown={handlePointerDown}
         onPointerUp={clearLongPress}
         onPointerCancel={clearLongPress}
         onPointerLeave={clearLongPress}
         onClick={handleClick}
-        className="relative w-[min(68vw,33dvh,284px)] sm:w-[min(36dvh,304px)] aspect-square rounded-[16px] overflow-hidden border border-[rgba(192,192,192,0.22)] bg-[#0A182E] group cursor-pointer"
+        className="relative w-full max-w-[388px] sm:max-w-[420px] aspect-square rounded-[14px] overflow-hidden border-0 bg-[#0A182E] shadow-[0_20px_48px_rgba(0,0,0,0.58)] group cursor-pointer"
       >
         <img
           src={coverUrl}
@@ -90,7 +90,7 @@ export const PlayerArtwork: React.FC<PlayerArtworkProps> = React.memo(({
           loading="eager"
           decoding="async"
           referrerPolicy="no-referrer"
-          className={`w-full h-full object-cover rounded-[16px] transition-transform duration-200 ${
+          className={`w-full h-full object-cover rounded-[14px] contrast-[1.03] saturate-[1.05] transition-transform duration-200 ${
             isZoomed ? "scale-105" : "scale-100"
           }`}
           onError={(e) => {
@@ -103,7 +103,7 @@ export const PlayerArtwork: React.FC<PlayerArtworkProps> = React.memo(({
           <div
             aria-hidden="true"
             data-testid="artwork-live-waveform"
-            className="absolute bottom-2.5 left-2.5 px-2 py-1.5 rounded-full bg-[#061426]/80 border border-[rgba(192,192,192,0.22)] flex items-end gap-[3px] h-6 pointer-events-none"
+            className="absolute bottom-3 left-3 px-2 py-1.5 rounded-full bg-black/55 flex items-end gap-[3px] h-6 pointer-events-none"
           >
             {WAVEFORM_DURATIONS.map((dur, idx) => (
               <motion.span
@@ -111,7 +111,7 @@ export const PlayerArtwork: React.FC<PlayerArtworkProps> = React.memo(({
                 custom={dur}
                 variants={equalizerBarVariants}
                 animate="animate"
-                className="w-[2.5px] h-1.5 rounded-full bg-[#229ED9] origin-bottom"
+                className="w-[2.5px] h-1.5 rounded-full bg-[#00A3FF] origin-bottom"
               />
             ))}
           </div>
@@ -127,7 +127,7 @@ export const PlayerArtwork: React.FC<PlayerArtworkProps> = React.memo(({
               className="absolute inset-0 flex items-center justify-center bg-black/50 z-30"
             >
               <div className="relative flex items-center justify-center">
-                <Heart className="w-16 h-16 text-[#229ED9] fill-[#229ED9]" />
+                <Heart className="w-16 h-16 text-[#00A3FF] fill-[#00A3FF]" />
                 <Sparkles className="w-7 h-7 text-white absolute -top-2 -right-2 animate-spin" />
               </div>
             </motion.div>
@@ -141,7 +141,7 @@ export const PlayerArtwork: React.FC<PlayerArtworkProps> = React.memo(({
             setIsZoomed((prev) => !prev);
           }}
           aria-label={isZoomed ? "Reset artwork zoom" : "Zoom artwork"}
-          className="absolute bottom-2.5 right-2.5 px-2.5 py-1 bg-[#061426]/85 rounded-full border border-[rgba(192,192,192,0.22)] text-[10px] font-semibold text-[#FFFFFF] opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity cursor-pointer"
+          className="absolute bottom-3 right-3 px-2.5 py-1 bg-black/60 rounded-full border-none text-[10px] font-semibold text-[#FFFFFF] opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity cursor-pointer"
         >
           {isZoomed ? "Reset" : "Zoom"}
         </button>

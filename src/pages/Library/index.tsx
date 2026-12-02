@@ -2,7 +2,6 @@ import React, { useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAudio } from '@/contexts/AudioContext';
 import { useLibraryData } from './hooks/useLibraryData';
-import { QuickActions } from './components/QuickActions';
 import { ContinueListening } from './components/ContinueListening';
 import { LikedSongs } from './components/LikedSongs';
 import { Playlists } from './components/Playlists';
@@ -13,10 +12,7 @@ import { QueueManager } from './components/QueueManager';
 import { DownloadsManager } from './components/DownloadsManager';
 import { AnalyticsSection } from './components/AnalyticsSection';
 import { ListeningHistory } from './components/ListeningHistory';
-import {
-  QuickActionsSkeleton,
-  LibraryScreenSkeleton
-} from './components/Skeletons';
+import { LibraryScreenSkeleton } from './components/Skeletons';
 import { LibraryImporter } from './components/LibraryImporter';
 import { ImportSpotifyPlaylistModal } from './components/ImportSpotifyPlaylistModal';
 import { RoyaltiesDashboard } from './components/RoyaltiesDashboard';
@@ -39,7 +35,9 @@ import {
   Pause,
   Plus,
   Music2,
-  ArrowRight
+  ArrowRight,
+  Heart,
+  Pin
 } from 'lucide-react';
 import { AnimatedHeart } from '@/components/common/AnimatedHeart';
 import { motion, AnimatePresence } from 'motion/react';
@@ -53,7 +51,7 @@ const formatDuration = (seconds: number) => {
 
 const LibraryPage: React.FC = () => {
   const navigate = useNavigate();
-  const { localTracks, queue, currentTrack, isPlaying } = useAudio();
+  const { currentTrack, isPlaying } = useAudio();
   const data = useLibraryData();
   const [viewLayout, setViewLayout] = useState<'grid' | 'list'>('list');
   const [showImporter, setShowImporter] = useState(false);
@@ -82,10 +80,11 @@ const LibraryPage: React.FC = () => {
 
   const filterChips = [
     'All',
-    'Tracks',
     'Playlists',
     'Albums',
     'Artists',
+    'Liked',
+    'Tracks',
     'Downloads',
     'Device Music',
     'NFT Music',
@@ -97,42 +96,6 @@ const LibraryPage: React.FC = () => {
     'Import'
   ];
 
-  const handleQuickAction = (actionId: string) => {
-    switch (actionId) {
-      case 'liked':
-        navigate('/favorite-tracks');
-        break;
-      case 'downloads':
-      case 'offline':
-        navigate('/library/downloads');
-        break;
-      case 'local-files':
-        navigate('/local-tracks');
-        break;
-      case 'recently-played':
-        navigate('/library/recently-played');
-        break;
-      case 'history':
-        data.setActiveChip('History');
-        break;
-      case 'my-nfts':
-      case 'nfts':
-        navigate('/library/my-nfts');
-        break;
-      case 'import-playlist':
-        navigate('/library/imported-playlists');
-        break;
-      case 'queue':
-        navigate('/queue');
-        break;
-      case 'create-playlist':
-        data.openCreatePlaylistModal();
-        break;
-      default:
-        break;
-    }
-  };
-
   const hasActiveSearch = data.searchQuery.trim().length > 0;
   const hasAnySearchResults =
     data.tracks.length > 0 ||
@@ -143,74 +106,76 @@ const LibraryPage: React.FC = () => {
     data.history.length > 0;
 
   return (
-    <PageLayout containerClassName="w-full px-2 space-y-7" topSpacing="default">
-      {/* 1. PAGE HEADER */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-left">
-        <div className="min-w-0">
-          <h1 className="text-2xl sm:text-3xl font-black uppercase tracking-tight text-[var(--tj-color-text-primary,#F8FAFC)] flex items-center gap-2.5">
-            <LibraryIcon className="w-6 h-6 sm:w-7 sm:h-7 text-[var(--tj-color-brand-primary,#00B4D8)] shrink-0" />
-            <span>My Library</span>
-          </h1>
-        </div>
+    <PageLayout containerClassName="w-full px-2 space-y-5" topSpacing="default">
+      {/* 1. SPOTIFY-INSPIRED TONJAM LIBRARY HEADER */}
+      <div className="flex flex-col gap-3.5">
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-9 h-9 rounded-full bg-[#00A3FF]/15 text-[#00A3FF] flex items-center justify-center shrink-0">
+              <LibraryIcon className="w-5 h-5" />
+            </div>
+            <h1 className="text-xl sm:text-2xl font-black tracking-tight text-[var(--tj-color-text-primary,#F8FAFC)] truncate">
+              Your Library
+            </h1>
+          </div>
 
-        {/* Header Search Trigger & Input */}
-        <div className="flex items-center gap-2 self-start sm:self-auto shrink-0 w-full sm:w-auto">
-          {isHeaderSearchOpen || data.searchQuery ? (
-            <motion.div
-              initial={{ opacity: 0, scale: 0.96 }}
-              animate={{ opacity: 1, scale: 1 }}
-              className="relative flex items-center w-full sm:w-72 md:w-80 rounded-[var(--tj-radius-md,8px)] border-0 transition-all bg-[var(--tj-color-input-background,#0B1F36)] focus-within:ring-1 focus-within:ring-[var(--tj-color-brand-primary,#00B4D8)]"
-            >
-              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--tj-color-brand-primary,#00B4D8)]" />
-              <input
-                ref={headerSearchInputRef}
-                type="text"
-                placeholder="Search tracks, albums, collections..."
-                value={data.searchQuery}
-                onChange={(e) => data.setSearchQuery(e.target.value)}
-                className="w-full bg-transparent pl-10 pr-9 py-2.5 text-xs font-semibold outline-none border-0 text-[var(--tj-color-text-primary,#F8FAFC)] placeholder:text-[var(--tj-color-text-muted,#7F91AA)]"
-              />
+          {/* Header Actions: Search + Create Playlist + View Toggle */}
+          <div className="flex items-center gap-1.5 shrink-0">
+            {!isHeaderSearchOpen && !data.searchQuery && (
               <button
                 type="button"
-                onClick={handleCloseHeaderSearch}
-                aria-label="Close search"
-                className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 text-[var(--tj-color-text-muted,#7F91AA)] hover:text-white rounded-full transition-colors cursor-pointer border-0 bg-transparent"
+                onClick={handleOpenHeaderSearch}
+                aria-label="Open search in library"
+                title="Search Library"
+                className="w-10 h-10 flex items-center justify-center rounded-full text-[var(--tj-color-text-secondary,#A8B7CC)] hover:text-white hover:bg-white/[0.06] transition-colors cursor-pointer border-0 bg-transparent select-none"
               >
-                <X className="w-3.5 h-3.5" />
+                <Search className="w-5 h-5" />
               </button>
-            </motion.div>
-          ) : (
+            )}
+
             <button
               type="button"
-              onClick={handleOpenHeaderSearch}
-              aria-label="Open search in library"
-              title="Search Library"
-              className="min-h-[38px] flex items-center gap-2 px-3.5 py-2 rounded-[var(--tj-radius-md,8px)] bg-[var(--tj-color-chip-background,#102943)] hover:bg-[var(--tj-color-surface-hover,#132B49)] text-[var(--tj-color-text-secondary,#A8B7CC)] hover:text-white transition-colors cursor-pointer border-0 select-none"
+              onClick={data.openCreatePlaylistModal}
+              aria-label="Create playlist"
+              title="Create playlist"
+              className="w-10 h-10 flex items-center justify-center rounded-full text-[var(--tj-color-text-secondary,#A8B7CC)] hover:text-[#00A3FF] hover:bg-white/[0.06] transition-colors cursor-pointer border-0 bg-transparent select-none"
             >
-              <Search className="w-4 h-4 text-[var(--tj-color-brand-primary,#00B4D8)]" />
-              <span className="text-xs font-bold">Search Library</span>
+              <Plus className="w-5 h-5" />
             </button>
-          )}
+          </div>
         </div>
+
+        {/* Expandable Inline Search Bar */}
+        {(isHeaderSearchOpen || data.searchQuery) && (
+          <motion.div
+            initial={{ opacity: 0, y: -4 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="relative flex items-center w-full rounded-[var(--tj-radius-md,8px)] border-0 transition-all bg-[var(--tj-color-input-background,#0B1F36)] focus-within:ring-1 focus-within:ring-[#00A3FF]"
+          >
+            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#00A3FF]" />
+            <input
+              ref={headerSearchInputRef}
+              type="text"
+              placeholder="Search playlists, tracks, artists, NFTs..."
+              value={data.searchQuery}
+              onChange={(e) => data.setSearchQuery(e.target.value)}
+              className="w-full bg-transparent pl-10 pr-9 py-2.5 text-xs font-semibold outline-none border-0 text-[var(--tj-color-text-primary,#F8FAFC)] placeholder:text-[var(--tj-color-text-muted,#7F91AA)]"
+            />
+            <button
+              type="button"
+              onClick={handleCloseHeaderSearch}
+              aria-label="Close search"
+              className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 text-[var(--tj-color-text-muted,#7F91AA)] hover:text-white rounded-full transition-colors cursor-pointer border-0 bg-transparent"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </motion.div>
+        )}
       </div>
 
-      {/* 2. LIBRARY DESTINATIONS */}
-      {data.isLoading ? (
-        <QuickActionsSkeleton />
-      ) : (
-        <QuickActions
-          likedCount={data.likedCount}
-          downloadCount={data.downloadCount}
-          nftCount={data.nftCount}
-          localCount={localTracks.length}
-          queueCount={queue.length}
-          onSelectAction={handleQuickAction}
-        />
-      )}
-
-      {/* 3. FILTER CHIPS & CONTROLS */}
-      <div className="space-y-3 pt-1">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+      {/* 2. HORIZONTAL FILTER SCROLL & VIEW CONTROLS */}
+      <div className="space-y-3">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-2.5">
           {/* Scrolling Filter Chips */}
           <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none snap-x -mx-2 px-2 md:mx-0 md:px-0 md:flex-1 after:content-[''] after:shrink-0 after:w-1 touch-pan-x">
             {filterChips.map((chip) => {
@@ -228,9 +193,9 @@ const LibraryPage: React.FC = () => {
                     setShowImporter(chip === 'Import');
                   }}
                   aria-pressed={isActive}
-                  className={`filter-btn filter-pill filter-silver-border border-silver-2 border-2 flex-shrink-0 snap-start min-h-[34px] px-3.5 py-1.5 text-xs font-bold uppercase tracking-wider rounded-full cursor-pointer transition-colors ${
+                  className={`filter-btn filter-pill filter-silver-border border flex-shrink-0 snap-start min-h-[34px] px-3.5 py-1.5 text-xs font-bold tracking-wide rounded-full cursor-pointer transition-colors ${
                     isActive
-                      ? 'active bg-[var(--tj-color-brand-primary,#00B4D8)] border-[rgba(192,192,192,0.35)] text-white'
+                      ? 'active bg-[#00A3FF] border-[rgba(192,192,192,0.35)] text-white shadow-none'
                       : 'bg-[var(--tj-color-chip-background,#102943)] border-[rgba(192,192,192,0.22)] text-[var(--tj-color-text-secondary,#A8B7CC)] hover:text-white hover:bg-[var(--tj-color-surface-hover,#132B49)] hover:border-[rgba(192,192,192,0.35)]'
                   }`}
                 >
@@ -240,62 +205,42 @@ const LibraryPage: React.FC = () => {
             })}
           </div>
 
-          {/* Controls: Offline Service Worker Cache Toggle & Layout Toggle */}
-          <div className="flex items-center gap-2 shrink-0 self-end sm:self-auto" role="group" aria-label="Library view and filter controls">
+          {/* Controls: Offline Cache Toggle & Spotify-style View Switcher */}
+          <div className="flex items-center justify-between md:justify-end gap-2 shrink-0" role="group" aria-label="Library view and filter controls">
             <button
               type="button"
               id="library-offline-cache-toggle-btn"
               onClick={data.toggleOfflineMode}
               aria-pressed={data.isOfflineOnly}
               aria-label="Filter to only display tracks cached in service worker storage"
-              className={`min-h-[38px] px-3.5 py-1.5 rounded-[var(--tj-radius-md,8px)] text-xs font-bold uppercase tracking-wider flex items-center gap-2 cursor-pointer transition-colors border-0 ${
+              className={`min-h-[34px] px-3 py-1.5 rounded-full text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-colors border-0 ${
                 data.isOfflineOnly
-                  ? 'bg-emerald-600 hover:bg-emerald-500 text-white'
-                  : 'bg-[var(--tj-color-surface-elevated,#111C30)] text-[var(--tj-color-text-secondary,#A8B7CC)] hover:text-white hover:bg-[var(--tj-color-surface-hover,#132B49)]'
+                  ? 'bg-[#00A3FF] hover:bg-[#24B8FF] text-white'
+                  : 'bg-white/[0.05] text-[var(--tj-color-text-secondary,#A8B7CC)] hover:text-white hover:bg-white/[0.09]'
               }`}
               title={data.isOfflineOnly ? 'Offline mode active: Showing only cached tracks' : 'Toggle Offline filter'}
             >
               <WifiOff className="w-3.5 h-3.5" />
               <span>Offline</span>
               <span
-                className={`text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-[var(--tj-radius-xs,4px)] ${
+                className={`text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-full ${
                   data.isOfflineOnly
-                    ? 'bg-emerald-700/60 text-white'
-                    : 'bg-[var(--tj-color-bg-secondary,#0B1424)] text-[var(--tj-color-text-secondary,#A8B7CC)]'
+                    ? 'bg-white/20 text-white'
+                    : 'bg-black/25 text-[var(--tj-color-text-secondary,#A8B7CC)]'
                 }`}
               >
                 {data.cachedTrackCount}
               </span>
             </button>
 
-            <div className="bg-[var(--tj-color-surface-elevated,#111C30)] rounded-[var(--tj-radius-md,8px)] p-1 flex items-center relative">
-              <button
-                type="button"
-                id="library-view-grid-btn"
-                onClick={() => setViewLayout('grid')}
-                aria-pressed={viewLayout === 'grid'}
-                aria-label="Switch to grid layout"
-                className={`relative p-1.5 rounded-[var(--tj-radius-sm,6px)] cursor-pointer transition-colors z-10 border-0 bg-transparent focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--tj-color-brand-primary,#00B4D8)] ${
-                  viewLayout === 'grid' ? 'text-white' : 'text-[var(--tj-color-text-muted,#7F91AA)] hover:text-white'
-                }`}
-                title="Grid Layout"
-              >
-                {viewLayout === 'grid' && (
-                  <motion.div
-                    layoutId="library-view-toggle-indicator"
-                    className="absolute inset-0 bg-[var(--tj-color-brand-primary,#00B4D8)] rounded-[var(--tj-radius-sm,6px)] -z-10"
-                    transition={{ type: 'spring', bounce: 0.2, duration: 0.3 }}
-                  />
-                )}
-                <LayoutGrid className="w-4 h-4 relative z-10" aria-hidden="true" />
-              </button>
+            <div className="bg-white/[0.05] rounded-full p-0.5 flex items-center relative">
               <button
                 type="button"
                 id="library-view-list-btn"
                 onClick={() => setViewLayout('list')}
                 aria-pressed={viewLayout === 'list'}
                 aria-label="Switch to list layout"
-                className={`relative p-1.5 rounded-[var(--tj-radius-sm,6px)] cursor-pointer transition-colors z-10 border-0 bg-transparent focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--tj-color-brand-primary,#00B4D8)] ${
+                className={`relative p-1.5 rounded-full cursor-pointer transition-colors z-10 border-0 bg-transparent focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00A3FF] ${
                   viewLayout === 'list' ? 'text-white' : 'text-[var(--tj-color-text-muted,#7F91AA)] hover:text-white'
                 }`}
                 title="List Layout"
@@ -303,11 +248,31 @@ const LibraryPage: React.FC = () => {
                 {viewLayout === 'list' && (
                   <motion.div
                     layoutId="library-view-toggle-indicator"
-                    className="absolute inset-0 bg-[var(--tj-color-brand-primary,#00B4D8)] rounded-[var(--tj-radius-sm,6px)] -z-10"
+                    className="absolute inset-0 bg-[#00A3FF] rounded-full -z-10"
                     transition={{ type: 'spring', bounce: 0.2, duration: 0.3 }}
                   />
                 )}
                 <List className="w-4 h-4 relative z-10" aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                id="library-view-grid-btn"
+                onClick={() => setViewLayout('grid')}
+                aria-pressed={viewLayout === 'grid'}
+                aria-label="Switch to grid layout"
+                className={`relative p-1.5 rounded-full cursor-pointer transition-colors z-10 border-0 bg-transparent focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00A3FF] ${
+                  viewLayout === 'grid' ? 'text-white' : 'text-[var(--tj-color-text-muted,#7F91AA)] hover:text-white'
+                }`}
+                title="Grid Layout"
+              >
+                {viewLayout === 'grid' && (
+                  <motion.div
+                    layoutId="library-view-toggle-indicator"
+                    className="absolute inset-0 bg-[#00A3FF] rounded-full -z-10"
+                    transition={{ type: 'spring', bounce: 0.2, duration: 0.3 }}
+                  />
+                )}
+                <LayoutGrid className="w-4 h-4 relative z-10" aria-hidden="true" />
               </button>
             </div>
           </div>
@@ -403,14 +368,39 @@ const LibraryPage: React.FC = () => {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -10 }}
               transition={{ duration: 0.2 }}
-              className="space-y-10"
+              className="space-y-8"
             >
+              {/* PINNED SPOTIFY-STYLE LIKED SONGS COLLECTION */}
+              {data.activeChip === 'All' && !hasActiveSearch && (
+                <button
+                  type="button"
+                  onClick={() => navigate('/favorite-tracks')}
+                  className="w-full flex items-center justify-between gap-3.5 p-2 rounded-[10px] hover:bg-white/[0.06] transition-colors text-left cursor-pointer border-0 bg-transparent group"
+                >
+                  <div className="flex items-center gap-3.5 min-w-0">
+                    <div className="w-14 h-14 rounded-[8px] bg-gradient-to-br from-[#0057FF] via-[#00A3FF] to-[#38BDF8] flex items-center justify-center shrink-0">
+                      <Heart className="w-6 h-6 text-white fill-current" />
+                    </div>
+                    <div className="min-w-0">
+                      <h3 className="text-sm sm:text-base font-bold text-[var(--tj-color-text-primary,#F8FAFC)] group-hover:text-[#00A3FF] transition-colors truncate">
+                        Liked Songs
+                      </h3>
+                      <p className="text-xs text-[var(--tj-color-text-secondary,#A8B7CC)] flex items-center gap-1.5 mt-0.5 truncate">
+                        <Pin className="w-3 h-3 text-[#00A3FF] fill-current shrink-0" />
+                        <span>Playlist • {data.likedCount} {data.likedCount === 1 ? 'track' : 'tracks'}</span>
+                      </p>
+                    </div>
+                  </div>
+                  <ArrowRight className="w-4 h-4 text-[var(--tj-color-text-muted,#7F91AA)] group-hover:text-white transition-colors shrink-0 mr-1" />
+                </button>
+              )}
+
               {/* LIBRARY IMPORT SECTION */}
               {(data.activeChip === 'Import' || showImporter) && (
                 <div className="bg-[var(--tj-color-surface-elevated,#111C30)] rounded-[var(--tj-radius-lg,10px)] p-5 sm:p-6 space-y-6 border-0">
                   <div className="flex justify-between items-center">
                     <div className="flex items-center gap-2">
-                      <Database className="w-4 h-4 text-[var(--tj-color-brand-primary,#00B4D8)]" />
+                      <Database className="w-4 h-4 text-[#00A3FF]" />
                       <h2 className="section-title text-[var(--tj-color-text-primary,#F8FAFC)]">Library Import Service</h2>
                     </div>
                     <button
@@ -474,20 +464,22 @@ const LibraryPage: React.FC = () => {
                       </p>
                     </div>
                   ) : (
-                    <div className="space-y-1.5">
+                    <div className="space-y-1">
                       {data.tracks.slice(0, 20).map((track) => {
                         const isCurrent = currentTrack?.id === track.id && isPlaying;
                         return (
                           <div
                             key={track.id}
-                            className="bg-[var(--tj-color-surface-elevated,#111C30)] hover:bg-[var(--tj-color-surface-hover,#132B49)] rounded-[var(--tj-radius-md,8px)] p-2.5 flex items-center justify-between gap-3 transition-colors group border-0"
+                            className={`rounded-[8px] px-2 py-2 flex items-center justify-between gap-3 transition-colors group border-0 ${
+                              isCurrent ? 'bg-[#00A3FF]/12' : 'bg-transparent hover:bg-white/[0.06]'
+                            }`}
                           >
                             <button
                               type="button"
                               onClick={() => data.handlePlayTrack(track)}
                               className="flex items-center gap-3 min-w-0 flex-1 text-left bg-transparent border-0 cursor-pointer p-0"
                             >
-                              <div className="relative w-11 h-11 rounded-[var(--tj-radius-sm,6px)] overflow-hidden bg-[var(--tj-color-bg-secondary,#0B1424)] shrink-0">
+                              <div className="relative w-12 h-12 rounded-[6px] overflow-hidden bg-[var(--tj-color-bg-secondary,#0B1424)] shrink-0">
                                 <img
                                   src={track.coverUrl}
                                   alt={track.title}
@@ -500,7 +492,7 @@ const LibraryPage: React.FC = () => {
                                   }`}
                                 >
                                   {isCurrent ? (
-                                    <Pause className="w-4 h-4 text-white fill-current" />
+                                    <Pause className="w-4 h-4 text-[#00A3FF] fill-current" />
                                   ) : (
                                     <Play className="w-4 h-4 text-white fill-current ml-0.5" />
                                   )}
@@ -510,7 +502,7 @@ const LibraryPage: React.FC = () => {
                                 <h4
                                   className={`text-xs sm:text-sm font-bold truncate ${
                                     isCurrent
-                                      ? 'text-[var(--tj-color-brand-primary,#00B4D8)]'
+                                      ? 'text-[#00A3FF]'
                                       : 'text-[var(--tj-color-text-primary,#F8FAFC)]'
                                   }`}
                                 >
@@ -565,7 +557,7 @@ const LibraryPage: React.FC = () => {
               )}
 
               {/* LIKED SONGS */}
-              {(data.activeChip === 'All' || data.activeChip === 'Tracks' || data.activeChip === 'Favorites') && (
+              {(data.activeChip === 'All' || data.activeChip === 'Tracks' || data.activeChip === 'Liked' || data.activeChip === 'Favorites') && (
                 <div id="liked-songs-section">
                   <LikedSongs
                     tracks={data.likedTracks}
@@ -669,7 +661,7 @@ const LibraryPage: React.FC = () => {
                       </p>
                     </div>
                   ) : (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
                       {data.history.slice(0, 6).map((item) => (
                         <button
                           key={item.id}
@@ -689,9 +681,9 @@ const LibraryPage: React.FC = () => {
                               isOfflineAvailable: false
                             })
                           }
-                          className="bg-[var(--tj-color-surface-elevated,#111C30)] hover:bg-[var(--tj-color-surface-hover,#132B49)] rounded-[var(--tj-radius-md,8px)] p-2.5 flex items-center gap-3 text-left transition-colors cursor-pointer group border-0"
+                          className="bg-white/[0.03] hover:bg-white/[0.07] rounded-[8px] p-2.5 flex items-center gap-3 text-left transition-colors cursor-pointer group border-0"
                         >
-                          <div className="relative w-11 h-11 rounded-[var(--tj-radius-sm,6px)] overflow-hidden bg-[var(--tj-color-bg-secondary,#0B1424)] shrink-0">
+                          <div className="relative w-11 h-11 rounded-[6px] overflow-hidden bg-[var(--tj-color-bg-secondary,#0B1424)] shrink-0">
                             <img
                               src={item.coverUrl}
                               alt={item.title}
@@ -703,7 +695,7 @@ const LibraryPage: React.FC = () => {
                             </span>
                           </div>
                           <div className="min-w-0 flex-1">
-                            <h4 className="text-xs font-bold text-[var(--tj-color-text-primary,#F8FAFC)] truncate group-hover:text-[var(--tj-color-brand-primary,#00B4D8)] transition-colors">
+                            <h4 className="text-xs font-bold text-[var(--tj-color-text-primary,#F8FAFC)] truncate group-hover:text-[#00A3FF] transition-colors">
                               {item.title}
                             </h4>
                             <p className="text-[11px] text-[var(--tj-color-text-secondary,#A8B7CC)] truncate">

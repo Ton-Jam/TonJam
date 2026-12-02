@@ -92,14 +92,14 @@ const FilterPills: React.FC<FilterPillsProps> = ({
               onClick={(e) => handlePillClick(category, e)}
               aria-pressed={isSelected}
               className={cn(
-                "pill filter-btn filter-silver-border border-silver-2 border-2 relative z-10 overflow-hidden",
+                "pill filter-btn filter-silver-border border-silver-2 border relative z-10 overflow-hidden",
                 isSelected && "active"
               )}
             >
               {isSelected && (
                 <motion.span
                   layoutId="activePillBackground"
-                  className="absolute inset-0 bg-[var(--tj-color-chip-active-background,#063C55)] shadow-[0_0_15px_rgba(6,60,85,0.4)] -z-10 rounded-full"
+                  className="absolute inset-0 bg-[#00A3FF] shadow-none -z-10 rounded-full"
                   style={{ originY: '0px' }}
                   transition={{ type: "spring", stiffness: 380, damping: 30 }}
                 />

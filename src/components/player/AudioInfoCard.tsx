@@ -32,45 +32,45 @@ export const AudioInfoCard: React.FC<AudioInfoCardProps> = React.memo(({ track }
     : "Cloud Stream";
 
   return (
-    <div className="w-full bg-[#0A113A] rounded-[var(--tj-radius-md,10px)] p-4 text-[#F2F4F8] select-none border-none">
+    <div className="w-full bg-white/[0.07] rounded-2xl p-4 text-[#F2F4F8] select-none border-none">
       {/* Card Header */}
       <div className="flex items-center justify-between pb-3 mb-3">
         <div className="flex items-center gap-2">
-          <Info className="w-4 h-4 text-[var(--tj-color-brand-primary,#00B4D8)]" />
+          <Info className="w-4 h-4 text-[#00A3FF]" />
           <h4 className="text-xs font-bold uppercase tracking-wider text-[#F2F4F8]">
             Audio Specs & Metadata
           </h4>
         </div>
-        <span className="px-2 py-0.5 bg-[#0098EA]/15 text-[var(--tj-color-brand-primary,#00B4D8)] text-[10px] font-black rounded-[var(--tj-radius-compact,5px)] uppercase tracking-wide">
+        <span className="text-[#00A3FF] text-[11px] font-bold uppercase tracking-wide">
           {formatLabel}
         </span>
       </div>
 
       {/* Grid Specs */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-        <div className="bg-[#050A24] rounded-[var(--tj-radius-sm,8px)] p-2.5 flex flex-col gap-1">
-          <span className="text-[10px] text-[#9AA0AE] font-semibold flex items-center gap-1">
-            <Disc className="w-3 h-3 text-[var(--tj-color-brand-primary,#00B4D8)]" /> Format
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
+        <div className="bg-black/25 rounded-xl p-2.5 flex flex-col gap-1">
+          <span className="text-[10px] text-white/60 font-semibold flex items-center gap-1">
+            <Disc className="w-3 h-3 text-[#00A3FF]" /> Format
           </span>
           <span className="font-bold text-[#F2F4F8] truncate">{codec}</span>
         </div>
 
-        <div className="bg-[#050A24] rounded-[var(--tj-radius-sm,8px)] p-2.5 flex flex-col gap-1">
-          <span className="text-[10px] text-[#9AA0AE] font-semibold flex items-center gap-1">
+        <div className="bg-black/25 rounded-xl p-2.5 flex flex-col gap-1">
+          <span className="text-[10px] text-white/60 font-semibold flex items-center gap-1">
             <Zap className="w-3 h-3 text-emerald-400" /> Genre
           </span>
           <span className="font-bold text-[#F2F4F8] truncate">{genre}</span>
         </div>
 
-        <div className="bg-[#050A24] rounded-[var(--tj-radius-sm,8px)] p-2.5 flex flex-col gap-1">
-          <span className="text-[10px] text-[#9AA0AE] font-semibold flex items-center gap-1">
+        <div className="bg-black/25 rounded-xl p-2.5 flex flex-col gap-1">
+          <span className="text-[10px] text-white/60 font-semibold flex items-center gap-1">
             <Music className="w-3 h-3 text-white" /> Tempo / Key
           </span>
           <span className="font-bold text-[#F2F4F8] truncate">{tempoOrKey}</span>
         </div>
 
-        <div className="bg-[#050A24] rounded-[var(--tj-radius-sm,8px)] p-2.5 flex flex-col gap-1">
-          <span className="text-[10px] text-[#9AA0AE] font-semibold flex items-center gap-1">
+        <div className="bg-black/25 rounded-xl p-2.5 flex flex-col gap-1">
+          <span className="text-[10px] text-white/60 font-semibold flex items-center gap-1">
             <Hash className="w-3 h-3 text-amber-400" /> Delivery
           </span>
           <span className="font-bold text-[#F2F4F8] truncate">{sizeOrStorage}</span>
@@ -78,9 +78,9 @@ export const AudioInfoCard: React.FC<AudioInfoCardProps> = React.memo(({ track }
       </div>
 
       {/* Footer verification note */}
-      <div className="mt-3 pt-2.5 flex items-center justify-between text-[10px] text-[#9AA0AE]">
+      <div className="mt-3 pt-2 flex items-center justify-between text-[10px] text-white/60">
         <span className="flex items-center gap-1">
-          <ShieldCheck className="w-3.5 h-3.5 text-[var(--tj-color-brand-primary,#00B4D8)]" />
+          <ShieldCheck className="w-3.5 h-3.5 text-[#00A3FF]" />
           {track.isNFT ? "On-Chain Music NFT Metadata" : "Verified Track Metadata"}
         </span>
         <span className="flex items-center gap-1 tabular-nums">

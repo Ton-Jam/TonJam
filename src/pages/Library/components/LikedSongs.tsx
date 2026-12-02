@@ -24,7 +24,7 @@ export const LikedSongs: React.FC<LikedSongsProps> = ({
     <div className="space-y-4">
       <div className="flex items-center justify-between px-1">
         <div className="flex items-center gap-2.5">
-          <div className="p-2 bg-pink-500/12 text-pink-400 rounded-[var(--tj-radius-md,8px)]">
+          <div className="p-2 bg-gradient-to-br from-[#0057FF] to-[#00A3FF] text-white rounded-[8px]">
             <Heart className="w-4 h-4 sm:w-5 sm:h-5 fill-current" />
           </div>
           <div>
@@ -45,7 +45,7 @@ export const LikedSongs: React.FC<LikedSongsProps> = ({
           </p>
         </div>
       ) : (
-        <div className="space-y-1.5">
+        <div className="space-y-1">
           {tracks.map((track, index) => {
             const isCurrent = currentTrack?.id === track.id;
             return (
@@ -54,14 +54,14 @@ export const LikedSongs: React.FC<LikedSongsProps> = ({
                 initial={{ opacity: 0, y: 4 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: Math.min(index * 0.02, 0.2) }}
-                className={`flex items-center gap-3 p-2.5 rounded-[var(--tj-radius-lg,10px)] transition-colors group cursor-pointer select-none ${
+                className={`flex items-center gap-3 px-2.5 py-2 rounded-[8px] transition-colors group cursor-pointer select-none border-0 ${
                   isCurrent
-                    ? 'bg-[var(--tj-color-chip-active-background,#063C55)]'
-                    : 'bg-[var(--tj-color-surface-elevated,#111C30)]/60 hover:bg-[var(--tj-color-surface-hover,#132B49)]'
+                    ? 'bg-[#00A3FF]/15'
+                    : 'bg-transparent hover:bg-white/[0.06]'
                 }`}
                 onClick={() => onPlay(track)}
               >
-                <div className="relative w-12 h-12 shrink-0 rounded-[var(--tj-radius-md,8px)] overflow-hidden bg-[var(--tj-color-bg-secondary,#0B1424)]">
+                <div className="relative w-12 h-12 shrink-0 rounded-[6px] overflow-hidden bg-[var(--tj-color-bg-secondary,#0B1424)]">
                   <img
                     src={track.coverUrl}
                     alt={track.title}
@@ -74,7 +74,7 @@ export const LikedSongs: React.FC<LikedSongsProps> = ({
                     }`}
                   >
                     {isCurrent && isPlaying ? (
-                      <Pause className="w-4 h-4 text-[var(--tj-color-brand-primary,#00B4D8)] fill-current" />
+                      <Pause className="w-4 h-4 text-[#00A3FF] fill-current" />
                     ) : (
                       <Play className="w-4 h-4 text-white fill-current ml-0.5" />
                     )}
@@ -85,7 +85,7 @@ export const LikedSongs: React.FC<LikedSongsProps> = ({
                   <h4
                     className={`text-sm font-semibold leading-tight truncate ${
                       isCurrent
-                        ? 'text-[var(--tj-color-brand-primary,#00B4D8)]'
+                        ? 'text-[#00A3FF]'
                         : 'text-[var(--tj-color-text-primary,#F8FAFC)]'
                     }`}
                   >

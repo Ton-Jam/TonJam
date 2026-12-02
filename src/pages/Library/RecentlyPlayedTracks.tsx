@@ -84,7 +84,7 @@ export const RecentlyPlayedTracks: React.FC = () => {
               type="button"
               onClick={handleShufflePlay}
               className={`p-2 rounded-full transition-colors cursor-pointer active:scale-95 ${
-                isShuffle ? 'text-[#00B4D8]' : 'text-zinc-400 hover:text-white'
+                isShuffle ? 'text-[#00A3FF]' : 'text-zinc-400 hover:text-white'
               }`}
               title="Shuffle"
               aria-label="Shuffle play recently played tracks"
@@ -94,7 +94,7 @@ export const RecentlyPlayedTracks: React.FC = () => {
             <button
               type="button"
               onClick={handlePlayAll}
-              className="w-10 h-10 rounded-full bg-[var(--tj-color-brand-primary,#00B4D8)] hover:bg-[var(--tj-color-brand-hover,#21C2E8)] text-white flex items-center justify-center cursor-pointer active:scale-95 transition-all border-0"
+              className="w-10 h-10 rounded-full bg-[#00A3FF] hover:bg-[#24B8FF] text-white flex items-center justify-center shadow-none cursor-pointer active:scale-95 transition-all border-0"
               title="Play All"
               aria-label="Play all recently played tracks"
             >

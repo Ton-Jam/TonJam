@@ -43,6 +43,38 @@ const RouteErrorFallback: React.FC<{ error?: Error; onRetry?: () => void }> = ({
   </div>
 );
 
+const getViteDepHashes = (): Set<string> => {
+  const hashes = new Set<string>();
+  if (typeof performance === 'undefined' || typeof performance.getEntriesByType !== 'function') {
+    return hashes;
+  }
+  const entries = performance.getEntriesByType('resource');
+  for (const entry of entries) {
+    const match = entry.name.match(/\/node_modules\/\.vite\/deps\/[^?]+\?v=([a-zA-Z0-9]+)/);
+    if (match?.[1]) {
+      hashes.add(match[1]);
+    }
+  }
+  return hashes;
+};
+
+let initialViteDepHash: string | null = null;
+if (typeof window !== 'undefined') {
+  const initialHashes = getViteDepHashes();
+  if (initialHashes.size === 1) {
+    initialViteDepHash = [...initialHashes][0];
+  }
+}
+
+const hasViteDepHashMismatch = (): boolean => {
+  const currentHashes = getViteDepHashes();
+  if (currentHashes.size > 1) return true;
+  if (initialViteDepHash && currentHashes.size === 1 && !currentHashes.has(initialViteDepHash)) {
+    return true;
+  }
+  return false;
+};
+
 // Resilient lazy import helper for dynamic module loading with automatic retry & visible error fallback
 const lazyWithRetry = (componentImport: () => Promise<any>) =>
   lazy(async () => {
@@ -53,6 +85,24 @@ const lazyWithRetry = (componentImport: () => Promise<any>) =>
     for (let attempt = 0; attempt < 3; attempt++) {
       try {
         const mod = await componentImport();
+        if (import.meta.env.DEV && hasViteDepHashMismatch()) {
+          const lastHashReload = Number(sessionStorage.getItem('tonjam_vite_hash_reload_ts') || '0');
+          if (typeof window !== 'undefined' && Date.now() - lastHashReload > 5000) {
+            sessionStorage.setItem('tonjam_vite_hash_reload_ts', String(Date.now()));
+            window.location.reload();
+            return new Promise(() => {});
+          }
+          return {
+            default: () => (
+              <RouteErrorFallback
+                onRetry={() => {
+                  sessionStorage.setItem('tonjam_vite_hash_reload_ts', '0');
+                  window.location.reload();
+                }}
+              />
+            ),
+          };
+        }
         sessionStorage.setItem('page_reloaded_for_chunk_error', 'false');
         return mod && mod.default ? mod : { default: mod };
       } catch (error: any) {

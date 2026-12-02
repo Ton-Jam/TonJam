@@ -1657,7 +1657,7 @@ export const ArtistStudio: React.FC = () => {
                           <button
                             type="button"
                             onClick={toggleStudioAudio}
-                            className="w-9 h-9 rounded-xl bg-[#0088CC] hover:bg-[#0077B3] text-white flex items-center justify-center shrink-0 cursor-pointer border-0 outline-none"
+                            className="w-9 h-9 rounded-xl bg-[#00A3FF] hover:bg-[#24B8FF] text-white flex items-center justify-center shrink-0 shadow-none cursor-pointer border-0 outline-none"
                             aria-label={isPlaying ? 'Pause audio' : 'Play audio'}
                           >
                             {isPlaying ? (
@@ -2238,7 +2238,7 @@ export const ArtistStudio: React.FC = () => {
                         <button
                           type="button"
                           onClick={toggleStudioAudio}
-                          className="absolute bottom-3 right-3 w-11 h-11 rounded-full bg-[#0088CC] hover:bg-[#0077B3] text-white flex items-center justify-center shadow-lg cursor-pointer border-0 outline-none"
+                          className="absolute bottom-3 right-3 w-11 h-11 rounded-full bg-[#00A3FF] hover:bg-[#24B8FF] text-white flex items-center justify-center shadow-none cursor-pointer border-0 outline-none"
                           aria-label={isPlaying ? 'Pause preview' : 'Play preview'}
                         >
                           {isPlaying ? (

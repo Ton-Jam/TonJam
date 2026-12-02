@@ -87,7 +87,7 @@ export const DiscographyTab: React.FC<DiscographyTabProps> = ({
                 aria-pressed={isActive}
                 className={`px-3.5 py-1.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-all cursor-pointer whitespace-nowrap outline-none border ${
                   isActive 
-                    ? "bg-[#0088CC] text-white shadow-lg border-[#c0c0c0]/40" 
+                    ? "bg-[#00A3FF] text-white shadow-none border-[#c0c0c0]/40" 
                     : "bg-white/[0.04] text-neutral-400 hover:text-white hover:bg-white/[0.08] border-[#c0c0c0]/25"
                 }`}
               >
@@ -134,7 +134,7 @@ export const DiscographyTab: React.FC<DiscographyTabProps> = ({
                           className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer text-white"
                           title="Play album"
                         >
-                          <Play className="w-7 h-7 fill-current text-[#1DB954]" />
+                          <Play className="w-7 h-7 fill-current text-[#00A3FF]" />
                         </button>
                       </div>
 
@@ -163,7 +163,7 @@ export const DiscographyTab: React.FC<DiscographyTabProps> = ({
                     <div className="flex items-center gap-2 self-end sm:self-center shrink-0">
                       <button
                         onClick={() => onPlayAlbum(album.id)}
-                        className="flex items-center gap-2 px-4 py-2 bg-[#1DB954] hover:bg-[#1ed760] text-black font-bold text-xs uppercase tracking-wider rounded-xl transition-all hover:scale-105 cursor-pointer"
+                        className="flex items-center gap-2 px-4 py-2 bg-[#00A3FF] hover:bg-[#24B8FF] text-white font-bold text-xs uppercase tracking-wider rounded-xl shadow-none transition-all hover:scale-105 cursor-pointer"
                       >
                         <Play className="w-3.5 h-3.5 fill-current" />
                         <span>Play</span>
@@ -205,7 +205,7 @@ export const DiscographyTab: React.FC<DiscographyTabProps> = ({
                                 <div className="flex items-center gap-3 min-w-0 flex-1">
                                   <span className="w-5 text-center text-xs font-mono text-neutral-500 group-hover:text-white">
                                     {isCurrentPlaying ? (
-                                      <span className="text-[#1DB954] font-bold">▶</span>
+                                      <span className="text-[#00A3FF] font-bold">▶</span>
                                     ) : (
                                       idx + 1
                                     )}
@@ -213,7 +213,7 @@ export const DiscographyTab: React.FC<DiscographyTabProps> = ({
 
                                   <div className="min-w-0">
                                     <h5 className={`text-xs sm:text-sm font-semibold truncate ${
-                                      isThisTrack ? "text-[#1DB954]" : "text-white"
+                                      isThisTrack ? "text-[#00A3FF]" : "text-white"
                                     }`}>
                                       {track.title}
                                     </h5>
@@ -229,9 +229,9 @@ export const DiscographyTab: React.FC<DiscographyTabProps> = ({
                                   </span>
                                   <button
                                     onClick={(e) => toggleLike(track.id, e)}
-                                    className="p-1 text-neutral-400 hover:text-[#1DB954] transition-colors"
+                                    className="p-1 text-neutral-400 hover:text-[#00A3FF] transition-colors"
                                   >
-                                    <AnimatedHeart liked={Boolean(likedMap[track.id])} className={`w-3.5 h-3.5 ${likedMap[track.id] ? "fill-current text-[#1DB954]" : ""}`} />
+                                    <AnimatedHeart liked={Boolean(likedMap[track.id])} className={`w-3.5 h-3.5 ${likedMap[track.id] ? "fill-current text-[#00A3FF]" : ""}`} />
                                   </button>
                                 </div>
                               </div>
@@ -278,9 +278,9 @@ export const DiscographyTab: React.FC<DiscographyTabProps> = ({
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" 
                     />
                     
-                    <div className="absolute right-2 bottom-2 translate-y-2 opacity-0 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-200 shadow-2xl">
+                    <div className="absolute right-2 bottom-2 translate-y-2 opacity-0 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-200">
                       <button 
-                        className="w-10 h-10 rounded-full bg-[#1DB954] text-black flex items-center justify-center shadow-xl hover:scale-105 transition-transform cursor-pointer"
+                        className="w-10 h-10 rounded-full bg-[#00A3FF] hover:bg-[#24B8FF] text-white flex items-center justify-center shadow-none hover:scale-105 transition-transform cursor-pointer"
                         title="Play single"
                       >
                         {isCurrentPlaying ? (
@@ -300,7 +300,7 @@ export const DiscographyTab: React.FC<DiscographyTabProps> = ({
 
                   <div className="space-y-1">
                     <h4 className={`text-xs sm:text-sm font-bold truncate transition-colors ${
-                      isThisTrack ? "text-[#1DB954]" : "text-white group-hover:text-[#1DB954]"
+                      isThisTrack ? "text-[#00A3FF]" : "text-white group-hover:text-[#00A3FF]"
                     }`}>
                       {single.title}
                     </h4>

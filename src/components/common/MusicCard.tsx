@@ -86,7 +86,7 @@ export const MusicCard: React.FC<MusicCardProps> = ({
               aria-label={isPlaying ? "Pause" : "Play"}
             >
               {isPlaying ? (
-                <Pause className="w-4 h-4 text-[#229ED9] fill-current" />
+                <Pause className="w-4 h-4 text-[#00A3FF] fill-current" />
               ) : (
                 <Play className="w-4 h-4 text-white fill-current ml-0.5" />
               )}
@@ -98,7 +98,7 @@ export const MusicCard: React.FC<MusicCardProps> = ({
           <h4
             className={cn(
               "text-xs font-semibold leading-tight truncate transition-colors",
-              isPlaying ? "text-[#229ED9]" : "text-white group-hover:text-[#38BDF8]"
+              isPlaying ? "text-[#00A3FF]" : "text-white group-hover:text-[#38BDF8]"
             )}
           >
             {title}
@@ -176,7 +176,7 @@ export const MusicCard: React.FC<MusicCardProps> = ({
               }}
               aria-label={isPlaying ? "Pause" : "Play"}
               className={cn(
-                "absolute bottom-2 right-2 z-10 w-9 h-9 rounded-full bg-[#229ED9] hover:bg-[#21C2E8] text-white flex items-center justify-center cursor-pointer border-0 transition-all duration-200",
+                "absolute bottom-2 right-2 z-10 w-9 h-9 rounded-full bg-[#00A3FF] hover:bg-[#24B8FF] text-white flex items-center justify-center cursor-pointer border-0 shadow-none transition-all duration-200",
                 isPlaying
                   ? "opacity-100 translate-y-0"
                   : "opacity-90 sm:opacity-0 sm:translate-y-1 sm:group-hover:opacity-100 sm:group-hover:translate-y-0"
@@ -196,7 +196,7 @@ export const MusicCard: React.FC<MusicCardProps> = ({
           <h3
             className={cn(
               "text-[13px] font-semibold truncate leading-snug transition-colors",
-              isPlaying ? "text-[#229ED9]" : "text-white group-hover:text-[#38BDF8]"
+              isPlaying ? "text-[#00A3FF]" : "text-white group-hover:text-[#38BDF8]"
             )}
           >
             {title}

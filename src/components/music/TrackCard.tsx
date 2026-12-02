@@ -162,7 +162,7 @@ export const TrackCard: React.FC<TrackCardProps> = ({
               aria-label={isActivelyPlaying ? `Pause ${track.title}` : `Play ${track.title}`}
               className={cn(
                 'absolute inset-0 z-20 flex items-center justify-center rounded-[14px] bg-black/45 text-white transition-opacity duration-150',
-                isActivelyPlaying ? 'opacity-100 bg-[#00B4D8]/80' : 'opacity-0 group-hover:opacity-100'
+                isActivelyPlaying ? 'opacity-100 bg-[#00A3FF]/85' : 'opacity-0 group-hover:opacity-100'
               )}
             >
               {isActivelyPlaying ? (
@@ -179,7 +179,7 @@ export const TrackCard: React.FC<TrackCardProps> = ({
               <h4
                 className={cn(
                   'text-sm font-semibold truncate transition-colors duration-150',
-                  isActivelyPlaying ? 'text-[#00B4D8]' : 'text-white group-hover:text-white'
+                  isActivelyPlaying ? 'text-[#00A3FF]' : 'text-white group-hover:text-white'
                 )}
               >
                 {track.title}

@@ -252,7 +252,7 @@ const AlbumDetails = () => {
         <div className="flex items-center gap-4 mb-8">
           <button 
             onClick={handlePlayAlbum}
-            className="w-14 h-14 rounded-full bg-primary text-primary-foreground flex items-center justify-center hover:scale-105 transition-transform shadow-lg shadow-primary/30"
+            className="w-14 h-14 rounded-full bg-[#00A3FF] hover:bg-[#24B8FF] text-white flex items-center justify-center hover:scale-105 transition-transform shadow-none"
           >
             <Play className="w-6 h-6 ml-1" fill="currentColor" />
           </button>

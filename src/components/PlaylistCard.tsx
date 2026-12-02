@@ -142,7 +142,7 @@ export const PlaylistCard: React.FC<PlaylistCardProps> = ({
               aria-label={isPlaylistPlaying ? `Pause ${playlist.title}` : `Play ${playlist.title}`}
             >
               {isPlaylistPlaying ? (
-                <Pause className="h-4 w-4 fill-current text-blue-400" />
+                <Pause className="h-4 w-4 fill-current text-[#00A3FF]" />
               ) : (
                 <Play className="h-4 w-4 fill-current ml-0.5" />
               )}
@@ -151,7 +151,7 @@ export const PlaylistCard: React.FC<PlaylistCardProps> = ({
           <div className="flex-1 min-w-0">
             <h4 className={cn(
               "text-[11px] font-medium leading-tight truncate transition-colors",
-              isPlaylistPlaying ? "text-blue-400 font-semibold" : "text-white/90 group-hover:text-white"
+              isPlaylistPlaying ? "text-[#00A3FF] font-semibold" : "text-white/90 group-hover:text-white"
             )}>
               {playlist.title}
             </h4>
@@ -207,7 +207,7 @@ export const PlaylistCard: React.FC<PlaylistCardProps> = ({
             )}>
               <button 
                 type="button"
-                className="w-9 h-9 rounded-full bg-[#229ED9] hover:bg-[#21C2E8] text-white flex items-center justify-center hover:scale-105 active:scale-95 transition-all cursor-pointer border-none"
+                className="w-9 h-9 rounded-full bg-[#00A3FF] hover:bg-[#24B8FF] text-white flex items-center justify-center hover:scale-105 active:scale-95 transition-all cursor-pointer border-none shadow-none"
                 onClick={handlePlay}
                 aria-label={isPlaylistPlaying ? `Pause ${playlist.title}` : `Play ${playlist.title}`}
               >

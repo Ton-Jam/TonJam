@@ -54,15 +54,15 @@ export const SinglesTab: React.FC<SinglesTabProps> = ({ singles, onPlayTrack }) 
                     alt={single.title} 
                   />
                   
-                  {/* Floating Spotify Play Button */}
-                  <div className="absolute right-2 bottom-2 translate-y-2 opacity-0 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-200 shadow-2xl">
+                  {/* Floating TonJam Play Button */}
+                  <div className="absolute right-2 bottom-2 translate-y-2 opacity-0 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-200">
                     <button 
-                      className="w-11 h-11 rounded-full bg-[#1DB954] text-black flex items-center justify-center shadow-xl hover:scale-105 transition-transform cursor-pointer"
+                      className="w-11 h-11 rounded-full bg-[#00A3FF] hover:bg-[#24B8FF] text-white flex items-center justify-center shadow-none hover:scale-105 transition-transform cursor-pointer"
                     >
                       {isCurrentPlaying ? (
-                        <Pause className="w-5 h-5 fill-current text-black" />
+                        <Pause className="w-5 h-5 fill-current text-white" />
                       ) : (
-                        <Play className="w-5 h-5 fill-current text-black ml-0.5" />
+                        <Play className="w-5 h-5 fill-current text-white ml-0.5" />
                       )}
                     </button>
                   </div>
@@ -76,7 +76,7 @@ export const SinglesTab: React.FC<SinglesTabProps> = ({ singles, onPlayTrack }) 
 
                 <div className="space-y-1">
                   <h4 className={`text-sm font-bold truncate transition-colors ${
-                    isThisTrack ? "text-[#1DB954]" : "text-white group-hover:text-[#1DB954]"
+                    isThisTrack ? "text-[#00A3FF]" : "text-white group-hover:text-[#00A3FF]"
                   }`}>
                     {single.title}
                   </h4>

@@ -43,14 +43,12 @@ export const TaskCategoryPill: React.FC<{
         text-xs font-bold tracking-wide uppercase transition-all duration-200
         cursor-pointer shrink-0 outline-none border
         ${isActive 
-          ? category.id === 'History' 
-            ? 'bg-[#34D399] text-slate-950 border-[#34D399] shadow-md shadow-[#34D399]/25 font-black'
-            : 'bg-[#229ED9] text-white border-[#229ED9] shadow-md shadow-[#229ED9]/25 font-black'
+          ? 'bg-[#00A3FF] text-white border-[#00A3FF] shadow-none font-black'
           : 'bg-[#111C30] text-slate-400 border-white/10 hover:text-white hover:border-white/20'
         }
       `}
     >
-      <Icon className={`w-3.5 h-3.5 ${isActive ? (category.id === 'History' ? 'text-slate-950' : 'text-white') : category.accentColor}`} />
+      <Icon className={`w-3.5 h-3.5 ${isActive ? 'text-white' : category.accentColor}`} />
       <span>{category.label}</span>
       {badgeCount !== undefined && badgeCount > 0 && (
         <span className={`px-1.5 py-0.2 rounded-full text-[9px] font-black ${isActive ? 'bg-black/20 text-current' : 'bg-white/10 text-slate-300'}`}>

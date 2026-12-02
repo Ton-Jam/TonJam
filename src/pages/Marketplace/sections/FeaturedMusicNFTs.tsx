@@ -111,7 +111,7 @@ export const FeaturedMusicNFTs: React.FC<FeaturedMusicNFTsProps> = ({
                     type="button"
                     onClick={(e) => handlePlayToggle(nft, e)}
                     aria-label={isThisPlaying ? `Pause ${nft.title}` : `Play preview of ${nft.title}`}
-                    className="w-10 h-10 rounded-full bg-[#00B4D8] text-[#07111F] flex items-center justify-center shadow-lg transition-transform transform hover:scale-110 active:scale-95 focus:outline-none cursor-pointer"
+                    className="w-10 h-10 rounded-full bg-[#00A3FF] hover:bg-[#24B8FF] text-white flex items-center justify-center shadow-none transition-transform transform hover:scale-110 active:scale-95 focus:outline-none cursor-pointer"
                   >
                     {isThisPlaying ? (
                       <Pause className="w-4 h-4 fill-current" />
