@@ -362,28 +362,22 @@ export const PlayerScreen: React.FC = () => {
             <div className="absolute inset-0 bg-gradient-to-b from-black/15 via-black/35 to-[#040B16]/90" />
           </div>
 
-          {/* Fixed Top Header */}
-          <div
-            data-testid="full-player-fixed-stage"
-            className="shrink-0 relative z-10 w-full max-w-md sm:max-w-lg mx-auto px-4 sm:px-6 pt-[max(env(safe-area-inset-top,8px),8px)] pb-1 flex flex-col items-center"
-          >
-            <PlayerHeader
-              onClose={handleClose}
-              onMoreClick={handleOpenOptions}
-              onQueueClick={() => handleTabToggle("queue")}
-              queueCount={queue.length}
-              track={currentTrack}
-            />
-          </div>
-
-          {/* Smooth Scrollable Full Player Region (Cover Art scrolls up smoothly with content) */}
+          {/* Smooth Scrollable Full Player Region (Header and Cover Art scroll up smoothly with content) */}
           <div
             ref={scrollContainerRef}
             data-testid="full-player-scroll-region"
             className="flex-1 min-h-0 relative z-10 w-full overflow-y-auto overflow-x-hidden scroll-smooth overscroll-y-contain touch-pan-y no-scrollbar"
             style={{ WebkitOverflowScrolling: "touch", scrollBehavior: "smooth" }}
           >
-            <div className="max-w-md sm:max-w-lg mx-auto w-full px-4 sm:px-6 pt-2 pb-[calc(env(safe-area-inset-bottom,16px)+24px)] flex flex-col gap-3.5">
+            <div className="max-w-md sm:max-w-lg mx-auto w-full px-4 sm:px-6 pt-[max(env(safe-area-inset-top,8px),8px)] pb-[calc(env(safe-area-inset-bottom,16px)+24px)] flex flex-col gap-3.5">
+              <PlayerHeader
+                onClose={handleClose}
+                onMoreClick={handleOpenOptions}
+                onQueueClick={() => handleTabToggle("queue")}
+                queueCount={queue.length}
+                track={currentTrack}
+              />
+
               <PlayerArtwork
                 track={currentTrack}
                 isPlaying={isPlaying}
