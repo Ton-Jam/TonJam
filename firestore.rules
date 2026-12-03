@@ -938,35 +938,69 @@ service cloud.firestore {
       }
     }
 
+    function isValidLiveStream(data) {
+      return (!data.keys().contains('id') || (data.id is string && data.id.size() <= 128))
+        && (!data.keys().contains('title') || (data.title is string && data.title.size() <= 200))
+        && (!data.keys().contains('name') || (data.name is string && data.name.size() <= 200))
+        && (!data.keys().contains('description') || (data.description is string && data.description.size() <= 2000))
+        && (!data.keys().contains('status') || data.status in ['live', 'ended', 'scheduled'])
+        && (!data.keys().contains('isLive') || data.isLive is bool)
+        && (!data.keys().contains('visibility') || data.visibility in ['public', 'private'])
+        && (!data.keys().contains('artistId') || (data.artistId is string && data.artistId.size() <= 128))
+        && (!data.keys().contains('ownerId') || (data.ownerId is string && data.ownerId.size() <= 128))
+        && (!data.keys().contains('endedBy') || (data.endedBy is string && data.endedBy.size() <= 128))
+        && (!data.keys().contains('endedAt') || (data.endedAt is string && data.endedAt.size() <= 64));
+    }
+
+    function isLiveStreamAdmin() {
+      return isAdmin() || (
+        isSignedIn() &&
+        exists(/databases/$(database)/documents/users/$(request.auth.uid)) && (
+          get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin' ||
+          get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isAdmin == true
+        )
+      );
+    }
+
+    function isLiveStreamCreator(data) {
+      return isSignedIn() && (
+        ('artistId' in data && isOwner(data.artistId)) ||
+        ('ownerId' in data && isOwner(data.ownerId)) ||
+        ('host' in data && data.host is map && 'id' in data.host && isOwner(data.host.id))
+      );
+    }
+
     // 📺 LIVE VIDEO STREAMS & REAL-TIME INTERACTION
     match /liveStreams/{streamId} {
       allow read: if true;
-      allow create: if isSignedIn() && (
-        isAdmin() || (
+      allow create: if isSignedIn() && isValidId(streamId) && isValidLiveStream(incoming()) && (
+        isLiveStreamAdmin() || (
           (!incoming().keys().contains('artistId') || incoming().artistId == request.auth.uid) &&
-          (!incoming().keys().contains('ownerId') || incoming().ownerId == request.auth.uid)
+          (!incoming().keys().contains('ownerId') || incoming().ownerId == request.auth.uid) &&
+          (!incoming().keys().contains('host') || !(incoming().host is map) || !incoming().host.keys().contains('id') || incoming().host.id == request.auth.uid)
         )
       );
-      allow update: if isAdmin() || (
-        isSignedIn() && (
-          ('artistId' in resource.data && isOwner(resource.data.artistId)) ||
-          ('ownerId' in resource.data && isOwner(resource.data.ownerId)) ||
-          request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+      allow update: if isSignedIn() && isValidId(streamId) && isValidLiveStream(incoming()) && (
+        isLiveStreamAdmin() ||
+        (
+          isLiveStreamCreator(existing()) &&
+          (!existing().keys().contains('artistId') || !incoming().keys().contains('artistId') || incoming().artistId == existing().artistId) &&
+          (!existing().keys().contains('ownerId') || !incoming().keys().contains('ownerId') || incoming().ownerId == existing().ownerId)
+        ) ||
+        (
+          (!existing().keys().contains('status') || existing().status != 'ended') &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
             'viewersCount',
             'viewerCount',
             'listenerCount',
             'likesCount',
-            'status',
-            'isLive',
             'updatedAt'
           ])
         )
       );
-      allow delete: if isAdmin() || (
-        isSignedIn() && (
-          ('artistId' in resource.data && isOwner(resource.data.artistId)) ||
-          ('ownerId' in resource.data && isOwner(resource.data.ownerId))
-        )
+      allow delete: if isValidId(streamId) && (
+        isLiveStreamAdmin() ||
+        isLiveStreamCreator(existing())
       );
 
       match /messages/{messageId} {

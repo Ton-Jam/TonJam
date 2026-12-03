@@ -260,11 +260,7 @@ export const JamComposer: React.FC<JamComposerProps> = ({
     !isSubmitting;
 
   return (
-    <div
-      className={`w-full rounded-2xl bg-[var(--tj-color-surface-card,#0A1628)]/95 p-4 sm:p-5 border-none ${
-        isModal ? '' : 'shadow-lg shadow-black/40'
-      }`}
-    >
+    <div className="w-full rounded-2xl bg-[#0B172E] p-4 sm:p-5 border-0">
       {/* Hidden file input */}
       <input
         ref={fileInputRef}
@@ -276,16 +272,16 @@ export const JamComposer: React.FC<JamComposerProps> = ({
 
       {/* Reply Context Snippet */}
       {replyToPost && (
-        <div className="mb-3 p-3 rounded-xl bg-white/[0.04] space-y-1">
-          <div className="flex items-center justify-between text-xs text-zinc-400">
+        <div className="mb-3 p-3 rounded-xl bg-[#102242]/75 space-y-1">
+          <div className="flex items-center justify-between text-xs text-[#94A3B8]">
             <span>
-              Replying to <span className="font-semibold text-[#00B4D8]">{replyToPost.author.username}</span>
+              Replying to <span className="font-semibold text-[#00A3FF]">{replyToPost.author.username}</span>
             </span>
             {onCancelReplyOrQuote && (
               <button
                 type="button"
                 onClick={onCancelReplyOrQuote}
-                className="p-1 text-zinc-400 hover:text-white rounded-full transition-colors cursor-pointer border-none bg-transparent"
+                className="min-h-[36px] min-w-[36px] flex items-center justify-center text-[#94A3B8] hover:text-white rounded-full transition-colors cursor-pointer border-0 bg-transparent"
                 aria-label="Cancel reply"
               >
                 <X className="w-4 h-4" />
@@ -293,7 +289,7 @@ export const JamComposer: React.FC<JamComposerProps> = ({
             )}
           </div>
           {replyToPost.text && (
-            <p className="text-xs text-zinc-400 line-clamp-2 leading-relaxed">
+            <p className="text-xs text-[#94A3B8] line-clamp-2 leading-relaxed">
               {replyToPost.text}
             </p>
           )}
@@ -303,7 +299,7 @@ export const JamComposer: React.FC<JamComposerProps> = ({
       {/* Composer Body */}
       <div className="flex gap-3 sm:gap-4 items-start">
         {/* Current user avatar */}
-        <div className="w-10 h-10 rounded-full overflow-hidden shrink-0 bg-slate-800">
+        <div className="w-10 h-10 rounded-full overflow-hidden shrink-0 bg-[#060D1C]">
           <img
             src={author.avatar}
             alt={author.name}
@@ -330,22 +326,22 @@ export const JamComposer: React.FC<JamComposerProps> = ({
             }}
             placeholder={replyToPost ? 'Post your reply...' : placeholder}
             aria-label={replyToPost ? 'Write your reply' : 'Create broadcast post'}
-            className="w-full bg-transparent text-sm sm:text-base text-white placeholder:text-zinc-500 resize-none outline-none leading-relaxed border-none"
+            className="w-full bg-transparent text-sm sm:text-base text-white placeholder:text-slate-400 resize-none outline-none leading-relaxed border-0"
             maxLength={MAX_CHAR_COUNT + 50}
           />
 
           {/* Upload Progress Bar */}
           {isUploading && (
-            <div className="space-y-1.5 p-3 rounded-xl bg-white/[0.03]">
-              <div className="flex items-center justify-between text-xs text-zinc-300">
+            <div className="space-y-1.5 p-3 rounded-xl bg-[#102242]">
+              <div className="flex items-center justify-between text-xs text-slate-200">
                 <span className="flex items-center gap-1.5 font-medium">
-                  <Loader2 className="w-3.5 h-3.5 animate-spin text-[#00B4D8]" /> Uploading Media...
+                  <Loader2 className="w-3.5 h-3.5 animate-spin text-[#00A3FF]" /> Uploading Media...
                 </span>
-                <span className="font-mono text-zinc-400">{uploadProgress}%</span>
+                <span className="font-mono tabular-nums text-[#94A3B8]">{uploadProgress}%</span>
               </div>
-              <div className="w-full h-1 bg-white/10 rounded-full overflow-hidden">
+              <div className="w-full h-1.5 bg-[#060D1C] rounded-full overflow-hidden">
                 <div
-                  className="h-full bg-[#00B4D8] transition-all duration-200"
+                  className="h-full bg-[#00A3FF] transition-all duration-200"
                   style={{ width: `${uploadProgress}%` }}
                 />
               </div>
@@ -356,11 +352,11 @@ export const JamComposer: React.FC<JamComposerProps> = ({
           {attachments.length > 0 && (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
               {attachments.map((att, idx) => (
-                <div key={idx} className="relative group rounded-xl overflow-hidden bg-slate-900/80 p-2.5">
+                <div key={idx} className="relative group rounded-xl overflow-hidden bg-[#102242] p-2.5">
                   <button
                     type="button"
                     onClick={() => handleRemoveAttachment(idx)}
-                    className="absolute top-2 right-2 p-1.5 bg-black/70 hover:bg-black text-white rounded-full transition-colors z-10 cursor-pointer border-none"
+                    className="absolute top-2 right-2 w-8 h-8 flex items-center justify-center bg-black/75 hover:bg-black text-white rounded-full transition-colors z-10 cursor-pointer border-0"
                     aria-label="Remove attachment"
                   >
                     <X className="w-3.5 h-3.5" />
@@ -385,7 +381,7 @@ export const JamComposer: React.FC<JamComposerProps> = ({
 
                   {att.type === 'track' && (
                     <div className="flex items-center gap-3 p-1">
-                      <div className="w-12 h-12 rounded-lg bg-slate-800 overflow-hidden shrink-0">
+                      <div className="w-12 h-12 rounded-lg bg-[#060D1C] overflow-hidden shrink-0">
                         <img
                           src={att.coverUrl || getPlaceholderImage('track')}
                           alt={att.title || 'Track'}
@@ -398,17 +394,17 @@ export const JamComposer: React.FC<JamComposerProps> = ({
                       </div>
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-1.5">
-                          <Music className="w-3.5 h-3.5 text-[#00B4D8] shrink-0" />
+                          <Music className="w-3.5 h-3.5 text-[#00A3FF] shrink-0" />
                           <p className="text-xs font-bold text-white truncate">{att.title}</p>
                         </div>
-                        <p className="text-[11px] text-zinc-400 truncate mt-0.5">{att.artist}</p>
+                        <p className="text-[11px] text-[#94A3B8] truncate mt-0.5">{att.artist}</p>
                       </div>
                     </div>
                   )}
 
                   {att.type === 'nft' && (
                     <div className="flex items-center gap-3 p-1">
-                      <div className="w-12 h-12 rounded-lg bg-slate-800 overflow-hidden shrink-0">
+                      <div className="w-12 h-12 rounded-lg bg-[#060D1C] overflow-hidden shrink-0">
                         <img
                           src={att.coverUrl || getPlaceholderImage('nft')}
                           alt={att.title || 'NFT'}
@@ -421,10 +417,10 @@ export const JamComposer: React.FC<JamComposerProps> = ({
                       </div>
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-1.5">
-                          <Gem className="w-3.5 h-3.5 text-purple-400 shrink-0" />
+                          <Gem className="w-3.5 h-3.5 text-[#00A3FF] shrink-0" />
                           <p className="text-xs font-bold text-white truncate">{att.title}</p>
                         </div>
-                        <p className="text-[11px] text-purple-300 font-mono mt-0.5">{att.price || 'Music NFT'}</p>
+                        <p className="text-[11px] text-[#24B8FF] font-mono tabular-nums mt-0.5">{att.price || 'Music NFT'}</p>
                       </div>
                     </div>
                   )}
@@ -435,19 +431,19 @@ export const JamComposer: React.FC<JamComposerProps> = ({
 
           {/* Quote Post Snippet Preview */}
           {quotePost && (
-            <div className="relative rounded-xl p-3 bg-white/[0.04] space-y-1.5 mt-2">
+            <div className="relative rounded-xl p-3 bg-[#102242]/75 space-y-1.5 mt-2">
               {onCancelReplyOrQuote && (
                 <button
                   type="button"
                   onClick={onCancelReplyOrQuote}
-                  className="absolute top-2.5 right-2.5 p-1 bg-black/60 hover:bg-black text-zinc-300 hover:text-white rounded-full transition-colors cursor-pointer border-none"
+                  className="absolute top-2 right-2 w-8 h-8 flex items-center justify-center bg-black/60 hover:bg-black text-slate-300 hover:text-white rounded-full transition-colors cursor-pointer border-0"
                   aria-label="Remove quoted post"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
               )}
-              <div className="flex items-center gap-2">
-                <div className="w-5 h-5 rounded-full overflow-hidden bg-slate-800 shrink-0">
+              <div className="flex items-center gap-2 pr-8">
+                <div className="w-5 h-5 rounded-full overflow-hidden bg-[#060D1C] shrink-0">
                   <img
                     src={quotePost.author.avatar}
                     alt={quotePost.author.name}
@@ -459,23 +455,23 @@ export const JamComposer: React.FC<JamComposerProps> = ({
                   />
                 </div>
                 <span className="text-xs font-bold text-white truncate">{quotePost.author.name}</span>
-                <span className="text-xs text-zinc-400 truncate">{quotePost.author.username}</span>
+                <span className="text-xs text-[#94A3B8] truncate">{quotePost.author.username}</span>
               </div>
-              <p className="text-xs text-zinc-300 line-clamp-2 leading-relaxed">
+              <p className="text-xs text-slate-200 line-clamp-2 leading-relaxed">
                 {quotePost.text}
               </p>
             </div>
           )}
 
           {/* Composer Action Toolbar */}
-          <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
             {/* Attachment Buttons */}
             <div className="flex items-center gap-1">
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
                 disabled={isUploading || isSubmitting}
-                className="min-h-[42px] min-w-[42px] flex items-center justify-center rounded-full text-[#00B4D8] hover:bg-[#00B4D8]/10 transition-colors cursor-pointer disabled:opacity-50 border-none bg-transparent"
+                className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-full text-[#00A3FF] hover:bg-[#00A3FF]/12 transition-colors cursor-pointer disabled:opacity-50 border-0 bg-transparent"
                 title="Attach Image or Video"
                 aria-label="Attach Image or Video"
               >
@@ -489,8 +485,8 @@ export const JamComposer: React.FC<JamComposerProps> = ({
                   setShowTrackPicker((prev) => !prev);
                 }}
                 disabled={isUploading || isSubmitting}
-                className={`min-h-[42px] min-w-[42px] flex items-center justify-center rounded-full transition-colors cursor-pointer disabled:opacity-50 border-none ${
-                  showTrackPicker ? 'bg-[#00B4D8]/15 text-[#00B4D8]' : 'bg-transparent text-[#00B4D8] hover:bg-[#00B4D8]/10'
+                className={`min-h-[44px] min-w-[44px] flex items-center justify-center rounded-full transition-colors cursor-pointer disabled:opacity-50 border-0 ${
+                  showTrackPicker ? 'bg-[#00A3FF]/18 text-[#24B8FF]' : 'bg-transparent text-[#00A3FF] hover:bg-[#00A3FF]/12'
                 }`}
                 title="Attach Music Track"
                 aria-label="Attach Music Track"
@@ -505,8 +501,8 @@ export const JamComposer: React.FC<JamComposerProps> = ({
                   setShowNftPicker((prev) => !prev);
                 }}
                 disabled={isUploading || isSubmitting}
-                className={`min-h-[42px] min-w-[42px] flex items-center justify-center rounded-full transition-colors cursor-pointer disabled:opacity-50 border-none ${
-                  showNftPicker ? 'bg-purple-500/15 text-purple-300' : 'bg-transparent text-[#00B4D8] hover:bg-[#00B4D8]/10'
+                className={`min-h-[44px] min-w-[44px] flex items-center justify-center rounded-full transition-colors cursor-pointer disabled:opacity-50 border-0 ${
+                  showNftPicker ? 'bg-[#00A3FF]/18 text-[#24B8FF]' : 'bg-transparent text-[#00A3FF] hover:bg-[#00A3FF]/12'
                 }`}
                 title="Attach Music NFT"
                 aria-label="Attach Music NFT"
@@ -517,20 +513,19 @@ export const JamComposer: React.FC<JamComposerProps> = ({
 
             {/* Right side: Char counter & Post submit */}
             <div className="flex items-center gap-3">
-              {/* Progress bar + Character remaining indicator */}
               {text.length > 0 && (
                 <div className="flex items-center gap-2">
-                  <div className="w-12 h-1.5 rounded-full bg-white/10 overflow-hidden hidden sm:block">
+                  <div className="w-12 h-1.5 rounded-full bg-[#102242] overflow-hidden hidden sm:block">
                     <div
                       className={`h-full transition-all duration-150 ${
-                        isOverLimit ? 'bg-rose-500' : charsRemaining < 50 ? 'bg-amber-400' : 'bg-[#00B4D8]'
+                        isOverLimit ? 'bg-rose-500' : charsRemaining < 50 ? 'bg-amber-400' : 'bg-[#00A3FF]'
                       }`}
                       style={{ width: `${charProgress}%` }}
                     />
                   </div>
                   <span
-                    className={`text-xs font-mono font-medium ${
-                      isOverLimit ? 'text-rose-400 font-bold' : charsRemaining < 50 ? 'text-amber-400' : 'text-zinc-500'
+                    className={`text-xs font-mono tabular-nums font-medium ${
+                      isOverLimit ? 'text-rose-400 font-bold' : charsRemaining < 50 ? 'text-amber-400' : 'text-[#94A3B8]'
                     }`}
                   >
                     {charsRemaining}
@@ -542,7 +537,7 @@ export const JamComposer: React.FC<JamComposerProps> = ({
                 type="button"
                 onClick={handleSubmit}
                 disabled={!canSubmit}
-                className="min-h-[40px] px-5 rounded-full bg-[var(--tj-color-accent-primary,#0088CC)] hover:bg-[#0077B5] active:scale-95 text-white text-xs font-bold tracking-wide transition-all flex items-center gap-1.5 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed shadow-md border-none"
+                className="min-h-[44px] px-5 rounded-full bg-[#00A3FF] hover:bg-[#24B8FF] active:scale-[0.98] text-white text-xs font-bold tracking-wide transition-colors flex items-center gap-1.5 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed border-0 whitespace-nowrap"
               >
                 {isSubmitting ? (
                   <>
@@ -552,7 +547,7 @@ export const JamComposer: React.FC<JamComposerProps> = ({
                 ) : (
                   <>
                     <Send className="w-3.5 h-3.5" />
-                    <span>{replyToPost ? 'Reply' : 'Broadcast'}</span>
+                    <span>{replyToPost ? 'Reply' : 'Post'}</span>
                   </>
                 )}
               </button>
@@ -563,41 +558,41 @@ export const JamComposer: React.FC<JamComposerProps> = ({
 
       {/* Track Picker Drawer */}
       {showTrackPicker && (
-        <div className="mt-4 p-4 rounded-xl bg-slate-900/90 space-y-3">
+        <div className="mt-4 p-4 rounded-xl bg-[#102242] space-y-3">
           <div className="flex items-center justify-between gap-2">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-white">Select Track to Feature</h4>
+            <h4 className="text-xs font-bold text-white">Select Track to Feature</h4>
             <button
               type="button"
               onClick={() => setShowTrackPicker(false)}
               aria-label="Close track picker"
-              className="p-1 text-zinc-400 hover:text-white rounded-full transition-colors cursor-pointer border-none bg-transparent"
+              className="min-h-[36px] min-w-[36px] flex items-center justify-center text-[#94A3B8] hover:text-white rounded-full transition-colors cursor-pointer border-0 bg-transparent"
             >
               <X className="w-4 h-4" />
             </button>
           </div>
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-zinc-400 pointer-events-none" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-[#94A3B8] pointer-events-none" />
             <input
               type="text"
               value={trackSearch}
               onChange={(e) => setTrackSearch(e.target.value)}
               placeholder="Search tracks or artists..."
-              className="w-full bg-white/[0.05] pl-8 pr-3 py-1.5 rounded-lg text-xs text-white placeholder:text-zinc-500 outline-none border-none"
+              className="w-full min-h-[40px] bg-[#060D1C] pl-9 pr-3 py-1.5 rounded-xl text-xs text-white placeholder:text-slate-400 outline-none border-0"
             />
           </div>
           <div className="max-h-48 overflow-y-auto space-y-1.5 pr-1 scrollbar-none">
             {filteredTracks.length === 0 ? (
-              <p className="text-xs text-zinc-500 py-4 text-center">No matching tracks found.</p>
+              <p className="text-xs text-[#94A3B8] py-4 text-center">No matching tracks found.</p>
             ) : (
               filteredTracks.map((track) => (
                 <button
                   key={track.id}
                   type="button"
                   onClick={() => handleAttachTrack(track)}
-                  className="w-full flex items-center justify-between p-2 rounded-lg bg-white/[0.03] hover:bg-white/[0.08] transition-colors text-left cursor-pointer border-none"
+                  className="w-full min-h-[48px] flex items-center justify-between p-2.5 rounded-xl bg-[#0B172E]/70 hover:bg-[#0B172E] transition-colors text-left cursor-pointer border-0"
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="w-8 h-8 rounded bg-slate-800 overflow-hidden shrink-0">
+                    <div className="w-9 h-9 rounded-lg bg-[#060D1C] overflow-hidden shrink-0">
                       <img
                         src={track.coverUrl || getPlaceholderImage('track')}
                         alt={track.title}
@@ -610,10 +605,10 @@ export const JamComposer: React.FC<JamComposerProps> = ({
                     </div>
                     <div className="min-w-0">
                       <p className="text-xs font-semibold text-white truncate">{track.title}</p>
-                      <p className="text-[11px] text-zinc-400 truncate">{track.artist}</p>
+                      <p className="text-[11px] text-[#94A3B8] truncate">{track.artist}</p>
                     </div>
                   </div>
-                  <span className="text-[11px] text-[#00B4D8] font-semibold shrink-0">Attach</span>
+                  <span className="text-xs text-[#00A3FF] font-semibold shrink-0 pl-2">Attach</span>
                 </button>
               ))
             )}
@@ -623,41 +618,41 @@ export const JamComposer: React.FC<JamComposerProps> = ({
 
       {/* NFT Picker Drawer */}
       {showNftPicker && (
-        <div className="mt-4 p-4 rounded-xl bg-slate-900/90 space-y-3">
+        <div className="mt-4 p-4 rounded-xl bg-[#102242] space-y-3">
           <div className="flex items-center justify-between gap-2">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-white">Select NFT Collection Item</h4>
+            <h4 className="text-xs font-bold text-white">Select NFT Collection Item</h4>
             <button
               type="button"
               onClick={() => setShowNftPicker(false)}
               aria-label="Close NFT picker"
-              className="p-1 text-zinc-400 hover:text-white rounded-full transition-colors cursor-pointer border-none bg-transparent"
+              className="min-h-[36px] min-w-[36px] flex items-center justify-center text-[#94A3B8] hover:text-white rounded-full transition-colors cursor-pointer border-0 bg-transparent"
             >
               <X className="w-4 h-4" />
             </button>
           </div>
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-zinc-400 pointer-events-none" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-[#94A3B8] pointer-events-none" />
             <input
               type="text"
               value={nftSearch}
               onChange={(e) => setNftSearch(e.target.value)}
               placeholder="Search Music NFTs..."
-              className="w-full bg-white/[0.05] pl-8 pr-3 py-1.5 rounded-lg text-xs text-white placeholder:text-zinc-500 outline-none border-none"
+              className="w-full min-h-[40px] bg-[#060D1C] pl-9 pr-3 py-1.5 rounded-xl text-xs text-white placeholder:text-slate-400 outline-none border-0"
             />
           </div>
           <div className="max-h-48 overflow-y-auto space-y-1.5 pr-1 scrollbar-none">
             {filteredNFTs.length === 0 ? (
-              <p className="text-xs text-zinc-500 py-4 text-center">No matching Music NFTs found.</p>
+              <p className="text-xs text-[#94A3B8] py-4 text-center">No matching Music NFTs found.</p>
             ) : (
               filteredNFTs.map((nft) => (
                 <button
                   key={nft.id}
                   type="button"
                   onClick={() => handleAttachNFT(nft)}
-                  className="w-full flex items-center justify-between p-2 rounded-lg bg-white/[0.03] hover:bg-white/[0.08] transition-colors text-left cursor-pointer border-none"
+                  className="w-full min-h-[48px] flex items-center justify-between p-2.5 rounded-xl bg-[#0B172E]/70 hover:bg-[#0B172E] transition-colors text-left cursor-pointer border-0"
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="w-8 h-8 rounded bg-slate-800 overflow-hidden shrink-0">
+                    <div className="w-9 h-9 rounded-lg bg-[#060D1C] overflow-hidden shrink-0">
                       <img
                         src={nft.imageUrl || nft.coverUrl || getPlaceholderImage('nft')}
                         alt={nft.title}
@@ -670,10 +665,10 @@ export const JamComposer: React.FC<JamComposerProps> = ({
                     </div>
                     <div className="min-w-0">
                       <p className="text-xs font-semibold text-white truncate">{nft.title}</p>
-                      <p className="text-[11px] text-purple-300 truncate">{nft.price ? `${nft.price} TON` : 'NFT'}</p>
+                      <p className="text-[11px] text-[#24B8FF] font-mono tabular-nums truncate">{nft.price ? `${nft.price} TON` : 'NFT'}</p>
                     </div>
                   </div>
-                  <span className="text-[11px] text-[#00B4D8] font-semibold shrink-0">Attach</span>
+                  <span className="text-xs text-[#00A3FF] font-semibold shrink-0 pl-2">Attach</span>
                 </button>
               ))
             )}
@@ -683,4 +678,5 @@ export const JamComposer: React.FC<JamComposerProps> = ({
     </div>
   );
 };
+
 

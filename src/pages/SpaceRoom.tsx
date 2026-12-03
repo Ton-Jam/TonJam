@@ -51,7 +51,9 @@ import {
   ChevronUp,
   TrendingUp,
   ListMusic,
-  PlusCircle
+  PlusCircle,
+  Power,
+  Trash2
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useAudio } from '@/contexts/AudioContext';
@@ -59,8 +61,9 @@ import { toast } from 'sonner';
 import LivestreamChat from '@/components/LivestreamChat';
 import { getPlaceholderImage } from '@/lib/utils';
 import { db, auth, handleFirestoreError, OperationType } from '@/lib/firebase';
-import { collection, doc, onSnapshot, orderBy, query, setDoc, updateDoc, increment } from 'firebase/firestore';
+import { collection, doc, getDocs, limit, onSnapshot, orderBy, query, setDoc, updateDoc, increment } from 'firebase/firestore';
 import { sendStreamChatMessage, submitStreamSongRequest } from '@/services/livestreamService';
+import { terminateSpaceInFirestore, deleteSpaceInFirestore } from '@/services/spaceService';
 import { useTonConnectUI } from '@tonconnect/ui-react';
 import { sendTransactionSafe, validateTonAddress, extractTxHashFromBoc } from '@/services/tonService';
 import { toNano } from '@ton/ton';
@@ -103,6 +106,11 @@ interface SpaceRoomData {
   description: string;
   category: string;
   isLive: boolean;
+  status?: string;
+  ownerId?: string;
+  artistId?: string;
+  endedAt?: string;
+  endedBy?: string;
   startedAt: string;
   listenerCount: number;
   host: RoomSpeaker;
@@ -136,7 +144,7 @@ const STATIC_SPEAKING_BARS = [45, 80, 55, 90, 65, 75];
 export const SpaceRoom: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const { userProfile } = useAuth();
+  const { user, userProfile, isAdmin } = useAuth();
   const [tonConnectUI] = useTonConnectUI();
   const { addNotification, isPlaying, togglePlay } = useAudio();
 
@@ -146,6 +154,8 @@ export const SpaceRoom: React.FC = () => {
   // Audio Controls & Room States
   const [isJoined, setIsJoined] = useState(false);
   const [showLeaveConfirmModal, setShowLeaveConfirmModal] = useState(false);
+  const [showTerminateConfirmModal, setShowTerminateConfirmModal] = useState(false);
+  const [isTerminatingRoom, setIsTerminatingRoom] = useState(false);
   const [isMuted, setIsMuted] = useState(true);
   const [isHandRaised, setIsHandRaised] = useState(false);
   const [isRoomAudioMuted, setIsRoomAudioMuted] = useState(false);
@@ -182,16 +192,55 @@ export const SpaceRoom: React.FC = () => {
   const [isBottomBarHidden, setIsBottomBarHidden] = useState(false);
   const [lastScrollY, setLastScrollY] = useState(0);
 
-  // Subscribe to Firestore liveStreams/{id}
+  const [resolvedRoomId, setResolvedRoomId] = useState<string | null>(id ?? null);
+
   useEffect(() => {
-    if (!id) {
+    if (id) {
+      setResolvedRoomId(id);
+      return;
+    }
+
+    let cancelled = false;
+    setIsRoomLoading(true);
+    const findActiveRoom = async () => {
+      try {
+        const snap = await getDocs(query(collection(db, 'liveStreams'), orderBy('createdAt', 'desc'), limit(10)));
+        if (!cancelled) {
+          const activeDoc = snap.docs.find((d) => {
+            const data = d.data() as any;
+            return data.status !== 'ended' && (data.isLive === true || data.status === 'live');
+          });
+          setResolvedRoomId(activeDoc ? activeDoc.id : null);
+          if (!activeDoc) {
+            setRoomData(null);
+            setIsRoomLoading(false);
+          }
+        }
+      } catch {
+        if (!cancelled) {
+          setResolvedRoomId(null);
+          setRoomData(null);
+          setIsRoomLoading(false);
+        }
+      }
+    };
+    findActiveRoom();
+    return () => {
+      cancelled = true;
+    };
+  }, [id]);
+
+  // Subscribe to Firestore liveStreams/{resolvedRoomId}
+  useEffect(() => {
+    const activeId = resolvedRoomId;
+    if (!activeId) {
       setRoomData(null);
-      setIsRoomLoading(false);
+      if (id) setIsRoomLoading(false);
       return;
     }
 
     setIsRoomLoading(true);
-    const roomRef = doc(db, 'liveStreams', id);
+    const roomRef = doc(db, 'liveStreams', activeId);
     const unsubscribe = onSnapshot(
       roomRef,
       (snap) => {
@@ -276,7 +325,12 @@ export const SpaceRoom: React.FC = () => {
           title: raw.title || raw.name || 'Live Audio Space',
           description: raw.description || '',
           category: raw.category || 'Live Space',
-          isLive: raw.isLive ?? raw.status === 'live',
+          isLive: raw.status !== 'ended' && Boolean(raw.isLive ?? raw.status === 'live'),
+          status: raw.status || (raw.isLive ? 'live' : 'ended'),
+          ownerId: raw.ownerId || raw.artistId || raw.host?.id || '',
+          artistId: raw.artistId || raw.ownerId || raw.host?.id || '',
+          endedAt: raw.endedAt,
+          endedBy: raw.endedBy,
           startedAt: startedAtIso,
           listenerCount: raw.viewersCount ?? raw.viewerCount ?? raw.listenerCount ?? 0,
           host: hostObj,
@@ -287,13 +341,13 @@ export const SpaceRoom: React.FC = () => {
         setIsRoomLoading(false);
       },
       (err) => {
-        handleFirestoreError(err, OperationType.GET, `liveStreams/${id}`);
+        handleFirestoreError(err, OperationType.GET, `liveStreams/${activeId}`);
         setIsRoomLoading(false);
       }
     );
 
     const reqQuery = query(
-      collection(db, `liveStreams/${id}/songRequests`),
+      collection(db, `liveStreams/${activeId}/songRequests`),
       orderBy('createdAt', 'desc')
     );
     const unsubQueue = onSnapshot(
@@ -317,7 +371,7 @@ export const SpaceRoom: React.FC = () => {
         setQueueTracks(tracksFromDb);
       },
       (err) => {
-        handleFirestoreError(err, OperationType.LIST, `liveStreams/${id}/songRequests`);
+        handleFirestoreError(err, OperationType.LIST, `liveStreams/${activeId}/songRequests`);
       }
     );
 
@@ -325,7 +379,7 @@ export const SpaceRoom: React.FC = () => {
       unsubscribe();
       unsubQueue();
     };
-  }, [id]);
+  }, [resolvedRoomId, id]);
 
   // Compute elapsed duration from room startedAt
   useEffect(() => {
@@ -394,7 +448,8 @@ export const SpaceRoom: React.FC = () => {
   // Handle Submit New Track to Queue
   const handleAddTrackToQueue = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!id) return;
+    const activeId = resolvedRoomId || roomData?.id;
+    if (!activeId) return;
     if (!auth.currentUser) {
       toast.error('Please sign in to submit a track.');
       return;
@@ -405,8 +460,8 @@ export const SpaceRoom: React.FC = () => {
     }
 
     try {
-      await submitStreamSongRequest(id, {
-        streamId: id,
+      await submitStreamSongRequest(activeId, {
+        streamId: activeId,
         requesterId: auth.currentUser.uid,
         requesterName: userProfile?.name || userProfile?.username || 'Member',
         requesterAvatar: userProfile?.avatar || getPlaceholderImage(userProfile?.name || 'member'),
@@ -472,13 +527,14 @@ export const SpaceRoom: React.FC = () => {
         : null
     );
 
-    if (auth.currentUser && id) {
+    const activeId = resolvedRoomId || roomData.id;
+    if (auth.currentUser && activeId) {
       try {
-        await updateDoc(doc(db, 'liveStreams', id), {
+        await updateDoc(doc(db, 'liveStreams', activeId), {
           viewersCount: increment(1),
         });
       } catch (err) {
-        handleFirestoreError(err, OperationType.UPDATE, `liveStreams/${id}`);
+        handleFirestoreError(err, OperationType.UPDATE, `liveStreams/${activeId}`);
       }
     }
 
@@ -506,11 +562,12 @@ export const SpaceRoom: React.FC = () => {
     setIsHandRaised(nextState);
     const userName = userProfile?.name || 'Member';
     const userAvatar = userProfile?.avatar || getPlaceholderImage(userName);
+    const activeId = resolvedRoomId || roomData?.id;
     if (nextState) {
       addNotification('Hand raised. Host will receive your speaker request.', 'info');
-      if (auth.currentUser && id) {
-        await sendStreamChatMessage(id, {
-          streamId: id,
+      if (auth.currentUser && activeId) {
+        await sendStreamChatMessage(activeId, {
+          streamId: activeId,
           userId: auth.currentUser.uid,
           userName,
           userAvatar,
@@ -643,6 +700,16 @@ export const SpaceRoom: React.FC = () => {
     }
   };
 
+  const currentUid = user?.uid || userProfile?.uid || auth.currentUser?.uid || '';
+  const isRoomCreator = Boolean(
+    currentUid &&
+      roomData &&
+      (currentUid === roomData.ownerId ||
+        currentUid === roomData.artistId ||
+        currentUid === roomData.host.id)
+  );
+  const canManageRoom = Boolean(roomData && (isRoomCreator || isAdmin));
+
   const handleLeaveClick = () => {
     setShowLeaveConfirmModal(true);
   };
@@ -653,6 +720,51 @@ export const SpaceRoom: React.FC = () => {
     navigate('/jamspace');
   };
 
+  const handleConfirmTerminateRoom = async () => {
+    if (!roomData || !canManageRoom || !currentUid || isTerminatingRoom) return;
+    setIsTerminatingRoom(true);
+    try {
+      await terminateSpaceInFirestore(roomData.id, currentUid);
+      try {
+        const actorName = userProfile?.name || user?.displayName || (isRoomCreator ? 'Host' : 'Admin');
+        await sendStreamChatMessage(roomData.id, {
+          streamId: roomData.id,
+          userId: currentUid,
+          userName: actorName,
+          userAvatar: userProfile?.avatar || user?.photoURL || getPlaceholderImage(actorName),
+          text: `This room was terminated by ${isRoomCreator ? 'the room creator' : 'an administrator'}.`,
+          type: 'system',
+        });
+      } catch {
+        // Best-effort system chat notice
+      }
+      setShowTerminateConfirmModal(false);
+      addNotification(`Terminated room "${roomData.title}".`, 'info');
+      toast.success('Room terminated');
+      navigate('/jamspace');
+    } catch {
+      toast.error('Could not terminate room. Only the room creator or an admin can terminate this room.');
+    } finally {
+      setIsTerminatingRoom(false);
+    }
+  };
+
+  const handleConfirmDeleteRoom = async () => {
+    if (!roomData || !canManageRoom || isTerminatingRoom) return;
+    setIsTerminatingRoom(true);
+    try {
+      await deleteSpaceInFirestore(roomData.id);
+      setShowTerminateConfirmModal(false);
+      addNotification(`Deleted room "${roomData.title}".`, 'info');
+      toast.success('Room permanently deleted');
+      navigate('/jamspace');
+    } catch {
+      toast.error('Could not delete room. Only the room creator or an admin can delete this room.');
+    } finally {
+      setIsTerminatingRoom(false);
+    }
+  };
+
   const handleCopyShareLink = () => {
     navigator.clipboard.writeText(window.location.href);
     toast.success('Space Room link copied to clipboard!');
@@ -660,10 +772,12 @@ export const SpaceRoom: React.FC = () => {
 
   if (isRoomLoading) {
     return (
-      <div className="min-h-screen bg-[#0a0e2e] text-white flex items-center justify-center p-6">
+      <div className="min-h-screen bg-[#060D1C] text-white flex items-center justify-center p-6">
         <div className="flex flex-col items-center gap-3">
-          <Radio className="w-8 h-8 text-blue-400 animate-pulse" />
-          <p className="text-xs font-bold uppercase tracking-widest text-slate-400">Loading Space Room...</p>
+          <div className="w-12 h-12 rounded-2xl bg-[#00A3FF]/15 text-[#00A3FF] flex items-center justify-center">
+            <Radio className="w-6 h-6" />
+          </div>
+          <p className="text-sm font-semibold text-slate-300">Connecting to Space Room...</p>
         </div>
       </div>
     );
@@ -671,18 +785,25 @@ export const SpaceRoom: React.FC = () => {
 
   if (!roomData) {
     return (
-      <div className="min-h-screen bg-[#0a0e2e] text-white flex items-center justify-center p-6">
-        <div className="max-w-md w-full bg-[#090F2E] rounded-[var(--tj-radius-lg,10px)] p-8 text-center space-y-4">
-          <div className="w-14 h-14 rounded-[var(--tj-radius-md,8px)] bg-white/5 flex items-center justify-center mx-auto text-slate-400">
+      <div className="min-h-screen bg-[#060D1C] text-white flex items-center justify-center p-6">
+        <div className="max-w-md w-full bg-[#0B172E] rounded-2xl p-8 text-center space-y-4">
+          <div className="w-14 h-14 rounded-2xl bg-[#00A3FF]/12 text-[#00A3FF] flex items-center justify-center mx-auto">
             <Radio className="w-7 h-7" />
           </div>
-          <h2 className="text-lg font-black uppercase tracking-tight">Space Room Not Found</h2>
-          <p className="text-xs text-slate-400 leading-relaxed">
-            This live audio space does not exist or has already ended.
-          </p>
+          <div className="space-y-1.5">
+            <h2 className="text-lg font-bold tracking-tight text-white">
+              {id ? 'Space Room Not Found' : 'No Live Space Rooms Active'}
+            </h2>
+            <p className="text-sm text-[#94A3B8] leading-relaxed">
+              {id
+                ? 'This live audio space does not exist or has already ended.'
+                : 'There are no live audio rooms streaming right now. Return to JamSpace to start a room or join the feed.'}
+            </p>
+          </div>
           <button
+            type="button"
             onClick={() => navigate('/jamspace')}
-            className="w-full py-3 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-xs font-black uppercase tracking-wider transition-all cursor-pointer"
+            className="w-full min-h-[44px] py-2.5 px-5 bg-[#00A3FF] hover:bg-[#24B8FF] text-white rounded-full text-sm font-bold transition-colors cursor-pointer border-0"
           >
             Back to JamSpace
           </button>
@@ -693,7 +814,9 @@ export const SpaceRoom: React.FC = () => {
 
   const allSpeakers = [roomData.host, ...roomData.speakers];
   const filteredListeners = roomData.listeners.filter(
-    l => l.name.toLowerCase().includes(searchListener.toLowerCase()) || l.handle.toLowerCase().includes(searchListener.toLowerCase())
+    (l) =>
+      l.name.toLowerCase().includes(searchListener.toLowerCase()) ||
+      l.handle.toLowerCase().includes(searchListener.toLowerCase())
   );
 
   const allParticipantsList = [
@@ -727,17 +850,24 @@ export const SpaceRoom: React.FC = () => {
     })),
   ];
 
-  const filteredParticipantsList = allParticipantsList.filter(p => {
-    const matchesQuery = p.name.toLowerCase().includes(participantSearch.toLowerCase()) || p.handle.toLowerCase().includes(participantSearch.toLowerCase());
+  const filteredParticipantsList = allParticipantsList.filter((p) => {
+    const matchesQuery =
+      p.name.toLowerCase().includes(participantSearch.toLowerCase()) ||
+      p.handle.toLowerCase().includes(participantSearch.toLowerCase());
     if (participantFilter === 'speakers') return matchesQuery && p.isSpeaker;
     if (participantFilter === 'vip') return matchesQuery && p.isVip;
     return matchesQuery;
   });
 
   return (
-    <div className="min-h-screen bg-[#0a0e2e] text-white flex flex-col justify-between font-sans relative overflow-x-hidden select-none pb-28">
-      {/* Background Ambient Aura Glow */}
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-7xl h-[500px] bg-gradient-to-b from-blue-600/15 via-purple-600/10 to-transparent blur-3xl pointer-events-none" />
+    <div className="min-h-screen bg-[#060D1C] text-white flex flex-col justify-between font-sans relative overflow-x-hidden select-none pb-28">
+      {/* Subtle Top Ambient Wash (No Neon Glow Blobs) */}
+      <div
+        className="absolute top-0 inset-x-0 h-80 pointer-events-none"
+        style={{
+          background: 'linear-gradient(180deg, rgba(0, 163, 255, 0.10) 0%, rgba(6, 13, 28, 0) 100%)',
+        }}
+      />
 
       {/* Floating Reactions Canvas Overlay */}
       <div className="fixed inset-0 pointer-events-none z-50 overflow-hidden">
@@ -745,11 +875,11 @@ export const SpaceRoom: React.FC = () => {
           {floatingReactions.map((react) => (
             <motion.div
               key={react.id}
-              initial={{ opacity: 1, y: '85vh', scale: 0.6, x: `${react.x}vw` }}
-              animate={{ opacity: 0, y: '20vh', scale: 1.8, rotate: [0, 15, -15, 0] }}
+              initial={{ opacity: 1, y: '85vh', scale: 0.7, x: `${react.x}vw` }}
+              animate={{ opacity: 0, y: '20vh', scale: 1.6, rotate: [0, 12, -12, 0] }}
               exit={{ opacity: 0 }}
-              transition={{ duration: 2.5, ease: 'easeOut' }}
-              className="absolute text-4xl sm:text-5xl drop-shadow-[0_0_15px_rgba(255,255,255,0.8)]"
+              transition={{ duration: 2.4, ease: 'easeOut' }}
+              className="absolute text-4xl sm:text-5xl"
             >
               {react.emoji}
             </motion.div>
@@ -757,525 +887,567 @@ export const SpaceRoom: React.FC = () => {
         </AnimatePresence>
       </div>
 
-      {/* TOP ROOM BAR HEADER */}
-      <div
-        style={{
-          background: 'var(--tj-header-bg, transparent)',
-          backdropFilter: 'none',
-          WebkitBackdropFilter: 'none',
-        }}
-        className="sticky top-0 z-40 bg-transparent backdrop-blur-none backdrop-filter-none border-none shadow-none px-4 sm:px-8 py-4 flex items-center justify-between gap-4"
-      >
-        <div className="flex items-center gap-3 min-w-0">
+      {/* TOP ROOM BAR HEADER (Borderless, Single-Row, Clean Metadata) */}
+      <header className="sticky top-0 z-40 bg-[#060D1C]/85 backdrop-blur-md px-3 sm:px-6 lg:px-8 py-3 flex items-center justify-between gap-3">
+        <div className="flex items-center gap-2.5 min-w-0">
           <button
             type="button"
             onClick={handleLeaveClick}
-            className="w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center bg-transparent hover:bg-white/10 rounded-full text-[#FFFFFF] transition-colors cursor-pointer shrink-0 border-none"
+            className="w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center bg-transparent hover:bg-white/[0.08] rounded-full text-white transition-colors cursor-pointer shrink-0 border-0"
             title="Back to JamSpace"
             aria-label="Back to JamSpace"
           >
             <TonJamBackArrow size="md" />
           </button>
 
-          <div className="min-w-0 space-y-0.5">
-            <div className="flex items-center gap-2 flex-wrap">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-rose-500/10 border border-rose-500/20 text-rose-500 text-[9px] font-black uppercase tracking-widest">
-                <span className="w-1.5 h-1.5 rounded-full bg-rose-500 animate-ping" />
-                LIVE AUDIO SPACE
-              </span>
-              <span className="text-[10px] font-bold text-slate-400 font-mono">
-                {roomData.category}
-              </span>
-              <span className="text-slate-600 text-xs">•</span>
-              <span className="text-[10px] font-bold text-emerald-400 flex items-center gap-1">
-                <Users className="w-3 h-3" />
-                {roomData.listenerCount.toLocaleString()} listening
-              </span>
-              <span className="text-slate-600 text-xs">•</span>
-              <span className="text-[10px] font-bold text-amber-400 font-mono flex items-center gap-1 bg-amber-400/10 px-2 py-0.5 rounded-full border border-amber-400/20 shadow-sm" title="Live Session Duration">
-                <Clock className="w-3 h-3 text-amber-400 animate-pulse" />
-                <span>{formatSessionDuration(sessionSeconds)}</span>
-              </span>
-            </div>
-
-            <h1 className="text-base sm:text-xl font-black uppercase tracking-tight text-white truncate max-w-xl">
+          <div className="min-w-0">
+            <h1 className="text-base sm:text-xl font-bold tracking-tight text-white truncate max-w-xl">
               {roomData.title}
             </h1>
+            <div className="flex items-center gap-2 text-xs text-[#94A3B8] truncate mt-0.5">
+              <span className={`inline-flex items-center gap-1.5 font-semibold ${roomData.isLive ? 'text-[#00A3FF]' : 'text-rose-400'}`}>
+                {roomData.isLive && <span className="w-1.5 h-1.5 rounded-full bg-rose-500 shrink-0" />}
+                <span>{roomData.isLive ? 'Live' : 'Ended'}</span>
+              </span>
+              <span aria-hidden="true" className="text-white/25">·</span>
+              <span className="truncate">{roomData.category}</span>
+              <span aria-hidden="true" className="text-white/25">·</span>
+              <span className="tabular-nums shrink-0">{roomData.listenerCount.toLocaleString()} listening</span>
+              <span aria-hidden="true" className="hidden sm:inline text-white/25">·</span>
+              <span className="hidden sm:inline font-mono tabular-nums text-white/80 shrink-0" title="Live Session Duration">
+                {formatSessionDuration(sessionSeconds)}
+              </span>
+            </div>
           </div>
         </div>
 
         {/* Header Right Actions */}
         <div className="flex items-center gap-2 shrink-0">
-          {!isJoined ? (
+          {roomData.isLive && !isJoined ? (
             <button
+              type="button"
               onClick={handleJoinRoom}
-              className="px-5 py-2.5 bg-gradient-to-r from-emerald-400 via-teal-400 to-cyan-500 hover:from-emerald-300 hover:to-cyan-400 text-slate-950 font-black text-xs uppercase tracking-wider rounded-xl transition-all cursor-pointer flex items-center gap-2 shadow-lg shadow-emerald-500/30 hover:scale-105 active:scale-95"
+              className="min-h-[44px] px-4 py-2 bg-[#00A3FF] hover:bg-[#24B8FF] text-white font-bold text-xs rounded-full transition-colors cursor-pointer flex items-center gap-1.5 border-0 whitespace-nowrap shrink-0"
             >
-              <Radio className="w-4 h-4 text-slate-950 animate-pulse" />
+              <Radio className="w-4 h-4 shrink-0" />
               <span>Join Room</span>
             </button>
-          ) : (
-            <div className="flex items-center gap-2">
-              <span className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-xs font-black uppercase tracking-wider">
-                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
-                Connected Live
-              </span>
-            </div>
-          )}
+          ) : roomData.isLive && isJoined ? (
+            <span className="hidden md:inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-400 px-2 whitespace-nowrap shrink-0">
+              <span className="w-2 h-2 rounded-full bg-emerald-400 shrink-0" />
+              <span>Connected</span>
+            </span>
+          ) : null}
 
           <button
+            type="button"
             onClick={() => setShowParticipantsPanel(true)}
-            className="p-2.5 sm:px-3.5 bg-white/5 hover:bg-white/10 text-slate-300 hover:text-white rounded-xl transition-all cursor-pointer flex items-center gap-2 text-xs font-bold uppercase tracking-wider border border-white/5 hover:border-emerald-500/30"
-            title="View Live Participants & Connection Status"
+            className="min-h-[44px] px-3 bg-white/[0.06] hover:bg-white/[0.11] text-slate-200 hover:text-white rounded-full transition-colors cursor-pointer flex items-center gap-1.5 text-xs font-semibold border-0 whitespace-nowrap shrink-0"
+            title="View Live Participants"
+            aria-label="View Live Participants"
           >
-            <Users className="w-4 h-4 text-emerald-400" />
+            <Users className="w-4 h-4 text-[#00A3FF]" />
             <span className="hidden sm:inline">Participants</span>
-            <span className="px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 text-[10px] font-black font-mono">
-              {allParticipantsList.length}
-            </span>
+            <span className="font-mono tabular-nums text-[#00A3FF]">{allParticipantsList.length}</span>
           </button>
 
           <button
+            type="button"
             onClick={handleCopyShareLink}
-            className="p-2.5 bg-white/5 hover:bg-white/10 text-slate-300 hover:text-white rounded-xl transition-all cursor-pointer flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider"
+            className="min-w-[44px] min-h-[44px] px-3 bg-white/[0.06] hover:bg-white/[0.11] text-slate-200 hover:text-white rounded-full transition-colors cursor-pointer flex items-center justify-center gap-1.5 text-xs font-semibold border-0 whitespace-nowrap shrink-0"
             title="Share Room"
+            aria-label="Share Room"
           >
-            <Share2 className="w-4 h-4 text-blue-400" />
+            <Share2 className="w-4 h-4 text-[#00A3FF]" />
             <span className="hidden sm:inline">Share</span>
           </button>
 
+          {canManageRoom && (
+            <button
+              type="button"
+              onClick={() => setShowTerminateConfirmModal(true)}
+              className="min-h-[44px] px-3.5 bg-rose-600/20 hover:bg-rose-600 text-rose-300 hover:text-white rounded-full transition-colors cursor-pointer flex items-center gap-1.5 text-xs font-bold border-0 whitespace-nowrap shrink-0"
+              title={roomData.isLive ? 'Terminate Room' : 'Delete Room'}
+              aria-label={roomData.isLive ? 'Terminate Room' : 'Delete Room'}
+            >
+              {roomData.isLive ? <Power className="w-4 h-4" /> : <Trash2 className="w-4 h-4" />}
+              <span className="hidden sm:inline">{roomData.isLive ? 'Terminate' : 'Delete'}</span>
+            </button>
+          )}
+
           <button
+            type="button"
             onClick={handleLeaveClick}
-            className="px-3.5 py-2.5 bg-rose-600/20 hover:bg-rose-600 text-rose-300 hover:text-white border border-rose-500/30 rounded-xl transition-all cursor-pointer flex items-center gap-1.5 text-xs font-black uppercase tracking-wider shadow-lg shadow-rose-600/10"
+            className="min-h-[44px] px-3.5 bg-white/[0.06] hover:bg-white/[0.12] text-slate-200 hover:text-white rounded-full transition-colors cursor-pointer flex items-center gap-1.5 text-xs font-bold border-0 whitespace-nowrap shrink-0"
           >
             <LogOut className="w-4 h-4" />
-            <span>Leave</span>
+            <span className="hidden sm:inline">Leave</span>
           </button>
         </div>
-      </div>
+      </header>
 
       {/* MAIN SPACE ROOM CONTENT */}
-      <div className="w-full max-w-full px-2 py-6 grid grid-cols-1 lg:grid-cols-12 gap-8 flex-1">
-        
-        {/* LEFT COLUMN: MAIN AUDIO STAGE & AUDIENCE (Col 8) */}
-        <div className="lg:col-span-8 space-y-6 flex flex-col justify-between">
-          
-          {/* Mobile Tab Toggle (Stage / Chat / Audience) */}
-          <div className="flex lg:hidden bg-slate-900/80 p-1 rounded-xl border border-white/5">
+      <div className="w-full max-w-[1440px] mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 flex-1">
+        {/* LEFT COLUMN: MAIN AUDIO STAGE, QUEUE & AUDIENCE (Col 8) */}
+        <div className="lg:col-span-8 space-y-6 flex flex-col">
+          {/* Mobile Tab Toggle (Stage / Live Chat / Audience) */}
+          <div className="flex lg:hidden bg-[#0B172E] p-1 rounded-xl gap-1">
             {[
-              { key: 'stage', label: 'Audio Stage', icon: Radio },
+              { key: 'stage', label: 'Stage', icon: Radio },
               { key: 'chat', label: 'Live Chat', icon: MessageSquare },
-              { key: 'listeners', label: `Audience (${roomData.listenerCount})`, icon: Users }
-            ].map(tab => (
+              { key: 'listeners', label: `Audience (${roomData.listenerCount})`, icon: Users },
+            ].map((tab) => (
               <button
                 key={tab.key}
-                onClick={() => setActiveTab(tab.key as any)}
+                type="button"
+                onClick={() => setActiveTab(tab.key as 'stage' | 'chat' | 'listeners')}
                 aria-pressed={activeTab === tab.key}
-                className={`flex-1 py-2 text-[10px] font-black uppercase tracking-wider rounded-lg flex items-center justify-center gap-1.5 transition-all border ${
-                  activeTab === tab.key ? 'bg-blue-600 text-white shadow-lg border-[#c0c0c0]/40' : 'text-slate-400 hover:text-white border-[#c0c0c0]/25'
+                className={`flex-1 min-h-[44px] py-2 px-3 text-xs font-bold rounded-lg flex items-center justify-center gap-1.5 transition-colors border-0 cursor-pointer whitespace-nowrap ${
+                  activeTab === tab.key
+                    ? 'bg-[#00A3FF] text-white'
+                    : 'bg-transparent text-[#94A3B8] hover:text-white'
                 }`}
               >
-                <tab.icon className="w-3.5 h-3.5" />
+                <tab.icon className="w-4 h-4 shrink-0" />
                 <span>{tab.label}</span>
               </button>
             ))}
           </div>
 
           {/* MAIN STAGE VIEW */}
-          {(activeTab === 'stage' || typeof window !== 'undefined') && (
-            <div className={`space-y-6 ${activeTab !== 'stage' ? 'hidden lg:block' : ''}`}>
-              
-              {/* STAGE CONTAINER HEADER */}
-              <div className="bg-[#090F2E] border border-white/10 rounded-2xl p-6 sm:p-8 space-y-8 relative overflow-hidden shadow-2xl">
-                {/* Stage Glow Background */}
-                <div className="absolute top-0 right-0 w-80 h-80 bg-blue-500/10 rounded-full blur-3xl pointer-events-none" />
-
-                {/* Join Room Banner Callout if not joined */}
-                {!isJoined && (
-                  <div className="bg-gradient-to-r from-emerald-500/20 via-teal-500/15 to-cyan-500/20 border border-emerald-500/30 rounded-xl p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-xl">
-                    <div className="flex items-center gap-3">
-                      <div className="w-12 h-12 rounded-2xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 flex items-center justify-center shrink-0">
-                        <Radio className="w-6 h-6 animate-pulse" />
-                      </div>
-                      <div className="space-y-0.5">
-                        <h3 className="text-sm sm:text-base font-black text-white uppercase tracking-tight">
-                          Connect to Live Audio Feed
-                        </h3>
-                        <p className="text-xs text-slate-300">
-                          Join {roomData.listenerCount.toLocaleString()} fans in this room to speak, tip creators, and react in real time.
-                        </p>
-                      </div>
-                    </div>
-
-                    <button
-                      onClick={handleJoinRoom}
-                      className="w-full sm:w-auto px-6 py-3 bg-gradient-to-r from-emerald-400 to-cyan-400 hover:from-emerald-300 hover:to-cyan-300 text-slate-950 font-black text-xs uppercase tracking-wider rounded-xl transition-all cursor-pointer flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/20 shrink-0 hover:scale-105 active:scale-95"
-                    >
-                      <Zap className="w-4 h-4 text-slate-950 fill-slate-950" />
-                      <span>Join Room Now</span>
-                    </button>
+          <div className={`space-y-6 ${activeTab !== 'stage' ? 'hidden lg:block' : ''}`}>
+            {/* Terminated Room Banner OR Join Room Callout Banner */}
+            {!roomData.isLive ? (
+              <div className="bg-rose-500/10 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="flex items-center gap-3.5 min-w-0">
+                  <div className="w-11 h-11 rounded-xl bg-rose-500/20 text-rose-400 flex items-center justify-center shrink-0">
+                    <Power className="w-5 h-5" />
                   </div>
-                )}
-
-                <div className="flex items-center justify-between border-b border-white/5 pb-4">
-                  <div className="flex items-center gap-2">
-                    <RadioTower className="w-5 h-5 text-emerald-400 animate-pulse" />
-                    <span className="text-xs font-black uppercase tracking-widest text-slate-300">
-                      Live Speakers Stage
-                    </span>
-                  </div>
-
-                  <div className="flex items-center gap-2">
-                    <span className="text-[10px] font-mono text-amber-400 font-bold bg-amber-400/10 px-2.5 py-1 rounded-lg border border-amber-400/20 flex items-center gap-1.5" title="Live Session Duration">
-                      <Clock className="w-3.5 h-3.5 text-amber-400 animate-pulse" />
-                      <span>Elapsed: {formatSessionDuration(sessionSeconds)}</span>
-                    </span>
-
-                    <button
-                      onClick={handleToggleDeafen}
-                      className="px-3 py-1.5 bg-white/5 hover:bg-white/10 rounded-lg text-slate-400 hover:text-white transition-all text-xs flex items-center gap-1.5 font-mono cursor-pointer"
-                      title={isRoomAudioMuted ? "Undeafen Audio Output" : "Deafen Audio Output"}
-                    >
-                      {isRoomAudioMuted ? <VolumeX className="w-4 h-4 text-rose-400" /> : <Volume2 className="w-4 h-4 text-emerald-400" />}
-                      <span>{isRoomAudioMuted ? 'Deafened' : 'Audio Live'}</span>
-                    </button>
+                  <div className="min-w-0">
+                    <h2 className="text-sm sm:text-base font-bold text-white truncate">
+                      This Room Has Ended
+                    </h2>
+                    <p className="text-xs text-[#94A3B8] mt-0.5">
+                      The live session was terminated by the room creator or an administrator.
+                    </p>
                   </div>
                 </div>
 
-                {/* HOST & SPEAKERS GRID */}
-                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4 sm:gap-6">
-                  {allSpeakers.map((sp) => {
-                    const isHost = sp.role === 'Host';
-                    return (
-                      <motion.div
-                        key={sp.id}
-                        className={`relative rounded-2xl p-4 sm:p-5 flex flex-col items-center justify-center text-center space-y-3 transition-all border ${
-                          sp.isSpeaking
-                            ? 'bg-blue-600/20 border-blue-500/60 shadow-[0_0_25px_rgba(37,99,235,0.3)]'
-                            : 'bg-white/[0.03] border-white/5 hover:border-white/15'
-                        }`}
-                        whileHover={{ y: -2 }}
-                      >
-                        {/* Speaker Avatar & Audio Aura Ring */}
-                        <div className="relative">
-                          {/* Animated Audio Frequency Aura when speaking */}
-                          {sp.isSpeaking && (
-                            <div className="absolute -inset-2 rounded-full border border-blue-400 animate-ping opacity-75" />
-                          )}
-
-                          <img
-                            src={sp.avatar}
-                            alt={sp.name}
-                            className={`w-16 h-16 sm:w-20 sm:h-20 rounded-full object-cover border relative z-10 shadow-lg ${
-                              sp.isSpeaking ? 'border-blue-400' : 'border-white/20'
-                            }`}
-                          />
-
-                          {/* Mic Indicator Badge */}
-                          <div className={`absolute bottom-0 right-0 z-20 p-1.5 rounded-full border border-black/40 text-white ${
-                            sp.isMuted ? 'bg-red-500' : 'bg-emerald-500'
-                          }`}>
-                            {sp.isMuted ? <MicOff className="w-3 h-3" /> : <Mic className="w-3 h-3" />}
-                          </div>
-
-                          {/* Role Tag */}
-                          <div className={`absolute -top-2 left-1/2 -translate-x-1/2 z-20 px-2 py-0.5 rounded-full text-[8px] font-black uppercase tracking-wider text-white shadow-md ${
-                            isHost ? 'bg-gradient-to-r from-amber-500 to-orange-500' : 'bg-blue-600'
-                          }`}>
-                            {sp.role}
-                          </div>
-                        </div>
-
-                        {/* Speaker Details */}
-                        <div className="space-y-0.5 w-full">
-                          <h4 className="text-xs sm:text-sm font-black text-white truncate px-1">
-                            {sp.name}
-                          </h4>
-                          <p className="text-[10px] font-bold text-slate-400 truncate font-mono">
-                            @{sp.handle}
-                          </p>
-                        </div>
-
-                        {/* Speaking Wave Visualizer Bar */}
-                        {sp.isSpeaking && (
-                          <div className="flex items-end justify-center gap-1 h-3 pt-1">
-                            {STATIC_SPEAKING_BARS.map((lvl, i) => (
-                              <div
-                                key={i}
-                                className="w-1 bg-cyan-400 rounded-full animate-pulse"
-                                style={{ height: `${lvl}%` }}
-                              />
-                            ))}
-                          </div>
-                        )}
-
-                        {/* Quick Tip Action Button */}
-                        <button
-                          onClick={() => handleOpenTipModal(sp)}
-                          className="mt-1 px-3 py-1 bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 border border-amber-500/20 rounded-full text-[9px] font-black uppercase tracking-wider transition-colors cursor-pointer flex items-center gap-1"
-                        >
-                          <Coins className="w-3 h-3" />
-                          <span>Tip</span>
-                        </button>
-                      </motion.div>
-                    );
-                  })}
+                <button
+                  type="button"
+                  onClick={() => navigate('/jamspace')}
+                  className="w-full sm:w-auto min-h-[44px] px-5 py-2.5 bg-[#00A3FF] hover:bg-[#24B8FF] text-white font-bold text-xs rounded-full transition-colors cursor-pointer flex items-center justify-center gap-2 border-0 whitespace-nowrap shrink-0"
+                >
+                  <span>Back to JamSpace</span>
+                </button>
+              </div>
+            ) : !isJoined ? (
+              <div className="bg-[#0B172E] rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="flex items-center gap-3.5 min-w-0">
+                  <div className="w-11 h-11 rounded-xl bg-[#00A3FF]/15 text-[#00A3FF] flex items-center justify-center shrink-0">
+                    <Radio className="w-5 h-5" />
+                  </div>
+                  <div className="min-w-0">
+                    <h2 className="text-sm sm:text-base font-bold text-white truncate">
+                      Join the Live Audio Stage
+                    </h2>
+                    <p className="text-xs text-[#94A3B8] mt-0.5">
+                      Listen live with {roomData.listenerCount.toLocaleString()} fans, tip speakers, and vote on the track queue.
+                    </p>
+                  </div>
                 </div>
 
-                {/* PINNED MUSIC TRACK / NFT DISCUSSIONS WIDGET */}
-                {roomData.pinnedTrack && (
-                  <div className="bg-white/5 border border-white/10 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                    <div className="flex items-center gap-3">
-                      <div className="relative group shrink-0">
-                        <img
-                          src={roomData.pinnedTrack.cover}
-                          alt={roomData.pinnedTrack.title}
-                          className="w-14 h-14 rounded-lg object-cover shadow-md"
-                        />
-                        <button
-                          onClick={() => togglePlay()}
-                          className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 flex items-center justify-center text-white rounded-lg transition-opacity cursor-pointer"
-                        >
-                          {isPlaying ? <Pause className="w-5 h-5" /> : <Play className="w-5 h-5 ml-0.5" />}
-                        </button>
-                      </div>
+                <button
+                  type="button"
+                  onClick={handleJoinRoom}
+                  className="w-full sm:w-auto min-h-[44px] px-5 py-2.5 bg-[#00A3FF] hover:bg-[#24B8FF] text-white font-bold text-xs rounded-full transition-colors cursor-pointer flex items-center justify-center gap-2 border-0 whitespace-nowrap shrink-0"
+                >
+                  <Zap className="w-4 h-4 fill-current" />
+                  <span>Join Room</span>
+                </button>
+              </div>
+            ) : null}
 
-                      <div className="space-y-1">
-                        <div className="flex items-center gap-1.5 text-amber-400 text-[9px] font-black uppercase tracking-widest">
-                          <Pin className="w-3 h-3" />
-                          <span>Pinned Track Discussion</span>
-                        </div>
-                        <h4 className="text-xs sm:text-sm font-black text-white leading-tight">
-                          {roomData.pinnedTrack.title}
-                        </h4>
-                        <p className="text-[10px] font-bold text-slate-400">
-                          {roomData.pinnedTrack.artist}
-                        </p>
-                      </div>
-                    </div>
+            {/* LIVE SPEAKERS STAGE */}
+            <section className="bg-[#0B172E] rounded-2xl p-4 sm:p-6 space-y-6">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center gap-2.5">
+                  <Radio className="w-4 h-4 text-[#00A3FF]" />
+                  <h2 className="text-base font-bold text-white tracking-tight">Live Stage</h2>
+                  <span className="text-xs text-[#94A3B8] tabular-nums">
+                    · {allSpeakers.length} {allSpeakers.length === 1 ? 'speaker' : 'speakers'}
+                  </span>
+                </div>
 
-                    <div className="flex items-center gap-3 self-end sm:self-center">
-                      <div className="text-right">
-                        <p className="text-[9px] font-bold text-slate-400 uppercase">NFT Price</p>
-                        <p className="text-sm font-black text-emerald-400">{roomData.pinnedTrack.price}</p>
-                      </div>
+                <div className="flex items-center gap-3">
+                  <span className="text-xs font-mono tabular-nums text-[#94A3B8] flex items-center gap-1.5" title="Live Session Duration">
+                    <Clock className="w-3.5 h-3.5 text-[#00A3FF]" />
+                    <span>{formatSessionDuration(sessionSeconds)}</span>
+                  </span>
 
-                      <Link
-                        to={`/nft/${roomData.pinnedTrack.id}`}
-                        className="px-4 py-2 bg-gradient-to-r from-blue-600 to-cyan-500 hover:from-blue-500 hover:to-cyan-400 text-white rounded-lg text-xs font-black uppercase tracking-wider transition-all cursor-pointer flex items-center gap-1.5 shadow-lg shadow-blue-500/20"
-                      >
-                        <span>Collect</span>
-                        <ExternalLink className="w-3.5 h-3.5" />
-                      </Link>
-                    </div>
-                  </div>
-                )}
-
-                {/* REAL-TIME SESSION TRACK QUEUE & UPVOTE SYSTEM */}
-                <div className="bg-[#080d28]/90 backdrop-blur-xl border border-white/10 rounded-2xl p-5 sm:p-6 space-y-4 shadow-2xl">
-                  {/* Header Bar */}
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div className="flex items-center gap-2.5">
-                      <div className="p-2.5 rounded-xl bg-gradient-to-br from-amber-500/20 to-orange-500/20 text-amber-400 border border-amber-500/30">
-                        <ListMusic className="w-5 h-5 animate-pulse" />
-                      </div>
-                      <div>
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <h3 className="text-sm sm:text-base font-black uppercase tracking-tight text-white flex items-center gap-1.5">
-                            Live Session Playlist Queue
-                          </h3>
-                          <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-500/30 text-emerald-400 text-[9px] font-black uppercase tracking-widest flex items-center gap-1">
-                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping" /> Real-time Upvotes
-                          </span>
-                        </div>
-                        <p className="text-[11px] text-slate-400">
-                          Upvote tracks to influence the live room queue. Top voted tracks play next!
-                        </p>
-                      </div>
-                    </div>
-
-                    <button
-                      onClick={() => setShowAddTrackModal(true)}
-                      className="px-3.5 py-2 bg-gradient-to-r from-blue-600 to-cyan-500 hover:from-blue-500 hover:to-cyan-400 text-white rounded-xl text-xs font-black uppercase tracking-wider transition-all cursor-pointer flex items-center justify-center gap-1.5 shadow-lg shadow-blue-500/20 shrink-0 hover:scale-105 active:scale-95"
-                    >
-                      <PlusCircle className="w-4 h-4" />
-                      <span>Submit Track</span>
-                    </button>
-                  </div>
-
-                  {/* Queue List Grid */}
-                  <div className="space-y-2.5 pt-1">
-                    {queueTracks.length === 0 ? (
-                      <div className="py-8 text-center text-xs text-slate-400">
-                        No tracks queued yet. Submit a track for the session!
-                      </div>
+                  <button
+                    type="button"
+                    onClick={handleToggleDeafen}
+                    className={`min-h-[40px] px-3 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer border-0 whitespace-nowrap ${
+                      isRoomAudioMuted
+                        ? 'bg-rose-500/15 text-rose-300'
+                        : 'bg-white/[0.06] hover:bg-white/[0.11] text-slate-200'
+                    }`}
+                    title={isRoomAudioMuted ? 'Undeafen Audio Output' : 'Deafen Audio Output'}
+                  >
+                    {isRoomAudioMuted ? (
+                      <VolumeX className="w-3.5 h-3.5 text-rose-400" />
                     ) : (
-                      queueTracks.map((track, idx) => {
-                      const currentUserHandle = userProfile?.username || userProfile?.name || auth.currentUser?.uid || '';
-                      const hasUpvoted = Boolean(currentUserHandle) && track.upvotedBy.includes(currentUserHandle);
-
-                      return (
-                        <motion.div
-                          key={track.id}
-                          layout
-                          initial={{ opacity: 0, y: 10 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          transition={{ type: 'spring', stiffness: 300, damping: 25 }}
-                          className={`p-3.5 rounded-xl transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
-                            track.isPlaying
-                              ? 'bg-gradient-to-r from-amber-500/10 via-amber-500/5 to-transparent border border-amber-500/30 shadow-lg shadow-amber-500/5'
-                              : 'bg-white/5 hover:bg-white/[0.08] border border-white/5'
-                          }`}
-                        >
-                          {/* Left: Track Info & Rank */}
-                          <div className="flex items-center gap-3 min-w-0">
-                            {/* Rank / Playing Indicator Badge */}
-                            <div className="shrink-0 text-center w-8">
-                              {track.isPlaying ? (
-                                <div className="flex items-center justify-center text-amber-400" title="Currently Playing">
-                                  <Music className="w-4.5 h-4.5 animate-bounce" />
-                                </div>
-                              ) : (
-                                <span className="text-xs font-mono font-bold text-slate-400">
-                                  #{idx}
-                                </span>
-                              )}
-                            </div>
-
-                            {/* Artwork Cover */}
-                            <div className="relative group shrink-0 w-12 h-12 rounded-lg overflow-hidden border border-white/10">
-                              <img
-                                src={track.cover}
-                                alt={track.title}
-                                className="w-full h-full object-cover"
-                              />
-                              <button
-                                onClick={() => togglePlay()}
-                                className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 flex items-center justify-center text-white transition-opacity cursor-pointer"
-                              >
-                                {track.isPlaying && isPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4 ml-0.5" />}
-                              </button>
-                            </div>
-
-                            {/* Title & Artist & Submitter */}
-                            <div className="min-w-0 space-y-0.5">
-                              <div className="flex items-center gap-2 flex-wrap">
-                                <h4 className="text-xs sm:text-sm font-black text-white truncate leading-tight">
-                                  {track.title}
-                                </h4>
-                                {track.genre && (
-                                  <span className="px-1.5 py-0.2 rounded bg-white/10 text-slate-300 text-[9px] font-bold uppercase tracking-wider shrink-0">
-                                    {track.genre}
-                                  </span>
-                                )}
-                                {track.isPlaying && (
-                                  <span className="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30 text-[9px] font-black uppercase tracking-wider animate-pulse">
-                                    NOW LIVE
-                                  </span>
-                                )}
-                              </div>
-                              <p className="text-[11px] font-bold text-slate-400 truncate">
-                                {track.artist}
-                              </p>
-                              <p className="text-[9px] text-slate-500 font-mono truncate">
-                                Submitted by <span className="text-slate-300 font-bold">@{track.submittedBy}</span> • {track.duration}
-                              </p>
-                            </div>
-                          </div>
-
-                          {/* Right: Upvote Button & Vote Count */}
-                          <div className="flex items-center justify-between sm:justify-end gap-3 self-end sm:self-center shrink-0 w-full sm:w-auto pt-2 sm:pt-0 border-t sm:border-t-0 border-white/5">
-                            {track.isPlaying ? (
-                              <span className="text-[10px] font-black uppercase tracking-wider text-amber-400 bg-amber-500/10 px-3 py-1.5 rounded-xl border border-amber-500/20 flex items-center gap-1.5">
-                                <TrendingUp className="w-3.5 h-3.5" />
-                                <span>On Stage Now</span>
-                              </span>
-                            ) : (
-                              <button
-                                onClick={() => handleToggleUpvote(track.id)}
-                                className={`px-3.5 py-1.5 rounded-xl text-xs font-black transition-all cursor-pointer flex items-center gap-2 border shadow-md active:scale-95 ${
-                                  hasUpvoted
-                                    ? 'bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 border-amber-400 shadow-amber-500/20 scale-105'
-                                    : 'bg-white/5 hover:bg-amber-500/20 text-amber-300 border-amber-500/30 hover:border-amber-400'
-                                }`}
-                                title={hasUpvoted ? 'Click to remove upvote' : 'Click to upvote track'}
-                              >
-                                <ChevronUp className={`w-4 h-4 transition-transform ${hasUpvoted ? 'stroke-[3] text-slate-950' : 'text-amber-400'}`} />
-                                <span className="font-mono text-sm">{track.upvotes}</span>
-                                <span className="text-[10px] uppercase tracking-wider font-sans">
-                                  {hasUpvoted ? 'Upvoted' : 'Upvote'}
-                                </span>
-                              </button>
-                            )}
-                          </div>
-                        </motion.div>
-                      );
-                    })
+                      <Volume2 className="w-3.5 h-3.5 text-[#00A3FF]" />
                     )}
-                  </div>
+                    <span>{isRoomAudioMuted ? 'Muted' : 'Audio Live'}</span>
+                  </button>
                 </div>
               </div>
 
-              {/* AUDIENCE LISTENERS GRID SECTION */}
-              <div className="bg-[#090F2E]/60 border border-white/5 rounded-2xl p-6 space-y-4">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <Users className="w-4 h-4 text-blue-400" />
-                    <h3 className="text-xs font-black uppercase tracking-widest text-slate-300">
-                      Audience ({roomData.listenerCount.toLocaleString()})
-                    </h3>
+              {/* HOST & SPEAKERS GRID */}
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 sm:gap-4">
+                {allSpeakers.map((sp) => {
+                  const isHost = sp.role === 'Host';
+                  return (
+                    <motion.div
+                      key={sp.id}
+                      whileHover={{ y: -2 }}
+                      className={`relative rounded-2xl p-4 flex flex-col items-center justify-between text-center gap-3 transition-colors ${
+                        sp.isSpeaking
+                          ? 'bg-[#00A3FF]/16'
+                          : 'bg-[#102242]/65 hover:bg-[#102242]'
+                      }`}
+                    >
+                      {/* Avatar */}
+                      <div className="relative mt-1">
+                        <div
+                          className={`w-16 h-16 sm:w-20 sm:h-20 rounded-full p-0.5 transition-colors ${
+                            sp.isSpeaking ? 'bg-[#00A3FF]' : 'bg-white/10'
+                          }`}
+                        >
+                          <img
+                            src={sp.avatar}
+                            alt={sp.name}
+                            referrerPolicy="no-referrer"
+                            className="w-full h-full rounded-full object-cover bg-[#060D1C]"
+                          />
+                        </div>
+
+                        {/* Mic Indicator Badge */}
+                        <div
+                          className={`absolute bottom-0 right-0 w-6 h-6 rounded-full flex items-center justify-center text-white ${
+                            sp.isMuted ? 'bg-rose-500' : 'bg-[#00A3FF]'
+                          }`}
+                          title={sp.isMuted ? 'Muted' : 'Mic Active'}
+                        >
+                          {sp.isMuted ? <MicOff className="w-3 h-3" /> : <Mic className="w-3 h-3" />}
+                        </div>
+                      </div>
+
+                      {/* Speaker Identity & Unboxed Role Metadata */}
+                      <div className="space-y-0.5 w-full min-w-0">
+                        <div className="flex items-center justify-center gap-1 min-w-0">
+                          <h3 className="text-sm font-bold text-white truncate">{sp.name}</h3>
+                          {isHost && <Crown className="w-3.5 h-3.5 text-amber-400 shrink-0" />}
+                        </div>
+                        <p className="text-xs text-[#94A3B8] truncate">
+                          <span className={isHost ? 'text-amber-300 font-semibold' : 'text-[#00A3FF] font-semibold'}>
+                            {sp.role}
+                          </span>
+                          <span aria-hidden="true" className="mx-1 text-white/25">·</span>
+                          <span className="font-mono">@{sp.handle}</span>
+                        </p>
+                      </div>
+
+                      {/* Speaking Equalizer Bars */}
+                      {sp.isSpeaking && !sp.isMuted && (
+                        <div className="flex items-end justify-center gap-1 h-3" aria-hidden="true">
+                          {STATIC_SPEAKING_BARS.map((lvl, i) => (
+                            <div
+                              key={i}
+                              className="w-1 bg-[#00A3FF] rounded-full animate-pulse"
+                              style={{ height: `${lvl}%` }}
+                            />
+                          ))}
+                        </div>
+                      )}
+
+                      {/* Quick Tip Action */}
+                      <button
+                        type="button"
+                        onClick={() => handleOpenTipModal(sp)}
+                        className="min-h-[36px] px-3.5 py-1.5 bg-white/[0.06] hover:bg-[#00A3FF]/20 text-amber-300 hover:text-white rounded-full text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1.5 border-0"
+                      >
+                        <Coins className="w-3.5 h-3.5" />
+                        <span>Tip</span>
+                      </button>
+                    </motion.div>
+                  );
+                })}
+              </div>
+
+              {/* PINNED TRACK / NFT DISCUSSION */}
+              {roomData.pinnedTrack && (
+                <div className="bg-[#102242]/80 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div className="flex items-center gap-3.5 min-w-0">
+                    <div className="relative group shrink-0 w-14 h-14 rounded-lg overflow-hidden bg-[#060D1C]">
+                      <img
+                        src={roomData.pinnedTrack.cover}
+                        alt={roomData.pinnedTrack.title}
+                        referrerPolicy="no-referrer"
+                        className="w-full h-full object-cover"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => togglePlay()}
+                        aria-label={isPlaying ? 'Pause pinned track' : 'Play pinned track'}
+                        className="absolute inset-0 bg-black/50 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 flex items-center justify-center text-white transition-opacity cursor-pointer border-0"
+                      >
+                        {isPlaying ? <Pause className="w-5 h-5" /> : <Play className="w-5 h-5 ml-0.5" />}
+                      </button>
+                    </div>
+
+                    <div className="min-w-0 space-y-0.5">
+                      <p className="text-[11px] font-semibold text-[#00A3FF] flex items-center gap-1">
+                        <Pin className="w-3 h-3" />
+                        <span>Pinned Track</span>
+                      </p>
+                      <h3 className="text-sm font-bold text-white truncate">
+                        {roomData.pinnedTrack.title}
+                      </h3>
+                      <p className="text-xs text-[#94A3B8] truncate">{roomData.pinnedTrack.artist}</p>
+                    </div>
                   </div>
 
-                  <div className="relative w-48 hidden sm:block">
-                    <Search className="w-3.5 h-3.5 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
-                    <input
-                      type="text"
-                      placeholder="Find listener..."
-                      value={searchListener}
-                      onChange={(e) => setSearchListener(e.target.value)}
-                      className="w-full bg-white/5 border border-white/10 rounded-lg pl-8 pr-3 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-blue-500"
-                    />
+                  <div className="flex items-center justify-between sm:justify-end gap-4 shrink-0">
+                    <div className="sm:text-right">
+                      <p className="text-[11px] text-[#94A3B8]">Edition Price</p>
+                      <p className="text-sm font-bold font-mono tabular-nums text-white">
+                        {roomData.pinnedTrack.price}
+                      </p>
+                    </div>
+
+                    <Link
+                      to={`/nft/${roomData.pinnedTrack.id}`}
+                      className="min-h-[40px] px-4 py-2 bg-[#00A3FF] hover:bg-[#24B8FF] text-white rounded-full text-xs font-bold transition-colors flex items-center gap-1.5 whitespace-nowrap"
+                    >
+                      <span>Collect</span>
+                      <ExternalLink className="w-3.5 h-3.5" />
+                    </Link>
+                  </div>
+                </div>
+              )}
+            </section>
+
+            {/* LIVE SESSION PLAYLIST QUEUE & UPVOTE SYSTEM */}
+            <section className="bg-[#0B172E] rounded-2xl p-4 sm:p-6 space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-xl bg-[#00A3FF]/15 text-[#00A3FF] flex items-center justify-center shrink-0">
+                    <ListMusic className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <h2 className="text-base font-bold text-white tracking-tight">Session Track Queue</h2>
+                    <p className="text-xs text-[#94A3B8]">
+                      Upvote tracks to move them up next in the room rotation.
+                    </p>
                   </div>
                 </div>
 
-                <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-3">
+                <button
+                  type="button"
+                  onClick={() => setShowAddTrackModal(true)}
+                  className="min-h-[44px] px-4 py-2 bg-[#00A3FF] hover:bg-[#24B8FF] text-white rounded-full text-xs font-bold transition-colors cursor-pointer flex items-center justify-center gap-1.5 shrink-0 border-0 whitespace-nowrap"
+                >
+                  <PlusCircle className="w-4 h-4" />
+                  <span>Submit Track</span>
+                </button>
+              </div>
+
+              <div className="space-y-1.5">
+                {queueTracks.length === 0 ? (
+                  <div className="py-8 text-center text-xs text-[#94A3B8] bg-white/[0.02] rounded-xl">
+                    No tracks queued yet. Submit a track for the session!
+                  </div>
+                ) : (
+                  queueTracks.map((track, idx) => {
+                    const currentUserHandle =
+                      userProfile?.username || userProfile?.name || auth.currentUser?.uid || '';
+                    const hasUpvoted = Boolean(currentUserHandle) && track.upvotedBy.includes(currentUserHandle);
+
+                    return (
+                      <motion.div
+                        key={track.id}
+                        layout
+                        initial={{ opacity: 0, y: 8 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.2 }}
+                        className={`px-3 py-2.5 rounded-xl transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
+                          track.isPlaying
+                            ? 'bg-[#00A3FF]/15'
+                            : 'bg-transparent hover:bg-white/[0.05]'
+                        }`}
+                      >
+                        <div className="flex items-center gap-3 min-w-0">
+                          <div className="shrink-0 text-center w-7">
+                            {track.isPlaying ? (
+                              <Music className="w-4 h-4 text-[#00A3FF] mx-auto" />
+                            ) : (
+                              <span className="text-xs font-mono tabular-nums text-[#94A3B8]">
+                                {idx + 1}
+                              </span>
+                            )}
+                          </div>
+
+                          <div className="relative group shrink-0 w-12 h-12 rounded-lg overflow-hidden bg-[#060D1C]">
+                            <img
+                              src={track.cover}
+                              alt={track.title}
+                              referrerPolicy="no-referrer"
+                              className="w-full h-full object-cover"
+                            />
+                            <button
+                              type="button"
+                              onClick={() => togglePlay()}
+                              aria-label={track.isPlaying && isPlaying ? `Pause ${track.title}` : `Play ${track.title}`}
+                              className="absolute inset-0 bg-black/50 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 flex items-center justify-center text-white transition-opacity cursor-pointer border-0"
+                            >
+                              {track.isPlaying && isPlaying ? (
+                                <Pause className="w-4 h-4" />
+                              ) : (
+                                <Play className="w-4 h-4 ml-0.5" />
+                              )}
+                            </button>
+                          </div>
+
+                          <div className="min-w-0">
+                            <h3
+                              className={`text-sm font-bold truncate ${
+                                track.isPlaying ? 'text-[#00A3FF]' : 'text-white'
+                              }`}
+                            >
+                              {track.title}
+                            </h3>
+                            <p className="text-xs text-[#94A3B8] truncate">
+                              <span>{track.artist}</span>
+                              {track.genre && (
+                                <>
+                                  <span aria-hidden="true" className="mx-1.5 text-white/25">·</span>
+                                  <span>{track.genre}</span>
+                                </>
+                              )}
+                              <span aria-hidden="true" className="mx-1.5 text-white/25">·</span>
+                              <span className="font-mono">@{track.submittedBy}</span>
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0 pl-10 sm:pl-0">
+                          <span className="text-xs font-mono tabular-nums text-[#94A3B8]">
+                            {track.duration}
+                          </span>
+                          {track.isPlaying ? (
+                            <span className="text-xs font-semibold text-[#00A3FF] flex items-center gap-1.5 whitespace-nowrap">
+                              <TrendingUp className="w-3.5 h-3.5" />
+                              <span>Playing Now</span>
+                            </span>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => handleToggleUpvote(track.id)}
+                              className={`min-h-[40px] px-3.5 py-1.5 rounded-full text-xs font-bold transition-colors cursor-pointer flex items-center gap-1.5 border-0 whitespace-nowrap ${
+                                hasUpvoted
+                                  ? 'bg-[#00A3FF] text-white'
+                                  : 'bg-white/[0.06] hover:bg-white/[0.12] text-slate-200 hover:text-white'
+                              }`}
+                              title={hasUpvoted ? 'Remove upvote' : 'Upvote track'}
+                            >
+                              <ChevronUp className="w-4 h-4" />
+                              <span className="font-mono tabular-nums">{track.upvotes}</span>
+                              <span>{hasUpvoted ? 'Upvoted' : 'Upvote'}</span>
+                            </button>
+                          )}
+                        </div>
+                      </motion.div>
+                    );
+                  })
+                )}
+              </div>
+            </section>
+
+            {/* AUDIENCE LISTENERS GRID SECTION */}
+            <section className="bg-[#0B172E] rounded-2xl p-4 sm:p-6 space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="flex items-center gap-2">
+                  <Users className="w-4 h-4 text-[#00A3FF]" />
+                  <h2 className="text-base font-bold text-white tracking-tight">Audience</h2>
+                  <span className="text-xs text-[#94A3B8] font-mono tabular-nums">
+                    · {roomData.listenerCount.toLocaleString()}
+                  </span>
+                </div>
+
+                <div className="relative w-full sm:w-56">
+                  <Search className="w-4 h-4 text-[#94A3B8] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="text"
+                    placeholder="Find listener..."
+                    value={searchListener}
+                    onChange={(e) => setSearchListener(e.target.value)}
+                    className="w-full bg-white/[0.05] rounded-full pl-9 pr-4 py-2 text-xs text-white placeholder-[#94A3B8] focus:outline-none focus:ring-1 focus:ring-[#00A3FF] border-0"
+                  />
+                </div>
+              </div>
+
+              {filteredListeners.length === 0 ? (
+                <p className="text-xs text-[#94A3B8] py-4 text-center">
+                  {roomData.listeners.length === 0
+                    ? 'Be the first listener in the audience.'
+                    : 'No listeners match your search.'}
+                </p>
+              ) : (
+                <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-2.5">
                   {filteredListeners.map((listener) => (
                     <div
                       key={listener.id}
-                      className="bg-white/[0.02] hover:bg-white/5 p-3 rounded-xl border border-white/5 flex flex-col items-center text-center space-y-2 transition-all"
+                      className="bg-white/[0.03] hover:bg-white/[0.07] p-3 rounded-xl flex flex-col items-center text-center gap-2 transition-colors"
                     >
                       <div className="relative">
                         <img
                           src={listener.avatar}
                           alt={listener.name}
-                          className="w-10 h-10 rounded-full object-cover border border-white/10"
+                          referrerPolicy="no-referrer"
+                          className="w-11 h-11 rounded-full object-cover bg-[#060D1C]"
                         />
                         {listener.isVip && (
-                          <div className="absolute -top-1 -right-1 bg-amber-500 text-black p-0.5 rounded-full" title="GRAM VIP">
+                          <div
+                            className="absolute -top-1 -right-1 bg-amber-400 text-[#060D1C] p-0.5 rounded-full"
+                            title="VIP Listener"
+                          >
                             <Sparkles className="w-2.5 h-2.5" />
                           </div>
                         )}
                       </div>
-                      <div className="w-full">
-                        <p className="text-[11px] font-bold text-white truncate">{listener.name}</p>
-                        <p className="text-[9px] text-slate-500 truncate font-mono">@{listener.handle}</p>
+                      <div className="w-full min-w-0">
+                        <p className="text-xs font-semibold text-white truncate">{listener.name}</p>
+                        <p className="text-[11px] text-[#94A3B8] truncate font-mono">@{listener.handle}</p>
                       </div>
                     </div>
                   ))}
                 </div>
-              </div>
-
-            </div>
-          )}
+              )}
+            </section>
+          </div>
         </div>
 
-        {/* RIGHT COLUMN: LIVE CHAT & ROOM SOUNDBOARD (Col 4) */}
-        <div className={`lg:col-span-4 space-y-6 flex flex-col justify-between ${
-          activeTab === 'chat' || activeTab === 'listeners' ? 'block' : 'hidden lg:block'
-        }`}>
-          
+        {/* RIGHT COLUMN: LIVE CHAT & SOUNDBOARD (Col 4) */}
+        <aside
+          className={`lg:col-span-4 space-y-6 flex flex-col ${
+            activeTab === 'chat' || activeTab === 'listeners' ? 'block' : 'hidden lg:flex'
+          }`}
+        >
           {/* REAL-TIME LIVESTREAM CHAT */}
-          <div className="h-[520px] rounded-2xl overflow-hidden shadow-2xl">
+          <div className="h-[520px] rounded-2xl overflow-hidden bg-[#0B172E]">
             <LivestreamChat
               roomId={roomData.id}
               roomTitle={roomData.title}
@@ -1287,10 +1459,11 @@ export const SpaceRoom: React.FC = () => {
                 username: userProfile?.username,
                 avatar: userProfile?.avatar,
                 isArtist: userProfile?.role === 'artist' || userProfile?.uid === roomData.host.id,
-                isVip: true
+                isVip: true,
               }}
               onOpenTipModal={(amount) => {
                 if (amount) setCustomTipAmount(amount.toString());
+                setSelectedTipSpeaker(roomData.host);
                 setShowTipModal(true);
               }}
               onOpenNFTDropModal={() => {
@@ -1299,13 +1472,11 @@ export const SpaceRoom: React.FC = () => {
             />
           </div>
 
-          {/* QUICK SOUNDBOARD / DJ EFFECTS */}
-          <div className="bg-[#090F2E]/60 rounded-2xl p-4 space-y-3">
+          {/* QUICK SOUNDBOARD EFFECTS */}
+          <section className="bg-[#0B172E] rounded-2xl p-4 sm:p-5 space-y-3">
             <div className="flex items-center gap-2">
-              <Zap className="w-4 h-4 text-amber-400" />
-              <h3 className="text-xs font-black uppercase tracking-widest text-slate-300">
-                Studio Soundboard FX
-              </h3>
+              <Zap className="w-4 h-4 text-[#00A3FF]" />
+              <h3 className="text-sm font-bold text-white">Soundboard</h3>
             </div>
 
             <div className="grid grid-cols-2 gap-2">
@@ -1313,96 +1484,106 @@ export const SpaceRoom: React.FC = () => {
                 { name: 'Airhorn', emoji: '📢' },
                 { name: 'Vinyl Scratch', emoji: '🎛️' },
                 { name: 'Crowd Cheer', emoji: '🎉' },
-                { name: 'Bass Drop', emoji: '🔊' }
+                { name: 'Bass Drop', emoji: '🔊' },
               ].map((fx) => (
                 <button
                   key={fx.name}
+                  type="button"
                   onClick={() => handlePlaySoundboardEffect(fx.name)}
-                  className="p-2.5 bg-white/5 hover:bg-white/10 rounded-xl text-xs font-bold text-slate-200 flex items-center gap-2 transition-all cursor-pointer hover:scale-102"
+                  className="min-h-[44px] px-3 py-2 bg-white/[0.05] hover:bg-white/[0.10] rounded-xl text-xs font-semibold text-slate-200 hover:text-white flex items-center gap-2 transition-colors cursor-pointer border-0 whitespace-nowrap"
                 >
                   <span className="text-base">{fx.emoji}</span>
-                  <span>{fx.name}</span>
+                  <span className="truncate">{fx.name}</span>
                 </button>
               ))}
             </div>
-          </div>
-
-        </div>
-
+          </section>
+        </aside>
       </div>
 
-      {/* BOTTOM FLOATING AUDIO CONTROLS BAR (STATION CONTROLLER) */}
-      <div className={`fixed bottom-0 left-0 right-0 z-40 bg-[#060B26]/90 backdrop-blur-2xl border-t border-white/10 px-4 sm:px-8 py-3.5 flex items-center justify-between gap-4 shadow-[0_-10px_30px_rgba(0,0,0,0.8)] transition-all duration-300 ${isBottomBarHidden ? 'translate-y-full opacity-0 pointer-events-none' : 'translate-y-0 opacity-100'}`}>
-        
-        {/* Left: User Mic State Toggle, Deafen Toggle & Raise Hand */}
-        <div className="flex items-center gap-2 sm:gap-3">
-          {/* Mic Input Toggle Button */}
+      {/* BOTTOM FLOATING AUDIO CONTROLS BAR (Borderless, Thumb-Ergonomic) */}
+      <div
+        className={`fixed bottom-0 left-0 right-0 z-40 bg-[#081124]/95 backdrop-blur-xl px-3 sm:px-6 lg:px-8 py-2.5 flex items-center justify-between gap-2 sm:gap-4 transition-transform duration-300 ${
+          isBottomBarHidden ? 'translate-y-full opacity-0 pointer-events-none' : 'translate-y-0 opacity-100'
+        }`}
+      >
+        {/* Left: Mic, Audio Output, Raise Hand */}
+        <div className="flex items-center gap-1.5 sm:gap-2">
           <button
+            type="button"
             onClick={handleToggleMic}
-            className={`px-3.5 py-2.5 rounded-xl font-black text-xs uppercase tracking-wider flex items-center gap-2 transition-all cursor-pointer shadow-lg ${
+            className={`min-h-[44px] min-w-[44px] px-3 sm:px-4 rounded-full font-bold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer border-0 whitespace-nowrap ${
               isMuted
-                ? 'bg-slate-800 hover:bg-slate-700 text-slate-300 border border-white/10'
-                : 'bg-emerald-500 hover:bg-emerald-400 text-black shadow-emerald-500/20 animate-pulse'
+                ? 'bg-white/[0.08] hover:bg-white/[0.14] text-slate-200'
+                : 'bg-[#00A3FF] hover:bg-[#24B8FF] text-white'
             }`}
             title={isMuted ? 'Unmute Microphone' : 'Mute Microphone'}
+            aria-label={isMuted ? 'Unmute Microphone' : 'Mute Microphone'}
           >
             {isMuted ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
-            <span className="hidden sm:inline">{isMuted ? 'Mute Mic' : 'Mic Active'}</span>
+            <span className="hidden sm:inline">{isMuted ? 'Muted' : 'Mic On'}</span>
           </button>
 
-          {/* Deafen / Audio Output Toggle Button */}
           <button
+            type="button"
             onClick={handleToggleDeafen}
-            className={`px-3.5 py-2.5 rounded-xl font-black text-xs uppercase tracking-wider flex items-center gap-2 transition-all cursor-pointer shadow-lg border ${
+            className={`min-h-[44px] min-w-[44px] px-3 rounded-full font-semibold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer border-0 whitespace-nowrap ${
               isRoomAudioMuted
-                ? 'bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border-rose-500/40 shadow-rose-500/10'
-                : 'bg-white/5 hover:bg-white/10 text-slate-300 border-white/10'
+                ? 'bg-rose-500/20 text-rose-300'
+                : 'bg-white/[0.08] hover:bg-white/[0.14] text-slate-200'
             }`}
-            title={isRoomAudioMuted ? 'Undeafen Audio Output' : 'Deafen Audio Output'}
+            title={isRoomAudioMuted ? 'Undeafen Audio' : 'Deafen Audio'}
+            aria-label={isRoomAudioMuted ? 'Undeafen Audio' : 'Deafen Audio'}
           >
-            {isRoomAudioMuted ? <VolumeX className="w-4 h-4 text-rose-400" /> : <Headphones className="w-4 h-4 text-cyan-400" />}
-            <span className="hidden sm:inline">{isRoomAudioMuted ? 'Deafened' : 'Deafen'}</span>
+            {isRoomAudioMuted ? (
+              <VolumeX className="w-4 h-4 text-rose-400" />
+            ) : (
+              <Headphones className="w-4 h-4 text-[#00A3FF]" />
+            )}
+            <span className="hidden md:inline">{isRoomAudioMuted ? 'Deafened' : 'Listen'}</span>
           </button>
 
-          {/* Raise Hand Button */}
           <button
+            type="button"
             onClick={handleToggleHandRaise}
-            className={`px-3.5 py-2.5 rounded-xl font-bold text-xs uppercase tracking-wider flex items-center gap-2 transition-all cursor-pointer border ${
+            className={`min-h-[44px] min-w-[44px] px-3 rounded-full font-semibold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer border-0 whitespace-nowrap ${
               isHandRaised
-                ? 'bg-amber-500 text-black border-amber-400 shadow-lg shadow-amber-500/20'
-                : 'bg-white/5 hover:bg-white/10 text-slate-300 border-white/10'
+                ? 'bg-amber-400 text-[#060D1C]'
+                : 'bg-white/[0.08] hover:bg-white/[0.14] text-slate-200'
             }`}
             title={isHandRaised ? 'Lower Hand' : 'Raise Hand to Speak'}
+            aria-label={isHandRaised ? 'Lower Hand' : 'Raise Hand to Speak'}
           >
             <Hand className="w-4 h-4" />
-            <span className="hidden sm:inline">{isHandRaised ? 'Hand Raised' : 'Raise Hand'}</span>
+            <span className="hidden md:inline">{isHandRaised ? 'Hand Raised' : 'Raise Hand'}</span>
           </button>
         </div>
 
-        {/* Center: Live Floating Reaction Buttons & Reaction Menu Trigger */}
-        <div className="relative flex items-center gap-1.5 bg-white/5 p-1 rounded-2xl border border-white/10">
-          {['🔥', '🎵', '💎', '🚀', '👏', '❤️'].map((emoji) => (
+        {/* Center: Live Reactions Bar */}
+        <div className="relative flex items-center gap-1 bg-white/[0.05] px-1.5 py-1 rounded-full">
+          {['🔥', '🎵', '💎', '🚀', '👏'].map((emoji) => (
             <button
               key={emoji}
+              type="button"
               onClick={() => handleSendEmojiReaction(emoji)}
-              className="w-8 h-8 sm:w-9 sm:h-9 hover:bg-white/10 rounded-xl text-lg sm:text-xl flex items-center justify-center transition-all cursor-pointer active:scale-125"
+              className="w-9 h-9 hover:bg-white/[0.10] rounded-full text-lg flex items-center justify-center transition-transform cursor-pointer active:scale-110 border-0 bg-transparent"
               title={`React with ${emoji}`}
             >
               {emoji}
             </button>
           ))}
 
-          {/* Floating Reaction Menu Toggle Button */}
           <button
+            type="button"
             onClick={() => setShowReactionMenu(!showReactionMenu)}
-            className={`px-2.5 py-1.5 rounded-xl text-xs font-black uppercase tracking-wider flex items-center gap-1 transition-all cursor-pointer border ${
+            className={`min-h-[36px] px-2.5 rounded-full text-xs font-semibold flex items-center gap-1 transition-colors cursor-pointer border-0 ${
               showReactionMenu
-                ? 'bg-amber-500 text-slate-950 border-amber-400 shadow-md shadow-amber-500/20'
-                : 'bg-white/10 hover:bg-white/20 text-amber-300 border-amber-400/30'
+                ? 'bg-[#00A3FF] text-white'
+                : 'bg-white/[0.08] hover:bg-white/[0.14] text-slate-200'
             }`}
-            title="Open Floating Reactions Menu"
+            title="More Reactions"
           >
-            <Sparkles className="w-3.5 h-3.5 text-amber-400" />
+            <Sparkles className="w-3.5 h-3.5" />
             <span className="hidden lg:inline">More</span>
           </button>
 
@@ -1410,53 +1591,44 @@ export const SpaceRoom: React.FC = () => {
           <AnimatePresence>
             {showReactionMenu && (
               <motion.div
-                initial={{ opacity: 0, y: 15, scale: 0.95 }}
+                initial={{ opacity: 0, y: 12, scale: 0.96 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: 15, scale: 0.95 }}
-                transition={{ type: 'spring', damping: 20, stiffness: 300 }}
-                className="absolute bottom-14 left-1/2 -translate-x-1/2 w-80 sm:w-96 bg-[#080d28]/95 backdrop-blur-2xl border border-white/15 rounded-[var(--tj-radius-lg,10px)] p-4 shadow-[0_20px_50px_rgba(0,0,0,0.9)] z-50 space-y-3"
+                exit={{ opacity: 0, y: 12, scale: 0.96 }}
+                transition={{ duration: 0.18 }}
+                className="absolute bottom-14 left-1/2 -translate-x-1/2 w-80 sm:w-96 bg-[#0B172E] rounded-2xl p-4 shadow-2xl z-50 space-y-3"
               >
-                {/* Popover Header */}
-                <div className="flex items-center justify-between border-b border-white/10 pb-2.5">
+                <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <div className="p-1.5 rounded-lg bg-amber-500/20 text-amber-400 border border-amber-500/30">
-                      <Flame className="w-4 h-4 animate-bounce" />
-                    </div>
-                    <div>
-                      <h4 className="text-xs font-black uppercase tracking-wider text-white">
-                        Floating Live Reactions
-                      </h4>
-                      <p className="text-[10px] text-slate-400">Tap to float emojis onto live room stage</p>
-                    </div>
+                    <Flame className="w-4 h-4 text-[#00A3FF]" />
+                    <h4 className="text-xs font-bold text-white">Live Reactions</h4>
                   </div>
 
                   {reactionCombo && (
-                    <span className="px-2 py-0.5 rounded-full bg-amber-400/20 border border-amber-400/40 text-amber-300 font-mono text-[10px] font-bold animate-pulse">
-                      {reactionCombo.emoji} x{reactionCombo.count} Combo!
+                    <span className="text-[11px] font-mono font-semibold text-[#00A3FF]">
+                      {reactionCombo.emoji} x{reactionCombo.count}
                     </span>
                   )}
 
                   <button
+                    type="button"
                     onClick={() => setShowReactionMenu(false)}
-                    className="p-1 rounded-lg hover:bg-white/10 text-slate-400 hover:text-white transition-all cursor-pointer"
+                    className="p-1.5 rounded-full hover:bg-white/[0.08] text-[#94A3B8] hover:text-white transition-colors cursor-pointer border-0 bg-transparent"
+                    aria-label="Close reactions menu"
                   >
                     <X className="w-4 h-4" />
                   </button>
                 </div>
 
-                {/* Emojis Categorized Grid */}
-                <div className="space-y-2.5 max-h-60 overflow-y-auto custom-scrollbar pr-1">
-                  {/* Category 1: Hype & Heat */}
+                <div className="space-y-2.5 max-h-60 overflow-y-auto pr-1">
                   <div className="space-y-1">
-                    <span className="text-[10px] font-bold uppercase tracking-widest text-amber-400 flex items-center gap-1">
-                      <Zap className="w-3 h-3" /> Hype & Heat
-                    </span>
+                    <span className="text-[11px] font-semibold text-[#94A3B8]">Hype</span>
                     <div className="grid grid-cols-6 gap-1.5">
-                      {['🔥', '⚡', '💥', '💯', '💣', '📈'].map(emoji => (
+                      {['🔥', '⚡', '💥', '💯', '💣', '📈'].map((emoji) => (
                         <button
                           key={emoji}
+                          type="button"
                           onClick={() => handleSendEmojiReaction(emoji)}
-                          className="p-2 bg-white/5 hover:bg-amber-500/20 rounded-xl text-xl flex items-center justify-center transition-all cursor-pointer hover:scale-125 border border-white/5 hover:border-amber-500/40"
+                          className="p-2 bg-white/[0.04] hover:bg-[#00A3FF]/20 rounded-xl text-xl flex items-center justify-center transition-colors cursor-pointer border-0"
                         >
                           {emoji}
                         </button>
@@ -1464,17 +1636,15 @@ export const SpaceRoom: React.FC = () => {
                     </div>
                   </div>
 
-                  {/* Category 2: Music & Audio */}
                   <div className="space-y-1">
-                    <span className="text-[10px] font-bold uppercase tracking-widest text-cyan-400 flex items-center gap-1">
-                      <Music className="w-3 h-3" /> Audio Vibes
-                    </span>
+                    <span className="text-[11px] font-semibold text-[#94A3B8]">Music</span>
                     <div className="grid grid-cols-6 gap-1.5">
-                      {['🎵', '🎶', '🎧', '🎷', '🎸', '🔊'].map(emoji => (
+                      {['🎵', '🎶', '🎧', '🎷', '🎸', '🔊'].map((emoji) => (
                         <button
                           key={emoji}
+                          type="button"
                           onClick={() => handleSendEmojiReaction(emoji)}
-                          className="p-2 bg-white/5 hover:bg-cyan-500/20 rounded-xl text-xl flex items-center justify-center transition-all cursor-pointer hover:scale-125 border border-white/5 hover:border-cyan-500/40"
+                          className="p-2 bg-white/[0.04] hover:bg-[#00A3FF]/20 rounded-xl text-xl flex items-center justify-center transition-colors cursor-pointer border-0"
                         >
                           {emoji}
                         </button>
@@ -1482,17 +1652,15 @@ export const SpaceRoom: React.FC = () => {
                     </div>
                   </div>
 
-                  {/* Category 3: Love & Support */}
                   <div className="space-y-1">
-                    <span className="text-[10px] font-bold uppercase tracking-widest text-pink-400 flex items-center gap-1">
-                      <Heart className="w-3 h-3" /> Love & Support
-                    </span>
+                    <span className="text-[11px] font-semibold text-[#94A3B8]">Support</span>
                     <div className="grid grid-cols-6 gap-1.5">
-                      {['❤️', '💖', '💎', '👏', '👑', '🚀'].map(emoji => (
+                      {['❤️', '💖', '💎', '👏', '👑', '🚀'].map((emoji) => (
                         <button
                           key={emoji}
+                          type="button"
                           onClick={() => handleSendEmojiReaction(emoji)}
-                          className="p-2 bg-white/5 hover:bg-pink-500/20 rounded-xl text-xl flex items-center justify-center transition-all cursor-pointer hover:scale-125 border border-white/5 hover:border-pink-500/40"
+                          className="p-2 bg-white/[0.04] hover:bg-[#00A3FF]/20 rounded-xl text-xl flex items-center justify-center transition-colors cursor-pointer border-0"
                         >
                           {emoji}
                         </button>
@@ -1501,18 +1669,18 @@ export const SpaceRoom: React.FC = () => {
                   </div>
                 </div>
 
-                {/* Quick Burst Feature Button */}
-                <div className="pt-2 border-t border-white/10 flex items-center justify-between gap-2">
-                  <span className="text-[10px] text-slate-400">Burst Mode:</span>
+                <div className="pt-2 flex items-center justify-between gap-2">
+                  <span className="text-[11px] text-[#94A3B8]">Burst:</span>
                   <div className="flex items-center gap-1.5">
-                    {['🔥', '🎵', '❤️'].map(emoji => (
+                    {['🔥', '🎵', '❤️'].map((emoji) => (
                       <button
                         key={`burst-${emoji}`}
+                        type="button"
                         onClick={() => handleSendEmojiReaction(emoji, 5)}
-                        className="px-2.5 py-1 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 text-white rounded-lg text-[10px] font-black uppercase tracking-wider transition-all cursor-pointer shadow-md flex items-center gap-1"
+                        className="px-2.5 py-1 bg-[#00A3FF] hover:bg-[#24B8FF] text-white rounded-full text-[11px] font-bold transition-colors cursor-pointer flex items-center gap-1 border-0"
                       >
                         <span>{emoji}</span>
-                        <span>x5 Burst</span>
+                        <span>x5</span>
                       </button>
                     ))}
                   </div>
@@ -1522,63 +1690,51 @@ export const SpaceRoom: React.FC = () => {
           </AnimatePresence>
         </div>
 
-        {/* Right: Quick Tip Host, Participants & Leave Space */}
-        <div className="flex items-center gap-2">
+        {/* Right: Tip Host */}
+        <div className="flex items-center gap-2 shrink-0">
           <button
-            onClick={() => setShowParticipantsPanel(true)}
-            className="px-3 py-2.5 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 rounded-xl font-black text-xs uppercase tracking-wider flex items-center gap-1.5 transition-all cursor-pointer shadow-lg shadow-emerald-500/10"
-            title="Open Participants & Network Telemetry Panel"
-          >
-            <Users className="w-4 h-4 text-emerald-400" />
-            <span className="hidden md:inline">Participants</span>
-            <span className="px-1.5 py-0.5 rounded-full bg-emerald-400/20 text-emerald-300 text-[10px] font-mono font-bold">
-              {allParticipantsList.length}
-            </span>
-          </button>
-
-          <button
+            type="button"
             onClick={() => handleOpenTipModal(roomData.host)}
-            className="px-4 py-2.5 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-black font-black text-xs uppercase tracking-wider rounded-xl shadow-lg shadow-amber-500/20 flex items-center gap-1.5 transition-all cursor-pointer"
+            className="min-h-[44px] px-4 bg-[#00A3FF] hover:bg-[#24B8FF] text-white font-bold text-xs rounded-full flex items-center gap-1.5 transition-colors cursor-pointer border-0 whitespace-nowrap"
           >
             <Coins className="w-4 h-4" />
             <span className="hidden sm:inline">Tip Host</span>
           </button>
         </div>
-
       </div>
 
       {/* TIPPING MODAL OVERLAY */}
       <AnimatePresence>
         {showTipModal && selectedTipSpeaker && (
-          <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+          <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-4">
             <motion.div
-              initial={{ opacity: 0, scale: 0.9, y: 20 }}
+              initial={{ opacity: 0, scale: 0.94, y: 16 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.9, y: 20 }}
-              className="bg-[#090F2E] border border-white/10 rounded-[var(--tj-radius-lg,10px)] p-6 sm:p-8 max-w-md w-full space-y-6 shadow-2xl relative"
+              exit={{ opacity: 0, scale: 0.94, y: 16 }}
+              className="bg-[#0B172E] rounded-2xl p-6 sm:p-7 max-w-md w-full space-y-5 shadow-2xl relative"
             >
-              <div className="text-center space-y-3">
-                <div className="w-16 h-16 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-400 flex items-center justify-center mx-auto">
-                  <Coins className="w-8 h-8" />
+              <div className="text-center space-y-2.5">
+                <div className="w-14 h-14 rounded-2xl bg-[#00A3FF]/15 text-[#00A3FF] flex items-center justify-center mx-auto">
+                  <Coins className="w-7 h-7" />
                 </div>
-                <h3 className="text-xl font-black uppercase text-white tracking-tight">
-                  Tip Speaker in TON
+                <h3 className="text-lg font-bold text-white tracking-tight">
+                  Tip {selectedTipSpeaker.name}
                 </h3>
-                <p className="text-xs text-slate-400">
-                  Directly support <span className="font-bold text-white">@{selectedTipSpeaker.handle}</span> on the TON blockchain network.
+                <p className="text-xs text-[#94A3B8]">
+                  Send TON directly to <span className="font-semibold text-white">@{selectedTipSpeaker.handle}</span>.
                 </p>
               </div>
 
-              {/* Preset Tip Amounts */}
               <div className="grid grid-cols-4 gap-2">
                 {['1', '5', '10', '25'].map((amt) => (
                   <button
                     key={amt}
+                    type="button"
                     onClick={() => setCustomTipAmount(amt)}
-                    className={`py-2.5 rounded-xl font-black text-xs uppercase transition-all cursor-pointer border ${
+                    className={`min-h-[44px] py-2 rounded-xl font-bold text-xs transition-colors cursor-pointer border-0 ${
                       customTipAmount === amt
-                        ? 'bg-amber-500 text-black border-amber-400 shadow-lg'
-                        : 'bg-white/5 text-slate-300 border-white/5 hover:bg-white/10'
+                        ? 'bg-[#00A3FF] text-white'
+                        : 'bg-white/[0.06] text-slate-200 hover:bg-white/[0.12]'
                     }`}
                   >
                     {amt} TON
@@ -1586,9 +1742,8 @@ export const SpaceRoom: React.FC = () => {
                 ))}
               </div>
 
-              {/* Custom Input Amount */}
-              <div className="space-y-2">
-                <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold text-[#94A3B8] block">
                   Custom Amount
                 </label>
                 <div className="relative">
@@ -1596,29 +1751,30 @@ export const SpaceRoom: React.FC = () => {
                     type="number"
                     value={customTipAmount}
                     onChange={(e) => setCustomTipAmount(e.target.value)}
-                    className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm text-white font-mono focus:outline-none focus:border-amber-500"
+                    className="w-full bg-white/[0.05] rounded-xl px-4 py-3 text-sm text-white font-mono focus:outline-none focus:ring-1 focus:ring-[#00A3FF] border-0"
                     placeholder="Enter amount..."
                   />
-                  <span className="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-black text-amber-400">
+                  <span className="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-bold text-[#00A3FF]">
                     TON
                   </span>
                 </div>
               </div>
 
-              {/* Confirm / Cancel Buttons */}
-              <div className="flex gap-3 pt-2">
+              <div className="flex gap-3 pt-1">
                 <button
+                  type="button"
                   onClick={() => setShowTipModal(false)}
                   disabled={isSendingTip}
-                  className="flex-1 py-3 bg-white/5 hover:bg-white/10 text-slate-300 rounded-xl font-black text-xs uppercase tracking-wider cursor-pointer"
+                  className="flex-1 min-h-[44px] py-2.5 bg-white/[0.06] hover:bg-white/[0.12] text-slate-200 rounded-full font-bold text-xs cursor-pointer border-0"
                 >
                   Cancel
                 </button>
 
                 <button
+                  type="button"
                   onClick={handleConfirmTip}
                   disabled={isSendingTip}
-                  className="flex-1 py-3 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-black rounded-xl font-black text-xs uppercase tracking-wider cursor-pointer shadow-lg shadow-amber-500/20 disabled:opacity-50"
+                  className="flex-1 min-h-[44px] py-2.5 bg-[#00A3FF] hover:bg-[#24B8FF] text-white rounded-full font-bold text-xs cursor-pointer disabled:opacity-50 border-0"
                 >
                   {isSendingTip ? 'Sending...' : 'Send Tip'}
                 </button>
@@ -1628,11 +1784,10 @@ export const SpaceRoom: React.FC = () => {
         )}
       </AnimatePresence>
 
-      {/* PARTICIPANTS & CONNECTION STATUS OVERLAY SIDE PANEL */}
+      {/* PARTICIPANTS DRAWER PANEL */}
       <AnimatePresence>
         {showParticipantsPanel && (
           <div className="fixed inset-0 z-50 overflow-hidden flex justify-end">
-            {/* Backdrop Blur Overlay */}
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -1641,233 +1796,193 @@ export const SpaceRoom: React.FC = () => {
               className="absolute inset-0 bg-black/70 backdrop-blur-md"
             />
 
-            {/* Slide-over Side Drawer Panel */}
             <motion.div
               initial={{ x: '100%' }}
               animate={{ x: 0 }}
               exit={{ x: '100%' }}
-              transition={{ type: 'spring', damping: 25, stiffness: 220 }}
-              className="relative w-full max-w-md bg-[#080d28] border-l border-white/10 h-full flex flex-col z-10 shadow-2xl overflow-hidden"
+              transition={{ type: 'spring', damping: 26, stiffness: 240 }}
+              className="relative w-full max-w-md bg-[#081124] h-full flex flex-col z-10 shadow-2xl overflow-hidden"
             >
-              {/* Drawer Top Header */}
-              <div className="p-4 sm:p-5 border-b border-white/10 bg-[#060a20] flex items-center justify-between gap-3 shrink-0">
-                <div className="flex items-center gap-2.5">
-                  <div className="w-9 h-9 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 flex items-center justify-center shrink-0">
+              <div className="p-4 sm:p-5 bg-[#060D1C] flex items-center justify-between gap-3 shrink-0">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-xl bg-[#00A3FF]/15 text-[#00A3FF] flex items-center justify-center shrink-0">
                     <Users className="w-5 h-5" />
                   </div>
                   <div>
-                    <h2 className="text-sm sm:text-base font-black uppercase tracking-tight text-white flex items-center gap-2">
-                      <span>Room Participants</span>
-                      <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 text-xs font-mono">
-                        {allParticipantsList.length}
-                      </span>
+                    <h2 className="text-base font-bold text-white tracking-tight">
+                      Participants ({allParticipantsList.length})
                     </h2>
-                    <p className="text-[11px] text-slate-400">
-                      Live connection status & latency monitoring
+                    <p className="text-xs text-[#94A3B8]">
+                      {roomData.isLive ? 'Live Session' : 'Session Inactive'} · {roomData.listenerCount.toLocaleString()} listening
                     </p>
                   </div>
                 </div>
 
                 <button
+                  type="button"
                   onClick={() => setShowParticipantsPanel(false)}
-                  className="p-2 rounded-xl bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white transition-all cursor-pointer"
-                  title="Close Side Panel"
+                  className="min-w-[44px] min-h-[44px] rounded-full bg-white/[0.06] hover:bg-white/[0.12] text-slate-300 hover:text-white transition-colors cursor-pointer flex items-center justify-center border-0"
+                  aria-label="Close Participants Panel"
                 >
                   <X className="w-5 h-5" />
                 </button>
               </div>
 
-              {/* Session Status Banner */}
-              <div className="bg-gradient-to-r from-emerald-500/10 via-cyan-500/10 to-blue-500/10 border-b border-white/5 p-3 sm:px-5 flex items-center justify-between gap-2 shrink-0">
-                <div className="flex items-center gap-2">
-                  <div className={`w-2 h-2 rounded-full ${roomData.isLive ? 'bg-emerald-400 animate-ping' : 'bg-slate-500'}`} />
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-300">
-                    {roomData.isLive ? 'Live Audio Session' : 'Session Inactive'}
-                  </span>
-                </div>
-                <span className="text-[10px] font-mono text-slate-400">
-                  {roomData.listenerCount.toLocaleString()} listeners
-                </span>
-              </div>
-
-              {/* Search & Filter Tabs */}
-              <div className="p-4 border-b border-white/5 space-y-3 bg-[#060a20]/50 shrink-0">
-                {/* Search Bar */}
+              <div className="p-4 space-y-3 bg-[#0B172E]/50 shrink-0">
                 <div className="relative">
-                  <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+                  <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#94A3B8]" />
                   <input
                     type="text"
                     value={participantSearch}
                     onChange={(e) => setParticipantSearch(e.target.value)}
-                    placeholder="Search participants by name or @handle..."
-                    className="w-full bg-white/5 border border-white/10 rounded-xl pl-10 pr-4 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500/50"
+                    placeholder="Search participants..."
+                    className="w-full bg-white/[0.05] rounded-full pl-10 pr-12 py-2.5 text-xs text-white placeholder-[#94A3B8] focus:outline-none focus:ring-1 focus:ring-[#00A3FF] border-0"
                   />
                   {participantSearch && (
                     <button
+                      type="button"
                       onClick={() => setParticipantSearch('')}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white text-xs cursor-pointer"
+                      className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#94A3B8] hover:text-white text-xs cursor-pointer border-0 bg-transparent"
                     >
                       Clear
                     </button>
                   )}
                 </div>
 
-                {/* Filter Tabs */}
-                <div className="grid grid-cols-3 gap-1 bg-white/5 p-1 rounded-xl border border-white/5 text-[11px] font-bold uppercase">
-                  {(['all', 'speakers', 'vip'] as const).map(f => (
+                <div className="grid grid-cols-3 gap-1 bg-white/[0.05] p-1 rounded-xl text-xs font-bold">
+                  {(['all', 'speakers', 'vip'] as const).map((f) => (
                     <button
                       key={f}
+                      type="button"
                       onClick={() => setParticipantFilter(f)}
                       aria-pressed={participantFilter === f}
-                      className={`py-1.5 rounded-lg transition-all cursor-pointer text-center border ${
+                      className={`min-h-[38px] rounded-lg transition-colors cursor-pointer text-center border-0 ${
                         participantFilter === f
-                          ? 'bg-emerald-500 text-white font-black shadow-md border-[#c0c0c0]/40'
-                          : 'text-slate-400 hover:text-white border-[#c0c0c0]/25'
+                          ? 'bg-[#00A3FF] text-white'
+                          : 'bg-transparent text-[#94A3B8] hover:text-white'
                       }`}
                     >
-                      {f === 'all' ? `All (${allParticipantsList.length})` : f === 'speakers' ? `Stage (${allSpeakers.length})` : `VIPs (${allParticipantsList.filter(p => p.isVip).length})`}
+                      {f === 'all'
+                        ? `All (${allParticipantsList.length})`
+                        : f === 'speakers'
+                        ? `Stage (${allSpeakers.length})`
+                        : `VIP (${allParticipantsList.filter((p) => p.isVip).length})`}
                     </button>
                   ))}
                 </div>
               </div>
 
-              {/* Participant List Scrollable Body */}
-              <div className="flex-1 overflow-y-auto p-4 space-y-2.5 custom-scrollbar">
+              <div className="flex-1 overflow-y-auto p-4 space-y-1.5">
                 {filteredParticipantsList.length === 0 ? (
-                  <div className="text-center py-12 space-y-2 text-slate-400">
+                  <div className="text-center py-12 space-y-2 text-[#94A3B8]">
                     <Users className="w-8 h-8 mx-auto text-slate-600" />
-                    <p className="text-xs font-bold uppercase tracking-wider">No matching participants found</p>
-                    <p className="text-[11px] text-slate-500">Try searching for a different name or clear filters.</p>
+                    <p className="text-sm font-semibold text-white">No matching participants</p>
+                    <p className="text-xs">Try searching for a different name or clear filters.</p>
                   </div>
                 ) : (
                   filteredParticipantsList.map((participant) => (
                     <div
                       key={participant.id}
-                      className={`p-3 rounded-2xl border transition-all flex items-center justify-between gap-3 ${
-                        participant.isSpeaking
-                          ? 'bg-blue-600/15 border-blue-500/40 shadow-lg shadow-blue-500/10'
-                          : participant.isHost
-                          ? 'bg-amber-500/10 border-amber-500/30'
-                          : 'bg-white/[0.03] border-white/5 hover:border-white/10 hover:bg-white/[0.05]'
+                      className={`p-3 rounded-xl transition-colors flex items-center justify-between gap-3 ${
+                        participant.isSpeaking ? 'bg-[#00A3FF]/12' : 'bg-white/[0.03] hover:bg-white/[0.06]'
                       }`}
                     >
-                      {/* Left: Avatar & Names */}
                       <div className="flex items-center gap-3 min-w-0">
                         <div className="relative shrink-0">
                           <img
                             src={participant.avatar}
                             alt={participant.name}
-                            className={`w-10 h-10 rounded-full object-cover border ${
-                              participant.isHost
-                                ? 'border-amber-400'
-                                : participant.isSpeaker
-                                ? 'border-blue-400'
-                                : 'border-white/10'
-                            }`}
+                            referrerPolicy="no-referrer"
+                            className="w-10 h-10 rounded-full object-cover bg-[#060D1C]"
                           />
-                          {/* Audio / Mic Badge */}
-                          <div className={`absolute -bottom-1 -right-1 p-1 rounded-full border border-black/50 ${
-                            participant.isSpeaker
-                              ? participant.isMuted
-                                ? 'bg-rose-500 text-white'
-                                : 'bg-emerald-500 text-slate-950'
-                              : 'bg-slate-700 text-slate-300'
-                          }`}>
+                          <div
+                            className={`absolute -bottom-0.5 -right-0.5 p-1 rounded-full ${
+                              participant.isSpeaker
+                                ? participant.isMuted
+                                  ? 'bg-rose-500 text-white'
+                                  : 'bg-[#00A3FF] text-white'
+                                : 'bg-[#102242] text-slate-300'
+                            }`}
+                          >
                             {participant.isSpeaker ? (
-                              participant.isMuted ? <MicOff className="w-2.5 h-2.5" /> : <Mic className="w-2.5 h-2.5" />
+                              participant.isMuted ? (
+                                <MicOff className="w-2.5 h-2.5" />
+                              ) : (
+                                <Mic className="w-2.5 h-2.5" />
+                              )
                             ) : (
                               <Headphones className="w-2.5 h-2.5" />
                             )}
                           </div>
                         </div>
 
-                        <div className="min-w-0 space-y-0.5">
+                        <div className="min-w-0">
                           <div className="flex items-center gap-1.5">
-                            <span className="text-xs font-bold text-white truncate max-w-[110px] sm:max-w-[140px]">
+                            <span className="text-sm font-bold text-white truncate">
                               {participant.name}
                             </span>
-                            {participant.isHost && (
-                              <Crown className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-                            )}
+                            {participant.isHost && <Crown className="w-3.5 h-3.5 text-amber-400 shrink-0" />}
                             {participant.isVip && !participant.isHost && (
-                              <Award className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
+                              <Award className="w-3.5 h-3.5 text-[#00A3FF] shrink-0" />
                             )}
                           </div>
-
-                          <div className="flex items-center gap-1.5 flex-wrap">
-                            <span className="text-[10px] text-slate-400 font-mono">
-                              @{participant.handle}
-                            </span>
-                            <span className="text-slate-600 text-[10px]">•</span>
-                            <span className={`text-[9px] font-black uppercase tracking-wider px-1.5 py-0.2 rounded ${
-                              participant.isHost
-                                ? 'bg-amber-500/20 text-amber-300 border border-amber-500/30'
-                                : participant.isSpeaker
-                                ? 'bg-blue-500/20 text-blue-300 border border-blue-500/30'
-                                : 'bg-slate-800 text-slate-400'
-                            }`}>
-                              {participant.role}
-                            </span>
-                          </div>
+                          <p className="text-xs text-[#94A3B8] truncate">
+                            <span>{participant.role}</span>
+                            <span aria-hidden="true" className="mx-1 text-white/25">·</span>
+                            <span className="font-mono">@{participant.handle}</span>
+                          </p>
                         </div>
                       </div>
 
-                      {/* Right: Status & Actions */}
-                      <div className="flex flex-col items-end gap-1.5 shrink-0">
-                        <div className="flex items-center gap-1.5 bg-black/40 px-2 py-1 rounded-lg border border-white/5 font-mono text-[10px]">
-                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-                          <span className="text-emerald-400 font-bold">{participant.status}</span>
-                        </div>
-
-                        {/* Quick Action Button */}
-                        <div className="flex items-center gap-1">
-                          {participant.isSpeaker ? (
-                            <button
-                              onClick={() => {
-                                setSelectedTipSpeaker({
-                                  id: participant.id,
-                                  name: participant.name,
-                                  handle: participant.handle,
-                                  avatar: participant.avatar,
-                                  role: participant.role as 'Artist' | 'Speaker' | 'Host' | 'Co-Host',
-                                  walletAddress: participant.walletAddress,
-                                  isMuted: participant.isMuted,
-                                  isSpeaking: participant.isSpeaking,
-                                  gramsEarned: 0
-                                });
-                                setShowTipModal(true);
-                              }}
-                              className="px-2 py-0.5 bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 border border-amber-500/30 rounded-md text-[10px] font-black uppercase tracking-wider transition-all cursor-pointer flex items-center gap-1"
-                            >
-                              <Coins className="w-3 h-3 text-amber-400" />
-                              <span>Tip</span>
-                            </button>
-                          ) : (
-                            <button
-                              onClick={() => {
-                                toast.success(`Invited @${participant.handle} to Stage!`);
-                              }}
-                              className="px-2 py-0.5 bg-white/5 hover:bg-white/10 text-slate-300 hover:text-white border border-white/10 rounded-md text-[10px] font-bold uppercase tracking-wider transition-all cursor-pointer flex items-center gap-1"
-                            >
-                              <UserPlus className="w-3 h-3 text-cyan-400" />
-                              <span>Invite</span>
-                            </button>
-                          )}
-                        </div>
+                      <div className="shrink-0">
+                        {participant.isSpeaker ? (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setSelectedTipSpeaker({
+                                id: participant.id,
+                                name: participant.name,
+                                handle: participant.handle,
+                                avatar: participant.avatar,
+                                role: participant.role as 'Artist' | 'Speaker' | 'Host' | 'Co-Host',
+                                walletAddress: participant.walletAddress,
+                                isMuted: participant.isMuted,
+                                isSpeaking: participant.isSpeaking,
+                                gramsEarned: 0,
+                              });
+                              setShowTipModal(true);
+                            }}
+                            className="min-h-[36px] px-3 py-1 bg-white/[0.06] hover:bg-[#00A3FF]/20 text-amber-300 hover:text-white rounded-full text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1 border-0"
+                          >
+                            <Coins className="w-3.5 h-3.5" />
+                            <span>Tip</span>
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              toast.success(`Invited @${participant.handle} to Stage!`);
+                            }}
+                            className="min-h-[36px] px-3 py-1 bg-white/[0.06] hover:bg-[#00A3FF] text-slate-200 hover:text-white rounded-full text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1 border-0"
+                          >
+                            <UserPlus className="w-3.5 h-3.5" />
+                            <span>Invite</span>
+                          </button>
+                        )}
                       </div>
                     </div>
                   ))
                 )}
               </div>
 
-              {/* Footer Summary Bar */}
-              <div className="p-3 bg-[#060a20] border-t border-white/10 flex items-center justify-between text-xs text-slate-400 shrink-0">
-                <span className="flex items-center gap-1.5 font-mono text-[11px]">
-                  <Activity className="w-3.5 h-3.5 text-emerald-400" />
+              <div className="p-3.5 bg-[#060D1C] flex items-center justify-between text-xs text-[#94A3B8] shrink-0">
+                <span className="flex items-center gap-1.5">
+                  <Activity className="w-3.5 h-3.5 text-[#00A3FF]" />
                   <span>{roomData.category}</span>
                 </span>
-                <span className="text-[11px] font-bold text-slate-300">
-                  {allParticipantsList.filter(p => p.isSpeaker).length} Stage / {allParticipantsList.filter(p => !p.isSpeaker).length} Audience
+                <span className="font-semibold text-slate-200 tabular-nums">
+                  {allParticipantsList.filter((p) => p.isSpeaker).length} Stage ·{' '}
+                  {allParticipantsList.filter((p) => !p.isSpeaker).length} Audience
                 </span>
               </div>
             </motion.div>
@@ -1879,7 +1994,6 @@ export const SpaceRoom: React.FC = () => {
       <AnimatePresence>
         {showLeaveConfirmModal && (
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-            {/* Backdrop Overlay */}
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -1888,59 +2002,151 @@ export const SpaceRoom: React.FC = () => {
               className="absolute inset-0 bg-black/80 backdrop-blur-md"
             />
 
-            {/* Dialog Container */}
             <motion.div
-              initial={{ opacity: 0, scale: 0.9, y: 20 }}
+              initial={{ opacity: 0, scale: 0.94, y: 16 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.9, y: 20 }}
-              transition={{ type: 'spring', damping: 25, stiffness: 300 }}
-              className="relative w-full max-w-md bg-[#080d28] border border-white/15 rounded-[var(--tj-radius-lg,10px)] p-6 shadow-2xl z-10 space-y-5 overflow-hidden"
+              exit={{ opacity: 0, scale: 0.94, y: 16 }}
+              className="relative w-full max-w-md bg-[#0B172E] rounded-2xl p-6 shadow-2xl z-10 space-y-5"
             >
-              {/* Background ambient glow */}
-              <div className="absolute top-0 right-0 w-32 h-32 bg-rose-500/10 rounded-full blur-2xl pointer-events-none" />
-
-              {/* Header Icon & Title */}
-              <div className="flex items-start gap-4">
-                <div className="w-12 h-12 rounded-2xl bg-rose-500/15 border border-rose-500/30 text-rose-400 flex items-center justify-center shrink-0 shadow-lg shadow-rose-500/10">
-                  <AlertTriangle className="w-6 h-6 animate-pulse" />
+              <div className="flex items-start gap-3.5">
+                <div className="w-11 h-11 rounded-xl bg-rose-500/15 text-rose-400 flex items-center justify-center shrink-0">
+                  <AlertTriangle className="w-5 h-5" />
                 </div>
                 <div className="space-y-1">
-                  <h3 className="text-base sm:text-lg font-black uppercase tracking-tight text-white">
-                    Leave Live Space Room?
-                  </h3>
-                  <p className="text-xs text-slate-300 leading-relaxed">
-                    Are you sure you want to disconnect from <span className="text-amber-300 font-bold">{roomData.title}</span>? You will stop receiving the live 48kHz audio stream.
+                  <h3 className="text-base font-bold text-white">Leave Space Room?</h3>
+                  <p className="text-xs text-[#94A3B8] leading-relaxed">
+                    You will disconnect from <span className="text-white font-semibold">{roomData.title}</span> and stop listening to the live audio stream.
                   </p>
                 </div>
               </div>
 
-              {/* Room Stats Quick Info */}
-              <div className="bg-white/5 border border-white/10 rounded-2xl p-3 flex items-center justify-between text-xs text-slate-300 font-mono">
-                <div className="flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-full bg-rose-500 animate-ping" />
-                  <span>Session: {formatSessionDuration(sessionSeconds)}</span>
-                </div>
-                <div className="flex items-center gap-1 text-emerald-400 font-bold">
+              <div className="bg-white/[0.04] rounded-xl p-3 flex items-center justify-between text-xs text-slate-300">
+                <span className="font-mono tabular-nums">Session · {formatSessionDuration(sessionSeconds)}</span>
+                <span className="flex items-center gap-1.5 text-[#00A3FF] font-semibold tabular-nums">
                   <Users className="w-3.5 h-3.5" />
                   <span>{roomData.listenerCount.toLocaleString()} listening</span>
+                </span>
+              </div>
+
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => setShowLeaveConfirmModal(false)}
+                  className="flex-1 min-h-[44px] py-2.5 px-4 bg-white/[0.06] hover:bg-white/[0.12] text-slate-200 rounded-full font-bold text-xs transition-colors cursor-pointer border-0"
+                >
+                  Stay
+                </button>
+                <button
+                  type="button"
+                  onClick={confirmLeaveRoom}
+                  className="flex-1 min-h-[44px] py-2.5 px-4 bg-rose-600 hover:bg-rose-500 text-white rounded-full font-bold text-xs transition-colors cursor-pointer flex items-center justify-center gap-1.5 border-0"
+                >
+                  <LogOut className="w-4 h-4" />
+                  <span>Leave Room</span>
+                </button>
+              </div>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
+
+      {/* TERMINATE / DELETE ROOM CONFIRMATION MODAL (CREATOR OR ADMIN ONLY) */}
+      <AnimatePresence>
+        {showTerminateConfirmModal && canManageRoom && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => !isTerminatingRoom && setShowTerminateConfirmModal(false)}
+              className="absolute inset-0 bg-black/80 backdrop-blur-md"
+            />
+
+            <motion.div
+              initial={{ opacity: 0, scale: 0.94, y: 16 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.94, y: 16 }}
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="terminate-room-title"
+              className="relative w-full max-w-md bg-[#0B172E] rounded-2xl p-6 shadow-2xl z-10 space-y-5"
+            >
+              <div className="flex items-start gap-3.5">
+                <div className="w-11 h-11 rounded-xl bg-rose-500/15 text-rose-400 flex items-center justify-center shrink-0">
+                  {roomData.isLive ? <Power className="w-5 h-5" /> : <Trash2 className="w-5 h-5" />}
+                </div>
+                <div className="space-y-1 min-w-0">
+                  <h3 id="terminate-room-title" className="text-base font-bold text-white">
+                    {roomData.isLive ? 'Terminate Created Room?' : 'Delete Ended Room?'}
+                  </h3>
+                  <p className="text-xs text-[#94A3B8] leading-relaxed">
+                    {roomData.isLive ? (
+                      <>
+                        Terminating <span className="text-white font-semibold">{roomData.title}</span> will immediately end the live session for all participants and remove it from active JamSpaces.
+                      </>
+                    ) : (
+                      <>
+                        Permanently delete <span className="text-white font-semibold">{roomData.title}</span> from JamSpace history. This cannot be undone.
+                      </>
+                    )}
+                  </p>
                 </div>
               </div>
 
-              {/* Action Buttons */}
-              <div className="flex items-center gap-3 pt-2">
-                <button
-                  onClick={() => setShowLeaveConfirmModal(false)}
-                  className="flex-1 py-3 px-4 bg-white/5 hover:bg-white/10 text-slate-300 hover:text-white rounded-xl font-bold text-xs uppercase tracking-wider transition-all cursor-pointer border border-white/10"
-                >
-                  Stay in Room
-                </button>
-                <button
-                  onClick={confirmLeaveRoom}
-                  className="flex-1 py-3 px-4 bg-gradient-to-r from-rose-600 to-red-600 hover:from-rose-500 hover:to-red-500 text-white rounded-xl font-black text-xs uppercase tracking-wider transition-all cursor-pointer shadow-lg shadow-rose-600/30 flex items-center justify-center gap-1.5"
-                >
-                  <LogOut className="w-4 h-4" />
-                  <span>Leave Session</span>
-                </button>
+              <div className="bg-white/[0.04] rounded-xl p-3 flex items-center justify-between text-xs text-slate-300">
+                <span>
+                  {isRoomCreator ? 'Room Creator' : 'Administrator'}
+                </span>
+                <span className="flex items-center gap-1.5 text-[#00A3FF] font-semibold tabular-nums">
+                  <Users className="w-3.5 h-3.5" />
+                  <span>{roomData.listenerCount.toLocaleString()} listening</span>
+                </span>
+              </div>
+
+              <div className="space-y-2.5">
+                <div className="flex items-center gap-3">
+                  <button
+                    type="button"
+                    disabled={isTerminatingRoom}
+                    onClick={() => setShowTerminateConfirmModal(false)}
+                    className="flex-1 min-h-[44px] py-2.5 px-4 bg-white/[0.06] hover:bg-white/[0.12] text-slate-200 rounded-full font-bold text-xs transition-colors cursor-pointer border-0 disabled:opacity-50"
+                  >
+                    Cancel
+                  </button>
+                  {roomData.isLive ? (
+                    <button
+                      type="button"
+                      disabled={isTerminatingRoom}
+                      onClick={handleConfirmTerminateRoom}
+                      className="flex-1 min-h-[44px] py-2.5 px-4 bg-rose-600 hover:bg-rose-500 text-white rounded-full font-bold text-xs transition-colors cursor-pointer flex items-center justify-center gap-1.5 border-0 disabled:opacity-50"
+                    >
+                      <Power className="w-4 h-4" />
+                      <span>{isTerminatingRoom ? 'Terminating...' : 'Terminate Room'}</span>
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      disabled={isTerminatingRoom}
+                      onClick={handleConfirmDeleteRoom}
+                      className="flex-1 min-h-[44px] py-2.5 px-4 bg-rose-600 hover:bg-rose-500 text-white rounded-full font-bold text-xs transition-colors cursor-pointer flex items-center justify-center gap-1.5 border-0 disabled:opacity-50"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                      <span>{isTerminatingRoom ? 'Deleting...' : 'Delete Room'}</span>
+                    </button>
+                  )}
+                </div>
+
+                {roomData.isLive && (
+                  <button
+                    type="button"
+                    disabled={isTerminatingRoom}
+                    onClick={handleConfirmDeleteRoom}
+                    className="w-full min-h-[40px] py-2 px-4 bg-transparent hover:bg-white/[0.05] text-rose-300 hover:text-rose-200 rounded-full font-semibold text-xs transition-colors cursor-pointer flex items-center justify-center gap-1.5 border-0 disabled:opacity-50"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                    <span>Or permanently delete room</span>
+                  </button>
+                )}
               </div>
             </motion.div>
           </div>
@@ -1951,7 +2157,6 @@ export const SpaceRoom: React.FC = () => {
       <AnimatePresence>
         {showAddTrackModal && (
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-            {/* Backdrop */}
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -1960,45 +2165,38 @@ export const SpaceRoom: React.FC = () => {
               className="absolute inset-0 bg-black/80 backdrop-blur-md"
             />
 
-            {/* Modal Dialog */}
             <motion.div
-              initial={{ opacity: 0, scale: 0.9, y: 20 }}
+              initial={{ opacity: 0, scale: 0.94, y: 16 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.9, y: 20 }}
-              transition={{ type: 'spring', damping: 25, stiffness: 300 }}
-              className="relative w-full max-w-lg bg-[#080d28] border border-white/15 rounded-[var(--tj-radius-lg,10px)] p-6 sm:p-8 shadow-2xl z-10 space-y-6 overflow-hidden"
+              exit={{ opacity: 0, scale: 0.94, y: 16 }}
+              className="relative w-full max-w-lg bg-[#0B172E] rounded-2xl p-6 sm:p-7 shadow-2xl z-10 space-y-5"
             >
-              {/* Background Glow */}
-              <div className="absolute top-0 right-0 w-40 h-40 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none" />
-
-              {/* Header */}
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
-                  <div className="p-2.5 rounded-2xl bg-blue-500/20 text-blue-400 border border-blue-500/30">
-                    <ListMusic className="w-6 h-6" />
+                  <div className="w-10 h-10 rounded-xl bg-[#00A3FF]/15 text-[#00A3FF] flex items-center justify-center shrink-0">
+                    <ListMusic className="w-5 h-5" />
                   </div>
                   <div>
-                    <h3 className="text-base sm:text-lg font-black uppercase tracking-tight text-white">
-                      Submit Track to Session Queue
-                    </h3>
-                    <p className="text-xs text-slate-400">
-                      Add a track for the community to upvote in real-time
+                    <h3 className="text-base font-bold text-white">Submit Track to Queue</h3>
+                    <p className="text-xs text-[#94A3B8]">
+                      Add a track for the room to upvote in real time
                     </p>
                   </div>
                 </div>
 
                 <button
+                  type="button"
                   onClick={() => setShowAddTrackModal(false)}
-                  className="p-2 rounded-xl bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white transition-all cursor-pointer"
+                  className="min-w-[40px] min-h-[40px] rounded-full bg-white/[0.06] hover:bg-white/[0.12] text-slate-300 hover:text-white transition-colors cursor-pointer flex items-center justify-center border-0"
+                  aria-label="Close submit track modal"
                 >
                   <X className="w-5 h-5" />
                 </button>
               </div>
 
-              {/* Form */}
               <form onSubmit={handleAddTrackToQueue} className="space-y-4">
                 <div className="space-y-1.5">
-                  <label className="text-[10px] font-black uppercase tracking-widest text-slate-300">
+                  <label className="text-xs font-semibold text-slate-200 block">
                     Track Title <span className="text-rose-400">*</span>
                   </label>
                   <input
@@ -2007,12 +2205,12 @@ export const SpaceRoom: React.FC = () => {
                     value={newTrackTitle}
                     onChange={(e) => setNewTrackTitle(e.target.value)}
                     placeholder="e.g. Lagos City Lights (VIP Remix)"
-                    className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500"
+                    className="w-full bg-white/[0.05] rounded-xl px-4 py-3 text-sm text-white placeholder-[#94A3B8] focus:outline-none focus:ring-1 focus:ring-[#00A3FF] border-0"
                   />
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="text-[10px] font-black uppercase tracking-widest text-slate-300">
+                  <label className="text-xs font-semibold text-slate-200 block">
                     Artist / Creator <span className="text-rose-400">*</span>
                   </label>
                   <input
@@ -2021,18 +2219,16 @@ export const SpaceRoom: React.FC = () => {
                     value={newTrackArtist}
                     onChange={(e) => setNewTrackArtist(e.target.value)}
                     placeholder="e.g. Amina Sound ft. Kofi Beats"
-                    className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500"
+                    className="w-full bg-white/[0.05] rounded-xl px-4 py-3 text-sm text-white placeholder-[#94A3B8] focus:outline-none focus:ring-1 focus:ring-[#00A3FF] border-0"
                   />
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="text-[10px] font-black uppercase tracking-widest text-slate-300">
-                    Genre / Vibe
-                  </label>
+                  <label className="text-xs font-semibold text-slate-200 block">Genre</label>
                   <select
                     value={newTrackGenre}
                     onChange={(e) => setNewTrackGenre(e.target.value)}
-                    className="w-full bg-[#0d143d] border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-cyan-500"
+                    className="w-full bg-[#102242] rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:ring-1 focus:ring-[#00A3FF] border-0"
                   >
                     <option value="Afrobeats">Afrobeats</option>
                     <option value="Amapiano">Amapiano</option>
@@ -2043,17 +2239,17 @@ export const SpaceRoom: React.FC = () => {
                   </select>
                 </div>
 
-                <div className="pt-3 flex items-center gap-3">
+                <div className="pt-2 flex items-center gap-3">
                   <button
                     type="button"
                     onClick={() => setShowAddTrackModal(false)}
-                    className="flex-1 py-3 bg-white/5 hover:bg-white/10 text-slate-300 hover:text-white rounded-xl text-xs font-black uppercase tracking-wider transition-all cursor-pointer border border-white/10"
+                    className="flex-1 min-h-[44px] py-2.5 bg-white/[0.06] hover:bg-white/[0.12] text-slate-200 rounded-full text-xs font-bold transition-colors cursor-pointer border-0"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
-                    className="flex-1 py-3 bg-gradient-to-r from-blue-600 to-cyan-500 hover:from-blue-500 hover:to-cyan-400 text-white rounded-xl text-xs font-black uppercase tracking-wider transition-all cursor-pointer shadow-lg shadow-blue-500/20 flex items-center justify-center gap-1.5"
+                    className="flex-1 min-h-[44px] py-2.5 bg-[#00A3FF] hover:bg-[#24B8FF] text-white rounded-full text-xs font-bold transition-colors cursor-pointer flex items-center justify-center gap-1.5 border-0"
                   >
                     <Plus className="w-4 h-4" />
                     <span>Add to Queue</span>
@@ -2064,7 +2260,6 @@ export const SpaceRoom: React.FC = () => {
           </div>
         )}
       </AnimatePresence>
-
     </div>
   );
 };

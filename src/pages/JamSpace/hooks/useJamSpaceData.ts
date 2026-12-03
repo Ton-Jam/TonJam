@@ -461,6 +461,7 @@ export const useJamSpaceData = (currentUser?: { name?: string; email?: string; p
     try {
       const spaceData = {
         artistId: uid,
+        ownerId: uid,
         artistName: user.name,
         artistAvatar: user.avatar || '',
         title: title.trim(),

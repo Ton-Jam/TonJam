@@ -73,8 +73,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [user, setUser] = useState<User | null>(null);
   const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
+  const [hasAdminRecord, setHasAdminRecord] = useState(false);
 
-  const isAdmin = Boolean(userProfile?.role === 'admin' || userProfile?.isAdmin === true);
+  const isAdmin = Boolean(userProfile?.role === 'admin' || userProfile?.isAdmin === true || hasAdminRecord);
   const isArtist = Boolean(userProfile?.role === 'artist' && (userProfile?.isVerifiedArtist || userProfile?.verificationStatus === 'verified' || userProfile?.isVerified));
   const isCollector = !isAdmin && !isArtist;
 
@@ -116,6 +117,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     try {
       console.log(`[AuthContext] Fetching user profile for UID: ${userId}`);
+      try {
+        const adminSnap = await getDoc(doc(db, 'admins', userId));
+        setHasAdminRecord(adminSnap.exists());
+      } catch {
+        setHasAdminRecord(false);
+      }
       const docRef = doc(db, 'users', userId);
       const docSnap = await getDoc(docRef);
 
@@ -232,6 +239,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         await fetchProfile(currentUser.uid);
       } else {
         setUserProfile(null);
+        setHasAdminRecord(false);
       }
       clearTimeout(loadingFallbackTimer);
       if (isMounted) {

@@ -12,7 +12,8 @@ import {
   Search,
   UserPlus,
   UserCheck,
-  Headphones
+  Headphones,
+  Power
 } from 'lucide-react';
 import { collection, limit, onSnapshot, orderBy, query } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
@@ -29,14 +30,15 @@ import { PageHeader } from '@/components/layout/PageHeader';
 import { FeedSkeleton } from './components/Skeletons';
 import { SocialPost } from '@/types/social';
 import { Space, User } from './types';
-import { createSpaceInFirestore } from '@/services/spaceService';
+import { createSpaceInFirestore, terminateSpaceInFirestore } from '@/services/spaceService';
 import { jamSpaceService } from '@/services/jamSpaceService';
 import { getPlaceholderImage } from '@/lib/utils';
 import VerifiedBadge from '@/components/VerifiedBadge';
+import { toast } from 'sonner';
 
 export const JamSpaceMain: React.FC = () => {
   const navigate = useNavigate();
-  const { userProfile, user } = useAuth();
+  const { userProfile, user, isAdmin } = useAuth();
   const { addNotification, artists = [], followedUserIds = [] } = useAudio();
 
   const [searchQuery, setSearchQuery] = useState('');
@@ -50,6 +52,8 @@ export const JamSpaceMain: React.FC = () => {
   const [localFollowedIds, setLocalFollowedIds] = useState<Record<string, boolean>>({});
   const [followPendingIds, setFollowPendingIds] = useState<Record<string, boolean>>({});
   const [showBackToTop, setShowBackToTop] = useState(false);
+  const [roomToTerminate, setRoomToTerminate] = useState<Space | null>(null);
+  const [isTerminatingRoom, setIsTerminatingRoom] = useState(false);
 
   // Core feed hook
   const {
@@ -105,7 +109,7 @@ export const JamSpaceMain: React.FC = () => {
         const rooms: Space[] = snapshot.docs
           .map((docSnap) => {
             const d = docSnap.data() as any;
-            const isLive = d.isLive === true || d.status === 'live';
+            const isLive = d.status !== 'ended' && (d.isLive === true || d.status === 'live');
             return {
               id: docSnap.id,
               title: d.title || d.name || 'Live Audio Space',
@@ -270,6 +274,21 @@ export const JamSpaceMain: React.FC = () => {
     [user, userProfile, addNotification, navigate]
   );
 
+  const handleConfirmTerminateSpace = useCallback(async () => {
+    if (!roomToTerminate || !user?.uid || isTerminatingRoom) return;
+    setIsTerminatingRoom(true);
+    try {
+      await terminateSpaceInFirestore(roomToTerminate.id, user.uid);
+      toast.success(`Terminated room "${roomToTerminate.title}"`);
+      addNotification(`Terminated room "${roomToTerminate.title}"`, 'info');
+      setRoomToTerminate(null);
+    } catch {
+      toast.error('Could not terminate room. Only the room creator or an admin can terminate this room.');
+    } finally {
+      setIsTerminatingRoom(false);
+    }
+  }, [roomToTerminate, user?.uid, isTerminatingRoom, addNotification]);
+
   const handleQuickFollowCreator = useCallback(
     async (e: React.MouseEvent, targetUid: string, targetName: string) => {
       e.stopPropagation();
@@ -327,16 +346,16 @@ export const JamSpaceMain: React.FC = () => {
         title="JamSpace"
         showBack={false}
         transparent={true}
-        className="bg-transparent backdrop-blur-none backdrop-filter-none border-none"
+        className="bg-transparent backdrop-blur-none backdrop-filter-none border-0"
         rightContent={
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={handleOpenCreateSpace}
-              className="min-h-[38px] px-3.5 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 text-xs font-bold active:scale-95 transition-all flex items-center gap-1.5 cursor-pointer border-none"
+              className="min-h-[44px] px-4 rounded-full bg-[#00A3FF] hover:bg-[#24B8FF] text-white text-xs font-bold active:scale-[0.98] transition-colors flex items-center gap-1.5 cursor-pointer border-0 whitespace-nowrap"
               aria-label="Host Live JamSpace"
             >
-              <Radio className="w-3.5 h-3.5 animate-pulse" />
+              <Radio className="w-4 h-4" />
               <span>Go Live</span>
             </button>
 
@@ -347,7 +366,7 @@ export const JamSpaceMain: React.FC = () => {
                 setActiveQuotePost(null);
                 setIsMobileComposeOpen(true);
               }}
-              className="md:hidden min-h-[38px] min-w-[38px] p-2 rounded-full text-[#00B4D8] bg-[#0088CC]/15 hover:bg-[#0088CC]/25 active:scale-95 transition-all flex items-center justify-center cursor-pointer border-none"
+              className="md:hidden min-h-[44px] min-w-[44px] p-2 rounded-full text-[#00A3FF] bg-[#0B172E] hover:bg-[#102242] active:scale-95 transition-colors flex items-center justify-center cursor-pointer border-0"
               aria-label="New Post"
             >
               <Plus className="w-5 h-5" strokeWidth={2.5} />
@@ -356,7 +375,7 @@ export const JamSpaceMain: React.FC = () => {
         }
       />
 
-      <PageLayout containerClassName="w-full max-w-full px-2 sm:px-4 relative pt-2" topSpacing="none">
+      <PageLayout containerClassName="w-full max-w-full px-3 sm:px-4 relative pt-2" topSpacing="none">
         {/* Sticky For You / Following & Filter Header */}
         <JamFeedHeader
           activeTab={activeTab}
@@ -372,51 +391,78 @@ export const JamSpaceMain: React.FC = () => {
 
         {/* Mobile Live Audio Spaces Strip (< lg) */}
         {(liveSpaces.length > 0 || !isLoadingSpaces) && (
-          <section className="lg:hidden pt-2 pb-1">
+          <section className="lg:hidden pt-3 pb-1">
             <div className="flex items-center justify-between px-1 pb-2">
-              <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-white">
-                <Radio className="w-3.5 h-3.5 text-emerald-400 animate-pulse" />
+              <div className="flex items-center gap-2 text-sm font-bold tracking-tight text-white">
+                <Radio className="w-4 h-4 text-[#00A3FF]" />
                 <span>Live Audio Rooms</span>
               </div>
               <button
                 type="button"
                 onClick={handleOpenCreateSpace}
-                className="text-xs font-bold text-[#00B4D8] hover:underline bg-transparent border-none cursor-pointer"
+                className="min-h-[44px] px-2 text-xs font-bold text-[#00A3FF] hover:text-[#24B8FF] bg-transparent border-0 cursor-pointer"
               >
                 + Host Room
               </button>
             </div>
             {liveSpaces.length > 0 && (
-              <div className="flex items-center gap-2.5 overflow-x-auto scrollbar-none pb-1">
-                {liveSpaces.map((space) => (
-                  <button
-                    key={space.id}
-                    type="button"
-                    onClick={() => navigate(`/space/${space.id}`)}
-                    className="shrink-0 w-60 p-3 rounded-2xl bg-[var(--tj-color-surface-card,#0A1628)]/80 hover:bg-[var(--tj-color-surface-card,#0A1628)] text-left transition-all cursor-pointer border-none flex items-center gap-3"
-                  >
-                    <div className="relative w-10 h-10 rounded-full overflow-hidden bg-slate-800 shrink-0">
-                      <img
-                        src={space.host.avatar || getPlaceholderImage('artist')}
-                        alt={space.host.name}
-                        referrerPolicy="no-referrer"
-                        className="w-full h-full object-cover"
-                        onError={(e) => {
-                          (e.currentTarget as HTMLImageElement).src = getPlaceholderImage('artist');
-                        }}
-                      />
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-1.5">
-                        <span className="inline-block w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse shrink-0" />
-                        <p className="text-xs font-bold text-white truncate">{space.title}</p>
+              <div className="flex items-center gap-3 overflow-x-auto scrollbar-none pb-1">
+                {liveSpaces.map((space) => {
+                  const canTerminate = Boolean(
+                    user?.uid && (isAdmin || space.ownerId === user.uid || space.host?.id === user.uid)
+                  );
+                  return (
+                    <div
+                      key={space.id}
+                      role="button"
+                      tabIndex={0}
+                      onClick={() => navigate(`/space/${space.id}`)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          navigate(`/space/${space.id}`);
+                        }
+                      }}
+                      className="shrink-0 w-68 p-3.5 rounded-2xl bg-[#0B172E] hover:bg-[#102242] text-left transition-colors cursor-pointer border-0 flex items-center gap-3"
+                    >
+                      <div className="relative w-11 h-11 rounded-full overflow-hidden bg-[#060D1C] shrink-0">
+                        <img
+                          src={space.host.avatar || getPlaceholderImage('artist')}
+                          alt={space.host.name}
+                          referrerPolicy="no-referrer"
+                          className="w-full h-full object-cover"
+                          onError={(e) => {
+                            (e.currentTarget as HTMLImageElement).src = getPlaceholderImage('artist');
+                          }}
+                        />
                       </div>
-                      <p className="text-[11px] text-zinc-400 truncate mt-0.5">
-                        {space.host.name} · {space.listenerCount} listening
-                      </p>
+                      <div className="min-w-0 flex-1">
+                        <p className="text-xs font-bold text-white truncate">{space.title}</p>
+                        <p className="text-[11px] text-[#94A3B8] truncate mt-0.5 tabular-nums">
+                          <span className="text-[#00A3FF] font-semibold">Live</span>
+                          <span aria-hidden="true"> · </span>
+                          <span>{space.host.name}</span>
+                          <span aria-hidden="true"> · </span>
+                          <span>{space.listenerCount} listening</span>
+                        </p>
+                      </div>
+                      {canTerminate && (
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setRoomToTerminate(space);
+                          }}
+                          aria-label={`Terminate ${space.title}`}
+                          title="Terminate Room"
+                          className="w-11 h-11 rounded-full bg-rose-500/15 hover:bg-rose-600 text-rose-300 hover:text-white flex items-center justify-center transition-colors cursor-pointer border-0 shrink-0"
+                        >
+                          <Power className="w-4 h-4" />
+                        </button>
+                      )}
                     </div>
-                  </button>
-                ))}
+                  );
+                })}
               </div>
             )}
           </section>
@@ -449,20 +495,20 @@ export const JamSpaceMain: React.FC = () => {
                   }
                 }}
               >
-                <div className="w-full max-w-lg bg-[var(--tj-color-surface-card,#0A1628)] rounded-2xl p-4 space-y-3 relative shadow-2xl">
+                <div className="w-full max-w-lg bg-[#0B172E] rounded-2xl p-4 space-y-3 relative">
                   <div className="flex items-center justify-between pb-1">
                     <h3 className="text-sm font-bold text-white">
                       {activeReplyPost
-                        ? 'Reply to Transmission'
+                        ? 'Reply to Post'
                         : activeQuotePost
-                          ? 'Quote Transmission'
-                          : 'Broadcast Transmission'}
+                          ? 'Quote Post'
+                          : 'New Post'}
                     </h3>
                     <button
                       type="button"
                       onClick={() => setIsMobileComposeOpen(false)}
                       aria-label="Close composer"
-                      className="p-1.5 text-zinc-400 hover:text-white rounded-full transition-colors cursor-pointer border-none bg-transparent"
+                      className="min-h-[44px] min-w-[44px] flex items-center justify-center text-[#94A3B8] hover:text-white rounded-full transition-colors cursor-pointer border-0 bg-transparent"
                     >
                       <X className="w-5 h-5" />
                     </button>
@@ -485,12 +531,12 @@ export const JamSpaceMain: React.FC = () => {
             {isLoading ? (
               <FeedSkeleton />
             ) : error ? (
-              <div className="p-8 text-center rounded-2xl bg-white/[0.03] space-y-3">
+              <div className="p-8 text-center rounded-2xl bg-[#0B172E] space-y-3">
                 <p className="text-sm font-semibold text-rose-400">{error}</p>
                 <button
                   type="button"
                   onClick={refreshFeed}
-                  className="px-4 py-2 rounded-full bg-[var(--tj-color-accent-primary,#0088CC)] text-white text-xs font-bold transition-all cursor-pointer hover:bg-[#0077B5] border-none"
+                  className="min-h-[44px] px-5 py-2 rounded-full bg-[#00A3FF] hover:bg-[#24B8FF] text-white text-xs font-bold transition-colors cursor-pointer border-0"
                 >
                   Retry Signal
                 </button>
@@ -498,41 +544,41 @@ export const JamSpaceMain: React.FC = () => {
             ) : filteredPosts.length === 0 ? (
               isFiltered ? (
                 /* Empty Search / Content Filter State */
-                <div className="p-12 text-center rounded-2xl bg-white/[0.03] space-y-3">
-                  <div className="w-12 h-12 rounded-2xl bg-white/[0.05] flex items-center justify-center mx-auto text-[#00B4D8]">
+                <div className="p-10 sm:p-12 text-center rounded-2xl bg-[#0B172E] space-y-3">
+                  <div className="w-12 h-12 rounded-2xl bg-[#102242] flex items-center justify-center mx-auto text-[#00A3FF]">
                     <Search className="w-6 h-6" />
                   </div>
-                  <h3 className="text-base font-bold text-white">No Matching Transmissions</h3>
-                  <p className="text-xs text-zinc-400 max-w-sm mx-auto leading-relaxed">
+                  <h3 className="text-base font-bold text-white">No Matching Posts</h3>
+                  <p className="text-xs text-[#94A3B8] max-w-sm mx-auto leading-relaxed">
                     No posts matched your active search or filter criteria. Try clearing filters or exploring another category.
                   </p>
                   <button
                     type="button"
                     onClick={handleClearFilters}
-                    className="px-5 py-2 rounded-full bg-[var(--tj-color-accent-primary,#0088CC)] text-white text-xs font-bold transition-all cursor-pointer hover:bg-[#0077B5] border-none"
+                    className="min-h-[44px] px-5 py-2 rounded-full bg-[#00A3FF] hover:bg-[#24B8FF] text-white text-xs font-bold transition-colors cursor-pointer border-0"
                   >
                     Clear Filters
                   </button>
                 </div>
               ) : (
                 /* Empty Feed State */
-                <div className="p-12 text-center rounded-2xl bg-white/[0.03] space-y-3">
-                  <div className="w-12 h-12 rounded-2xl bg-white/[0.05] flex items-center justify-center mx-auto text-[#00B4D8]">
+                <div className="p-10 sm:p-12 text-center rounded-2xl bg-[#0B172E] space-y-3">
+                  <div className="w-12 h-12 rounded-2xl bg-[#102242] flex items-center justify-center mx-auto text-[#00A3FF]">
                     <Radio className="w-6 h-6" />
                   </div>
                   <h3 className="text-base font-bold text-white">
-                    {activeTab === 'following' ? 'No Transmissions from Followed Accounts' : 'No Posts Yet in JamSpace'}
+                    {activeTab === 'following' ? 'No Posts from Followed Accounts' : 'No Posts Yet in JamSpace'}
                   </h3>
-                  <p className="text-xs text-zinc-400 max-w-sm mx-auto leading-relaxed">
+                  <p className="text-xs text-[#94A3B8] max-w-sm mx-auto leading-relaxed">
                     {activeTab === 'following'
-                      ? 'Follow your favorite music producers, artists, and NFT collectors to see their broadcasts here.'
-                      : 'Be the first to share an audio clip, music track, or sonic thought with the TonJam community!'}
+                      ? 'Follow your favorite music producers, artists, and NFT collectors to see their posts here.'
+                      : 'Be the first to share an audio clip, music track, or thought with the TonJam community!'}
                   </p>
                   {activeTab === 'following' && (
                     <button
                       type="button"
                       onClick={() => setActiveTab('for-you')}
-                      className="px-5 py-2 rounded-full bg-[var(--tj-color-accent-primary,#0088CC)] text-white text-xs font-bold transition-all cursor-pointer hover:bg-[#0077B5] border-none"
+                      className="min-h-[44px] px-5 py-2 rounded-full bg-[#00A3FF] hover:bg-[#24B8FF] text-white text-xs font-bold transition-colors cursor-pointer border-0"
                     >
                       Explore For You Feed
                     </button>
@@ -541,7 +587,7 @@ export const JamSpaceMain: React.FC = () => {
               )
             ) : (
               /* Post Stream */
-              <div className="space-y-3">
+              <div className="space-y-3.5">
                 {filteredPosts.map((post) => (
                   <JamPostCard
                     key={post.id}
@@ -565,12 +611,12 @@ export const JamSpaceMain: React.FC = () => {
                       type="button"
                       onClick={loadMore}
                       disabled={isLoadingMore}
-                      className="min-h-[44px] px-6 py-2 rounded-full bg-white/[0.05] hover:bg-white/[0.09] active:scale-95 text-xs font-bold text-zinc-300 hover:text-white transition-all cursor-pointer flex items-center gap-2 mx-auto disabled:opacity-50 border-none"
+                      className="min-h-[44px] px-6 py-2 rounded-full bg-[#0B172E] hover:bg-[#102242] active:scale-[0.98] text-xs font-bold text-slate-200 hover:text-white transition-colors cursor-pointer flex items-center gap-2 mx-auto disabled:opacity-50 border-0"
                     >
                       {isLoadingMore ? (
                         <>
-                          <Loader2 className="w-4 h-4 animate-spin text-[#00B4D8]" />
-                          <span>Retrieving Transmissions...</span>
+                          <Loader2 className="w-4 h-4 animate-spin text-[#00A3FF]" />
+                          <span>Loading more posts...</span>
                         </>
                       ) : (
                         <span>Load More Posts</span>
@@ -585,16 +631,16 @@ export const JamSpaceMain: React.FC = () => {
           {/* Desktop Right Rail (Col Span 4) */}
           <aside className="hidden lg:block lg:col-span-4 space-y-5">
             {/* Live Audio Spaces Card */}
-            <div className="p-4 rounded-2xl bg-[var(--tj-color-surface-card,#0A1628)]/75 space-y-3">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-white">
-                  <Radio className="w-4 h-4 text-emerald-400 animate-pulse" />
+            <div className="p-5 rounded-2xl bg-[#0B172E] space-y-3.5">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2 text-sm font-bold tracking-tight text-white">
+                  <Radio className="w-4 h-4 text-[#00A3FF]" />
                   <span>Live JamSpaces</span>
                 </div>
                 <button
                   type="button"
                   onClick={handleOpenCreateSpace}
-                  className="text-xs font-bold text-[#00B4D8] hover:underline cursor-pointer bg-transparent border-none"
+                  className="min-h-[36px] px-2 text-xs font-bold text-[#00A3FF] hover:text-[#24B8FF] cursor-pointer bg-transparent border-0"
                 >
                   + Host Space
                 </button>
@@ -602,46 +648,73 @@ export const JamSpaceMain: React.FC = () => {
 
               {isLoadingSpaces ? (
                 <div className="space-y-2 py-1">
-                  <div className="h-12 rounded-xl bg-white/[0.04] animate-pulse" />
-                  <div className="h-12 rounded-xl bg-white/[0.04] animate-pulse" />
+                  <div className="h-14 rounded-xl bg-[#102242] animate-pulse" />
+                  <div className="h-14 rounded-xl bg-[#102242] animate-pulse" />
                 </div>
               ) : liveSpaces.length > 0 ? (
                 <div className="space-y-2">
-                  {liveSpaces.map((space) => (
-                    <button
-                      key={space.id}
-                      type="button"
-                      onClick={() => navigate(`/space/${space.id}`)}
-                      className="w-full p-2.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] transition-all flex items-center justify-between gap-2.5 text-left cursor-pointer border-none"
-                    >
-                      <div className="flex items-center gap-2.5 min-w-0">
-                        <div className="w-9 h-9 rounded-full overflow-hidden bg-slate-800 shrink-0">
-                          <img
-                            src={space.host.avatar || getPlaceholderImage('artist')}
-                            alt={space.host.name}
-                            referrerPolicy="no-referrer"
-                            className="w-full h-full object-cover"
-                            onError={(e) => {
-                              (e.currentTarget as HTMLImageElement).src = getPlaceholderImage('artist');
+                  {liveSpaces.map((space) => {
+                    const canTerminate = Boolean(
+                      user?.uid && (isAdmin || space.ownerId === user.uid || space.host?.id === user.uid)
+                    );
+                    return (
+                      <div
+                        key={space.id}
+                        role="button"
+                        tabIndex={0}
+                        onClick={() => navigate(`/space/${space.id}`)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            navigate(`/space/${space.id}`);
+                          }
+                        }}
+                        className="w-full p-3 rounded-xl bg-[#102242]/65 hover:bg-[#102242] transition-colors flex items-center justify-between gap-2.5 text-left cursor-pointer border-0"
+                      >
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <div className="w-10 h-10 rounded-full overflow-hidden bg-[#060D1C] shrink-0">
+                            <img
+                              src={space.host.avatar || getPlaceholderImage('artist')}
+                              alt={space.host.name}
+                              referrerPolicy="no-referrer"
+                              className="w-full h-full object-cover"
+                              onError={(e) => {
+                                (e.currentTarget as HTMLImageElement).src = getPlaceholderImage('artist');
+                              }}
+                            />
+                          </div>
+                          <div className="min-w-0">
+                            <p className="text-xs font-bold text-white truncate">{space.title}</p>
+                            <p className="text-[11px] text-[#94A3B8] truncate tabular-nums mt-0.5">
+                              <span>{space.host.name}</span>
+                              <span aria-hidden="true"> · </span>
+                              <span className="inline-flex items-center gap-1 text-[#00A3FF] font-semibold">
+                                <Headphones className="w-3 h-3" />
+                                {space.listenerCount}
+                              </span>
+                            </p>
+                          </div>
+                        </div>
+                        {canTerminate && (
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setRoomToTerminate(space);
                             }}
-                          />
-                        </div>
-                        <div className="min-w-0">
-                          <p className="text-xs font-bold text-white truncate">{space.title}</p>
-                          <p className="text-[11px] text-zinc-400 truncate">
-                            {space.host.name}
-                          </p>
-                        </div>
+                            aria-label={`Terminate ${space.title}`}
+                            title="Terminate Room"
+                            className="w-10 h-10 rounded-full bg-rose-500/15 hover:bg-rose-600 text-rose-300 hover:text-white flex items-center justify-center transition-colors cursor-pointer border-0 shrink-0"
+                          >
+                            <Power className="w-4 h-4" />
+                          </button>
+                        )}
                       </div>
-                      <div className="flex items-center gap-1 px-2 py-1 rounded-full bg-emerald-500/15 text-emerald-300 text-[10px] font-bold shrink-0">
-                        <Headphones className="w-3 h-3" />
-                        <span>{space.listenerCount}</span>
-                      </div>
-                    </button>
-                  ))}
+                    );
+                  })}
                 </div>
               ) : (
-                <p className="text-xs text-zinc-400 leading-relaxed">
+                <p className="text-xs text-[#94A3B8] leading-relaxed">
                   No live rooms right now. Launch a live audio hangout for your listeners and collectors.
                 </p>
               )}
@@ -649,21 +722,21 @@ export const JamSpaceMain: React.FC = () => {
               <button
                 type="button"
                 onClick={() => navigate('/space-room')}
-                className="w-full min-h-[40px] px-4 py-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.09] text-xs font-bold text-white transition-all flex items-center justify-between cursor-pointer border-none"
+                className="w-full min-h-[44px] px-4 py-2 rounded-xl bg-[#102242] hover:bg-[#152B52] text-xs font-bold text-white transition-colors flex items-center justify-between cursor-pointer border-0"
               >
                 <span>Open Space Stage</span>
-                <ArrowRight className="w-3.5 h-3.5 text-[#00B4D8]" />
+                <ArrowRight className="w-4 h-4 text-[#00A3FF]" />
               </button>
             </div>
 
             {/* Suggested Artists to Follow */}
             {suggestedArtists.length > 0 && (
-              <div className="p-4 rounded-2xl bg-[var(--tj-color-surface-card,#0A1628)]/75 space-y-3">
-                <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-white">
-                  <Users className="w-4 h-4 text-[#00B4D8]" />
+              <div className="p-5 rounded-2xl bg-[#0B172E] space-y-3.5">
+                <div className="flex items-center gap-2 text-sm font-bold tracking-tight text-white">
+                  <Users className="w-4 h-4 text-[#00A3FF]" />
                   <span>Suggested Creators</span>
                 </div>
-                <div className="space-y-2">
+                <div className="space-y-1.5">
                   {suggestedArtists.map((artist) => {
                     const isFollowed =
                       localFollowedIds[artist.uid] !== undefined
@@ -675,10 +748,10 @@ export const JamSpaceMain: React.FC = () => {
                       <div
                         key={artist.uid}
                         onClick={() => navigate(`/artist/${artist.uid}`)}
-                        className="flex items-center justify-between gap-2 p-2 rounded-xl hover:bg-white/[0.04] transition-colors cursor-pointer"
+                        className="flex items-center justify-between gap-2 p-2.5 rounded-xl hover:bg-[#102242]/70 transition-colors cursor-pointer"
                       >
                         <div className="flex items-center gap-2.5 min-w-0">
-                          <div className="w-9 h-9 rounded-full overflow-hidden bg-slate-800 shrink-0">
+                          <div className="w-9 h-9 rounded-full overflow-hidden bg-[#060D1C] shrink-0">
                             <img
                               src={artist.avatarUrl || (artist as any).avatar || getPlaceholderImage('artist')}
                               alt={artist.name}
@@ -696,7 +769,7 @@ export const JamSpaceMain: React.FC = () => {
                                 <VerifiedBadge isVerified={true} size="sm" className="shrink-0" />
                               )}
                             </div>
-                            <p className="text-[11px] text-zinc-400 truncate">{artist.genre || 'Music Creator'}</p>
+                            <p className="text-[11px] text-[#94A3B8] truncate">{artist.genre || 'Music Creator'}</p>
                           </div>
                         </div>
 
@@ -704,20 +777,20 @@ export const JamSpaceMain: React.FC = () => {
                           type="button"
                           disabled={isPending}
                           onClick={(e) => handleQuickFollowCreator(e, artist.uid, artist.name)}
-                          className={`shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold transition-all cursor-pointer border-none flex items-center gap-1 disabled:opacity-50 ${
+                          className={`shrink-0 min-h-[36px] px-3.5 py-1.5 rounded-full text-xs font-bold transition-colors cursor-pointer border-0 flex items-center gap-1.5 disabled:opacity-50 ${
                             isFollowed
-                              ? 'bg-white/[0.08] text-zinc-300 hover:bg-white/[0.14]'
-                              : 'bg-[var(--tj-color-accent-primary,#0088CC)] text-white hover:bg-[#0077B5]'
+                              ? 'bg-[#102242] text-slate-200 hover:bg-[#152B52]'
+                              : 'bg-[#00A3FF] hover:bg-[#24B8FF] text-white'
                           }`}
                         >
                           {isFollowed ? (
                             <>
-                              <UserCheck className="w-3 h-3" />
+                              <UserCheck className="w-3.5 h-3.5" />
                               <span>Following</span>
                             </>
                           ) : (
                             <>
-                              <UserPlus className="w-3 h-3" />
+                              <UserPlus className="w-3.5 h-3.5" />
                               <span>Follow</span>
                             </>
                           )}
@@ -730,26 +803,30 @@ export const JamSpaceMain: React.FC = () => {
             )}
 
             {/* Trending Sonic Topics */}
-            <div className="p-4 rounded-2xl bg-[var(--tj-color-surface-card,#0A1628)]/75 space-y-2.5">
-              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-white">
-                <TrendingUp className="w-4 h-4 text-amber-400" />
+            <div className="p-5 rounded-2xl bg-[#0B172E] space-y-2.5">
+              <div className="flex items-center gap-2 text-sm font-bold tracking-tight text-white">
+                <TrendingUp className="w-4 h-4 text-[#00A3FF]" />
                 <span>Trending in Music</span>
               </div>
               {trendingTopics.length === 0 ? (
-                <p className="text-xs text-zinc-500">
+                <p className="text-xs text-[#94A3B8]">
                   Hashtags shared in community posts will trend here.
                 </p>
               ) : (
-                <div className="space-y-1.5">
+                <div className="space-y-1">
                   {trendingTopics.map(([tag, count]) => (
                     <button
                       key={tag}
                       type="button"
                       onClick={() => setSearchQuery(tag)}
-                      className="w-full p-2 rounded-xl hover:bg-white/[0.04] transition-colors cursor-pointer text-left border-none bg-transparent"
+                      className="w-full min-h-[44px] p-2.5 rounded-xl hover:bg-[#102242]/70 transition-colors cursor-pointer text-left border-0 bg-transparent flex items-center justify-between gap-2"
                     >
-                      <p className="text-xs font-bold text-white hover:text-[#00B4D8] transition-colors">{tag}</p>
-                      <p className="text-[11px] text-zinc-500 mt-0.5">{count} {count === 1 ? 'post' : 'posts'}</p>
+                      <span className="text-xs font-bold text-white hover:text-[#00A3FF] transition-colors truncate">
+                        {tag}
+                      </span>
+                      <span className="text-[11px] text-[#94A3B8] tabular-nums shrink-0">
+                        {count} {count === 1 ? 'post' : 'posts'}
+                      </span>
                     </button>
                   ))}
                 </div>
@@ -765,7 +842,7 @@ export const JamSpaceMain: React.FC = () => {
           type="button"
           onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
           aria-label="Scroll back to top"
-          className="fixed bottom-24 right-4 z-40 w-10 h-10 rounded-full bg-[var(--tj-color-accent-primary,#0088CC)] text-white shadow-xl flex items-center justify-center hover:opacity-95 active:scale-95 transition-all cursor-pointer border-none"
+          className="fixed bottom-24 right-4 z-40 w-11 h-11 rounded-full bg-[#00A3FF] hover:bg-[#24B8FF] text-white flex items-center justify-center active:scale-95 transition-colors cursor-pointer border-0"
         >
           <ArrowUp className="w-4 h-4" />
         </button>
@@ -777,9 +854,60 @@ export const JamSpaceMain: React.FC = () => {
         onClose={() => setIsCreateSpaceOpen(false)}
         onSubmit={handleCreateSpaceSubmit}
       />
+
+      {/* Terminate Room Confirmation Modal */}
+      {roomToTerminate && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md"
+          onClick={() => !isTerminatingRoom && setRoomToTerminate(null)}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="jamspace-terminate-title"
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-md bg-[#0B172E] rounded-2xl p-6 space-y-5"
+          >
+            <div className="flex items-start gap-3.5">
+              <div className="w-11 h-11 rounded-xl bg-rose-500/15 text-rose-400 flex items-center justify-center shrink-0">
+                <Power className="w-5 h-5" />
+              </div>
+              <div className="space-y-1 min-w-0">
+                <h3 id="jamspace-terminate-title" className="text-base font-bold text-white">
+                  Terminate Created Room?
+                </h3>
+                <p className="text-xs text-[#94A3B8] leading-relaxed">
+                  Ending <span className="text-white font-semibold">{roomToTerminate.title}</span> will stop the live room for all listeners immediately.
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                disabled={isTerminatingRoom}
+                onClick={() => setRoomToTerminate(null)}
+                className="flex-1 min-h-[44px] py-2.5 px-4 bg-[#102242] hover:bg-[#152B52] text-slate-200 rounded-full font-bold text-xs transition-colors cursor-pointer border-0 disabled:opacity-50"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={isTerminatingRoom}
+                onClick={handleConfirmTerminateSpace}
+                className="flex-1 min-h-[44px] py-2.5 px-4 bg-rose-600 hover:bg-rose-500 text-white rounded-full font-bold text-xs transition-colors cursor-pointer flex items-center justify-center gap-1.5 border-0 disabled:opacity-50"
+              >
+                <Power className="w-4 h-4" />
+                <span>{isTerminatingRoom ? 'Terminating...' : 'Terminate Room'}</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
 
 export default JamSpaceMain;
+
 

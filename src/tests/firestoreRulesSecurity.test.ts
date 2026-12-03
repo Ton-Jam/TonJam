@@ -120,6 +120,17 @@ describe('Firestore & Storage Rules Least-Privilege Security Audit', () => {
       expect(partnerBlock).toContain("incoming().network == 'testnet'");
       expect(partnerBlock).toContain('allow update: if isAdmin();');
     });
+
+    it('restricts liveStreams room termination (status/isLive) and deletion to creator or admin', () => {
+      const liveStreamsBlock = extractRuleBlock(firestoreRules, 'match /liveStreams/{streamId}');
+      expect(liveStreamsBlock).toContain('isLiveStreamAdmin()');
+      expect(liveStreamsBlock).toContain('isLiveStreamCreator(existing())');
+      const viewerAllowlistMatch = liveStreamsBlock.match(/affectedKeys\(\)\.hasOnly\(\[([\s\S]*?)\]\)/);
+      expect(viewerAllowlistMatch).not.toBeNull();
+      const viewerFields = viewerAllowlistMatch?.[1] || '';
+      expect(viewerFields).not.toContain("'status'");
+      expect(viewerFields).not.toContain("'isLive'");
+    });
   });
 
   describe('4. Firebase Storage Security Rules (No SVG XSS, Strict Sizes & Ownership)', () => {

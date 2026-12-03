@@ -1,5 +1,5 @@
 import { db, OperationType, handleFirestoreError } from '@/lib/firebase';
-import { collection, addDoc, serverTimestamp, getDocs, query, orderBy, limit } from 'firebase/firestore';
+import { collection, addDoc, serverTimestamp, getDocs, query, orderBy, limit, doc, updateDoc, deleteDoc } from 'firebase/firestore';
 import { Space, User } from '@/pages/JamSpace/types';
 
 export interface CreateSpaceParams {
@@ -55,6 +55,43 @@ export const createSpaceInFirestore = async (params: CreateSpaceParams): Promise
 };
 
 /**
+ * Terminates a live JamSpace room (sets status='ended', isLive=false).
+ * Only permitted for the room creator or a platform admin per Firestore security rules.
+ */
+export const terminateSpaceInFirestore = async (
+  roomId: string,
+  terminatedByUid: string
+): Promise<void> => {
+  if (!roomId) throw new Error('Room ID is required');
+  try {
+    await updateDoc(doc(db, 'liveStreams', roomId), {
+      status: 'ended',
+      isLive: false,
+      endedAt: new Date().toISOString(),
+      endedBy: terminatedByUid,
+      updatedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, `liveStreams/${roomId}`);
+    throw error;
+  }
+};
+
+/**
+ * Permanently deletes a JamSpace room document from Firestore.
+ * Only permitted for the room creator or a platform admin per Firestore security rules.
+ */
+export const deleteSpaceInFirestore = async (roomId: string): Promise<void> => {
+  if (!roomId) throw new Error('Room ID is required');
+  try {
+    await deleteDoc(doc(db, 'liveStreams', roomId));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, `liveStreams/${roomId}`);
+    throw error;
+  }
+};
+
+/**
  * Fetches active live spaces/rooms from Firestore 'liveStreams' collection
  */
 export const fetchLiveSpacesFromFirestore = async (maxCount = 8): Promise<Space[]> => {
@@ -66,7 +103,7 @@ export const fetchLiveSpacesFromFirestore = async (maxCount = 8): Promise<Space[
     return snapshot.docs
       .map((docSnap) => {
         const d = docSnap.data() as any;
-        const isLive = d.isLive === true || d.status === 'live';
+        const isLive = d.status !== 'ended' && (d.isLive === true || d.status === 'live');
         return {
           id: docSnap.id,
           title: d.title || d.name || 'Live Audio Space',

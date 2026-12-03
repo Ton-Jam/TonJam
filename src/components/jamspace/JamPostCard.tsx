@@ -168,7 +168,7 @@ export const JamPostCard: React.FC<JamPostCardProps> = ({
                 onHashtagClick(part);
               }
             }}
-            className="inline font-semibold text-[#00B4D8] hover:underline bg-transparent border-none p-0 cursor-pointer"
+            className="inline font-semibold text-[#00A3FF] hover:text-[#24B8FF] hover:underline bg-transparent border-0 p-0 cursor-pointer"
           >
             {part}
           </button>
@@ -181,18 +181,18 @@ export const JamPostCard: React.FC<JamPostCardProps> = ({
   return (
     <article
       onClick={handleCardClick}
-      className={`group w-full text-left transition-colors relative border-none ${
+      className={`group w-full text-left transition-colors relative border-0 rounded-2xl ${
         isDetailView
-          ? 'p-4 sm:p-6 bg-[var(--tj-color-surface-card,#0A1628)]/85 rounded-2xl'
-          : 'p-4 sm:p-5 bg-[var(--tj-color-surface-card,#0A1628)]/65 hover:bg-[var(--tj-color-surface-card,#0A1628)]/95 rounded-2xl cursor-pointer shadow-md shadow-black/20'
+          ? 'p-4 sm:p-6 bg-[#0B172E]'
+          : 'p-4 sm:p-5 bg-[#0B172E]/85 hover:bg-[#0B172E] cursor-pointer'
       }`}
     >
       {/* Reply indicator */}
       {post.replyToAuthorUsername && (
-        <div className="flex items-center gap-1.5 pb-2 text-xs text-zinc-400">
-          <MessageCircle className="w-3.5 h-3.5 text-zinc-500" />
+        <div className="flex items-center gap-1.5 pb-2 text-xs text-[#94A3B8]">
+          <MessageCircle className="w-3.5 h-3.5 text-[#00A3FF]" />
           <span>
-            Replying to <span className="font-semibold text-[#00B4D8]">{post.replyToAuthorUsername}</span>
+            Replying to <span className="font-semibold text-[#00A3FF]">{post.replyToAuthorUsername}</span>
           </span>
         </div>
       )}
@@ -202,7 +202,7 @@ export const JamPostCard: React.FC<JamPostCardProps> = ({
         {/* Author Avatar */}
         <div
           onClick={handleAuthorClick}
-          className="w-10 h-10 sm:w-11 sm:h-11 rounded-full overflow-hidden shrink-0 bg-slate-800 cursor-pointer active:scale-95 transition-transform"
+          className="w-10 h-10 sm:w-11 sm:h-11 rounded-full overflow-hidden shrink-0 bg-[#060D1C] cursor-pointer active:scale-95 transition-transform"
         >
           <img
             src={post.author.avatar}
@@ -229,11 +229,11 @@ export const JamPostCard: React.FC<JamPostCardProps> = ({
               {post.author.isVerified && (
                 <VerifiedBadge isVerified={true} size="sm" className="shrink-0" />
               )}
-              <span className="text-xs text-zinc-400 truncate max-w-[100px] sm:max-w-[140px]">
+              <span className="text-xs text-[#94A3B8] truncate max-w-[100px] sm:max-w-[140px]">
                 {post.author.username}
               </span>
-              <span className="text-zinc-500 text-xs shrink-0" aria-hidden="true">·</span>
-              <span className="text-zinc-500 text-xs shrink-0 whitespace-nowrap">
+              <span className="text-white/25 text-xs shrink-0" aria-hidden="true">·</span>
+              <span className="text-[#94A3B8] text-xs shrink-0 whitespace-nowrap tabular-nums">
                 {timeString}
               </span>
             </div>
@@ -248,7 +248,7 @@ export const JamPostCard: React.FC<JamPostCardProps> = ({
                   setConfirmDelete(false);
                   setShowMoreMenu((prev) => !prev);
                 }}
-                className="min-h-[36px] min-w-[36px] flex items-center justify-center rounded-full text-zinc-400 hover:text-white hover:bg-white/[0.08] transition-colors cursor-pointer border-none bg-transparent"
+                className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-full text-[#94A3B8] hover:text-white hover:bg-[#102242] transition-colors cursor-pointer border-0 bg-transparent"
                 aria-label="More options"
                 aria-expanded={showMoreMenu}
               >
@@ -257,7 +257,7 @@ export const JamPostCard: React.FC<JamPostCardProps> = ({
 
               {showMoreMenu && (
                 <div
-                  className="absolute right-0 top-full mt-1 w-48 rounded-xl bg-slate-900/95 shadow-xl backdrop-blur-md p-1.5 z-40 space-y-0.5"
+                  className="absolute right-0 top-full mt-1 w-48 rounded-xl bg-[#102242] p-1.5 z-40 space-y-0.5"
                   onClick={(e) => e.stopPropagation()}
                 >
                   <button
@@ -266,15 +266,15 @@ export const JamPostCard: React.FC<JamPostCardProps> = ({
                       onShare(post);
                       setShowMoreMenu(false);
                     }}
-                    className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs text-zinc-300 hover:text-white hover:bg-white/[0.08] transition-colors cursor-pointer border-none bg-transparent text-left"
+                    className="w-full min-h-[40px] flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs text-slate-200 hover:text-white hover:bg-[#0B172E]/70 transition-colors cursor-pointer border-0 bg-transparent text-left"
                   >
-                    <Share2 className="w-3.5 h-3.5" />
+                    <Share2 className="w-3.5 h-3.5 text-[#00A3FF]" />
                     <span>Copy Link</span>
                   </button>
 
                   {isAuthor && onDelete ? (
                     confirmDelete ? (
-                      <div className="flex items-center gap-1 px-1 py-1">
+                      <div className="flex items-center gap-1.5 px-1 py-1">
                         <button
                           type="button"
                           onClick={() => {
@@ -282,14 +282,14 @@ export const JamPostCard: React.FC<JamPostCardProps> = ({
                             setConfirmDelete(false);
                             setShowMoreMenu(false);
                           }}
-                          className="flex-1 px-2.5 py-1.5 rounded-lg text-xs font-bold bg-rose-500/20 text-rose-300 hover:bg-rose-500/30 transition-colors cursor-pointer border-none"
+                          className="flex-1 min-h-[36px] px-2.5 py-1.5 rounded-lg text-xs font-bold bg-rose-600 hover:bg-rose-500 text-white transition-colors cursor-pointer border-0"
                         >
                           Confirm
                         </button>
                         <button
                           type="button"
                           onClick={() => setConfirmDelete(false)}
-                          className="px-2.5 py-1.5 rounded-lg text-xs text-zinc-400 hover:text-white hover:bg-white/[0.08] transition-colors cursor-pointer border-none bg-transparent"
+                          className="min-h-[36px] px-2.5 py-1.5 rounded-lg text-xs text-[#94A3B8] hover:text-white hover:bg-[#0B172E]/70 transition-colors cursor-pointer border-0 bg-transparent"
                         >
                           Cancel
                         </button>
@@ -298,7 +298,7 @@ export const JamPostCard: React.FC<JamPostCardProps> = ({
                       <button
                         type="button"
                         onClick={() => setConfirmDelete(true)}
-                        className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs text-rose-400 hover:bg-rose-500/10 transition-colors cursor-pointer border-none bg-transparent text-left"
+                        className="w-full min-h-[40px] flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs text-rose-400 hover:bg-rose-500/15 transition-colors cursor-pointer border-0 bg-transparent text-left"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                         <span>Delete Post</span>
@@ -311,7 +311,7 @@ export const JamPostCard: React.FC<JamPostCardProps> = ({
                         onReport(post.id, 'inappropriate');
                         setShowMoreMenu(false);
                       }}
-                      className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs text-amber-400 hover:bg-amber-500/10 transition-colors cursor-pointer border-none bg-transparent text-left"
+                      className="w-full min-h-[40px] flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs text-amber-400 hover:bg-amber-500/15 transition-colors cursor-pointer border-0 bg-transparent text-left"
                     >
                       <Flag className="w-3.5 h-3.5" />
                       <span>Report Post</span>
@@ -325,7 +325,7 @@ export const JamPostCard: React.FC<JamPostCardProps> = ({
           {/* Post Text with clickable #hashtags */}
           {post.text && (
             <p
-              className={`text-zinc-100 leading-relaxed break-words whitespace-pre-wrap pt-1 ${
+              className={`text-slate-100 leading-relaxed break-words whitespace-pre-wrap pt-1 ${
                 isDetailView ? 'text-base sm:text-lg' : 'text-sm'
               }`}
             >
@@ -335,9 +335,9 @@ export const JamPostCard: React.FC<JamPostCardProps> = ({
 
           {/* Attached Media */}
           {post.attachments && post.attachments.length > 0 && (
-            <div className="space-y-2.5 pt-2.5">
+            <div className="space-y-2.5 pt-3">
               {post.attachments.map((att, idx) => (
-                <div key={idx} className="overflow-hidden rounded-xl bg-black/40">
+                <div key={idx} className="overflow-hidden rounded-xl bg-[#060D1C]/60">
                   {att.type === 'image' && (
                     <img
                       src={att.url}
@@ -359,10 +359,10 @@ export const JamPostCard: React.FC<JamPostCardProps> = ({
                   {att.type === 'track' && (
                     <div
                       onClick={handlePlayAttachedTrack}
-                      className="flex items-center justify-between p-3 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] transition-colors cursor-pointer"
+                      className="flex items-center justify-between p-3 rounded-xl bg-[#102242]/80 hover:bg-[#102242] transition-colors cursor-pointer"
                     >
                       <div className="flex items-center gap-3 min-w-0">
-                        <div className="w-12 h-12 rounded-lg bg-slate-800 overflow-hidden shrink-0 relative">
+                        <div className="w-12 h-12 rounded-lg bg-[#060D1C] overflow-hidden shrink-0 relative">
                           <img
                             src={att.coverUrl || getPlaceholderImage('track')}
                             alt={att.title || 'Track'}
@@ -372,9 +372,9 @@ export const JamPostCard: React.FC<JamPostCardProps> = ({
                               (e.currentTarget as HTMLImageElement).src = getPlaceholderImage('track');
                             }}
                           />
-                          <div className="absolute inset-0 bg-black/30 flex items-center justify-center">
+                          <div className="absolute inset-0 bg-black/35 flex items-center justify-center">
                             {isThisTrackPlaying ? (
-                              <Pause className="w-5 h-5 text-[#00B4D8] fill-current" />
+                              <Pause className="w-5 h-5 text-[#00A3FF] fill-current" />
                             ) : (
                               <Play className="w-5 h-5 text-white fill-current ml-0.5" />
                             )}
@@ -382,10 +382,10 @@ export const JamPostCard: React.FC<JamPostCardProps> = ({
                         </div>
                         <div className="min-w-0">
                           <p className="text-xs sm:text-sm font-bold text-white truncate">{att.title}</p>
-                          <p className="text-xs text-zinc-400 truncate mt-0.5">{att.artist}</p>
+                          <p className="text-xs text-[#94A3B8] truncate mt-0.5">{att.artist}</p>
                         </div>
                       </div>
-                      <span className="text-xs font-bold text-[#00B4D8] shrink-0 pl-2">
+                      <span className="text-xs font-bold text-[#00A3FF] shrink-0 pl-3">
                         {isThisTrackPlaying ? 'Playing' : 'Listen'}
                       </span>
                     </div>
@@ -397,10 +397,10 @@ export const JamPostCard: React.FC<JamPostCardProps> = ({
                         e.stopPropagation();
                         if (att.id) navigate(`/nft/${att.id}`);
                       }}
-                      className="flex items-center justify-between p-3 rounded-xl bg-purple-950/25 hover:bg-purple-950/45 transition-colors cursor-pointer"
+                      className="flex items-center justify-between p-3 rounded-xl bg-[#102242]/80 hover:bg-[#102242] transition-colors cursor-pointer"
                     >
                       <div className="flex items-center gap-3 min-w-0">
-                        <div className="w-12 h-12 rounded-lg bg-slate-800 overflow-hidden shrink-0">
+                        <div className="w-12 h-12 rounded-lg bg-[#060D1C] overflow-hidden shrink-0">
                           <img
                             src={att.coverUrl || getPlaceholderImage('nft')}
                             alt={att.title || 'NFT'}
@@ -413,10 +413,10 @@ export const JamPostCard: React.FC<JamPostCardProps> = ({
                         </div>
                         <div className="min-w-0">
                           <p className="text-xs sm:text-sm font-bold text-white truncate">{att.title}</p>
-                          <p className="text-xs text-purple-300 font-mono mt-0.5">{att.price || 'Music NFT'}</p>
+                          <p className="text-xs text-[#24B8FF] font-mono tabular-nums mt-0.5">{att.price || 'Music NFT'}</p>
                         </div>
                       </div>
-                      <div className="flex items-center gap-1 text-xs font-bold text-purple-400 shrink-0">
+                      <div className="flex items-center gap-1 text-xs font-bold text-[#00A3FF] shrink-0 pl-3">
                         <span>View</span>
                         <ExternalLink className="w-3.5 h-3.5" />
                       </div>
@@ -434,10 +434,10 @@ export const JamPostCard: React.FC<JamPostCardProps> = ({
                 e.stopPropagation();
                 navigate(`/post/${post.quotePost?.id}`);
               }}
-              className="mt-3 p-3.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.07] transition-colors space-y-2 cursor-pointer"
+              className="mt-3 p-3.5 rounded-xl bg-[#102242]/70 hover:bg-[#102242] transition-colors space-y-2 cursor-pointer"
             >
               <div className="flex items-center gap-2">
-                <div className="w-5 h-5 rounded-full overflow-hidden bg-slate-800 shrink-0">
+                <div className="w-5 h-5 rounded-full overflow-hidden bg-[#060D1C] shrink-0">
                   <img
                     src={post.quotePost.authorAvatar}
                     alt={post.quotePost.authorName}
@@ -452,15 +452,15 @@ export const JamPostCard: React.FC<JamPostCardProps> = ({
                 {post.quotePost.authorVerified && (
                   <VerifiedBadge isVerified={true} size="sm" className="shrink-0" />
                 )}
-                <span className="text-xs text-zinc-400 truncate">{post.quotePost.authorUsername}</span>
+                <span className="text-xs text-[#94A3B8] truncate">{post.quotePost.authorUsername}</span>
               </div>
               {post.quotePost.text && (
-                <p className="text-xs text-zinc-200 line-clamp-3 leading-relaxed">
+                <p className="text-xs text-slate-200 line-clamp-3 leading-relaxed">
                   {post.quotePost.text}
                 </p>
               )}
               {post.quotePost.attachment && (
-                <div className="flex items-center gap-2.5 p-2 rounded-lg bg-black/30">
+                <div className="flex items-center gap-2.5 p-2 rounded-lg bg-[#060D1C]/60">
                   {post.quotePost.attachment.coverUrl || post.quotePost.attachment.url ? (
                     <img
                       src={post.quotePost.attachment.coverUrl || post.quotePost.attachment.url}
@@ -474,7 +474,7 @@ export const JamPostCard: React.FC<JamPostCardProps> = ({
                       {post.quotePost.attachment.title || 'Attached media'}
                     </p>
                     {post.quotePost.attachment.artist && (
-                      <p className="text-[10px] text-zinc-400 truncate">
+                      <p className="text-[10px] text-[#94A3B8] truncate">
                         {post.quotePost.attachment.artist}
                       </p>
                     )}
@@ -485,7 +485,7 @@ export const JamPostCard: React.FC<JamPostCardProps> = ({
           )}
 
           {/* Engagement Action Bar */}
-          <div className="flex items-center justify-between pt-3 text-zinc-400 no-card-nav max-w-md">
+          <div className="flex items-center justify-between pt-3 text-[#94A3B8] no-card-nav max-w-md">
             {/* Reply */}
             <button
               type="button"
@@ -497,10 +497,10 @@ export const JamPostCard: React.FC<JamPostCardProps> = ({
                   navigate(`/post/${post.id}`);
                 }
               }}
-              className="min-h-[44px] min-w-[44px] flex items-center gap-1.5 text-xs text-zinc-400 hover:text-[#00B4D8] transition-colors cursor-pointer group/btn border-none bg-transparent"
+              className="min-h-[44px] min-w-[44px] flex items-center gap-1.5 text-xs text-[#94A3B8] hover:text-[#00A3FF] transition-colors cursor-pointer group/btn border-0 bg-transparent"
               aria-label={`Reply (${post.replyCount})`}
             >
-              <div className="p-2 rounded-full group-hover/btn:bg-[#00B4D8]/10 transition-colors">
+              <div className="p-2 rounded-full group-hover/btn:bg-[#00A3FF]/12 transition-colors">
                 <MessageCircle className="w-4 h-4" />
               </div>
               <span className="text-xs tabular-nums">{post.replyCount > 0 ? post.replyCount : ''}</span>
@@ -515,13 +515,13 @@ export const JamPostCard: React.FC<JamPostCardProps> = ({
                   setShowMoreMenu(false);
                   setShowRepostMenu((prev) => !prev);
                 }}
-                className={`min-h-[44px] min-w-[44px] flex items-center gap-1.5 text-xs transition-colors cursor-pointer group/btn border-none bg-transparent ${
-                  post.isReposted ? 'text-emerald-400 font-semibold' : 'text-zinc-400 hover:text-emerald-400'
+                className={`min-h-[44px] min-w-[44px] flex items-center gap-1.5 text-xs transition-colors cursor-pointer group/btn border-0 bg-transparent ${
+                  post.isReposted ? 'text-emerald-400 font-semibold' : 'text-[#94A3B8] hover:text-emerald-400'
                 }`}
                 aria-label={`Repost (${post.repostCount})`}
                 aria-expanded={showRepostMenu}
               >
-                <div className="p-2 rounded-full group-hover/btn:bg-emerald-500/10 transition-colors">
+                <div className="p-2 rounded-full group-hover/btn:bg-emerald-500/12 transition-colors">
                   <Repeat2 className="w-4 h-4" />
                 </div>
                 <span className="text-xs tabular-nums">{post.repostCount > 0 ? post.repostCount : ''}</span>
@@ -529,7 +529,7 @@ export const JamPostCard: React.FC<JamPostCardProps> = ({
 
               {showRepostMenu && (
                 <div
-                  className="absolute left-0 bottom-full mb-1 w-40 rounded-xl bg-slate-900/95 shadow-xl backdrop-blur-md p-1.5 z-40 space-y-0.5"
+                  className="absolute left-0 bottom-full mb-1 w-40 rounded-xl bg-[#102242] p-1.5 z-40 space-y-0.5"
                   onClick={(e) => e.stopPropagation()}
                 >
                   <button
@@ -538,7 +538,7 @@ export const JamPostCard: React.FC<JamPostCardProps> = ({
                       onRepost(post);
                       setShowRepostMenu(false);
                     }}
-                    className="w-full flex items-center gap-2 px-2.5 py-2 rounded-lg text-xs text-zinc-300 hover:text-emerald-400 hover:bg-white/[0.08] transition-colors cursor-pointer border-none bg-transparent text-left"
+                    className="w-full min-h-[40px] flex items-center gap-2 px-2.5 py-2 rounded-lg text-xs text-slate-200 hover:text-emerald-400 hover:bg-[#0B172E]/70 transition-colors cursor-pointer border-0 bg-transparent text-left"
                   >
                     <Repeat2 className="w-3.5 h-3.5" />
                     <span>{post.isReposted ? 'Undo Repost' : 'Repost'}</span>
@@ -550,7 +550,7 @@ export const JamPostCard: React.FC<JamPostCardProps> = ({
                         onQuote(post);
                         setShowRepostMenu(false);
                       }}
-                      className="w-full flex items-center gap-2 px-2.5 py-2 rounded-lg text-xs text-zinc-300 hover:text-[#00B4D8] hover:bg-white/[0.08] transition-colors cursor-pointer border-none bg-transparent text-left"
+                      className="w-full min-h-[40px] flex items-center gap-2 px-2.5 py-2 rounded-lg text-xs text-slate-200 hover:text-[#00A3FF] hover:bg-[#0B172E]/70 transition-colors cursor-pointer border-0 bg-transparent text-left"
                     >
                       <Quote className="w-3.5 h-3.5" />
                       <span>Quote Post</span>
@@ -567,12 +567,12 @@ export const JamPostCard: React.FC<JamPostCardProps> = ({
                 e.stopPropagation();
                 onLike(post);
               }}
-              className={`min-h-[44px] min-w-[44px] flex items-center gap-1.5 text-xs transition-colors cursor-pointer group/btn border-none bg-transparent ${
-                post.isLiked ? 'text-rose-500 font-semibold' : 'text-zinc-400 hover:text-rose-500'
+              className={`min-h-[44px] min-w-[44px] flex items-center gap-1.5 text-xs transition-colors cursor-pointer group/btn border-0 bg-transparent ${
+                post.isLiked ? 'text-rose-500 font-semibold' : 'text-[#94A3B8] hover:text-rose-500'
               }`}
               aria-label={`Like (${post.likeCount})`}
             >
-              <div className="p-2 rounded-full group-hover/btn:bg-rose-500/10 transition-colors">
+              <div className="p-2 rounded-full group-hover/btn:bg-rose-500/12 transition-colors">
                 <Heart className={`w-4 h-4 ${post.isLiked ? 'fill-current' : ''}`} />
               </div>
               <span className="text-xs tabular-nums">{post.likeCount > 0 ? post.likeCount : ''}</span>
@@ -585,12 +585,12 @@ export const JamPostCard: React.FC<JamPostCardProps> = ({
                 e.stopPropagation();
                 onBookmark(post);
               }}
-              className={`min-h-[44px] min-w-[44px] flex items-center gap-1.5 text-xs transition-colors cursor-pointer group/btn border-none bg-transparent ${
-                post.isBookmarked ? 'text-[#00B4D8] font-semibold' : 'text-zinc-400 hover:text-[#00B4D8]'
+              className={`min-h-[44px] min-w-[44px] flex items-center gap-1.5 text-xs transition-colors cursor-pointer group/btn border-0 bg-transparent ${
+                post.isBookmarked ? 'text-[#00A3FF] font-semibold' : 'text-[#94A3B8] hover:text-[#00A3FF]'
               }`}
               aria-label="Bookmark"
             >
-              <div className="p-2 rounded-full group-hover/btn:bg-[#00B4D8]/10 transition-colors">
+              <div className="p-2 rounded-full group-hover/btn:bg-[#00A3FF]/12 transition-colors">
                 <Bookmark className={`w-4 h-4 ${post.isBookmarked ? 'fill-current' : ''}`} />
               </div>
             </button>
@@ -602,10 +602,10 @@ export const JamPostCard: React.FC<JamPostCardProps> = ({
                 e.stopPropagation();
                 onShare(post);
               }}
-              className="min-h-[44px] min-w-[44px] flex items-center justify-center text-zinc-400 hover:text-[#00B4D8] transition-colors cursor-pointer group/btn border-none bg-transparent"
+              className="min-h-[44px] min-w-[44px] flex items-center justify-center text-[#94A3B8] hover:text-[#00A3FF] transition-colors cursor-pointer group/btn border-0 bg-transparent"
               aria-label="Share post"
             >
-              <div className="p-2 rounded-full group-hover/btn:bg-[#00B4D8]/10 transition-colors">
+              <div className="p-2 rounded-full group-hover/btn:bg-[#00A3FF]/12 transition-colors">
                 <Share2 className="w-4 h-4" />
               </div>
             </button>
@@ -615,4 +615,5 @@ export const JamPostCard: React.FC<JamPostCardProps> = ({
     </article>
   );
 };
+
 
