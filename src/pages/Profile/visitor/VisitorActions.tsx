@@ -18,7 +18,7 @@ export const VisitorActions: React.FC<VisitorActionsProps> = ({
   const [isSupportOpen, setIsSupportOpen] = useState(false);
 
   return (
-    <div className="flex flex-wrap items-center gap-2.5 w-full bg-[#101A3B]/40 p-4 rounded-[16px] backdrop-blur-sm justify-between">
+    <div className="flex flex-wrap items-center gap-2.5 w-full bg-transparent border-0 shadow-none px-0 py-2 rounded-none justify-between">
       <div className="flex items-center gap-2.5">
         <FollowButton artistName={profile.name} />
         

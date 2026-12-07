@@ -233,7 +233,7 @@ export const UserProfile: React.FC = () => {
     return (
       <PageContainer animate={false} className="min-h-screen bg-transparent text-white p-6 flex items-center justify-center">
         <div className="flex flex-col items-center gap-3">
-          <div className="w-10 h-10 rounded-full bg-zinc-900/90 flex items-center justify-center">
+          <div className="w-10 h-10 rounded-full bg-transparent flex items-center justify-center">
             <div className="w-5 h-5 rounded-full bg-[#00A3FF] animate-pulse" />
           </div>
           <span className="text-xs uppercase tracking-widest text-zinc-400 font-bold">Loading TonJam Profile...</span>

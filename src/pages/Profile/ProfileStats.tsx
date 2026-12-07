@@ -95,11 +95,7 @@ export const ProfileStats: React.FC<ProfileStatsProps> = ({ profile }) => {
         <div
           key={stat.id}
           onClick={() => handleClick(stat.path)}
-          className={`bg-zinc-900/85 hover:bg-zinc-800/85 rounded-xl p-3.5 flex flex-col justify-between transition-all duration-200 border-none ${
-            stat.highlight 
-              ? 'bg-zinc-900 hover:bg-zinc-800' 
-              : ''
-          } ${
+          className={`bg-transparent hover:bg-white/[0.03] rounded-xl p-3.5 flex flex-col justify-between transition-all duration-200 border-0 shadow-none ${
             stat.path ? 'cursor-pointer' : ''
           }`}
         >

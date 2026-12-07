@@ -317,11 +317,28 @@ describe('TonJam Music Components Design System', () => {
       expect(handleFavToggle).toHaveBeenCalledWith(mockNFT);
     });
 
-    it('navigates to NFT detail on card click', () => {
+    it('plays associated track on card click and navigates to NFT detail on pill action button click', () => {
       render(<NFTCard nft={mockNFT} />);
       const card = screen.getByTestId('music-nft-card');
       fireEvent.click(card);
+      expect(mockPlayTrack).toHaveBeenCalledTimes(1);
+      expect(mockPlayTrack).toHaveBeenCalledWith(
+        expect.objectContaining({
+          id: mockNFT.trackId,
+          title: mockNFT.title,
+        })
+      );
+      expect(mockNavigate).not.toHaveBeenCalled();
+
+      const actionButton = screen.getByTestId('nft-action-button');
+      expect(actionButton.className).toContain('rounded-full');
+      expect(actionButton.className).toContain('h-[31px]');
+      expect(actionButton.className).toContain('min-h-[31px]');
+      expect(actionButton.className).toContain('border-0');
+
+      fireEvent.click(actionButton);
       expect(mockNavigate).toHaveBeenCalledWith('/nft/nft-101');
+      expect(mockPlayTrack).toHaveBeenCalledTimes(1);
     });
   });
 

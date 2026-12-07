@@ -66,7 +66,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
       {/* 0. TON ROYALTY & AUTOMATIC PAYOUT BANNER (Dark Glass, No Border Lines) */}
       <div 
         onClick={() => onNavigateToTab("payouts")}
-        className="bg-zinc-900/75 hover:bg-zinc-900/90 backdrop-blur-md rounded-3xl p-5 sm:p-6 cursor-pointer transition-all flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-xl group border-none"
+        className="bg-transparent hover:bg-white/[0.03] backdrop-blur-none rounded-[4px] py-4 px-1 cursor-pointer transition-all flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-none group border-0"
       >
         <div className="flex items-center gap-4 min-w-0">
           <div className="p-3.5 rounded-2xl bg-[#0098EA]/10 text-[#0098EA] shrink-0 group-hover:scale-110 transition-transform">
@@ -149,7 +149,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
 
                     <img
                       src={track.coverUrl || getPlaceholderImage(track.title || 'track')}
-                      className="w-11 h-11 object-cover rounded-xl shrink-0 shadow-md"
+                      className="w-11 h-11 object-cover rounded-[2px] border border-white/10 shrink-0 shadow-none"
                       alt={track.title}
                     />
 
@@ -214,12 +214,12 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
         <div className="lg:col-span-4 space-y-4">
           <h2 className="text-xl md:text-2xl font-bold tracking-tight text-white">Artist Pick</h2>
           
-          <div className="bg-neutral-900/60 hover:bg-neutral-900/80 backdrop-blur-md transition-all rounded-3xl p-5 space-y-4 cursor-pointer group shadow-xl">
+          <div className="bg-transparent hover:bg-white/[0.02] backdrop-blur-none transition-all rounded-[4px] p-1 space-y-4 cursor-pointer group shadow-none border-0">
             <div className="flex items-center gap-2.5">
               <img
                 src={artist?.avatarUrl || getPlaceholderImage(artist?.name || 'artist')}
                 alt=""
-                className="w-7 h-7 rounded-full object-cover"
+                className="w-7 h-7 rounded-full object-cover border border-white/10"
               />
               <span className="text-xs text-neutral-400 font-medium">
                 Pinned by <strong className="text-white font-semibold">{artist?.name || "Artist"}</strong>
@@ -229,7 +229,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
             <div className="flex items-center gap-4 pt-1">
               <img
                 src={tracks[0]?.coverUrl || albums[0]?.coverUrl || getPlaceholderImage(tracks[0]?.title || 'track')}
-                className="w-20 h-20 rounded-2xl object-cover shadow-md group-hover:scale-105 transition-transform"
+                className="w-20 h-20 rounded-[4px] border border-white/10 object-cover shadow-none group-hover:scale-105 transition-transform"
                 alt="Artist Pick"
               />
               <div className="flex-1 min-w-0 space-y-1">
@@ -278,10 +278,10 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
             <button
               onClick={() => setDiscographyFilter("popular")}
               aria-pressed={discographyFilter === "popular"}
-              className={`min-h-[38px] px-3.5 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer border-none ${
+              className={`min-h-[38px] px-3.5 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer ${
                 discographyFilter === "popular"
-                  ? "bg-[#00A3FF] text-white"
-                  : "bg-zinc-900/80 text-zinc-300 hover:bg-zinc-800 hover:text-white"
+                  ? "bg-[#00A3FF] text-white border-0"
+                  : "filter-silver-border bg-transparent border border-[rgba(192,192,192,0.22)] text-zinc-300 hover:bg-white/[0.04] hover:text-white"
               }`}
             >
               Popular releases
@@ -289,10 +289,10 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
             <button
               onClick={() => setDiscographyFilter("albums")}
               aria-pressed={discographyFilter === "albums"}
-              className={`min-h-[38px] px-3.5 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer border-none ${
+              className={`min-h-[38px] px-3.5 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer ${
                 discographyFilter === "albums"
-                  ? "bg-[#00A3FF] text-white"
-                  : "bg-zinc-900/80 text-zinc-300 hover:bg-zinc-800 hover:text-white"
+                  ? "bg-[#00A3FF] text-white border-0"
+                  : "filter-silver-border bg-transparent border border-[rgba(192,192,192,0.22)] text-zinc-300 hover:bg-white/[0.04] hover:text-white"
               }`}
             >
               Albums
@@ -300,10 +300,10 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
             <button
               onClick={() => setDiscographyFilter("singles")}
               aria-pressed={discographyFilter === "singles"}
-              className={`min-h-[38px] px-3.5 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer border-none ${
+              className={`min-h-[38px] px-3.5 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer ${
                 discographyFilter === "singles"
-                  ? "bg-[#00A3FF] text-white"
-                  : "bg-zinc-900/80 text-zinc-300 hover:bg-zinc-800 hover:text-white"
+                  ? "bg-[#00A3FF] text-white border-0"
+                  : "filter-silver-border bg-transparent border border-[rgba(192,192,192,0.22)] text-zinc-300 hover:bg-white/[0.04] hover:text-white"
               }`}
             >
               Singles & EPs
@@ -318,9 +318,9 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
               <div
                 key={album.id}
                 onClick={() => onNavigateToTab("discography")}
-                className="bg-neutral-900/60 hover:bg-neutral-900/80 backdrop-blur-md p-3.5 rounded-2xl space-y-3 cursor-pointer group transition-all"
+                className="bg-transparent hover:bg-white/[0.02] backdrop-blur-none p-1 rounded-[4px] border-0 shadow-none space-y-2.5 cursor-pointer group transition-all"
               >
-                <div className="relative aspect-square rounded-xl overflow-hidden bg-neutral-950 shadow-md">
+                <div className="relative aspect-square rounded-[4px] overflow-hidden bg-transparent border border-white/10 shadow-none">
                   <img
                     src={album.coverUrl}
                     alt={album.title}
@@ -345,9 +345,9 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
               <div
                 key={single.id}
                 onClick={() => onPlayTrack(single)}
-                className="bg-neutral-900/60 hover:bg-neutral-900/80 backdrop-blur-md p-3.5 rounded-2xl space-y-3 cursor-pointer group transition-all"
+                className="bg-transparent hover:bg-white/[0.02] backdrop-blur-none p-1 rounded-[4px] border-0 shadow-none space-y-2.5 cursor-pointer group transition-all"
               >
-                <div className="relative aspect-square rounded-xl overflow-hidden bg-neutral-950 shadow-md">
+                <div className="relative aspect-square rounded-[4px] overflow-hidden bg-transparent border border-white/10 shadow-none">
                   <img
                     src={single.coverUrl}
                     alt={single.title}
@@ -415,9 +415,9 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
               <div
                 key={playlist.id}
                 onClick={() => onNavigateToTab("playlists")}
-                className="bg-neutral-900/60 hover:bg-neutral-900/80 backdrop-blur-md p-3.5 rounded-2xl space-y-3 cursor-pointer group transition-all"
+                className="bg-transparent hover:bg-white/[0.02] backdrop-blur-none p-1 rounded-[4px] border-0 shadow-none space-y-2.5 cursor-pointer group transition-all"
               >
-                <div className="relative aspect-square rounded-xl overflow-hidden bg-neutral-950 shadow-md">
+                <div className="relative aspect-square rounded-[4px] overflow-hidden bg-transparent border border-white/10 shadow-none">
                   <img
                     src={playlist.coverUrl}
                     alt={playlist.name}
@@ -455,9 +455,9 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
               <div
                 key={otherArtist.uid}
                 onClick={() => navigate(`/artist/${otherArtist.uid}`)}
-                className="bg-neutral-900/60 hover:bg-neutral-900/80 backdrop-blur-md p-4 rounded-3xl space-y-3 cursor-pointer group transition-all flex flex-col items-center text-center shadow-lg"
+                className="bg-transparent hover:bg-white/[0.02] backdrop-blur-none p-2 rounded-[4px] border-0 space-y-3 cursor-pointer group transition-all flex flex-col items-center text-center shadow-none"
               >
-                <div className="relative w-24 h-24 sm:w-28 sm:h-28 rounded-full overflow-hidden shadow-lg bg-neutral-950">
+                <div className="relative w-24 h-24 sm:w-28 sm:h-28 rounded-full overflow-hidden shadow-none border border-white/10 bg-transparent">
                   <img
                     src={otherArtist.avatarUrl}
                     alt={otherArtist.name}
@@ -487,7 +487,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
 
         <div
           onClick={() => onNavigateToTab("about")}
-          className="relative min-h-[300px] rounded-3xl overflow-hidden cursor-pointer group p-6 sm:p-8 flex flex-col justify-end bg-neutral-950 shadow-2xl"
+          className="relative min-h-[240px] rounded-[4px] overflow-hidden cursor-pointer group p-4 sm:p-6 flex flex-col justify-end bg-transparent border border-white/10 shadow-none"
         >
           <div
             className="absolute inset-0 bg-cover bg-center transition-transform duration-700 group-hover:scale-105 opacity-60"

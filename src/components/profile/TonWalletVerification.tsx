@@ -42,10 +42,7 @@ export const TonWalletVerification: React.FC<TonWalletVerificationProps> = ({
   };
 
   return (
-    <div className="bg-[#101A3B] rounded-2xl p-5 text-white select-none relative overflow-hidden">
-      {/* Background soft glowing accent */}
-      <div className="absolute top-0 right-0 w-32 h-32 bg-blue-500/10 rounded-full blur-2xl pointer-events-none" />
-
+    <div className="bg-transparent border-0 shadow-none p-0 text-white select-none relative overflow-hidden">
       <div className="flex items-center gap-3.5">
         <div className="w-11 h-11 rounded-xl bg-blue-500/10 flex items-center justify-center shrink-0">
           <Wallet className="w-5 h-5 text-blue-400" />
@@ -66,7 +63,7 @@ export const TonWalletVerification: React.FC<TonWalletVerificationProps> = ({
         )}
       </div>
 
-      <div className="mt-4 bg-slate-900/40 rounded-xl p-3.5">
+      <div className="mt-4 bg-transparent rounded-none p-0">
         <div className="flex justify-between items-center text-xs font-semibold">
           <span className="text-slate-400 font-medium">Wallet Address</span>
           <span className="font-mono text-[10px] text-blue-400 bg-blue-500/5 px-2 py-0.5 rounded">

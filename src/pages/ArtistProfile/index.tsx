@@ -159,7 +159,7 @@ export const ArtistProfile: React.FC = () => {
     <PageContainer animate={true} hasPlayerSpacing={true} className="w-full bg-transparent min-h-screen text-white pb-32 font-sans selection:bg-[#00A3FF]/30 select-none">
       <PageHeader
         title="Artist Profile"
-        showBack={true}
+        showBack={false}
         rightContent={
           <div className="flex items-center gap-1">
             <button 
@@ -195,23 +195,12 @@ export const ArtistProfile: React.FC = () => {
         }
       />
 
-      {/* 1. IMMERSIVE HERO WITH AMBIENT BACKDROP */}
-      <div className="relative w-full overflow-hidden">
-        {/* Ambient Blur Backdrop */}
-        <div 
-          className="absolute inset-0 h-64 sm:h-72 opacity-35 blur-3xl pointer-events-none scale-110 -z-10"
-          style={{
-            backgroundImage: `url(${bannerImage})`,
-            backgroundPosition: "center",
-            backgroundSize: "cover"
-          }}
-        />
-        <div className="absolute inset-0 h-64 sm:h-72 bg-gradient-to-b from-transparent via-[#09090b]/75 to-[#09090b] -z-10 pointer-events-none" />
-
+      {/* 1. CLEAN BORDERLESS HERO (No backdrop) */}
+      <div className="relative w-full overflow-hidden bg-transparent">
         {/* Hero Content */}
-        <div className="flex flex-col items-center text-center px-3 pt-6 pb-6 w-full">
+        <div className="flex flex-col items-center text-center px-3 pt-4 pb-6 w-full">
           {/* Avatar */}
-          <div className="relative w-28 h-28 sm:w-32 sm:h-32 rounded-full overflow-hidden bg-zinc-900 mb-3.5 shrink-0">
+          <div className="relative w-28 h-28 sm:w-32 sm:h-32 rounded-full overflow-hidden bg-transparent border border-white/10 shadow-none mb-3.5 shrink-0">
             <LazyArtworkImage 
               src={avatarImage} 
               fallbackSrc={getPlaceholderImage(`artist-${artist.uid}`)}
@@ -452,7 +441,7 @@ export const ArtistProfile: React.FC = () => {
                     </div>
 
                     {/* Artwork */}
-                    <div className="relative w-11 h-11 rounded-[2px] overflow-hidden shrink-0 bg-neutral-900">
+                    <div className="relative w-11 h-11 rounded-[2px] overflow-hidden shrink-0 bg-transparent border border-white/10">
                       <LazyArtworkImage
                         src={track.coverUrl || getPlaceholderImage(`track-${track.id}`)}
                         fallbackSrc={getPlaceholderImage(`track-${track.id}`)}
@@ -520,21 +509,51 @@ export const ArtistProfile: React.FC = () => {
           <p className="text-xs text-zinc-500 py-6 text-center">No exclusive NFT drops available currently.</p>
         ) : (
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
-            {nfts.map((nft) => (
-              <MusicCard
-                key={nft.id}
-                id={nft.id}
-                title={nft.title}
-                artist={artist.name}
-                artistVerified={Boolean(artist.isVerifiedArtist || artist.verified)}
-                imageUrl={nft.imageUrl || nft.coverUrl || getPlaceholderImage(`nft-${nft.id}`)}
-                price={nft.price}
-                edition={nft.edition || "Limited"}
-                type="nft"
-                layout="grid"
-                onClick={() => navigate(`/nft/${nft.id}`)}
-              />
-            ))}
+            {nfts.map((nft) => {
+              const matchedTrack = tracks.find(
+                (t) => t.id === nft.trackId || t.id === nft.id
+              );
+              const trackToPlay = matchedTrack || {
+                id: nft.trackId || nft.id,
+                songId: nft.trackId || nft.id,
+                title: nft.title,
+                artist: artist.name,
+                artistId: artist.uid,
+                coverUrl: nft.imageUrl || nft.coverUrl || getPlaceholderImage(`nft-${nft.id}`),
+                audioUrl: nft.audioUrl || nft.audioIpfsUrl || "",
+                isNFT: true,
+                price: nft.price,
+              };
+              const isThisPlaying =
+                currentTrack?.id === trackToPlay.id && isPlaying;
+              const handlePlayNFT = () => {
+                if (currentTrack?.id === trackToPlay.id) {
+                  togglePlay();
+                } else {
+                  playTrack(trackToPlay as any);
+                }
+              };
+
+              return (
+                <MusicCard
+                  key={nft.id}
+                  id={nft.id}
+                  title={nft.title}
+                  artist={artist.name}
+                  artistVerified={Boolean(artist.isVerifiedArtist || artist.verified)}
+                  imageUrl={nft.imageUrl || nft.coverUrl || getPlaceholderImage(`nft-${nft.id}`)}
+                  price={nft.price}
+                  edition={nft.edition || "Limited"}
+                  type="nft"
+                  layout="grid"
+                  isPlaying={isThisPlaying}
+                  onPlay={handlePlayNFT}
+                  onClick={handlePlayNFT}
+                  onAction={() => navigate(`/nft/${nft.id}`)}
+                  actionLabel="Buy"
+                />
+              );
+            })}
           </div>
         )}
 

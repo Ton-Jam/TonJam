@@ -190,7 +190,7 @@ const ProfileScreenContent: React.FC<ProfileScreenContentProps> = ({
     <PageContainer animate={true} hasPlayerSpacing={true} className="text-white min-h-screen relative pb-28">
       <PageHeader
         title="Profile"
-        showBack={true}
+        showBack={false}
         rightContent={
           isOwnProfile ? (
             <button
@@ -218,7 +218,7 @@ const ProfileScreenContent: React.FC<ProfileScreenContentProps> = ({
       <div className="flex flex-col items-center text-center px-4 pt-2 pb-6">
         {/* [PROFILE PHOTO] */}
         <div className="relative mb-3 group">
-          <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-full overflow-hidden bg-neutral-900 shadow-xl">
+          <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-full overflow-hidden bg-transparent border border-white/10 shadow-none">
             <img 
               src={profile.avatar || getPlaceholderImage(`user-${profile.uid}`)} 
               alt={profile.name} 
@@ -281,7 +281,7 @@ const ProfileScreenContent: React.FC<ProfileScreenContentProps> = ({
           <button
             type="button"
             onClick={() => navigate('/edit-profile')}
-            className="min-h-[44px] px-6 py-2 rounded-full bg-zinc-900 hover:bg-zinc-800 active:scale-95 text-white text-xs sm:text-sm font-semibold transition-all cursor-pointer"
+            className="min-h-[44px] px-6 py-2 rounded-full bg-white/[0.08] hover:bg-white/[0.14] active:scale-95 text-white text-xs sm:text-sm font-semibold transition-all cursor-pointer border-0 shadow-none"
           >
             Edit Profile
           </button>
@@ -311,11 +311,11 @@ const ProfileScreenContent: React.FC<ProfileScreenContentProps> = ({
         {isCreatorDashboardMode && profile.isArtistVerified ? (
           <CreatorTools profile={profile} />
         ) : (
-          <div className="divide-y-0 space-y-2">
+          <div className="divide-y-0 space-y-1">
             {/* Recently Played */}
             <div
               onClick={() => navigate('/library/recently-played')}
-              className="group flex items-center justify-between py-3.5 px-3 rounded-xl bg-zinc-900/50 hover:bg-zinc-800/80 transition-colors cursor-pointer select-none"
+              className="group flex items-center justify-between py-3 px-1 rounded-[4px] bg-transparent hover:bg-white/[0.03] border-0 shadow-none transition-colors cursor-pointer select-none"
               role="button"
               tabIndex={0}
               onKeyDown={(e) => {
@@ -327,7 +327,7 @@ const ProfileScreenContent: React.FC<ProfileScreenContentProps> = ({
               aria-label="Go to Recently Played"
             >
               <div className="flex items-center gap-3.5 min-w-0">
-                <div className="w-10 h-10 rounded-lg bg-zinc-800/90 flex items-center justify-center shrink-0 text-[#00A3FF]">
+                <div className="w-10 h-10 rounded-lg bg-transparent flex items-center justify-center shrink-0 text-[#00A3FF]">
                   <Clock className="w-5 h-5" />
                 </div>
                 <div className="min-w-0">
@@ -345,7 +345,7 @@ const ProfileScreenContent: React.FC<ProfileScreenContentProps> = ({
             {/* My Playlists */}
             <div
               onClick={() => navigate('/library')}
-              className="group flex items-center justify-between py-3.5 px-3 rounded-xl bg-zinc-900/50 hover:bg-zinc-800/80 transition-colors cursor-pointer select-none"
+              className="group flex items-center justify-between py-3 px-1 rounded-[4px] bg-transparent hover:bg-white/[0.03] border-0 shadow-none transition-colors cursor-pointer select-none"
               role="button"
               tabIndex={0}
               onKeyDown={(e) => {
@@ -357,7 +357,7 @@ const ProfileScreenContent: React.FC<ProfileScreenContentProps> = ({
               aria-label="Go to My Playlists"
             >
               <div className="flex items-center gap-3.5 min-w-0">
-                <div className="w-10 h-10 rounded-lg bg-zinc-800/90 flex items-center justify-center shrink-0 text-[#00A3FF]">
+                <div className="w-10 h-10 rounded-lg bg-transparent flex items-center justify-center shrink-0 text-[#00A3FF]">
                   <ListMusic className="w-5 h-5" />
                 </div>
                 <div className="min-w-0">
@@ -375,7 +375,7 @@ const ProfileScreenContent: React.FC<ProfileScreenContentProps> = ({
             {/* My NFTs */}
             <div
               onClick={() => navigate('/library/my-nfts')}
-              className="group flex items-center justify-between py-3.5 px-3 rounded-xl bg-zinc-900/50 hover:bg-zinc-800/80 transition-colors cursor-pointer select-none"
+              className="group flex items-center justify-between py-3 px-1 rounded-[4px] bg-transparent hover:bg-white/[0.03] border-0 shadow-none transition-colors cursor-pointer select-none"
               role="button"
               tabIndex={0}
               onKeyDown={(e) => {
@@ -387,7 +387,7 @@ const ProfileScreenContent: React.FC<ProfileScreenContentProps> = ({
               aria-label="Go to My NFTs"
             >
               <div className="flex items-center gap-3.5 min-w-0">
-                <div className="w-10 h-10 rounded-lg bg-zinc-800/90 flex items-center justify-center shrink-0 text-[#00A3FF]">
+                <div className="w-10 h-10 rounded-lg bg-transparent flex items-center justify-center shrink-0 text-[#00A3FF]">
                   <Gem className="w-5 h-5" />
                 </div>
                 <div className="min-w-0">
@@ -405,7 +405,7 @@ const ProfileScreenContent: React.FC<ProfileScreenContentProps> = ({
             {/* Liked / Saved */}
             <div
               onClick={() => navigate('/favorite-tracks')}
-              className="group flex items-center justify-between py-3.5 px-3 rounded-xl bg-zinc-900/50 hover:bg-zinc-800/80 transition-colors cursor-pointer select-none"
+              className="group flex items-center justify-between py-3 px-1 rounded-[4px] bg-transparent hover:bg-white/[0.03] border-0 shadow-none transition-colors cursor-pointer select-none"
               role="button"
               tabIndex={0}
               onKeyDown={(e) => {
@@ -417,7 +417,7 @@ const ProfileScreenContent: React.FC<ProfileScreenContentProps> = ({
               aria-label="Go to Liked and Saved tracks"
             >
               <div className="flex items-center gap-3.5 min-w-0">
-                <div className="w-10 h-10 rounded-lg bg-zinc-800/90 flex items-center justify-center shrink-0 text-[#E02424]">
+                <div className="w-10 h-10 rounded-lg bg-transparent flex items-center justify-center shrink-0 text-[#E02424]">
                   <Heart className="w-5 h-5 fill-current" />
                 </div>
                 <div className="min-w-0">

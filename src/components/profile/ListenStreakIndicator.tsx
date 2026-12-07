@@ -139,13 +139,8 @@ export const ListenStreakIndicator: React.FC<ListenStreakIndicatorProps> = ({
 
   return (
     <div className={cn("space-y-6", className)}>
-      {/* Hero Streak Card */}
-      <div className="relative overflow-hidden rounded-3xl bg-zinc-900/85 border-none p-5 sm:p-6">
-        
-        {/* Background Ambient Glow */}
-        <div className="absolute -top-24 -right-24 w-72 h-72 bg-gradient-to-br from-amber-500/15 via-orange-500/10 to-transparent rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute -bottom-24 -left-24 w-72 h-72 bg-gradient-to-tr from-[#00A3FF]/10 via-zinc-800/20 to-transparent rounded-full blur-3xl pointer-events-none" />
-
+      {/* Hero Streak Section (No card backdrop) */}
+      <div className="relative overflow-hidden bg-transparent border-0 shadow-none p-0">
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
           
           {/* Main Streak Counter */}
@@ -219,7 +214,7 @@ export const ListenStreakIndicator: React.FC<ListenStreakIndicatorProps> = ({
               </button>
             )}
 
-            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-zinc-950/60 text-[11px] text-zinc-300">
+            <div className="flex items-center gap-1.5 px-0 py-1 bg-transparent text-[11px] text-zinc-300">
               <ShieldCheck className="w-3.5 h-3.5 text-[#00A3FF]" />
               <span>Streak Freeze Shield Enabled</span>
             </div>
@@ -227,7 +222,7 @@ export const ListenStreakIndicator: React.FC<ListenStreakIndicatorProps> = ({
         </div>
 
         {/* Weekly Day Tracker */}
-        <div className="mt-6 pt-5">
+        <div className="mt-6 pt-3">
           <div className="flex items-center justify-between mb-3">
             <span className="text-xs font-bold uppercase tracking-wider text-zinc-400 flex items-center gap-1.5">
               <Zap className="w-3.5 h-3.5 text-amber-400" />
@@ -245,12 +240,12 @@ export const ListenStreakIndicator: React.FC<ListenStreakIndicatorProps> = ({
                 className={cn(
                   "flex flex-col items-center justify-center p-2 rounded-xl transition-all text-center relative border-none",
                   wd.isCompleted
-                    ? "bg-gradient-to-b from-orange-500/25 to-amber-500/10 text-amber-300"
+                    ? "bg-orange-500/15 text-amber-300"
                     : wd.isToday
-                    ? "bg-zinc-800/90 text-white"
+                    ? "bg-white/[0.06] text-white"
                     : wd.isPastOrToday
-                    ? "bg-zinc-950/60 text-zinc-500"
-                    : "bg-zinc-950/35 text-zinc-600"
+                    ? "bg-transparent text-zinc-500"
+                    : "bg-transparent text-zinc-600"
                 )}
               >
                 <span className="text-[10px] font-bold uppercase tracking-wider mb-1">
@@ -321,12 +316,8 @@ export const ListenStreakIndicator: React.FC<ListenStreakIndicatorProps> = ({
                 transition={{ duration: 0.2 }}
                 onClick={() => setSelectedBadge(badge)}
                 className={cn(
-                  "group relative bg-zinc-900/80 rounded-2xl p-4 border-none transition-all cursor-pointer flex flex-col justify-between overflow-hidden",
-                  isClaimed
-                    ? "bg-zinc-900"
-                    : isUnlocked
-                    ? "bg-zinc-800/85"
-                    : "opacity-80 hover:opacity-100"
+                  "group relative bg-transparent hover:bg-white/[0.02] rounded-[4px] p-1.5 border-0 shadow-none transition-all cursor-pointer flex flex-col justify-between overflow-hidden",
+                  !isUnlocked && !isClaimed && "opacity-80 hover:opacity-100"
                 )}
               >
                 {/* Rarity & Status Tag */}
@@ -358,7 +349,7 @@ export const ListenStreakIndicator: React.FC<ListenStreakIndicatorProps> = ({
                 </div>
 
                 {/* Badge Image */}
-                <div className="relative aspect-square rounded-xl overflow-hidden mb-3 bg-zinc-950 group-hover:scale-105 transition-transform duration-300">
+                <div className="relative aspect-square rounded-[4px] overflow-hidden mb-3 bg-transparent border border-white/10 group-hover:scale-105 transition-transform duration-300">
                   <img
                     src={badge.badgeImageUrl}
                     alt={badge.name}
@@ -401,7 +392,7 @@ export const ListenStreakIndicator: React.FC<ListenStreakIndicatorProps> = ({
                     Claim NFT Badge
                   </button>
                 ) : (
-                  <div className="w-full py-1.5 rounded-xl bg-zinc-950/60 text-zinc-400 text-[11px] font-bold text-center flex items-center justify-center gap-1">
+                  <div className="w-full py-1.5 rounded-[4px] bg-transparent text-zinc-400 text-[11px] font-bold text-center flex items-center justify-center gap-1">
                     {isClaimed ? (
                       <>
                         <CheckCircle2 className="w-3 h-3 text-emerald-400" />

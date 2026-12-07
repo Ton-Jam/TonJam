@@ -36,10 +36,10 @@ export const QuickActions: React.FC<QuickActionsProps> = ({ onActionClick }) => 
           whileHover={{ scale: 1.02, y: -1 }}
           whileTap={{ scale: 0.98 }}
           onClick={() => onActionClick(action.id)}
-          className="bg-[#101A3B] border border-white/5 rounded-[12px] p-4 flex items-center justify-between text-left group transition-all cursor-pointer w-full"
+          className="bg-transparent hover:bg-white/[0.03] border-0 shadow-none rounded-[4px] py-3 px-2 flex items-center justify-between text-left group transition-all cursor-pointer w-full"
         >
           <div className="flex items-center gap-3 min-w-0">
-            <div className="shrink-0 p-1 bg-white/5 rounded-md">
+            <div className="shrink-0 p-1 bg-transparent">
               {action.icon}
             </div>
             <span className="text-xs sm:text-sm font-bold text-slate-200 truncate group-hover:text-white transition-colors">

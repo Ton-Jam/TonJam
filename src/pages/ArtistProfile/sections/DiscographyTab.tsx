@@ -85,10 +85,10 @@ export const DiscographyTab: React.FC<DiscographyTabProps> = ({
                 key={tab.id}
                 onClick={() => setFilter(tab.id as any)}
                 aria-pressed={isActive}
-                className={`min-h-[38px] px-3.5 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider transition-all cursor-pointer whitespace-nowrap outline-none border-none ${
+                className={`min-h-[38px] px-3.5 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider transition-all cursor-pointer whitespace-nowrap outline-none ${
                   isActive 
-                    ? "bg-[#00A3FF] text-white shadow-none" 
-                    : "bg-zinc-900/80 text-zinc-400 hover:text-white hover:bg-zinc-800"
+                    ? "bg-[#00A3FF] text-white border-0 shadow-none" 
+                    : "filter-silver-border bg-transparent border border-[rgba(192,192,192,0.22)] text-zinc-400 hover:text-white hover:bg-white/[0.04]"
                 }`}
               >
                 {tab.label}
@@ -118,12 +118,12 @@ export const DiscographyTab: React.FC<DiscographyTabProps> = ({
               return (
                 <div 
                   key={album.id}
-                  className="bg-neutral-900/60 backdrop-blur-md rounded-2xl p-4 sm:p-5 transition-all overflow-hidden"
+                  className="bg-transparent backdrop-blur-none rounded-[4px] p-1 border-0 shadow-none transition-all overflow-hidden"
                 >
                   {/* Album Banner & Metadata Row */}
                   <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                     <div className="flex items-center gap-4 min-w-0">
-                      <div className="relative w-16 h-16 sm:w-20 sm:h-20 rounded-xl overflow-hidden shrink-0 bg-neutral-950 shadow-lg group">
+                      <div className="relative w-16 h-16 sm:w-20 sm:h-20 rounded-[4px] overflow-hidden shrink-0 bg-transparent border border-white/10 shadow-none group">
                         <img 
                           src={album.coverUrl} 
                           alt={album.title}
@@ -269,9 +269,9 @@ export const DiscographyTab: React.FC<DiscographyTabProps> = ({
                 <div
                   key={single.id}
                   onClick={() => onPlayTrack(single)}
-                  className="bg-neutral-900/60 hover:bg-neutral-900/80 backdrop-blur-md p-3.5 rounded-2xl space-y-3 cursor-pointer group transition-all"
+                  className="bg-transparent hover:bg-white/[0.02] backdrop-blur-none p-1 rounded-[4px] border-0 shadow-none space-y-2.5 cursor-pointer group transition-all"
                 >
-                  <div className="relative aspect-square rounded-xl overflow-hidden bg-neutral-950 shadow-md">
+                  <div className="relative aspect-square rounded-[4px] overflow-hidden bg-transparent border border-white/10 shadow-none">
                     <img 
                       src={single.coverUrl} 
                       alt={single.title}
@@ -333,9 +333,9 @@ export const DiscographyTab: React.FC<DiscographyTabProps> = ({
             {nfts.map((nft) => (
               <div
                 key={nft.id}
-                className="bg-neutral-900/60 hover:bg-neutral-900/80 backdrop-blur-md p-3.5 rounded-2xl space-y-3 transition-all"
+                className="bg-transparent hover:bg-white/[0.02] backdrop-blur-none p-1 rounded-[4px] border-0 shadow-none space-y-2.5 transition-all"
               >
-                <div className="relative aspect-square rounded-xl overflow-hidden bg-neutral-950 shadow-md">
+                <div className="relative aspect-square rounded-[4px] overflow-hidden bg-transparent border border-white/10 shadow-none">
                   <img 
                     src={nft.imageUrl || (nft as any).image || getPlaceholderImage('nft')} 
                     alt={(nft as any).name || nft.title}

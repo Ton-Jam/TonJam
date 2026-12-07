@@ -364,7 +364,8 @@ const TrackOptionsModal: React.FC<TrackOptionsModalProps> = ({ track, onClose, o
   return (
     <div
       data-tonjam-modal="true"
-      className="fixed inset-0 z-[100] bg-[var(--tj-color-bg-primary,#080D1A)] text-white flex flex-col overflow-y-auto overflow-x-clip animate-in fade-in duration-200"
+      style={{ backgroundColor: 'var(--tj-color-bg-primary, #0B0D12)' }}
+      className="fixed inset-0 z-[100] bg-[#0B0D12] text-white flex flex-col overflow-y-auto overflow-x-clip animate-in fade-in duration-200"
       role="dialog"
       aria-modal="true"
       aria-label="Track options screen"
@@ -372,11 +373,11 @@ const TrackOptionsModal: React.FC<TrackOptionsModalProps> = ({ track, onClose, o
       {/* Static Scroll-Away Header */}
       <header
         style={{
-          background: 'var(--tj-header-bg, transparent)',
+          backgroundColor: 'var(--tj-color-bg-primary, #0B0D12)',
           backdropFilter: 'none',
           WebkitBackdropFilter: 'none',
         }}
-        className="relative z-20 w-full h-14 sm:h-16 px-4 sm:px-6 flex items-center justify-between translate-y-0 bg-transparent backdrop-blur-none backdrop-filter-none border-none shadow-none select-none shrink-0"
+        className="relative z-20 w-full h-14 sm:h-16 px-4 sm:px-6 flex items-center justify-between translate-y-0 bg-[#0B0D12] backdrop-blur-none backdrop-filter-none border-none shadow-none select-none shrink-0"
       >
         <div className="flex items-center gap-3 min-w-0 flex-1">
           <button
@@ -405,8 +406,8 @@ const TrackOptionsModal: React.FC<TrackOptionsModalProps> = ({ track, onClose, o
 
       <div className="w-full max-w-xl mx-auto px-4 sm:px-6 pt-1 pb-[calc(env(safe-area-inset-bottom,16px)+32px)] space-y-5">
         {/* Track Hero Banner (borderless surface, outline strictly on cover art) */}
-        <div className="flex flex-row items-center gap-4 p-4 rounded-[10px] bg-[var(--tj-color-surface-default,#0D1628)] border-0 shadow-none">
-          <div className="relative w-16 h-16 sm:w-[72px] sm:h-[72px] rounded-[8px] overflow-hidden bg-[var(--tj-color-surface-elevated,#111F36)] border border-white/10 shrink-0">
+        <div className="flex flex-row items-center gap-4 p-4 rounded-[10px] bg-tj-surface-default border-0 shadow-none">
+          <div className="relative w-16 h-16 sm:w-[72px] sm:h-[72px] rounded-[8px] overflow-hidden bg-tj-surface-elevated border border-white/10 shrink-0">
             <img
               src={coverSrc}
               className="w-full h-full object-cover"
@@ -496,7 +497,7 @@ const TrackOptionsModal: React.FC<TrackOptionsModalProps> = ({ track, onClose, o
               <p className="px-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
                 {group.title}
               </p>
-              <div className="rounded-[10px] bg-[var(--tj-color-surface-default,#0D1628)] p-1.5 space-y-0.5 border-0 shadow-none">
+              <div className="rounded-[10px] bg-tj-surface-default p-1.5 space-y-0.5 border-0 shadow-none">
                 {group.items.map((opt) => (
                   <button
                     key={opt.id}
@@ -507,7 +508,7 @@ const TrackOptionsModal: React.FC<TrackOptionsModalProps> = ({ track, onClose, o
                       opt.action();
                     }}
                     aria-label={opt.label}
-                    className="w-full min-h-[48px] flex items-center justify-between px-3.5 py-2.5 rounded-[8px] hover:bg-[var(--tj-color-surface-elevated,#111F36)] active:bg-[var(--tj-color-surface-hover,#132B49)] transition-colors text-left group cursor-pointer border-0 bg-transparent"
+                    className="w-full min-h-[48px] flex items-center justify-between px-3.5 py-2.5 rounded-[8px] hover:bg-tj-surface-elevated active:bg-tj-surface-hover transition-colors text-left group cursor-pointer border-0 bg-transparent"
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       <opt.icon className={cn('h-4 w-4 shrink-0', opt.iconColor)} />
@@ -529,7 +530,7 @@ const TrackOptionsModal: React.FC<TrackOptionsModalProps> = ({ track, onClose, o
             type="button"
             onClick={onClose}
             aria-label="Cancel and close options"
-            className="w-full rounded-[8px] h-12 text-xs sm:text-sm font-bold bg-[var(--tj-color-surface-elevated,#111F36)] hover:bg-[var(--tj-color-surface-hover,#132B49)] text-white transition-all cursor-pointer border-0 shadow-none"
+            className="w-full rounded-[8px] h-12 text-xs sm:text-sm font-bold bg-tj-surface-elevated hover:bg-tj-surface-hover text-white transition-all cursor-pointer border-0 shadow-none"
           >
             Done
           </Button>

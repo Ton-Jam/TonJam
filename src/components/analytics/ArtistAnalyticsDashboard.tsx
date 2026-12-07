@@ -162,8 +162,8 @@ export const ArtistAnalyticsDashboard: React.FC<ArtistAnalyticsDashboardProps> =
           </p>
         </div>
 
-        {/* Timeframe Pill Selectors (NO border lines) */}
-        <div className="flex items-center gap-1.5 p-1 rounded-full bg-white/[0.04] self-start sm:self-auto">
+        {/* Timeframe Selector (Clean outline pills) */}
+        <div className="flex items-center gap-1.5 p-0 bg-transparent self-start sm:self-auto">
           {timeRanges.map((range) => {
             const isActive = timeRange === range.id;
             return (
@@ -173,8 +173,8 @@ export const ArtistAnalyticsDashboard: React.FC<ArtistAnalyticsDashboardProps> =
                 onClick={() => setTimeRange(range.id)}
                 className={`px-3 py-1 text-xs font-bold rounded-full transition-all cursor-pointer select-none ${
                   isActive
-                    ? 'bg-[#00A3FF] text-white shadow-none'
-                    : 'text-zinc-400 hover:text-white hover:bg-white/[0.08]'
+                    ? 'bg-[#00A3FF] text-white border-0 shadow-none'
+                    : 'filter-silver-border bg-transparent border border-[rgba(192,192,192,0.22)] text-zinc-400 hover:text-white'
                 }`}
               >
                 {range.label}
@@ -184,15 +184,15 @@ export const ArtistAnalyticsDashboard: React.FC<ArtistAnalyticsDashboardProps> =
         </div>
       </div>
 
-      {/* 2. Metric Highlight Cards (NO border lines) */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        {/* Streams Card */}
+      {/* 2. Metric Highlights (Free-laying stats without card backdrops) */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        {/* Streams Stat */}
         <div 
           onClick={() => setActiveTab('streams')}
-          className={`p-4 rounded-2xl transition-all cursor-pointer select-none ${
+          className={`p-2 rounded-[4px] border-0 shadow-none transition-all cursor-pointer select-none ${
             activeTab === 'streams' 
-              ? 'bg-[#229ED9]/15 shadow-xl shadow-[#229ED9]/10' 
-              : 'bg-white/[0.04] hover:bg-white/[0.07]'
+              ? 'bg-[#229ED9]/10' 
+              : 'bg-transparent hover:bg-white/[0.03]'
           }`}
         >
           <div className="flex items-center justify-between mb-2">
@@ -211,13 +211,13 @@ export const ArtistAnalyticsDashboard: React.FC<ArtistAnalyticsDashboardProps> =
           </div>
         </div>
 
-        {/* Followers Card */}
+        {/* Followers Stat */}
         <div 
           onClick={() => setActiveTab('followers')}
-          className={`p-4 rounded-2xl transition-all cursor-pointer select-none ${
+          className={`p-2 rounded-[4px] border-0 shadow-none transition-all cursor-pointer select-none ${
             activeTab === 'followers' 
-              ? 'bg-[#2DD4BF]/15 shadow-xl shadow-[#2DD4BF]/10' 
-              : 'bg-white/[0.04] hover:bg-white/[0.07]'
+              ? 'bg-[#2DD4BF]/10' 
+              : 'bg-transparent hover:bg-white/[0.03]'
           }`}
         >
           <div className="flex items-center justify-between mb-2">
@@ -236,13 +236,13 @@ export const ArtistAnalyticsDashboard: React.FC<ArtistAnalyticsDashboardProps> =
           </div>
         </div>
 
-        {/* NFT Volume Card */}
+        {/* NFT Volume Stat */}
         <div 
           onClick={() => setActiveTab('nfts')}
-          className={`p-4 rounded-2xl transition-all cursor-pointer select-none ${
+          className={`p-2 rounded-[4px] border-0 shadow-none transition-all cursor-pointer select-none ${
             activeTab === 'nfts' 
-              ? 'bg-[#FFC857]/15 shadow-xl shadow-[#FFC857]/10' 
-              : 'bg-white/[0.04] hover:bg-white/[0.07]'
+              ? 'bg-[#FFC857]/10' 
+              : 'bg-transparent hover:bg-white/[0.03]'
           }`}
         >
           <div className="flex items-center justify-between mb-2">
@@ -261,10 +261,10 @@ export const ArtistAnalyticsDashboard: React.FC<ArtistAnalyticsDashboardProps> =
           </div>
         </div>
 
-        {/* Royalties Earned Card */}
+        {/* Royalties Earned Stat */}
         <div 
           onClick={() => setActiveTab('nfts')}
-          className="p-4 rounded-2xl bg-white/[0.04] hover:bg-white/[0.07] transition-all cursor-pointer select-none"
+          className="p-2 rounded-[4px] bg-transparent hover:bg-white/[0.03] border-0 shadow-none transition-all cursor-pointer select-none"
         >
           <div className="flex items-center justify-between mb-2">
             <span className="text-[11px] font-bold uppercase tracking-wider text-zinc-400">Earned Royalties</span>
@@ -281,7 +281,7 @@ export const ArtistAnalyticsDashboard: React.FC<ArtistAnalyticsDashboardProps> =
         </div>
       </div>
 
-      {/* 3. Metric Filter Navigation Tabs (NO border lines) */}
+      {/* 3. Metric Filter Navigation Tabs (Outline pills) */}
       <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
         {metricTabs.map((tab) => {
           const Icon = tab.icon;
@@ -293,8 +293,8 @@ export const ArtistAnalyticsDashboard: React.FC<ArtistAnalyticsDashboardProps> =
               onClick={() => setActiveTab(tab.id)}
               className={`px-4 py-2 rounded-full text-xs font-bold transition-all flex items-center gap-2 cursor-pointer shrink-0 select-none ${
                 isActive
-                  ? 'bg-white text-black shadow-lg shadow-white/10'
-                  : 'bg-white/[0.04] text-zinc-400 hover:text-white hover:bg-white/[0.08]'
+                  ? 'bg-[#00A3FF] text-white border-0 shadow-none'
+                  : 'filter-silver-border bg-transparent border border-[rgba(192,192,192,0.22)] text-zinc-400 hover:text-white'
               }`}
             >
               <Icon className="w-3.5 h-3.5" />
@@ -308,7 +308,7 @@ export const ArtistAnalyticsDashboard: React.FC<ArtistAnalyticsDashboardProps> =
       <div className="space-y-6">
         {/* Streaming Plays & Listeners Chart */}
         {(activeTab === 'overview' || activeTab === 'streams') && (
-          <div className="p-5 rounded-2xl bg-white/[0.04] backdrop-blur-md space-y-4">
+          <div className="py-2 px-0 bg-transparent backdrop-blur-none border-0 shadow-none space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div>
                 <h3 className="text-sm font-bold tracking-tight text-white flex items-center gap-2">
@@ -388,7 +388,7 @@ export const ArtistAnalyticsDashboard: React.FC<ArtistAnalyticsDashboardProps> =
 
         {/* Follower Growth Chart */}
         {(activeTab === 'overview' || activeTab === 'followers') && (
-          <div className="p-5 rounded-2xl bg-white/[0.04] backdrop-blur-md space-y-4">
+          <div className="py-2 px-0 bg-transparent backdrop-blur-none border-0 shadow-none space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div>
                 <h3 className="text-sm font-bold tracking-tight text-white flex items-center gap-2">
@@ -442,7 +442,7 @@ export const ArtistAnalyticsDashboard: React.FC<ArtistAnalyticsDashboardProps> =
 
         {/* NFT Sales Volume Chart */}
         {(activeTab === 'overview' || activeTab === 'nfts') && (
-          <div className="p-5 rounded-2xl bg-white/[0.04] backdrop-blur-md space-y-4">
+          <div className="py-2 px-0 bg-transparent backdrop-blur-none border-0 shadow-none space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div>
                 <h3 className="text-sm font-bold tracking-tight text-white flex items-center gap-2">
@@ -509,8 +509,8 @@ export const ArtistAnalyticsDashboard: React.FC<ArtistAnalyticsDashboardProps> =
           </div>
         )}
 
-        {/* 5. Top Tracks Streaming Breakdown (NO border lines) */}
-        <div className="p-5 rounded-2xl bg-white/[0.04] backdrop-blur-md space-y-3">
+        {/* 5. Top Tracks Streaming Breakdown */}
+        <div className="py-2 px-0 bg-transparent backdrop-blur-none border-0 shadow-none space-y-3">
           <div className="flex items-center justify-between">
             <h3 className="text-sm font-bold tracking-tight text-white flex items-center gap-2">
               <Music2 className="w-4 h-4 text-[#9B7CFF]" />
@@ -519,11 +519,11 @@ export const ArtistAnalyticsDashboard: React.FC<ArtistAnalyticsDashboardProps> =
             <span className="text-xs text-zinc-400 font-mono">Ranked by plays</span>
           </div>
 
-          <div className="space-y-2 pt-1">
+          <div className="space-y-1.5 pt-1">
             {topTracks.map((track, idx) => (
               <div 
                 key={track.id} 
-                className="flex items-center justify-between p-3 rounded-xl bg-white/[0.02] hover:bg-white/[0.05] transition-all select-none"
+                className="flex items-center justify-between py-2.5 px-1 rounded-[4px] bg-transparent hover:bg-white/[0.03] transition-all select-none"
               >
                 <div className="flex items-center gap-3 min-w-0 flex-1 mr-3">
                   <span className="w-4 text-xs font-mono font-bold text-zinc-500 text-center shrink-0">

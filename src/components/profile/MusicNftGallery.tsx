@@ -122,44 +122,9 @@ export const MusicNftGallery: React.FC<MusicNftGalleryProps> = ({
   const { primaryColor, secondaryColor, accentColor, radialGradient } = useNftColorPalette(currentlyViewedNft);
 
   return (
-    <div className={`relative w-full space-y-6 rounded-3xl p-1 transition-all duration-1000 ease-out ${className}`}>
-      {/* Seamless Shifting Ambient Backdrop based on viewed music NFT (Zero border lines) */}
-      <div className="absolute inset-0 pointer-events-none -z-10 overflow-hidden rounded-3xl">
-        {/* Shifting radial ambient spotlight */}
-        <div
-          className="absolute -top-40 left-1/2 -translate-x-1/2 w-[800px] h-[480px] rounded-full blur-[140px] transition-all duration-1000 ease-out"
-          style={{
-            backgroundColor: primaryColor,
-            opacity: 0.04,
-          }}
-        />
-        {/* Secondary ambient aura */}
-        <div
-          className="absolute top-1/3 -right-20 w-[550px] h-[550px] rounded-full blur-[150px] transition-all duration-1000 ease-out"
-          style={{
-            backgroundColor: secondaryColor,
-            opacity: 0.03,
-          }}
-        />
-        {/* Bottom accent glow */}
-        <div
-          className="absolute -bottom-20 -left-20 w-[500px] h-[500px] rounded-full blur-[140px] transition-all duration-1000 ease-out"
-          style={{
-            backgroundColor: accentColor,
-            opacity: 0.02,
-          }}
-        />
-        {/* Gradient backdrop mesh */}
-        <div
-          className="absolute inset-0 transition-all duration-1000 ease-out"
-          style={{
-            background: radialGradient,
-          }}
-        />
-      </div>
-
-      {/* 1. Header Toolbar with Filter, Search, and Action Buttons (No border lines) */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-5 rounded-3xl bg-zinc-900/90 shadow-xl shadow-black/30 backdrop-blur-xl">
+    <div className={`relative w-full space-y-6 p-0 transition-all duration-300 ${className}`}>
+      {/* 1. Header Toolbar with Filter, Search, and Action Buttons (No backdrop) */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-0 bg-transparent shadow-none backdrop-blur-none border-0">
         <div className="space-y-1">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-xl bg-[#00A3FF]/15 flex items-center justify-center text-[#00A3FF]">
@@ -193,33 +158,33 @@ export const MusicNftGallery: React.FC<MusicNftGalleryProps> = ({
           </div>
 
           {/* Quick Filter Pills */}
-          <div className="flex items-center gap-1.5 bg-white/[0.04] p-1 rounded-xl">
+          <div className="flex items-center gap-1.5 bg-transparent p-0">
             <button
               onClick={() => setFilterRarity('all')}
-              className={`px-3 py-1.5 rounded-lg text-[10px] font-mono uppercase font-black transition-all cursor-pointer ${
+              className={`px-3 py-1.5 rounded-full text-[10px] font-mono uppercase font-black transition-all cursor-pointer ${
                 filterRarity === 'all'
-                  ? 'bg-[#00A3FF] text-white shadow-none'
-                  : 'text-slate-400 hover:text-white hover:bg-white/[0.06]'
+                  ? 'bg-[#00A3FF] text-white border-0 shadow-none'
+                  : 'filter-silver-border bg-transparent border border-[rgba(192,192,192,0.22)] text-slate-400 hover:text-white'
               }`}
             >
               All
             </button>
             <button
               onClick={() => setFilterRarity('stems')}
-              className={`px-3 py-1.5 rounded-lg text-[10px] font-mono uppercase font-black transition-all cursor-pointer ${
+              className={`px-3 py-1.5 rounded-full text-[10px] font-mono uppercase font-black transition-all cursor-pointer ${
                 filterRarity === 'stems'
-                  ? 'bg-[#00A3FF] text-white shadow-none'
-                  : 'text-slate-400 hover:text-white hover:bg-white/[0.06]'
+                  ? 'bg-[#00A3FF] text-white border-0 shadow-none'
+                  : 'filter-silver-border bg-transparent border border-[rgba(192,192,192,0.22)] text-slate-400 hover:text-white'
               }`}
             >
               Stems
             </button>
             <button
               onClick={() => setFilterRarity('rare')}
-              className={`px-3 py-1.5 rounded-lg text-[10px] font-mono uppercase font-black transition-all cursor-pointer ${
+              className={`px-3 py-1.5 rounded-full text-[10px] font-mono uppercase font-black transition-all cursor-pointer ${
                 filterRarity === 'rare'
-                  ? 'bg-[#00A3FF] text-white shadow-none'
-                  : 'text-slate-400 hover:text-white hover:bg-white/[0.06]'
+                  ? 'bg-[#00A3FF] text-white border-0 shadow-none'
+                  : 'filter-silver-border bg-transparent border border-[rgba(192,192,192,0.22)] text-slate-400 hover:text-white'
               }`}
             >
               Rare
@@ -270,7 +235,7 @@ export const MusicNftGallery: React.FC<MusicNftGalleryProps> = ({
         </div>
       ) : (
         /* Empty State */
-        <div className="p-12 rounded-3xl bg-zinc-900/90 text-center flex flex-col items-center justify-center space-y-4 shadow-xl shadow-black/30">
+        <div className="py-10 px-4 bg-transparent text-center flex flex-col items-center justify-center space-y-4 shadow-none border-0">
           <div className="w-16 h-16 rounded-2xl bg-[#00A3FF]/15 flex items-center justify-center text-[#00A3FF]">
             <Disc className="w-8 h-8" />
           </div>

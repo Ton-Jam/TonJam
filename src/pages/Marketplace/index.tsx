@@ -127,7 +127,7 @@ export default function MarketplacePage() {
   const navigate = useNavigate();
   const wallet = useOptionalWallet();
   const [tonConnectUI] = useTonConnectUI();
-  const { currentTrack, isPlaying, playTrack, togglePlay } = useAudio();
+  const { currentTrack, isPlaying, playTrack, togglePlay, allTracks = [] } = useAudio();
   const { price: tonUsdRate } = useTonPrice();
 
   const {
@@ -287,16 +287,21 @@ export default function MarketplacePage() {
 
   const handlePlayPreview = (nft: MusicNFTData) => {
     const targetId = nft.trackId || nft.id;
+    const matchedTrack = (allTracks || []).find(
+      (t: any) => t.id === nft.trackId || t.id === nft.id
+    );
     if (currentTrack?.id === targetId || currentTrack?.id === nft.id) {
       togglePlay();
-    } else if (nft.audioUrl) {
+    } else if (matchedTrack) {
+      playTrack(matchedTrack);
+    } else {
       playTrack({
         id: targetId,
         title: nft.title,
         artist: nft.artist,
         artwork: nft.imageUrl,
         coverUrl: nft.imageUrl,
-        audioUrl: nft.audioUrl,
+        audioUrl: nft.audioUrl || "",
         duration: 180,
         isNFT: true,
         price: typeof nft.price === "number" ? `${nft.price} TON` : nft.price,

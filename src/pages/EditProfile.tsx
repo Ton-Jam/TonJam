@@ -227,16 +227,16 @@ const EditProfile: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#09090b] text-white pb-24">
-      <PageHeader title="Edit Profile" showBack={true} />
+    <div className="min-h-screen bg-transparent text-white pb-24">
+      <PageHeader title="Edit Profile" showBack={false} />
       <div className="w-full max-w-full px-3 sm:px-6 pt-2 space-y-6">
 
-        <form onSubmit={handleSave} className="space-y-6 bg-zinc-900/75 backdrop-blur-xl p-4 sm:p-6 rounded-2xl border-none">
+        <form onSubmit={handleSave} className="space-y-6 bg-transparent backdrop-blur-none p-0 sm:p-2 rounded-none border-0 shadow-none">
           
           {/* Immersive Banner + Overlapping Avatar Upload Widget */}
-          <div className="relative w-full rounded-2xl overflow-hidden bg-zinc-950/80">
+          <div className="relative w-full rounded-2xl overflow-hidden bg-transparent">
             {/* Banner Preview Area */}
-            <div className="relative h-28 sm:h-36 w-full overflow-hidden bg-zinc-900">
+            <div className="relative h-28 sm:h-36 w-full overflow-hidden bg-transparent rounded-2xl border border-white/10">
               <img 
                 src={bannerUrl || getPlaceholderImage(`banner-${userProfile.uid}`, 1200, 400)} 
                 alt="Profile Banner" 
@@ -244,14 +244,13 @@ const EditProfile: React.FC = () => {
                 onError={(e) => {
                   (e.target as HTMLImageElement).src = getPlaceholderImage(`banner-${userProfile.uid}`, 1200, 400);
                 }}
-                className="w-full h-full object-cover opacity-80"
+                className="w-full h-full object-cover opacity-90"
               />
-              <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-transparent to-zinc-950/75" />
               <button
                 type="button"
                 onClick={() => bannerInputRef.current?.click()}
                 disabled={isUploadingBanner}
-                className="min-w-[44px] min-h-[44px] absolute top-3 right-3 flex items-center justify-center bg-zinc-950/70 backdrop-blur-md rounded-full text-white hover:bg-zinc-800/90 transition-all z-20 cursor-pointer border-none"
+                className="min-w-[44px] min-h-[44px] absolute top-3 right-3 flex items-center justify-center bg-black/50 rounded-full text-white hover:bg-black/70 transition-all z-20 cursor-pointer border-none"
                 title="Change Banner"
                 aria-label="Change Banner"
               >
@@ -262,7 +261,7 @@ const EditProfile: React.FC = () => {
 
             {/* Avatar overlapping banner bottom-left */}
             <div className="px-4 pb-4 -mt-10 sm:-mt-12 flex items-end gap-3 sm:gap-4 relative z-30">
-              <div className="relative group w-16 h-16 sm:w-20 sm:h-20 rounded-full overflow-hidden bg-zinc-900 shadow-lg border-none">
+              <div className="relative group w-16 h-16 sm:w-20 sm:h-20 rounded-full overflow-hidden bg-transparent shadow-none border border-white/10">
                 <img 
                   src={avatarUrl || getPlaceholderImage(`user-${userProfile.uid}`, 200, 200)} 
                   alt="Avatar" 
@@ -321,7 +320,7 @@ const EditProfile: React.FC = () => {
                 value={name} 
                 onChange={(e) => setName(e.target.value)} 
                 required
-                className="bg-zinc-950/75 border-none rounded-xl px-4 py-2.5 min-h-[44px] text-xs font-bold text-white focus-visible:ring-1 focus-visible:ring-[#00A3FF]" 
+                className="bg-white/[0.05] focus:bg-white/[0.08] border-none rounded-xl px-4 py-2.5 min-h-[44px] text-xs font-bold text-white focus-visible:ring-1 focus-visible:ring-[#00A3FF]" 
                 placeholder="Your display name"
               />
             </div>
@@ -333,7 +332,7 @@ const EditProfile: React.FC = () => {
                 value={username} 
                 onChange={(e) => setUsername(e.target.value)} 
                 required
-                className="bg-zinc-950/75 border-none rounded-xl px-4 py-2.5 min-h-[44px] text-xs font-bold text-white focus-visible:ring-1 focus-visible:ring-[#00A3FF]" 
+                className="bg-white/[0.05] focus:bg-white/[0.08] border-none rounded-xl px-4 py-2.5 min-h-[44px] text-xs font-bold text-white focus-visible:ring-1 focus-visible:ring-[#00A3FF]" 
                 placeholder="@username"
               />
             </div>
@@ -344,7 +343,7 @@ const EditProfile: React.FC = () => {
                 value={bio} 
                 onChange={(e) => setBio(e.target.value)} 
                 rows={3} 
-                className="bg-zinc-950/75 border-none rounded-xl px-4 py-2.5 text-xs font-medium text-white resize-none focus-visible:ring-1 focus-visible:ring-[#00A3FF]" 
+                className="bg-white/[0.05] focus:bg-white/[0.08] border-none rounded-xl px-4 py-2.5 text-xs font-medium text-white resize-none focus-visible:ring-1 focus-visible:ring-[#00A3FF]" 
                 placeholder="Tell the community about your frequencies..."
               />
             </div>
@@ -359,7 +358,7 @@ const EditProfile: React.FC = () => {
                     placeholder="X / Twitter Handle" 
                     value={socials.x || ''} 
                     onChange={(e) => setSocials({...socials, x: e.target.value})} 
-                    className="bg-zinc-950/75 border-none rounded-xl pl-8 min-h-[44px] text-xs font-semibold text-white focus-visible:ring-1 focus-visible:ring-[#00A3FF]" 
+                    className="bg-white/[0.05] focus:bg-white/[0.08] border-none rounded-xl pl-8 min-h-[44px] text-xs font-semibold text-white focus-visible:ring-1 focus-visible:ring-[#00A3FF]" 
                   />
                 </div>
                 <div className="relative">
@@ -368,7 +367,7 @@ const EditProfile: React.FC = () => {
                     placeholder="Instagram Username" 
                     value={socials.instagram || ''} 
                     onChange={(e) => setSocials({...socials, instagram: e.target.value})} 
-                    className="bg-zinc-950/75 border-none rounded-xl pl-10 min-h-[44px] text-xs font-semibold text-white focus-visible:ring-1 focus-visible:ring-[#00A3FF]" 
+                    className="bg-white/[0.05] focus:bg-white/[0.08] border-none rounded-xl pl-10 min-h-[44px] text-xs font-semibold text-white focus-visible:ring-1 focus-visible:ring-[#00A3FF]" 
                   />
                 </div>
                 <div className="relative">
@@ -377,7 +376,7 @@ const EditProfile: React.FC = () => {
                     placeholder="Website address" 
                     value={socials.website || ''} 
                     onChange={(e) => setSocials({...socials, website: e.target.value})} 
-                    className="bg-zinc-950/75 border-none rounded-xl pl-12 min-h-[44px] text-xs font-semibold text-white focus-visible:ring-1 focus-visible:ring-[#00A3FF]" 
+                    className="bg-white/[0.05] focus:bg-white/[0.08] border-none rounded-xl pl-12 min-h-[44px] text-xs font-semibold text-white focus-visible:ring-1 focus-visible:ring-[#00A3FF]" 
                   />
                 </div>
                 <div className="relative">
@@ -386,7 +385,7 @@ const EditProfile: React.FC = () => {
                     placeholder="Telegram Handle" 
                     value={socials.telegram || ''} 
                     onChange={(e) => setSocials({...socials, telegram: e.target.value})} 
-                    className="bg-zinc-950/75 border-none rounded-xl pl-10 min-h-[44px] text-xs font-semibold text-white focus-visible:ring-1 focus-visible:ring-[#00A3FF]" 
+                    className="bg-white/[0.05] focus:bg-white/[0.08] border-none rounded-xl pl-10 min-h-[44px] text-xs font-semibold text-white focus-visible:ring-1 focus-visible:ring-[#00A3FF]" 
                   />
                 </div>
               </div>

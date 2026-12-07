@@ -147,8 +147,10 @@ describe('Home Screen Interaction Regression Pass', () => {
   describe('1. TrackCard Interaction Regression', () => {
     it('tapping the play button triggers playback with the correct track and does not navigate away', () => {
       render(<TrackCard track={sampleTrack} />);
-      const playButton = screen.getByLabelText(/Play track/i);
+      const playButton = screen.getByLabelText('Play track');
       expect(playButton).toBeDefined();
+      const playIcon = playButton.querySelector('svg');
+      expect(playIcon?.getAttribute('class')).toContain('h-[14px] w-[14px]');
 
       fireEvent.click(playButton);
       expect(mockPlayTrack).toHaveBeenCalledTimes(1);
@@ -158,29 +160,39 @@ describe('Home Screen Interaction Regression Pass', () => {
 
     it('repeated taps do not create broken state or multiple unhandled plays', () => {
       render(<TrackCard track={sampleTrack} />);
-      const playButton = screen.getByLabelText(/Play track/i);
+      const playButton = screen.getByLabelText('Play track');
 
       fireEvent.click(playButton);
       fireEvent.click(playButton);
       expect(mockPlayTrack).toHaveBeenCalledTimes(2);
     });
 
-    it('tapping the track card body opens the exact track details destination (/track/:id)', () => {
+    it('tapping the track card body plays the track and does not navigate away', () => {
       render(<TrackCard track={sampleTrack} />);
       const cardElement = screen.getByRole('button', { name: new RegExp(sampleTrack.title, 'i') });
 
       fireEvent.click(cardElement);
-      expect(mockNavigate).toHaveBeenCalledWith(APP_ROUTES.TRACK_DETAIL(sampleTrack.id));
-      expect(mockNavigate).toHaveBeenCalledWith(`/track/${sampleTrack.id}`);
+      expect(mockPlayTrack).toHaveBeenCalledTimes(1);
+      expect(mockPlayTrack).toHaveBeenCalledWith(sampleTrack);
+      expect(mockNavigate).not.toHaveBeenCalled();
     });
   });
 
   describe('2. NFTCard Interaction Regression', () => {
-    it('renders NFT card with visible, tappable Buy button and correct metadata', () => {
+    it('renders NFT card with visible, tappable borderless 33px pill Buy button and correct metadata', () => {
       render(<NFTCard nft={sampleNFT} />);
       const buyButton = screen.getByRole('button', { name: /Buy Cyber Anthem #202 for 2.5 TON/i });
       expect(buyButton).toBeDefined();
       expect(buyButton.textContent).toContain('Buy');
+      expect(buyButton.className).toContain('rounded-full');
+      expect(buyButton.className).toContain('h-[33px]');
+      expect(buyButton.className).toContain('border-0');
+      expect(buyButton.style.height).toBe('33px');
+      expect(buyButton.style.borderRadius).toBe('9999px');
+
+      const previewPlayBtn = screen.getByLabelText(`Play preview for ${sampleNFT.title}`);
+      const previewPlayIcon = previewPlayBtn.querySelector('svg');
+      expect(previewPlayIcon?.getAttribute('class')).toContain('h-[12px] w-[12px]');
     });
 
     it('tapping Buy button navigates to exact NFT Detail screen (/nft/:id) with stopPropagation', () => {
@@ -191,15 +203,22 @@ describe('Home Screen Interaction Regression Pass', () => {
       expect(mockNavigate).toHaveBeenCalledTimes(1);
       expect(mockNavigate).toHaveBeenCalledWith(APP_ROUTES.NFT_DETAIL(sampleNFT.id));
       expect(mockNavigate).toHaveBeenCalledWith(`/nft/${sampleNFT.id}`);
+      expect(mockPlayTrack).not.toHaveBeenCalled();
     });
 
-    it('tapping the NFT card body also navigates to exact NFT Detail screen (/nft/:id)', () => {
+    it('tapping the NFT card body plays the associated track without navigating away', () => {
       render(<NFTCard nft={sampleNFT} />);
-      const cardBody = screen.getByRole('button', { name: /View NFT Cyber Anthem #202/i });
+      const cardBody = screen.getByRole('button', { name: /Play track Cyber Anthem #202/i });
 
       fireEvent.click(cardBody);
-      expect(mockNavigate).toHaveBeenCalledWith(APP_ROUTES.NFT_DETAIL(sampleNFT.id));
-      expect(mockNavigate).toHaveBeenCalledWith(`/nft/${sampleNFT.id}`);
+      expect(mockPlayTrack).toHaveBeenCalledTimes(1);
+      expect(mockPlayTrack).toHaveBeenCalledWith(
+        expect.objectContaining({
+          id: sampleNFT.trackId,
+          title: sampleNFT.title,
+        })
+      );
+      expect(mockNavigate).not.toHaveBeenCalled();
     });
   });
 
@@ -335,11 +354,12 @@ describe('Home Screen Interaction Regression Pass', () => {
   });
 
   describe('8. Carousel & Multi-Card Interaction Regression', () => {
-    it('maintains touch targets and handles sequential card taps cleanly', () => {
+    it('maintains touch targets and handles sequential card taps to play tracks cleanly', () => {
+      const trackTwo = { ...sampleTrack, id: 'track-102', title: 'Cyber Pulse' };
       render(
         <div>
           <TrackCard track={sampleTrack} />
-          <TrackCard track={{ ...sampleTrack, id: 'track-102', title: 'Cyber Pulse' }} />
+          <TrackCard track={trackTwo} />
         </div>
       );
 
@@ -347,10 +367,11 @@ describe('Home Screen Interaction Regression Pass', () => {
       const track2 = screen.getByRole('button', { name: /Cyber Pulse/i });
 
       fireEvent.click(track1);
-      expect(mockNavigate).toHaveBeenCalledWith('/track/track-101');
+      expect(mockPlayTrack).toHaveBeenCalledWith(sampleTrack);
 
       fireEvent.click(track2);
-      expect(mockNavigate).toHaveBeenCalledWith('/track/track-102');
+      expect(mockPlayTrack).toHaveBeenCalledWith(trackTwo);
+      expect(mockNavigate).not.toHaveBeenCalled();
     });
 
     it('back navigation simulation restores interaction without errors', () => {

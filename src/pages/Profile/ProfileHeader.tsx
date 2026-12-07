@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { BadgeCheck, Globe, Calendar, Music, ShieldCheck, Settings, Sparkles, Camera, LayoutDashboard, QrCode } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { TonJamBackArrow } from '@/components/icons/TonJamBackArrow';
 import { ProfileData } from '../../components/profile/ProfileTypes';
 import { ArtistVerificationBadge } from '../../components/ArtistVerificationBadge';
 import { ProfileQRCodeModal } from '../../components/profile/ProfileQRCodeModal';
@@ -26,33 +25,21 @@ export const ProfileHeader: React.FC<ProfileHeaderProps> = ({
   const [isQRModalOpen, setIsQRModalOpen] = useState(false);
 
   return (
-    <div className="relative w-full bg-[#09090b] text-white">
+    <div className="relative w-full bg-transparent text-white">
       {/* Cover Image Container */}
-      <div className="relative w-full h-32 sm:h-40 md:h-48 overflow-hidden bg-zinc-950">
+      <div className="relative w-full h-32 sm:h-40 md:h-48 overflow-hidden bg-transparent">
         <img 
           src={profile.coverPhoto || profile.bannerUrl || getPlaceholderImage('banner')} 
           alt="Profile cover" 
           className="w-full h-full object-cover"
           referrerPolicy="no-referrer"
         />
-        {/* Flat darken overlay */}
-        <div className="absolute inset-0 bg-gradient-to-t from-[#09090b] via-black/30 to-transparent" />
-        
-        {/* Top Floating Back Button */}
-        <button
-          onClick={() => navigate(-1)}
-          className="min-w-[44px] min-h-[44px] flex items-center justify-center absolute top-4 left-4 p-2.5 bg-zinc-900/60 hover:bg-zinc-800/80 active:scale-95 text-[#FFFFFF] rounded-full transition-all cursor-pointer z-10"
-          title="Back"
-          aria-label="Go Back"
-        >
-          <TonJamBackArrow size="md" />
-        </button>
         
         {/* Top Floating Settings, Dashboard & Share QR Buttons */}
         <div className="absolute top-4 right-4 flex items-center gap-2 z-10">
           <button
             onClick={() => setIsQRModalOpen(true)}
-            className="min-w-[44px] min-h-[44px] p-2.5 bg-zinc-900/75 hover:bg-zinc-800 active:scale-95 text-white rounded-full transition-all cursor-pointer flex items-center justify-center"
+            className="min-w-[44px] min-h-[44px] p-2.5 bg-white/10 hover:bg-white/20 active:scale-95 text-white rounded-full transition-all cursor-pointer flex items-center justify-center"
             title="Share Profile QR Code"
             aria-label="Share Profile QR Code"
           >
@@ -72,7 +59,7 @@ export const ProfileHeader: React.FC<ProfileHeaderProps> = ({
               )}
               <button
                 onClick={onOpenSettings}
-                className="min-w-[44px] min-h-[44px] flex items-center justify-center p-2.5 bg-zinc-900/75 hover:bg-zinc-800 active:scale-95 text-white rounded-full transition-all cursor-pointer"
+                className="min-w-[44px] min-h-[44px] flex items-center justify-center p-2.5 bg-white/10 hover:bg-white/20 active:scale-95 text-white rounded-full transition-all cursor-pointer"
                 title="Profile Settings"
                 aria-label="Settings"
               >
@@ -85,7 +72,7 @@ export const ProfileHeader: React.FC<ProfileHeaderProps> = ({
         {isOwnProfile && (
           <button
             onClick={onEditCover}
-            className="min-h-[38px] absolute bottom-4 right-4 px-3 py-1.5 bg-zinc-900/80 hover:bg-zinc-800 text-xs font-semibold rounded-full tracking-wider uppercase transition-all cursor-pointer z-10 flex items-center gap-1.5"
+            className="min-h-[38px] absolute bottom-4 right-4 px-3 py-1.5 bg-white/10 hover:bg-white/20 text-xs font-semibold rounded-full tracking-wider uppercase transition-all cursor-pointer z-10 flex items-center gap-1.5"
           >
             <Camera className="w-3.5 h-3.5" />
             <span>Change Cover</span>
@@ -99,7 +86,7 @@ export const ProfileHeader: React.FC<ProfileHeaderProps> = ({
         {/* Avatar Overlap */}
         <div className="relative -mt-12 sm:-mt-16 mb-4 flex items-end justify-between">
           <div className="relative group">
-            <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-full overflow-hidden bg-zinc-900 shadow-none">
+            <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-full overflow-hidden bg-transparent border border-white/10 shadow-none">
               <img 
                 src={profile.avatar || getPlaceholderImage('artist')} 
                 alt={profile.name} 

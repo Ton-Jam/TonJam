@@ -411,12 +411,34 @@ export const NFTCard: React.FC<NFTCardProps> = ({ nft, variant = 'default', onAc
     }
   };
 
+  const resolvedTrackToPlay = React.useMemo(() => {
+    if (associatedTrack) return associatedTrack;
+    return {
+      id: nft.trackId || nft.id,
+      songId: nft.trackId || nft.id,
+      title: nft.title,
+      artist: nft.artist || nft.creator || 'Artist',
+      artistId: nft.artistId || '',
+      coverUrl: nft.imageUrl || nft.coverUrl || '',
+      audioUrl: nft.audioUrl || nft.audioIpfsUrl || '',
+      genre: (nft as any).genre || 'NFT',
+      isNFT: true,
+      price: nft.price,
+      artistVerified: Boolean(isVerified),
+      createdAt: nft.createdAt || new Date().toISOString(),
+    } as any;
+  }, [associatedTrack, nft, isVerified]);
+
   const handleCardClick = (e: React.MouseEvent) => {
     e.preventDefault();
     if (onAction) {
       onAction(nft);
+      return;
+    }
+    if (currentTrack?.id === resolvedTrackToPlay.id) {
+      togglePlay();
     } else {
-      navigate(`/nft/${nft.id}`);
+      playTrack(resolvedTrackToPlay);
     }
   };
 
@@ -629,12 +651,12 @@ export const NFTCard: React.FC<NFTCardProps> = ({ nft, variant = 'default', onAc
             onKeyDown={(e) => {
               if (e.key === 'Enter' || e.key === ' ') {
                 e.preventDefault();
-                navigate(`/nft/${nft.id}`);
+                handleCardClick(e as unknown as React.MouseEvent);
               }
             }}
             role="button"
             tabIndex={0}
-            aria-label={`View NFT ${nft.title}`}
+            aria-label={`Play track ${nft.title}`}
           >
             <div 
               className="relative w-12 h-12 rounded-[2px] overflow-hidden flex-shrink-0 bg-[#0B1424]/40 border border-white/10 group-hover:border-white/20 transition-colors"
@@ -662,9 +684,9 @@ export const NFTCard: React.FC<NFTCardProps> = ({ nft, variant = 'default', onAc
               />
               <div className={`absolute inset-0 flex items-center justify-center bg-black/50 transition-opacity ${isActive || isPlayingPreview ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'}`}>
                 {isPlayingPreview || (isActive && isPlaying) ? (
-                  <Pause className="h-4 w-4 fill-current text-[var(--tj-color-brand-primary,#229ED9)]" />
+                  <Pause className="h-[14px] w-[14px] fill-current text-[var(--tj-color-brand-primary,#229ED9)]" />
                 ) : (
-                  <Play className="h-4 w-4 text-white fill-current ml-0.5" />
+                  <Play className="h-[14px] w-[14px] text-white fill-current ml-0.5" />
                 )}
               </div>
             </div>
@@ -701,10 +723,10 @@ export const NFTCard: React.FC<NFTCardProps> = ({ nft, variant = 'default', onAc
                 disabled={!isOwner && isAuctionEnded}
                 aria-label={isOwner ? `Owned by you: ${nft.title}` : (nft.listingType === 'auction' ? (isAuctionEnded ? 'Auction ended' : `Place bid on ${nft.title}`) : `Buy ${nft.title} for ${formattedPrice} TON`)}
                 className={cn(
-                  "cursor-pointer transition-colors rounded-[var(--tj-radius-compact,2px)] min-h-[34px] px-3 py-1 text-xs font-semibold text-white border focus:outline-none focus-visible:ring-1 focus-visible:ring-[var(--tj-color-border-focus,#00B4D8)]",
+                  "cursor-pointer transition-colors rounded-full min-h-[33px] h-[33px] px-3 py-0 text-xs font-semibold text-white border-0 focus:outline-none focus-visible:ring-1 focus-visible:ring-[var(--tj-color-border-focus,#00B4D8)]",
                   isOwner 
-                    ? 'bg-[var(--tj-color-surface-elevated,#111C30)] hover:bg-[var(--tj-color-surface-hover,#132B49)] text-[var(--tj-color-text-secondary,#A8B7CC)] border-[var(--tj-color-border-subtle)]' 
-                    : (isAuctionEnded ? 'bg-[var(--tj-color-surface-elevated,#111C30)] text-[var(--tj-color-text-disabled,#64748B)] border-[var(--tj-color-border-subtle)] cursor-not-allowed' : 'bg-[var(--tj-color-brand-primary,#229ED9)] hover:bg-[var(--tj-color-brand-hover,#21C2E8)] border-[var(--tj-color-brand-primary,#229ED9)]')
+                    ? 'bg-[var(--tj-color-surface-elevated,#111C30)] hover:bg-[var(--tj-color-surface-hover,#132B49)] text-[var(--tj-color-text-secondary,#A8B7CC)]' 
+                    : (isAuctionEnded ? 'bg-[var(--tj-color-surface-elevated,#111C30)] text-[var(--tj-color-text-disabled,#64748B)] cursor-not-allowed' : 'bg-[var(--tj-color-brand-primary,#229ED9)] hover:bg-[var(--tj-color-brand-hover,#21C2E8)]')
                 )}
               >
                 {isOwner ? 'Owned' : (nft.listingType === 'auction' ? (isAuctionEnded ? 'Sold' : 'Bid') : 'Buy')}
@@ -732,18 +754,18 @@ export const NFTCard: React.FC<NFTCardProps> = ({ nft, variant = 'default', onAc
           style={{
             ['--card-radius' as any]: 'var(--tj-radius-compact, 2px)',
             ['--card-image-radius' as any]: 'var(--tj-radius-compact, 2px)',
-            ['--card-action-radius' as any]: 'var(--tj-radius-compact, 2px)',
+            ['--card-action-radius' as any]: '9999px',
           }}
           onClick={handleCardClick}
           onKeyDown={(e) => {
             if (e.key === 'Enter' || e.key === ' ') {
               e.preventDefault();
-              navigate(`/nft/${nft.id}`);
+              handleCardClick(e as unknown as React.MouseEvent);
             }
           }}
           role="button"
           tabIndex={0}
-          aria-label={`View NFT ${nft.title}`}
+          aria-label={`Play track ${nft.title}`}
           artwork={
             <>
               {!isImageLoaded && (
@@ -804,9 +826,9 @@ export const NFTCard: React.FC<NFTCardProps> = ({ nft, variant = 'default', onAc
                   aria-label={isPlayingPreview || (isActive && isPlaying) ? `Pause preview for ${nft.title}` : `Play preview for ${nft.title}`}
                 >
                   {isPlayingPreview || (isActive && isPlaying) ? (
-                    <Pause className="h-3.5 w-3.5 fill-current" />
+                    <Pause className="h-[12px] w-[12px] fill-current" />
                   ) : (
-                    <Play className="h-3.5 w-3.5 fill-current ml-0.5" />
+                    <Play className="h-[12px] w-[12px] fill-current ml-0.5" />
                   )}
                 </button>
               </div>
@@ -857,16 +879,16 @@ export const NFTCard: React.FC<NFTCardProps> = ({ nft, variant = 'default', onAc
                   : `Buy ${nft.title} for ${formattedPrice} TON`
               }
               style={{
-                height: 'var(--card-action-height, 34px)',
-                borderRadius: 'var(--tj-radius-compact, 2px)',
+                height: '33px',
+                borderRadius: '9999px',
               }}
               className={cn(
-                "w-full h-[34px] py-1 px-3 rounded-[var(--tj-radius-compact,2px)] text-xs font-semibold transition-colors duration-150 flex items-center justify-center gap-1.5 text-center cursor-pointer border select-none",
+                "w-full h-[33px] py-0 px-3 rounded-full text-xs font-semibold transition-colors duration-150 flex items-center justify-center gap-1.5 text-center cursor-pointer border-0 select-none",
                 isOwner
-                  ? "bg-[var(--tj-color-surface-elevated,#111C30)] hover:bg-[var(--tj-color-surface-hover,#132B49)] text-[var(--tj-color-text-secondary,#A8B7CC)] border-[var(--tj-color-border-subtle)]"
+                  ? "bg-[var(--tj-color-surface-elevated,#111C30)] hover:bg-[var(--tj-color-surface-hover,#132B49)] text-[var(--tj-color-text-secondary,#A8B7CC)]"
                   : isAuctionEnded
-                  ? "bg-[var(--tj-color-surface-elevated,#111C30)] text-[var(--tj-color-text-disabled,#64748B)] border-[var(--tj-color-border-subtle)] cursor-not-allowed"
-                  : "bg-[var(--tj-color-brand-primary,#229ED9)] hover:bg-[var(--tj-color-brand-hover,#21C2E8)] border-[var(--tj-color-brand-primary,#229ED9)] text-white"
+                  ? "bg-[var(--tj-color-surface-elevated,#111C30)] text-[var(--tj-color-text-disabled,#64748B)] cursor-not-allowed"
+                  : "bg-[var(--tj-color-brand-primary,#229ED9)] hover:bg-[var(--tj-color-brand-hover,#21C2E8)] text-white"
               )}
             >
               {isOwner ? (

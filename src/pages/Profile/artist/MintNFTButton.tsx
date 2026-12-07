@@ -11,7 +11,7 @@ export const MintNFTButton: React.FC = () => {
       <motion.button
         whileTap={{ scale: 0.96 }}
         onClick={() => setIsOpen(true)}
-        className="flex-1 bg-[#101A3B] hover:bg-[#15234f] text-slate-200 hover:text-white p-4 rounded-2xl flex flex-col items-center justify-center gap-2 transition-all cursor-pointer select-none h-24"
+        className="flex-1 bg-transparent border-0 shadow-none hover:bg-white/[0.03] text-slate-200 hover:text-white p-4 rounded-xl flex flex-col items-center justify-center gap-2 transition-all cursor-pointer select-none h-24"
       >
         <div className="p-2 bg-purple-500/10 text-purple-400 rounded-xl">
           <Gem className="w-5 h-5" />

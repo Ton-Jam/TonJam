@@ -349,7 +349,7 @@ export const TrackCard: React.FC<TrackCardProps> = ({
     if (onClick) {
       onClick(e);
     } else {
-      navigate(`/track/${track.id}`);
+      handlePlay(e);
     }
   };
 
@@ -403,9 +403,9 @@ export const TrackCard: React.FC<TrackCardProps> = ({
                 {isActive && isAudioLoading ? (
                   <img src={TJ_COIN_ICON} className="h-4 w-4 animate-spin" alt="Loading" />
                 ) : isActive && isPlaying ? (
-                  <Pause className="h-4 w-4 fill-current text-[#00A3FF]" />
+                  <Pause className="h-[14px] w-[14px] fill-current text-[#00A3FF]" />
                 ) : (
-                  <Play className="h-4 w-4 fill-current ml-0.5" />
+                  <Play className="h-[14px] w-[14px] fill-current ml-0.5" />
                 )}
               </button>
             </div>
@@ -454,7 +454,7 @@ export const TrackCard: React.FC<TrackCardProps> = ({
             onKeyDown={(e) => handleKeyDown(e, () => handleCardClickInner(e as any))}
             role="button"
             tabIndex={0}
-            aria-label={`View track: ${track.title} by ${track.artist}`}
+            aria-label={`Play track: ${track.title} by ${track.artist}`}
           >
             {index !== undefined && (
               <div className="hidden sm:flex items-center justify-center w-6 text-[12px] font-medium text-white/30 group-hover/row:text-white/80 transition-colors">
@@ -476,9 +476,9 @@ export const TrackCard: React.FC<TrackCardProps> = ({
                 {isActive && isAudioLoading ? (
                   <img src={TJ_COIN_ICON} className="h-5 w-5 animate-spin" alt="Loading" />
                 ) : isActive && isPlaying ? (
-                  <Pause className="h-4 w-4 fill-current text-[#00A3FF]" />
+                  <Pause className="h-[14px] w-[14px] fill-current text-[#00A3FF]" />
                 ) : (
-                  <Play className="h-4 w-4 text-white fill-current ml-0.5" />
+                  <Play className="h-[14px] w-[14px] text-white fill-current ml-0.5" />
                 )}
               </div>
             </div>
@@ -515,7 +515,7 @@ export const TrackCard: React.FC<TrackCardProps> = ({
           onKeyDown={(e) => handleKeyDown(e, () => handleCardClickInner(e as any))}
           role="button"
           tabIndex={0}
-          aria-label={`View track: ${track.title} by ${track.artist}`}
+          aria-label={`Play track: ${track.title} by ${track.artist}`}
           {...(enableSwipe ? {
             drag: "x" as const,
             dragConstraints: { left: 0, right: 0 },
@@ -552,9 +552,9 @@ export const TrackCard: React.FC<TrackCardProps> = ({
                   {isActive && isAudioLoading ? (
                     <img src={TJ_COIN_ICON} className="h-4 w-4 animate-spin" alt="Loading" />
                   ) : isActive && isPlaying ? (
-                    <Pause className="h-4 w-4 fill-current" />
+                    <Pause className="h-[14px] w-[14px] fill-current" />
                   ) : (
-                    <Play className="h-4 w-4 fill-current ml-0.5" />
+                    <Play className="h-[14px] w-[14px] fill-current ml-0.5" />
                   )}
                 </button>
               </div>

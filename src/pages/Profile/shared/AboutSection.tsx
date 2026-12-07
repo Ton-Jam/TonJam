@@ -10,7 +10,7 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ profile }) => {
   return (
     <div className="space-y-6 text-white font-sans pb-8">
       {/* Bio Card */}
-      <div className="bg-[#101A3B] rounded-2xl p-5 sm:p-6 space-y-4 shadow-sm">
+      <div className="bg-transparent border-0 shadow-none rounded-none p-2 space-y-4">
         <h4 className="text-xs font-bold uppercase tracking-widest text-slate-400">
           The Sonic Narrative
         </h4>
@@ -19,7 +19,7 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ profile }) => {
         </p>
 
         {/* Location & member specs info */}
-        <div className="grid grid-cols-2 gap-4 pt-3 text-xs text-slate-400 bg-white/[0.02] -mx-5 sm:-mx-6 -mb-5 sm:-mb-6 px-5 sm:px-6 py-4 rounded-b-2xl">
+        <div className="grid grid-cols-2 gap-4 pt-3 text-xs text-slate-400 bg-transparent px-0 py-3">
           <div className="space-y-1">
             <span className="text-[9px] font-bold text-slate-500 uppercase tracking-wider block">Home Node</span>
             <div className="flex items-center gap-1.5 font-semibold text-slate-300">
@@ -40,7 +40,7 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ profile }) => {
 
       {/* Social Nodes Grid */}
       {profile.socials && (
-        <div className="bg-[#101A3B] rounded-2xl p-5 sm:p-6 space-y-4 shadow-sm">
+        <div className="bg-transparent border-0 shadow-none rounded-none p-2 space-y-4">
           <h4 className="text-xs font-bold uppercase tracking-widest text-slate-400">
             Social Networks & Ecosystem Links
           </h4>

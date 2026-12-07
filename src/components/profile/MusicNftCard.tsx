@@ -445,10 +445,10 @@ export const MusicNftCard: React.FC<MusicNftCardProps> = ({
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
       onMouseMove={handleMouseMove}
-      className="group relative rounded-3xl bg-zinc-900/90 hover:bg-zinc-800/90 border border-white/10 hover:border-white/20 p-3.5 transition-all duration-300 shadow-xl shadow-black/40 cursor-pointer flex flex-col select-none overflow-hidden"
+      className="group relative rounded-[4px] bg-transparent hover:bg-white/[0.02] border-0 p-1.5 transition-all duration-300 shadow-none cursor-pointer flex flex-col select-none overflow-hidden"
     >
       {/* 1. Perfect Bold Square Album Cover Container */}
-      <div className="relative aspect-square w-full rounded-2xl overflow-hidden bg-zinc-950 shadow-md">
+      <div className="relative aspect-square w-full rounded-[4px] overflow-hidden bg-transparent border border-white/10 group-hover:border-white/20 shadow-none">
         <img
           src={nft.imageUrl || nft.coverUrl || getPlaceholderImage(`nft-${nft.id}`)}
           alt={nft.title}

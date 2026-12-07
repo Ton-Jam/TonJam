@@ -53,8 +53,8 @@ export const ArtistDashboardCard: React.FC<ArtistDashboardCardProps> = ({
     <div className="space-y-6 text-white font-sans pb-8">
       
       {/* Mini Controls & Stats Bar */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <div className="bg-[#101A3B] border border-white/5 rounded-[12px] p-4 flex flex-col justify-between">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div className="bg-transparent border-0 shadow-none py-2 px-1 flex flex-col justify-between">
           <div>
             <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">
               Total Revenue
@@ -68,7 +68,7 @@ export const ArtistDashboardCard: React.FC<ArtistDashboardCardProps> = ({
           </span>
         </div>
 
-        <div className="bg-[#101A3B] border border-white/5 rounded-[12px] p-4 flex flex-col justify-between">
+        <div className="bg-transparent border-0 shadow-none py-2 px-1 flex flex-col justify-between">
           <div>
             <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">
               NFT Royalties
@@ -82,7 +82,7 @@ export const ArtistDashboardCard: React.FC<ArtistDashboardCardProps> = ({
           </span>
         </div>
 
-        <div className="bg-[#101A3B] border border-white/5 rounded-[12px] p-4 flex flex-col justify-between">
+        <div className="bg-transparent border-0 shadow-none py-2 px-1 flex flex-col justify-between">
           <div>
             <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">
               Weekly Stream Growth
@@ -96,7 +96,7 @@ export const ArtistDashboardCard: React.FC<ArtistDashboardCardProps> = ({
           </span>
         </div>
 
-        <div className="bg-[#101A3B] border border-white/5 rounded-[12px] p-4 flex flex-col justify-between">
+        <div className="bg-transparent border-0 shadow-none py-2 px-1 flex flex-col justify-between">
           <div>
             <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">
               Engagement Rate
@@ -115,7 +115,7 @@ export const ArtistDashboardCard: React.FC<ArtistDashboardCardProps> = ({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         
         {/* Streams Graph */}
-        <div className="lg:col-span-8 bg-[#101A3B] border border-white/5 rounded-[12px] p-4 flex flex-col justify-between">
+        <div className="lg:col-span-8 bg-transparent border-0 shadow-none p-0 flex flex-col justify-between">
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400">
               Streams Performance (Weekly)
@@ -179,7 +179,7 @@ export const ArtistDashboardCard: React.FC<ArtistDashboardCardProps> = ({
         </div>
 
         {/* Quick Utilities Panel */}
-        <div className="lg:col-span-4 bg-[#101A3B] border border-white/5 rounded-[12px] p-4 space-y-3 flex flex-col justify-between">
+        <div className="lg:col-span-4 bg-transparent border-0 shadow-none p-0 space-y-3 flex flex-col justify-between">
           <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400">
             Creator Utilities
           </h3>
@@ -202,7 +202,7 @@ export const ArtistDashboardCard: React.FC<ArtistDashboardCardProps> = ({
             </button>
           </div>
 
-          <div className="pt-2.5 border-t border-white/5 text-[10px] text-slate-400 font-mono text-center">
+          <div className="pt-2.5 text-[10px] text-slate-400 font-mono text-center">
             Deploy smart contracts on TON Testnet
           </div>
         </div>
@@ -213,7 +213,7 @@ export const ArtistDashboardCard: React.FC<ArtistDashboardCardProps> = ({
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         
         {/* Top Songs Table */}
-        <div className="bg-[#101A3B] border border-white/5 rounded-[12px] p-4">
+        <div className="bg-transparent border-0 shadow-none p-0">
           <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3.5 flex items-center gap-1.5">
             <Music className="w-4 h-4 text-[#0052FF]" />
             <span>Top Performing Songs</span>
@@ -221,7 +221,7 @@ export const ArtistDashboardCard: React.FC<ArtistDashboardCardProps> = ({
 
           <div className="space-y-2.5">
             {TOP_SONGS.map((song) => (
-              <div key={song.title} className="flex items-center justify-between p-2.5 bg-white/5 rounded-[8px] hover:bg-white/10 transition-colors">
+              <div key={song.title} className="flex items-center justify-between py-2 px-1 bg-transparent hover:bg-white/[0.03] rounded-[4px] transition-colors">
                 <div className="min-w-0 pr-3">
                   <h4 className="text-xs font-bold text-slate-200 truncate">{song.title}</h4>
                   <p className="text-[10px] text-slate-400 mt-0.5">{(song.streams).toLocaleString()} streams</p>
@@ -235,7 +235,7 @@ export const ArtistDashboardCard: React.FC<ArtistDashboardCardProps> = ({
         </div>
 
         {/* Recent NFT Sales log */}
-        <div className="bg-[#101A3B] border border-white/5 rounded-[12px] p-4">
+        <div className="bg-transparent border-0 shadow-none p-0">
           <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3.5 flex items-center gap-1.5">
             <Coins className="w-4 h-4 text-amber-500" />
             <span>Recent NFT Sales</span>
@@ -243,7 +243,7 @@ export const ArtistDashboardCard: React.FC<ArtistDashboardCardProps> = ({
 
           <div className="space-y-2.5">
             {RECENT_SALES.map((sale) => (
-              <div key={sale.nftName} className="flex items-center justify-between p-2.5 bg-white/5 rounded-[8px] hover:bg-white/10 transition-colors">
+              <div key={sale.nftName} className="flex items-center justify-between py-2 px-1 bg-transparent hover:bg-white/[0.03] rounded-[4px] transition-colors">
                 <div className="min-w-0 pr-3">
                   <h4 className="text-xs font-bold text-slate-200 truncate">{sale.nftName}</h4>
                   <p className="text-[10px] text-slate-400 mt-0.5">Sold to <span className="text-slate-300 font-semibold">{sale.buyer}</span></p>

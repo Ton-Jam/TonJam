@@ -185,9 +185,43 @@ describe('Spotify-Inspired Free-Floating Card System & Home Shelves', () => {
     expect(artwork.className).toContain('border-white/10');
     expect(artwork.className).not.toContain('border-2');
 
-    fireEvent.click(screen.getByRole('button', { name: 'Play' }));
+    const playBtn = screen.getByRole('button', { name: 'Play' });
+    expect(playBtn.querySelector('svg')?.getAttribute('class')).toContain('h-[14px] w-[14px]');
+    fireEvent.click(playBtn);
     expect(onPlay).toHaveBeenCalledTimes(1);
     expect(onClick).not.toHaveBeenCalled();
+  });
+
+  it('renders MusicCard Buy button as a borderless 27px pill and stops propagation to card click', () => {
+    const onPlay = vi.fn();
+    const onAction = vi.fn();
+    render(
+      <MusicCard
+        id="nft-1"
+        title="Velvet Pulse Edition"
+        artist="Klara Synth"
+        price="4.5"
+        type="nft"
+        layout="shelf"
+        onClick={onPlay}
+        onPlay={onPlay}
+        onAction={onAction}
+        actionLabel="Buy"
+      />
+    );
+
+    const buyBtn = screen.getByRole('button', { name: 'Buy' });
+    expect(buyBtn.className).toContain('rounded-full');
+    expect(buyBtn.className).toContain('h-[27px]');
+    expect(buyBtn.className).toContain('min-h-[27px]');
+    expect(buyBtn.className).toContain('border-0');
+
+    fireEvent.click(buyBtn);
+    expect(onAction).toHaveBeenCalledTimes(1);
+    expect(onPlay).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByText('Velvet Pulse Edition'));
+    expect(onPlay).toHaveBeenCalledTimes(1);
   });
 
   it('renders HorizontalShelf free-floating with heading, optional subtitle, hidden scrollbar, and See All action', () => {
@@ -234,7 +268,10 @@ describe('Spotify-Inspired Free-Floating Card System & Home Shelves', () => {
     expect(mockRecordListeningActivity).toHaveBeenCalledWith('user-1', sampleTracks[1]);
 
     fireEvent.click(screen.getByText('Velvet Pulse'));
-    expect(mockNavigate).toHaveBeenCalledWith('/track/track-2');
+    expect(mockPlayTrack).toHaveBeenCalledTimes(2);
+    expect(mockPlayTrack).toHaveBeenLastCalledWith(sampleTracks[1]);
+    expect(mockRecordListeningActivity).toHaveBeenLastCalledWith('user-1', sampleTracks[1]);
+    expect(mockNavigate).not.toHaveBeenCalled();
   });
 
   it('renders all 7 independent free-floating shelves on HomePage in order', () => {

@@ -167,9 +167,9 @@ export const TrackCard: React.FC<TrackCardProps> = ({
               )}
             >
               {isActivelyPlaying ? (
-                <Pause className="w-4 h-4 fill-current" />
+                <Pause className="w-[14px] h-[14px] fill-current" />
               ) : (
-                <Play className="w-4 h-4 fill-current translate-x-0.5" />
+                <Play className="w-[14px] h-[14px] fill-current translate-x-0.5" />
               )}
             </button>
           </div>

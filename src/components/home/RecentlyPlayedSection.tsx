@@ -161,7 +161,13 @@ export const RecentlyPlayedSection: React.FC = () => {
                 playTrack(track);
               }
             }}
-            onClick={() => navigate(`/track/${track.id}`)}
+            onClick={() => {
+              if (currentTrack?.id === track.id) {
+                togglePlay();
+              } else {
+                playTrack(track);
+              }
+            }}
             layout="shelf"
           />
         );

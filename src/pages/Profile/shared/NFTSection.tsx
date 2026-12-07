@@ -107,21 +107,21 @@ export const NFTSection: React.FC<NFTSectionProps> = ({
             placeholder="Search owned collectible nodes..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full bg-[#101A3B]/45 rounded-full pl-10 pr-4 py-2.5 text-xs font-semibold outline-none focus:ring-1 focus:ring-[#00B4D8] transition-all placeholder:text-slate-500"
+            className="w-full bg-white/[0.05] focus:bg-white/[0.08] rounded-full pl-10 pr-4 py-2.5 text-xs font-semibold outline-none focus:ring-1 focus:ring-[#00B4D8] transition-all placeholder:text-slate-500"
           />
         </div>
 
         {/* Categories Grid */}
-        <div className="flex flex-wrap items-center gap-1.5 p-1 bg-[#101A3B]/30 rounded-full">
+        <div className="flex flex-wrap items-center gap-1.5 p-0 bg-transparent rounded-full">
           {(['all', 'fixed', 'auction', 'exclusive'] as const).map((filter) => (
             <button
               key={filter}
               onClick={() => setActiveFilter(filter)}
               aria-pressed={activeFilter === filter}
-              className={`px-4 py-2 rounded-full text-[10px] font-black uppercase tracking-wider transition-all cursor-pointer border ${
+              className={`px-4 py-2 rounded-full text-[10px] font-black uppercase tracking-wider transition-all cursor-pointer ${
                 activeFilter === filter 
-                  ? 'bg-[#00A3FF] text-white shadow-none border-[#c0c0c0]/40' 
-                  : 'text-slate-400 hover:text-white hover:bg-[#00A3FF]/20 border-[#c0c0c0]/25'
+                  ? 'bg-[#00A3FF] text-white shadow-none border-0' 
+                  : 'filter-silver-border bg-transparent border border-[rgba(192,192,192,0.22)] text-slate-400 hover:text-white hover:bg-white/[0.04]'
               }`}
             >
               {filter}
@@ -131,7 +131,7 @@ export const NFTSection: React.FC<NFTSectionProps> = ({
       </div>
 
       {filteredNFTs.length === 0 ? (
-        <div className="text-center py-16 bg-white/[0.03] backdrop-blur-xl rounded-2xl p-6 text-slate-400 text-xs font-bold uppercase tracking-widest">
+        <div className="text-center py-16 bg-transparent border-0 shadow-none rounded-none p-6 text-slate-400 text-xs font-bold uppercase tracking-widest">
           <Music className="w-8 h-8 text-slate-600 mx-auto mb-3 animate-pulse" />
           No matches found in this secure catalog block
         </div>
@@ -146,10 +146,10 @@ export const NFTSection: React.FC<NFTSectionProps> = ({
                 initial={{ opacity: 0, y: 15 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.3 }}
-                className="bg-white/[0.04] backdrop-blur-xl rounded-[24px] overflow-hidden flex flex-col justify-between group hover:bg-white/[0.07] transition-all duration-300"
+                className="bg-transparent hover:bg-white/[0.02] border-0 shadow-none backdrop-blur-none rounded-[4px] p-1 overflow-hidden flex flex-col justify-between group transition-all duration-300"
               >
                 {/* Visual Cover Header */}
-                <div className="relative aspect-square w-full bg-slate-900/60 overflow-hidden">
+                <div className="relative aspect-square w-full bg-transparent border border-white/10 rounded-[4px] overflow-hidden">
                   <img
                     src={nft.imageUrl || nft.coverUrl}
                     alt={nft.title}
@@ -240,8 +240,8 @@ export const NFTSection: React.FC<NFTSectionProps> = ({
                     )}
                   </div>
 
-                  {/* Custom Glass Ledger info (No Border Lines) */}
-                  <div className="bg-white/[0.03] p-3 rounded-2xl flex items-center justify-between font-mono">
+                  {/* Custom Ledger info (No Card Backdrop / No Border Lines) */}
+                  <div className="bg-transparent py-2 px-0 rounded-none flex items-center justify-between font-mono">
                     <div>
                       <span className="text-[9px] font-bold text-slate-400 uppercase tracking-wide block">Floor Price</span>
                       <span className="text-xs font-black text-slate-100 flex items-center gap-1">

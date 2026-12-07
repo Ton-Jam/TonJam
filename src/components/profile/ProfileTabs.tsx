@@ -46,10 +46,10 @@ export const ProfileTabs: React.FC<ProfileTabsProps> = ({ activeTab, onChangeTab
             id={`tab-trigger-${tab.id}`}
             onClick={() => onChangeTab(tab.id)}
             aria-pressed={isActive}
-            className={`relative min-h-[40px] px-5 py-2.5 rounded-full text-xs font-bold uppercase tracking-wider transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00A3FF] cursor-pointer whitespace-nowrap shrink-0 z-10 border-none ${
+            className={`relative min-h-[40px] px-5 py-2.5 rounded-full text-xs font-bold uppercase tracking-wider transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00A3FF] cursor-pointer whitespace-nowrap shrink-0 z-10 ${
               isActive
-                ? 'bg-[#00A3FF] text-white'
-                : 'bg-zinc-900/80 text-zinc-400 hover:text-white hover:bg-zinc-800'
+                ? 'bg-[#00A3FF] text-white border-0'
+                : 'filter-silver-border bg-transparent border border-[rgba(192,192,192,0.22)] text-zinc-400 hover:text-white hover:bg-white/[0.04]'
             }`}
           >
             {/* Animated Tab Indicator */}

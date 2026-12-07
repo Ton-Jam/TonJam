@@ -19,7 +19,7 @@ export const DashboardButton: React.FC<DashboardButtonProps> = ({
       <motion.button
         whileTap={{ scale: 0.97 }}
         onClick={() => navigate('/artist-dashboard')}
-        className="flex-1 py-3 px-5 bg-[#0052FF] hover:bg-[#1a66ff] active:bg-[#0047dd] text-white font-bold text-xs uppercase tracking-wider rounded-xl flex items-center justify-center gap-2 transition-all cursor-pointer shadow-md"
+        className="flex-1 py-3 px-5 bg-[#0052FF] hover:bg-[#1a66ff] active:bg-[#0047dd] text-white font-bold text-xs uppercase tracking-wider rounded-xl flex items-center justify-center gap-2 transition-all cursor-pointer shadow-none"
       >
         <LayoutDashboard className="w-4 h-4 shrink-0" />
         <span>Artist Dashboard</span>
@@ -30,10 +30,10 @@ export const DashboardButton: React.FC<DashboardButtonProps> = ({
         <motion.button
           whileTap={{ scale: 0.95 }}
           onClick={onToggle}
-          className={`py-3 px-4 rounded-xl text-xs font-bold uppercase tracking-wider transition-all duration-200 cursor-pointer flex items-center justify-center gap-2 ${
+          className={`py-3 px-4 rounded-xl text-xs font-bold uppercase tracking-wider transition-all duration-200 cursor-pointer flex items-center justify-center gap-2 border-0 shadow-none ${
             isDashboardActive
               ? 'bg-blue-600/30 text-blue-300'
-              : 'bg-[#101A3B] text-slate-300 hover:text-white'
+              : 'bg-white/[0.06] hover:bg-white/[0.12] text-slate-300 hover:text-white'
           }`}
         >
           <Sparkles className="w-4 h-4" />
@@ -43,7 +43,7 @@ export const DashboardButton: React.FC<DashboardButtonProps> = ({
         <motion.button
           whileTap={{ scale: 0.95 }}
           onClick={() => navigate('/artist-analytics')}
-          className="p-3 bg-[#101A3B] text-slate-300 hover:text-white rounded-xl hover:bg-white/5 active:scale-95 transition-all cursor-pointer flex items-center justify-center"
+          className="p-3 bg-white/[0.06] text-slate-300 hover:text-white rounded-xl hover:bg-white/[0.12] active:scale-95 transition-all cursor-pointer flex items-center justify-center border-0 shadow-none"
           title="Full Analytics Insights"
         >
           <Activity className="w-4.5 h-4.5" />

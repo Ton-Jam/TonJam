@@ -6,13 +6,36 @@ import { useSmartRecommendations } from "@/hooks/useSmartRecommendations";
 import { useHorizontalDragScroll } from "@/hooks/useHorizontalDragScroll";
 import VerticalSectionListModal from "@/components/common/VerticalSectionListModal";
 import MusicCard from "@/components/common/MusicCard";
+import { useAudio } from "@/contexts/AudioContext";
 
 export const RecommendedNFTTracksSection: React.FC = () => {
   const navigate = useNavigate();
+  const { allTracks = [], currentTrack, isPlaying, playTrack, togglePlay } = useAudio();
   const { recommendedNFTs, refreshRecommendations, isLoading } =
     useSmartRecommendations();
   const { scrollRef, handlers } = useHorizontalDragScroll<HTMLDivElement>();
   const [isModalOpen, setIsModalOpen] = useState(false);
+
+  const handlePlayNFT = (nft: any) => {
+    const matchedTrack = (allTracks || []).find(
+      (t: any) => t.id === nft.trackId || t.id === nft.id
+    );
+    const trackToPlay = matchedTrack || {
+      id: nft.trackId || nft.id,
+      songId: nft.trackId || nft.id,
+      title: nft.title,
+      artist: nft.artist || nft.creator || "Independent Artist",
+      coverUrl: nft.imageUrl || nft.coverUrl || "",
+      audioUrl: nft.audioUrl || nft.audioIpfsUrl || "",
+      isNFT: true,
+      price: nft.price,
+    };
+    if (currentTrack?.id === trackToPlay.id) {
+      togglePlay();
+    } else {
+      playTrack(trackToPlay as any);
+    }
+  };
 
   if (!isLoading && (!recommendedNFTs || recommendedNFTs.length === 0)) {
     return (
@@ -85,6 +108,10 @@ export const RecommendedNFTTracksSection: React.FC = () => {
           {recommendedNFTs.map((nft: any) => {
             const priceVal = nft.price !== undefined ? nft.price : "1.0";
             const imageUrl = nft.imageUrl || nft.coverUrl || getPlaceholderImage(`nft-${nft.id}`);
+            const targetTrackId = nft.trackId || nft.id;
+            const isThisPlaying =
+              (currentTrack?.id === targetTrackId || currentTrack?.id === nft.id) &&
+              isPlaying;
 
             return (
               <div
@@ -103,9 +130,11 @@ export const RecommendedNFTTracksSection: React.FC = () => {
                   type="nft"
                   edition={nft.edition || "NFT"}
                   layout="shelf"
-                  onClick={() => navigate(`/nft/${nft.id}`)}
+                  isPlaying={isThisPlaying}
+                  onPlay={() => handlePlayNFT(nft)}
+                  onClick={() => handlePlayNFT(nft)}
                   onAction={() => navigate(`/nft/${nft.id}`)}
-                  actionLabel="Collect"
+                  actionLabel="Buy"
                 />
               </div>
             );
@@ -122,6 +151,10 @@ export const RecommendedNFTTracksSection: React.FC = () => {
         renderItem={(nft: any) => {
           const priceVal = nft.price !== undefined ? nft.price : "1.0";
           const imageUrl = nft.imageUrl || nft.coverUrl || getPlaceholderImage(`nft-${nft.id}`);
+          const targetTrackId = nft.trackId || nft.id;
+          const isThisPlaying =
+            (currentTrack?.id === targetTrackId || currentTrack?.id === nft.id) &&
+            isPlaying;
           return (
             <div className="w-[160px] sm:w-[176px]">
               <MusicCard
@@ -134,9 +167,11 @@ export const RecommendedNFTTracksSection: React.FC = () => {
                 currency="TON"
                 type="nft"
                 edition={nft.edition || "NFT"}
-                onClick={() => navigate(`/nft/${nft.id}`)}
+                isPlaying={isThisPlaying}
+                onPlay={() => handlePlayNFT(nft)}
+                onClick={() => handlePlayNFT(nft)}
                 onAction={() => navigate(`/nft/${nft.id}`)}
-                actionLabel="Collect"
+                actionLabel="Buy"
                 className="w-full"
               />
             </div>

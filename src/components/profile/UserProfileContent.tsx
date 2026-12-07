@@ -88,9 +88,9 @@ export const UserProfileContent: React.FC<UserProfileContentProps> = ({
                     <div
                       key={track.id}
                       onClick={() => playTrack(track)}
-                      className="group bg-white/[0.04] hover:bg-white/[0.08] p-3 rounded-2xl shrink-0 w-36 sm:w-44 transition-all duration-200 cursor-pointer shadow-md"
+                      className="group bg-transparent hover:bg-white/[0.03] p-1 rounded-[4px] border-0 shadow-none shrink-0 w-36 sm:w-44 transition-all duration-200 cursor-pointer"
                     >
-                      <div className="relative aspect-square rounded-xl overflow-hidden mb-2.5 bg-slate-900 shadow-md">
+                      <div className="relative aspect-square rounded-[4px] overflow-hidden mb-2 bg-transparent border border-white/10 group-hover:border-white/20 shadow-none">
                         <img
                           src={track.coverUrl || (track as any).coverArt || getPlaceholderImage(`track-${track.id}`)}
                           alt={track.title}
@@ -192,7 +192,7 @@ export const UserProfileContent: React.FC<UserProfileContentProps> = ({
                     <div
                       key={track.id}
                       onClick={() => playTrack(track)}
-                      className="flex items-center justify-between p-2.5 rounded-xl bg-white/[0.03] hover:bg-white/[0.07] transition-colors cursor-pointer group"
+                      className="flex items-center justify-between py-2 px-1 rounded-[4px] bg-transparent hover:bg-white/[0.03] border-0 shadow-none transition-colors cursor-pointer group"
                     >
                       <div className="flex items-center gap-3 min-w-0">
                         <span className="w-5 text-center text-xs font-mono text-slate-500 group-hover:hidden">
@@ -204,7 +204,7 @@ export const UserProfileContent: React.FC<UserProfileContentProps> = ({
                         <img
                           src={track.coverUrl || (track as any).coverArt || getPlaceholderImage(`track-${track.id}`)}
                           alt={track.title}
-                          className="w-10 h-10 rounded-lg object-cover bg-slate-900 shrink-0"
+                          className="w-10 h-10 rounded-[4px] object-cover bg-transparent border border-white/10 shrink-0"
                         />
                         <div className="min-w-0">
                           <h4 className={`text-xs font-bold truncate ${isCurrent ? 'text-[#00A3FF]' : 'text-white'}`}>
@@ -233,11 +233,11 @@ export const UserProfileContent: React.FC<UserProfileContentProps> = ({
           </div>
 
           {/* 6. Badges & Achievements Overview */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="bg-zinc-900/75 p-5 rounded-2xl shadow-md">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="bg-transparent p-0 border-0 shadow-none">
               <BadgeSystem user={user} isOwnProfile={isOwnProfile} />
             </div>
-            <div className="bg-zinc-900/75 p-5 rounded-2xl shadow-md">
+            <div className="bg-transparent p-0 border-0 shadow-none">
               <AchievementList userId={user.uid} />
             </div>
           </div>
@@ -258,7 +258,7 @@ export const UserProfileContent: React.FC<UserProfileContentProps> = ({
                   <div
                     key={`${track.id}-${idx}`}
                     onClick={() => playTrack(track)}
-                    className="flex items-center justify-between p-3 rounded-xl bg-white/[0.03] hover:bg-white/[0.07] transition-colors cursor-pointer group"
+                    className="flex items-center justify-between py-2.5 px-1 rounded-[4px] bg-transparent hover:bg-white/[0.03] border-0 shadow-none transition-colors cursor-pointer group"
                   >
                     <div className="flex items-center gap-3.5 min-w-0">
                       <span className="w-6 text-center text-xs font-mono text-slate-500 group-hover:hidden">
@@ -270,7 +270,7 @@ export const UserProfileContent: React.FC<UserProfileContentProps> = ({
                       <img
                         src={track.coverUrl || (track as any).coverArt || getPlaceholderImage(`track-${track.id}`)}
                         alt={track.title}
-                        className="w-11 h-11 rounded-lg object-cover bg-slate-900 shrink-0"
+                        className="w-11 h-11 rounded-[4px] object-cover bg-transparent border border-white/10 shrink-0"
                       />
                       <div className="min-w-0">
                         <h4 className={`text-sm font-bold truncate ${isCurrent ? 'text-[#00A3FF]' : 'text-white'}`}>
@@ -287,7 +287,7 @@ export const UserProfileContent: React.FC<UserProfileContentProps> = ({
               })}
             </div>
           ) : (
-            <div className="bg-zinc-900/75 p-12 rounded-2xl text-center space-y-2">
+            <div className="bg-transparent py-10 px-4 border-0 shadow-none text-center space-y-2">
               <Clock className="w-10 h-10 text-slate-600 mx-auto" />
               <p className="text-sm font-bold text-slate-300 uppercase tracking-wider">No recent playback signals</p>
               <p className="text-xs text-slate-500">Tracks listened to on TonJam will appear here.</p>
@@ -321,7 +321,7 @@ export const UserProfileContent: React.FC<UserProfileContentProps> = ({
               ))}
             </div>
           ) : (
-            <div className="bg-zinc-900/75 p-12 rounded-2xl text-center space-y-2">
+            <div className="bg-transparent py-10 px-4 border-0 shadow-none text-center space-y-2">
               <Library className="w-10 h-10 text-slate-600 mx-auto" />
               <p className="text-sm font-bold text-slate-300 uppercase tracking-wider">No playlists created yet</p>
             </div>
@@ -335,7 +335,7 @@ export const UserProfileContent: React.FC<UserProfileContentProps> = ({
           {userPosts.length > 0 ? (
             <SocialFeed posts={userPosts} />
           ) : (
-            <div className="bg-zinc-900/75 p-12 rounded-2xl text-center space-y-2">
+            <div className="bg-transparent py-10 px-4 border-0 shadow-none text-center space-y-2">
               <Layers className="w-10 h-10 text-slate-600 mx-auto" />
               <p className="text-sm font-bold text-slate-300 uppercase tracking-wider">No posts shared yet</p>
             </div>
@@ -346,7 +346,7 @@ export const UserProfileContent: React.FC<UserProfileContentProps> = ({
       {/* ABOUT TAB */}
       {activeTab === "about" && (
         <div className="space-y-6">
-          <div className="bg-zinc-900/75 p-6 rounded-2xl shadow-md space-y-4">
+          <div className="bg-transparent p-0 border-0 shadow-none space-y-4">
             <h4 className="text-sm font-black uppercase tracking-wider text-white">About User</h4>
             <p className="text-sm text-slate-300 leading-relaxed font-sans">
               {user.bio || "Active on-chain music listener and collector on TonJam ecosystem."}
@@ -358,11 +358,11 @@ export const UserProfileContent: React.FC<UserProfileContentProps> = ({
               </div>
             )}
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="bg-zinc-900/75 p-5 rounded-2xl shadow-md">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="bg-transparent p-0 border-0 shadow-none">
               <BadgeSystem user={user} isOwnProfile={isOwnProfile} />
             </div>
-            <div className="bg-zinc-900/75 p-5 rounded-2xl shadow-md">
+            <div className="bg-transparent p-0 border-0 shadow-none">
               <AchievementList userId={user.uid} />
             </div>
           </div>

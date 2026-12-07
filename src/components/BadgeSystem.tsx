@@ -268,8 +268,8 @@ export const BadgeSystem: React.FC<BadgeSystemProps> = ({ user, isOwnProfile }) 
 
   return (
     <div className="w-full space-y-8 select-none">
-      {/* Dynamic VIP & Collector Status Level Registry Control Header (No borders used!) */}
-      <div className="p-5 rounded-3xl bg-white/[0.03] space-y-4">
+      {/* Dynamic VIP & Collector Status Level Registry Control Header (No backdrop) */}
+      <div className="p-0 bg-transparent border-0 shadow-none space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-left">
           <div className="space-y-1">
             <div className="flex items-center gap-1.5">
@@ -341,7 +341,7 @@ export const BadgeSystem: React.FC<BadgeSystemProps> = ({ user, isOwnProfile }) 
                 whileHover={{ scale: 1.04 }}
                 whileTap={{ scale: 0.96 }}
                 onClick={() => setSelectedBadge(badge)}
-                className="flex flex-col items-center justify-center p-4 rounded-3xl bg-white/[0.03] hover:bg-white/[0.07] transition-all cursor-pointer relative group border-none"
+                className="flex flex-col items-center justify-center p-2.5 rounded-[4px] bg-transparent hover:bg-white/[0.03] transition-all cursor-pointer relative group border-0 shadow-none"
               >
                 {/* Interactive Tooltip on Hover */}
                 <div className={`absolute bottom-full mb-3 ${tooltipAlignClass} w-52 p-3.5 bg-neutral-950/95 backdrop-blur-md shadow-2xl rounded-2xl opacity-0 pointer-events-none group-hover:opacity-100 transition-all duration-200 z-50 flex flex-col gap-2 text-left translate-y-1 group-hover:translate-y-0 select-none border-none`}>
@@ -444,11 +444,7 @@ export const BadgeSystem: React.FC<BadgeSystemProps> = ({ user, isOwnProfile }) 
                 whileHover={{ scale: 1.04 }}
                 whileTap={{ scale: 0.96 }}
                 onClick={() => setSelectedBadge(badge)}
-                className={`flex flex-col items-center justify-center p-4 rounded-3xl transition-all cursor-pointer relative group border-none ${
-                  badge.unlocked 
-                    ? 'bg-gradient-to-b from-[#1E293B]/20 to-[#0F172A]/10 shadow-[0_8px_20px_rgba(0,0,0,0.3)]' 
-                    : 'bg-white/[0.01] hover:bg-white/[0.03]'
-                }`}
+                className="flex flex-col items-center justify-center p-2.5 rounded-[4px] bg-transparent hover:bg-white/[0.03] transition-all cursor-pointer relative group border-0 shadow-none"
               >
                 {/* Interactive Tooltip on Hover */}
                 <div className={`absolute bottom-full mb-3 ${tooltipAlignClass} w-52 p-3.5 bg-neutral-950/95 backdrop-blur-md shadow-2xl rounded-2xl opacity-0 pointer-events-none group-hover:opacity-100 transition-all duration-200 z-50 flex flex-col gap-2 text-left translate-y-1 group-hover:translate-y-0 select-none border-none`}>

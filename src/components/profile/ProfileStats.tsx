@@ -73,7 +73,7 @@ export const ProfileStats: React.FC<ProfileStatsProps> = ({ profile }) => {
         <div
           key={stat.id}
           onClick={() => stat.path && navigate(stat.path)}
-          className={`bg-zinc-900/75 rounded-2xl p-3.5 flex flex-col justify-between hover:bg-zinc-800/80 transition-all duration-200 ${
+          className={`bg-transparent rounded-[4px] py-2 px-1 border-0 shadow-none flex flex-col justify-between hover:bg-white/[0.03] transition-all duration-200 ${
             stat.path ? 'cursor-pointer' : ''
           }`}
         >
@@ -81,7 +81,7 @@ export const ProfileStats: React.FC<ProfileStatsProps> = ({ profile }) => {
             <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 leading-none">
               {stat.label}
             </span>
-            <div className="shrink-0 p-1 bg-zinc-800/80 rounded-md">
+            <div className="shrink-0 p-1 bg-transparent">
               {stat.icon}
             </div>
           </div>

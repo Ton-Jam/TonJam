@@ -172,9 +172,9 @@ export const AlbumArtwork: React.FC<AlbumArtworkProps> = ({
             data-testid="artwork-play-button"
           >
             {isPlaying ? (
-              <Pause className={cn('fill-current', size === 'thumbnail' ? 'w-3.5 h-3.5' : 'w-5 h-5')} />
+              <Pause className={cn('fill-current', size === 'thumbnail' ? 'w-[12px] h-[12px]' : 'w-[18px] h-[18px]')} />
             ) : (
-              <Play className={cn('fill-current translate-x-0.5', size === 'thumbnail' ? 'w-3.5 h-3.5' : 'w-5 h-5')} />
+              <Play className={cn('fill-current translate-x-0.5', size === 'thumbnail' ? 'w-[12px] h-[12px]' : 'w-[18px] h-[18px]')} />
             )}
           </button>
         </div>

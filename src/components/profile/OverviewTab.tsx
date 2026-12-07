@@ -79,7 +79,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
             className="!px-0 !my-0"
           >
             {recentTracks.length === 0 ? (
-              <div className="bg-[#101A3B] p-6 rounded-[12px] text-center text-xs text-slate-400">
+              <div className="bg-transparent py-6 text-center text-xs text-slate-400">
                 No listening history yet.
               </div>
             ) : (
@@ -88,13 +88,13 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
                   <div
                     key={track.id}
                     onClick={() => onPlayTrack(track.id)}
-                    className="bg-[#101A3B] p-3 rounded-[12px] flex items-center justify-between hover:bg-[#15234f] transition-all cursor-pointer group"
+                    className="bg-transparent hover:bg-white/[0.03] py-2.5 px-1 rounded-[4px] flex items-center justify-between transition-all cursor-pointer group border-0 shadow-none"
                   >
                     <div className="flex items-center gap-3.5 min-w-0">
                       <span className="text-xs font-mono text-slate-500 font-bold shrink-0 w-4">
                         {String(idx + 1).padStart(2, '0')}
                       </span>
-                      <div className="w-10 h-10 rounded-[8px] overflow-hidden bg-slate-900 shrink-0">
+                      <div className="w-10 h-10 rounded-[4px] overflow-hidden bg-transparent border border-white/10 shrink-0">
                         {track.coverUrl && (
                           <img src={track.coverUrl} alt={track.title} className="w-full h-full object-cover" />
                         )}
@@ -116,7 +116,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
           </Section>
 
           {pinnedPlaylist && (
-            <div className="bg-[#101A3B] rounded-[12px] p-5 relative overflow-hidden flex flex-col justify-between min-h-[140px] hover:bg-[#15234f] transition-all">
+            <div className="bg-transparent border-0 shadow-none py-2 px-0 relative overflow-hidden flex flex-col justify-between min-h-[100px] transition-all">
               <div>
                 <div className="inline-block px-2.5 py-0.5 bg-[#0052FF]/10 text-[#0052FF] text-[10px] font-bold uppercase tracking-widest rounded-md mb-2">
                   Pinned Playlist
@@ -152,9 +152,9 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
             <Section 
               title="Featured NFT" 
               lazy={true}
-              className="!px-0 !my-0 bg-[#101A3B] rounded-[12px] p-4 flex flex-col justify-between"
+              className="!px-0 !my-0 bg-transparent border-0 shadow-none p-0 flex flex-col justify-between"
             >
-              <div className="w-full h-24 rounded-[8px] overflow-hidden bg-slate-900 relative mt-1">
+              <div className="w-full h-24 rounded-[4px] overflow-hidden bg-transparent border border-white/10 relative mt-1">
                 {featuredNft.imageUrl && (
                   <img 
                     src={featuredNft.imageUrl} 
@@ -179,7 +179,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
           )}
 
           {/* Listening Profile Stats */}
-          <div className="bg-[#101A3B] rounded-[12px] p-4">
+          <div className="bg-transparent border-0 shadow-none p-0">
             <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-4 flex items-center gap-1.5">
               <BarChart3 className="w-4 h-4 text-[#0052FF]" />
               <span>Genre Breakdown</span>
@@ -208,7 +208,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
           </div>
 
           {/* Achievements Block */}
-          <div className="bg-[#101A3B] rounded-[12px] p-4">
+          <div className="bg-transparent border-0 shadow-none p-0">
             <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-4 flex items-center gap-1.5">
               <Award className="w-4 h-4 text-amber-500" />
               <span>Recent Achievements</span>
@@ -219,7 +219,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
             ) : (
               <div className="grid grid-cols-1 gap-2.5">
                 {completedAchievements.map((badge) => (
-                  <div key={badge.id} className="flex items-center gap-3 p-2 bg-white/5 rounded-[8px] hover:bg-white/10 transition-colors">
+                  <div key={badge.id} className="flex items-center gap-3 py-2 px-1 bg-transparent hover:bg-white/[0.03] rounded-[4px] transition-colors">
                     <div className="p-2 bg-[#0052FF]/10 text-[#0052FF] rounded-[8px] shrink-0">
                       <Award className="w-4 h-4" />
                     </div>
@@ -247,9 +247,9 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
               <div
                 key={artist.uid}
                 onClick={() => onSelectArtist(artist.uid)}
-                className="bg-[#101A3B] rounded-[12px] p-3 text-center cursor-pointer hover:bg-[#15234f] transition-all group w-[124px] select-none"
+                className="bg-transparent hover:bg-white/[0.03] border-0 shadow-none rounded-[4px] p-2 text-center cursor-pointer transition-all group w-[124px] select-none"
               >
-                <div className="w-14 h-14 rounded-full overflow-hidden mx-auto bg-slate-900 mb-2">
+                <div className="w-14 h-14 rounded-full overflow-hidden mx-auto bg-transparent border border-white/10 mb-2">
                   {artist.avatarUrl && (
                     <img src={artist.avatarUrl} alt={artist.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
                   )}

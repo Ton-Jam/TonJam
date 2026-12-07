@@ -34,7 +34,7 @@ export const PostsSection: React.FC<PostsSectionProps> = ({ posts }) => {
 
   if (posts.length === 0) {
     return (
-      <div className="text-center py-12 bg-[#101A3B]/40 rounded-2xl p-6 text-slate-400 text-xs font-bold uppercase tracking-widest">
+      <div className="text-center py-12 bg-transparent border-0 shadow-none rounded-none p-6 text-slate-400 text-xs font-bold uppercase tracking-widest">
         No community announcements posted
       </div>
     );
@@ -49,7 +49,7 @@ export const PostsSection: React.FC<PostsSectionProps> = ({ posts }) => {
             key={post.id}
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            className="bg-[#101A3B] rounded-2xl p-4 sm:p-5 text-white space-y-4 relative shadow-sm"
+            className="bg-transparent border-0 shadow-none rounded-none p-2 text-white space-y-4 relative"
           >
             {/* Post Header */}
             <div className="flex justify-between items-start">
@@ -86,7 +86,7 @@ export const PostsSection: React.FC<PostsSectionProps> = ({ posts }) => {
 
             {/* Post Media if available */}
             {post.mediaUrl && (
-              <div className="rounded-xl overflow-hidden aspect-[16/9] w-full bg-slate-950/60 max-h-64">
+              <div className="rounded-[4px] border border-white/10 overflow-hidden aspect-[16/9] w-full bg-transparent max-h-64">
                 <img
                   src={post.mediaUrl}
                   alt="Post attachment"
@@ -97,7 +97,7 @@ export const PostsSection: React.FC<PostsSectionProps> = ({ posts }) => {
             )}
 
             {/* Post Footer/Interactions */}
-            <div className="flex items-center gap-4 pt-3 text-xs text-slate-400 font-semibold select-none bg-white/[0.02] -mx-4 -mb-4 px-4 py-3 rounded-b-2xl">
+            <div className="flex items-center gap-4 pt-3 text-xs text-slate-400 font-semibold select-none bg-transparent px-0 py-2">
               <button
                 onClick={() => handleLike(post.id)}
                 className={`flex items-center gap-1.5 transition-colors cursor-pointer ${

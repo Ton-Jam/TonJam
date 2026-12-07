@@ -63,7 +63,7 @@ export const RecommendedForYouSection: React.FC = () => {
             type="track"
             isPlaying={isThisPlaying}
             onPlay={() => handlePlay(track)}
-            onClick={() => navigate(`/track/${track.id}`)}
+            onClick={() => handlePlay(track)}
             layout="shelf"
           />
         );

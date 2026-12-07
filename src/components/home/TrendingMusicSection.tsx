@@ -50,7 +50,13 @@ export const TrendingMusicSection: React.FC = () => {
                 }
               }}
               layout="shelf"
-              onClick={() => navigate(`/track/${track.id}`)}
+              onClick={() => {
+                if (currentTrack?.id === track.id) {
+                  togglePlay();
+                } else {
+                  playTrack(track);
+                }
+              }}
             />
           );
         })}
@@ -81,7 +87,13 @@ export const TrendingMusicSection: React.FC = () => {
                   playTrack(track);
                 }
               }}
-              onClick={() => navigate(`/track/${track.id}`)}
+              onClick={() => {
+                if (currentTrack?.id === track.id) {
+                  togglePlay();
+                } else {
+                  playTrack(track);
+                }
+              }}
               layout="grid"
             />
           );

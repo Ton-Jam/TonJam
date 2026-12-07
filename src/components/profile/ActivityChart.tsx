@@ -84,7 +84,7 @@ export const ActivityChart: React.FC<ActivityChartProps> = ({ activities = [] })
   }, [chartData]);
 
   return (
-    <div className="bg-[#101A3B] rounded-[12px] p-4">
+    <div className="bg-transparent border-0 shadow-none p-0">
       <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-4">
         Activity (Last 30 Days)
       </h3>

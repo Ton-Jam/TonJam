@@ -131,7 +131,9 @@ export const MusicNFTCard: React.FC<MusicNFTCardProps> = ({
   }, [isAuction, nft.auctionEndTime]);
 
   const handleCardClick = () => {
-    if (onViewNFT) onViewNFT(nft);
+    if (onPlayPreview) {
+      onPlayPreview(nft);
+    }
   };
 
   const handlePlayClick = (e: React.MouseEvent) => {
@@ -141,6 +143,10 @@ export const MusicNFTCard: React.FC<MusicNFTCardProps> = ({
 
   const handleActionClick = (e: React.MouseEvent) => {
     e.stopPropagation();
+    if (onViewNFT) {
+      onViewNFT(nft);
+      return;
+    }
     if (isBuyNow) {
       if (onQuickBuy) {
         onQuickBuy(nft);
@@ -150,9 +156,6 @@ export const MusicNFTCard: React.FC<MusicNFTCardProps> = ({
         onCollect(nft);
         return;
       }
-    }
-    if (onViewNFT) {
-      onViewNFT(nft);
     }
   };
 
@@ -184,7 +187,7 @@ export const MusicNFTCard: React.FC<MusicNFTCardProps> = ({
       role="button"
       tabIndex={0}
       data-card-variant={cardVariant}
-      aria-label={`View NFT: ${nft.title} by ${nft.artist}`}
+      aria-label={`Play track: ${nft.title} by ${nft.artist}`}
       onClick={handleCardClick}
       onKeyDown={(e) => {
         if (e.key === "Enter" || e.key === " ") {
@@ -251,9 +254,9 @@ export const MusicNFTCard: React.FC<MusicNFTCardProps> = ({
               )}
             >
               {isPlaying ? (
-                <Pause className="h-4 w-4 fill-current" />
+                <Pause className="h-[14px] w-[14px] fill-current" />
               ) : (
-                <Play className="h-4 w-4 fill-current ml-0.5" />
+                <Play className="h-[14px] w-[14px] fill-current ml-0.5" />
               )}
             </button>
           )}
@@ -304,7 +307,7 @@ export const MusicNFTCard: React.FC<MusicNFTCardProps> = ({
           type="button"
           onClick={handleActionClick}
           className={cn(
-            "min-h-[32px] px-2 py-1 rounded-[2px] text-[10px] font-semibold cursor-pointer transition-colors shrink-0 whitespace-nowrap",
+            "min-h-[31px] h-[31px] px-2.5 py-0 rounded-full border-0 text-[10px] font-semibold cursor-pointer transition-colors shrink-0 whitespace-nowrap",
             isBuyNow || isAuction
               ? "bg-[var(--tj-color-brand-primary,#229ED9)] hover:bg-[var(--tj-color-brand-hover,#21C2E8)] text-[var(--tj-color-text-primary,#F8FAFC)]"
               : "bg-[var(--tj-color-surface-elevated,#111C30)] hover:bg-[var(--tj-color-surface-hover,#132B49)] text-[var(--tj-color-text-primary,#F8FAFC)]"

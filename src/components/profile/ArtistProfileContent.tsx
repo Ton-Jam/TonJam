@@ -60,10 +60,10 @@ export const ArtistProfileContent: React.FC<ArtistProfileContentProps> = ({
 
   return (
     <div className="w-full space-y-8">
-      {/* 1. Artist Metrics Ribbon (Spotify-Inspired Public Artist Stats) */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-        <div className="bg-zinc-900/75 p-4 rounded-2xl flex items-center gap-3.5 shadow-md">
-          <div className="w-10 h-10 rounded-xl bg-[#00A3FF]/20 flex items-center justify-center text-[#00A3FF] shrink-0">
+      {/* 1. Artist Metrics Ribbon (Free-laying stats without card backdrop) */}
+      <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
+        <div className="bg-transparent py-2 px-1 rounded-none border-0 shadow-none flex items-center gap-3.5">
+          <div className="w-10 h-10 rounded-xl bg-[#00A3FF]/15 flex items-center justify-center text-[#00A3FF] shrink-0">
             <Radio className="w-5 h-5" />
           </div>
           <div>
@@ -76,8 +76,8 @@ export const ArtistProfileContent: React.FC<ArtistProfileContentProps> = ({
           </div>
         </div>
 
-        <div className="bg-zinc-900/75 p-4 rounded-2xl flex items-center gap-3.5 shadow-md">
-          <div className="w-10 h-10 rounded-xl bg-purple-500/20 flex items-center justify-center text-purple-400 shrink-0">
+        <div className="bg-transparent py-2 px-1 rounded-none border-0 shadow-none flex items-center gap-3.5">
+          <div className="w-10 h-10 rounded-xl bg-purple-500/15 flex items-center justify-center text-purple-400 shrink-0">
             <TrendingUp className="w-5 h-5" />
           </div>
           <div>
@@ -90,8 +90,8 @@ export const ArtistProfileContent: React.FC<ArtistProfileContentProps> = ({
           </div>
         </div>
 
-        <div className="col-span-2 sm:col-span-1 bg-zinc-900/75 p-4 rounded-2xl flex items-center gap-3.5 shadow-md">
-          <div className="w-10 h-10 rounded-xl bg-amber-500/20 flex items-center justify-center text-amber-400 shrink-0">
+        <div className="col-span-2 sm:col-span-1 bg-transparent py-2 px-1 rounded-none border-0 shadow-none flex items-center gap-3.5">
+          <div className="w-10 h-10 rounded-xl bg-amber-500/15 flex items-center justify-center text-amber-400 shrink-0">
             <Award className="w-5 h-5" />
           </div>
           <div>
@@ -132,7 +132,7 @@ export const ArtistProfileContent: React.FC<ArtistProfileContentProps> = ({
                     <div
                       key={track.id}
                       onClick={() => playTrack(track)}
-                      className="flex items-center justify-between p-3 rounded-2xl bg-white/[0.03] hover:bg-white/[0.07] transition-all cursor-pointer group"
+                      className="flex items-center justify-between py-2.5 px-1 rounded-[4px] bg-transparent hover:bg-white/[0.03] border-0 shadow-none transition-all cursor-pointer group"
                     >
                       <div className="flex items-center gap-3.5 min-w-0">
                         <span className="w-6 text-center text-xs font-mono text-slate-500 group-hover:hidden">
@@ -148,7 +148,7 @@ export const ArtistProfileContent: React.FC<ArtistProfileContentProps> = ({
                         <img
                           src={track.coverUrl || (track as any).coverArt || getPlaceholderImage(`track-${track.id}`)}
                           alt={track.title}
-                          className="w-11 h-11 rounded-xl object-cover bg-slate-900 shrink-0 shadow-md"
+                          className="w-11 h-11 rounded-[4px] object-cover bg-transparent border border-white/10 shrink-0 shadow-none"
                         />
                         <div className="min-w-0">
                           <h4 className={`text-sm font-bold truncate ${isCurrent ? "text-[#00A3FF]" : "text-white"}`}>
@@ -222,8 +222,8 @@ export const ArtistProfileContent: React.FC<ArtistProfileContentProps> = ({
             </div>
           )}
 
-          {/* Artist About & Social Links Card */}
-          <div className="bg-zinc-900/75 p-6 rounded-2xl shadow-md space-y-4">
+          {/* Artist About & Social Links */}
+          <div className="bg-transparent p-0 border-0 shadow-none space-y-4">
             <h3 className="text-base font-black uppercase tracking-wider text-white">About the Artist</h3>
             <p className="text-sm text-slate-300 leading-relaxed font-sans">
               {user.bio || "Certified recording artist and Web3 music creator releasing decentralized tracks and exclusive audio NFTs on TonJam."}
@@ -261,7 +261,7 @@ export const ArtistProfileContent: React.FC<ArtistProfileContentProps> = ({
 
           {/* Owner Artist Entry Points (Only shown when verified artist is viewing own profile!) */}
           {isOwnProfile && (
-            <div className="p-5 bg-gradient-to-r from-[#00A3FF]/15 via-zinc-900 to-[#00A3FF]/10 rounded-2xl shadow-lg space-y-3">
+            <div className="p-0 bg-transparent border-0 shadow-none space-y-3">
               <div className="flex items-center justify-between">
                 <div>
                   <h4 className="text-sm font-black uppercase tracking-wider text-white flex items-center gap-2">
@@ -273,7 +273,7 @@ export const ArtistProfileContent: React.FC<ArtistProfileContentProps> = ({
               <div className="flex flex-wrap gap-2.5 pt-1">
                 <button
                   onClick={() => navigate('/artist-dashboard')}
-                  className="px-5 py-2.5 bg-[#00A3FF] hover:bg-[#1a66ff] text-white rounded-full font-black text-xs uppercase tracking-wider transition-all cursor-pointer shadow-lg active:scale-95"
+                  className="px-5 py-2.5 bg-[#00A3FF] hover:bg-[#1a66ff] text-white rounded-full font-black text-xs uppercase tracking-wider transition-all cursor-pointer shadow-none active:scale-95"
                 >
                   Launch Artist Dashboard
                 </button>
@@ -309,7 +309,7 @@ export const ArtistProfileContent: React.FC<ArtistProfileContentProps> = ({
                   <div
                     key={track.id}
                     onClick={() => playTrack(track)}
-                    className="flex items-center justify-between p-3 rounded-2xl bg-white/[0.03] hover:bg-white/[0.07] transition-all cursor-pointer group"
+                    className="flex items-center justify-between py-2.5 px-1 rounded-[4px] bg-transparent hover:bg-white/[0.03] border-0 shadow-none transition-all cursor-pointer group"
                   >
                     <div className="flex items-center gap-3.5 min-w-0">
                       <span className="w-6 text-center text-xs font-mono text-slate-500 group-hover:hidden">
@@ -325,7 +325,7 @@ export const ArtistProfileContent: React.FC<ArtistProfileContentProps> = ({
                       <img
                         src={track.coverUrl || (track as any).coverArt || getPlaceholderImage(`track-${track.id}`)}
                         alt={track.title}
-                        className="w-11 h-11 rounded-xl object-cover bg-slate-900 shrink-0"
+                        className="w-11 h-11 rounded-[4px] object-cover bg-transparent border border-white/10 shrink-0"
                       />
                       <div className="min-w-0">
                         <h4 className={`text-sm font-bold truncate ${isCurrent ? "text-[#00A3FF]" : "text-white"}`}>
@@ -344,7 +344,7 @@ export const ArtistProfileContent: React.FC<ArtistProfileContentProps> = ({
               })}
             </div>
           ) : (
-            <div className="bg-zinc-900/75 p-12 rounded-2xl text-center space-y-2">
+            <div className="bg-transparent py-10 px-4 border-0 shadow-none text-center space-y-2">
               <Disc className="w-10 h-10 text-slate-600 mx-auto" />
               <p className="text-sm font-bold text-slate-300 uppercase tracking-wider">No tracks uploaded yet</p>
             </div>
@@ -380,7 +380,7 @@ export const ArtistProfileContent: React.FC<ArtistProfileContentProps> = ({
               ))}
             </div>
           ) : (
-            <div className="bg-zinc-900/75 p-12 rounded-2xl text-center space-y-2">
+            <div className="bg-transparent py-10 px-4 border-0 shadow-none text-center space-y-2">
               <Layers className="w-10 h-10 text-slate-600 mx-auto" />
               <p className="text-sm font-bold text-slate-300 uppercase tracking-wider">No albums or compilations created</p>
             </div>
@@ -391,7 +391,7 @@ export const ArtistProfileContent: React.FC<ArtistProfileContentProps> = ({
       {/* ABOUT TAB */}
       {activeTab === "about" && (
         <div className="space-y-6">
-          <div className="bg-zinc-900/75 p-6 rounded-2xl shadow-md space-y-4">
+          <div className="bg-transparent p-0 border-0 shadow-none space-y-4">
             <h4 className="text-sm font-black uppercase tracking-wider text-white">Artist Biography</h4>
             <p className="text-sm text-slate-300 leading-relaxed font-sans">
               {user.bio || "Certified recording artist creating on the TON blockchain with TonJam."}

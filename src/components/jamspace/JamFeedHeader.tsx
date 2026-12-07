@@ -38,7 +38,10 @@ export const JamFeedHeader: React.FC<JamFeedHeaderProps> = ({
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
 
   return (
-    <div className="sticky top-0 z-30 bg-transparent backdrop-blur-none backdrop-filter-none pt-1.5 pb-2 space-y-2 border-0">
+    <div
+      style={{ backgroundColor: 'var(--tj-color-bg-primary, #0B0D12)' }}
+      className="sticky top-0 z-30 -mx-3 sm:-mx-4 px-3 sm:px-4 bg-[#0B0D12] backdrop-blur-none backdrop-filter-none pt-1.5 pb-2 space-y-2 border-0"
+    >
       <div className="flex items-center justify-between gap-2 sm:gap-4">
         {/* Primary Feed Tabs: For You & Following */}
         <div className="flex items-center gap-1 p-0.5 bg-[#0B172E] rounded-full">

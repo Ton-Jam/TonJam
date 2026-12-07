@@ -324,7 +324,7 @@ const ProfileScreenContent: React.FC = () => {
         return <AboutTab profile={dynamicProfile} />;
       case 'following':
         return (
-          <div className="bg-zinc-900/75 border-none rounded-2xl p-6 text-center text-zinc-400 text-sm font-semibold uppercase tracking-wider">
+          <div className="bg-transparent border-0 shadow-none p-6 text-center text-zinc-400 text-sm font-semibold uppercase tracking-wider">
             You are following {dynamicProfile.following} creators in the ecosystem.
           </div>
         );

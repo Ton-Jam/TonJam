@@ -15,7 +15,7 @@ export const LibraryCard: React.FC<LibraryCardProps> = ({
   const navigate = useNavigate();
 
   return (
-    <div className="bg-[#101A3B] border border-white/10 rounded-2xl p-5 text-white flex flex-col justify-between shadow-sm">
+    <div className="bg-transparent border-0 shadow-none rounded-none p-2 text-white flex flex-col justify-between">
       <div>
         <div className="flex justify-between items-start mb-4">
           <div className="space-y-1">

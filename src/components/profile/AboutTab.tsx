@@ -36,7 +36,7 @@ export const AboutTab: React.FC<AboutTabProps> = ({ profile }) => {
         
         {/* Biography & Metadata Table */}
         <div className="md:col-span-8 space-y-6">
-          <div className="bg-[#101A3B] border border-white/5 rounded-[12px] p-5 space-y-4">
+          <div className="bg-transparent border-0 shadow-none p-0 space-y-4">
             <div>
               <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2.5 flex items-center gap-1.5">
                 <FileText className="w-4 h-4 text-[#0052FF]" />
@@ -76,7 +76,7 @@ export const AboutTab: React.FC<AboutTabProps> = ({ profile }) => {
           </div>
 
           {/* Wallet and Verification block */}
-          <div className="bg-[#101A3B] border border-white/5 rounded-[12px] p-5 space-y-4">
+          <div className="bg-transparent border-0 shadow-none p-0 space-y-4">
             <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
               <Wallet className="w-4 h-4 text-[#0052FF]" />
               <span>Identity Verification</span>
@@ -88,7 +88,7 @@ export const AboutTab: React.FC<AboutTabProps> = ({ profile }) => {
                   TON Wallet Address
                 </h4>
                 {profile.walletAddress ? (
-                  <div className="flex items-center justify-between bg-black/40 p-3 rounded-[8px] border border-white/5">
+                  <div className="flex items-center justify-between bg-transparent p-0 border-0">
                     <span className="text-xs font-mono text-[#0052FF] truncate mr-2">
                       {profile.walletAddress}
                     </span>
@@ -134,7 +134,7 @@ export const AboutTab: React.FC<AboutTabProps> = ({ profile }) => {
 
         {/* Social Platforms Links */}
         <div className="md:col-span-4">
-          <div className="bg-[#101A3B] border border-white/5 rounded-[12px] p-5 space-y-4">
+          <div className="bg-transparent border-0 shadow-none p-0 space-y-4">
             <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400">
               Social Links
             </h3>

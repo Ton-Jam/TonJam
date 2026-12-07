@@ -86,9 +86,9 @@ export const MusicCard: React.FC<MusicCardProps> = ({
               aria-label={isPlaying ? "Pause" : "Play"}
             >
               {isPlaying ? (
-                <Pause className="w-4 h-4 text-[#00A3FF] fill-current" />
+                <Pause className="w-[14px] h-[14px] text-[#00A3FF] fill-current" />
               ) : (
-                <Play className="w-4 h-4 text-white fill-current ml-0.5" />
+                <Play className="w-[14px] h-[14px] text-white fill-current ml-0.5" />
               )}
             </button>
           )}
@@ -121,7 +121,7 @@ export const MusicCard: React.FC<MusicCardProps> = ({
                   e.stopPropagation();
                   onAction();
                 }}
-                className="px-2.5 py-1 rounded-[2px] bg-[#229ED9] hover:bg-[#21C2E8] text-white text-xs font-semibold cursor-pointer border-0 transition-colors"
+                className="min-h-[27px] h-[27px] px-2.5 py-0 rounded-full bg-[#229ED9] hover:bg-[#21C2E8] text-white text-xs font-semibold cursor-pointer border-0 transition-colors"
               >
                 {actionLabel}
               </button>
@@ -183,9 +183,9 @@ export const MusicCard: React.FC<MusicCardProps> = ({
               )}
             >
               {isPlaying ? (
-                <Pause className="h-4 w-4 fill-current" />
+                <Pause className="h-[14px] w-[14px] fill-current" />
               ) : (
-                <Play className="h-4 w-4 fill-current ml-0.5" />
+                <Play className="h-[14px] w-[14px] fill-current ml-0.5" />
               )}
             </button>
           )}
@@ -228,7 +228,7 @@ export const MusicCard: React.FC<MusicCardProps> = ({
                 e.stopPropagation();
                 onAction();
               }}
-              className="min-h-[28px] px-2.5 py-0.5 rounded-[2px] bg-[#229ED9] hover:bg-[#21C2E8] text-white text-[10px] font-semibold cursor-pointer border-0 transition-colors shrink-0 whitespace-nowrap"
+              className="min-h-[27px] h-[27px] px-2.5 py-0 rounded-full bg-[#229ED9] hover:bg-[#21C2E8] text-white text-[10px] font-semibold cursor-pointer border-0 transition-colors shrink-0 whitespace-nowrap"
             >
               {actionLabel}
             </button>

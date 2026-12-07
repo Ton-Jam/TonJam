@@ -123,6 +123,7 @@ describe('NFT Marketplace UI Refinement', () => {
   it('renders MusicNFTCard with borderless outer card, subtle 1px cover art outline, 2px artwork corner radius, and all 4 variants (buy_now, auction, sold, unlisted)', () => {
     const onQuickBuy = vi.fn();
     const onViewNFT = vi.fn();
+    const onPlayPreview = vi.fn();
 
     const { rerender, container } = render(
       <MusicNFTCard
@@ -137,13 +138,18 @@ describe('NFT Marketplace UI Refinement', () => {
           totalEditions: 10,
           listingType: 'fixed',
           collectionName: 'Echoes',
+          audioUrl: 'https://example.com/audio.mp3',
         }}
         onQuickBuy={onQuickBuy}
         onViewNFT={onViewNFT}
+        onPlayPreview={onPlayPreview}
       />
     );
 
-    const card = screen.getByRole('button', { name: /View NFT: Neon Frequencies/i });
+    const previewIcon = screen.getByRole('button', { name: /Play preview/i }).querySelector('svg');
+    expect(previewIcon?.getAttribute('class')).toContain('h-[14px] w-[14px]');
+
+    const card = screen.getByRole('button', { name: /Play track: Neon Frequencies/i });
     expect(card.className).toContain('rounded-[2px]');
     expect(card.className).toContain('border-0');
     expect(card.className).not.toContain('border-white/10');
@@ -157,9 +163,18 @@ describe('NFT Marketplace UI Refinement', () => {
     expect(card.getAttribute('data-card-variant')).toBe('buy_now');
     expect(screen.getByText('3/10 left')).toBeInTheDocument();
 
+    fireEvent.click(card);
+    expect(onPlayPreview).toHaveBeenCalledTimes(1);
+    expect(onViewNFT).not.toHaveBeenCalled();
+
     const buyBtn = screen.getByRole('button', { name: /Buy Now: Neon Frequencies/i });
+    expect(buyBtn.className).toContain('rounded-full');
+    expect(buyBtn.className).toContain('h-[31px]');
+    expect(buyBtn.className).toContain('min-h-[31px]');
+    expect(buyBtn.className).toContain('border-0');
     fireEvent.click(buyBtn);
-    expect(onQuickBuy).toHaveBeenCalledTimes(1);
+    expect(onViewNFT).toHaveBeenCalledTimes(1);
+    expect(onPlayPreview).toHaveBeenCalledTimes(1);
 
     rerender(
       <MusicNFTCard
@@ -180,7 +195,7 @@ describe('NFT Marketplace UI Refinement', () => {
     expect(container.querySelector('[data-card-variant="auction"]')).not.toBeNull();
     const bidBtn = screen.getByRole('button', { name: /Place Bid: Midnight Echo/i });
     fireEvent.click(bidBtn);
-    expect(onViewNFT).toHaveBeenCalledTimes(1);
+    expect(onViewNFT).toHaveBeenCalledTimes(2);
 
     rerender(
       <MusicNFTCard

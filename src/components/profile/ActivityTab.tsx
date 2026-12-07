@@ -118,14 +118,14 @@ export const ActivityTab: React.FC<ActivityTabProps> = ({ activities: propActivi
 
       <div className="space-y-2.5">
         {logs.length === 0 ? (
-          <div className="bg-[#101A3B] rounded-[12px] p-8 text-center text-xs text-slate-400">
+          <div className="bg-transparent border-0 shadow-none p-8 text-center text-xs text-slate-400">
             No recent activity recorded yet.
           </div>
         ) : (
           logs.map((log) => (
             <div
               key={log.id}
-              className="bg-[#101A3B] rounded-[12px] p-4 flex gap-4 items-start hover:bg-[#15234f] transition-all"
+              className="bg-transparent hover:bg-white/[0.03] border-0 shadow-none rounded-[4px] py-3 px-1 flex gap-4 items-start transition-all"
             >
               <div className="p-2.5 bg-white/5 rounded-full shrink-0">
                 {getEventIcon(log.type)}

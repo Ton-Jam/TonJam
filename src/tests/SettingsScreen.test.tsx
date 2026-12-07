@@ -200,7 +200,14 @@ describe('Settings Screen', () => {
     expect(header).toHaveAttribute('data-transparent', 'true');
     expect(screen.getByRole('heading', { name: 'Settings' })).toBeInTheDocument();
 
+    const rootEl = container.firstElementChild as HTMLElement;
+    expect(rootEl.className).toContain('bg-[#0B0D12]');
+    expect(rootEl.className).not.toContain('bg-[#09090b]');
+    expect(rootEl.innerHTML).not.toContain('bg-zinc-900');
+
     const summary = screen.getByLabelText('Account summary');
+    expect(summary.className).toContain('bg-transparent');
+    expect(summary.className).toContain('border-0');
     expect(summary.className).toContain('backdrop-blur-none');
     expect(summary.className).not.toContain('backdrop-blur-md');
 
@@ -261,6 +268,7 @@ describe('Settings Screen', () => {
       </MemoryRouter>
     );
 
+    expect(screen.getByText('TON Balance')).toBeInTheDocument();
     expect(screen.getByText('14.25 TON')).toBeInTheDocument();
     const disconnectButton = screen.getByRole('button', { name: /Disconnect Wallet/i });
     fireEvent.click(disconnectButton);

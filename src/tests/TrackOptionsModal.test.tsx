@@ -164,5 +164,22 @@ describe('TrackOptionsModal Component', () => {
     expect(await screen.findByText('Link Copied')).toBeDefined();
     expect(mockAddNotification).toHaveBeenCalledWith('Track link copied to clipboard', 'success');
   });
+
+  it('uses an opaque solid global app background on both the root screen and static header', () => {
+    render(<TrackOptionsModal track={mockTrack} onClose={mockOnClose} />);
+
+    const dialog = screen.getByRole('dialog', { name: 'Track options screen' });
+    expect(dialog.getAttribute('data-tonjam-modal')).toBe('true');
+    expect(dialog.className).toContain('bg-[#0B0D12]');
+    expect(dialog.className).not.toContain('bg-transparent');
+    expect(dialog.className).not.toContain('#080D1A');
+    expect(dialog.getAttribute('style')).toContain('background-color: var(--tj-color-bg-primary, #0B0D12)');
+
+    const header = dialog.querySelector('header');
+    expect(header).not.toBeNull();
+    expect(header?.className).toContain('bg-[#0B0D12]');
+    expect(header?.className).not.toContain('bg-transparent');
+    expect(header?.getAttribute('style')).toContain('background-color: var(--tj-color-bg-primary, #0B0D12)');
+  });
 });
 

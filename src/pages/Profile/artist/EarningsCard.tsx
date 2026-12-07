@@ -35,7 +35,7 @@ export const EarningsCard: React.FC<EarningsCardProps> = ({
   };
 
   return (
-    <div className="bg-[#101A3B] border border-white/5 rounded-2xl p-5 text-white flex flex-col justify-between">
+    <div className="bg-transparent border-0 shadow-none rounded-none p-2 text-white flex flex-col justify-between">
       {/* Header */}
       <div className="flex justify-between items-start">
         <div className="space-y-1">

@@ -82,7 +82,8 @@ describe('Global Filter Buttons Outline Style, Compact JamSpace Filters & Border
     );
 
     const jamFilterSection = jamHeaderContainer.firstElementChild as HTMLElement;
-    expect(jamFilterSection.className).toContain('bg-transparent');
+    expect(jamFilterSection.className).toContain('bg-[#0B0D12]');
+    expect(jamFilterSection.className).not.toContain('bg-transparent');
     expect(jamFilterSection.className).toContain('backdrop-blur-none');
     expect(jamFilterSection.className).toContain('backdrop-filter-none');
     expect(jamFilterSection.className).not.toContain('backdrop-blur-md');

@@ -103,7 +103,7 @@ export const ArtistAnalyticsSection: React.FC<ArtistAnalyticsSectionProps> = ({ 
     <div className="space-y-6 text-white font-sans" id="artist-analytics-section">
       
       {/* Top Header & Timeframe Selector */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[#101A3B]/60 backdrop-blur-md p-5 rounded-2xl border border-white/5 shadow-xl">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-transparent backdrop-blur-none p-0 border-0 shadow-none">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
             <span className="p-1.5 rounded-lg bg-[#0052FF]/20 text-[#0052FF]">
@@ -116,15 +116,15 @@ export const ArtistAnalyticsSection: React.FC<ArtistAnalyticsSectionProps> = ({ 
         </div>
 
         {/* Timeframe Buttons */}
-        <div className="flex items-center gap-1.5 bg-[#050A24] p-1 rounded-xl border border-white/5 shrink-0">
+        <div className="flex items-center gap-1.5 bg-transparent p-0 border-0 shrink-0">
           {(['7D', '30D', '6M', '1Y'] as Timeframe[]).map((tf) => (
             <button
               key={tf}
               onClick={() => setTimeframe(tf)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+              className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
                 timeframe === tf
-                  ? 'bg-[#0052FF] text-white shadow-[0_0_12px_rgba(0,82,255,0.4)]'
-                  : 'text-slate-400 hover:text-white hover:bg-white/5'
+                  ? 'bg-[#00A3FF] text-white border-0 shadow-none'
+                  : 'filter-silver-border bg-transparent border border-[rgba(192,192,192,0.22)] text-slate-400 hover:text-white'
               }`}
             >
               {tf}
@@ -133,11 +133,10 @@ export const ArtistAnalyticsSection: React.FC<ArtistAnalyticsSectionProps> = ({ 
         </div>
       </div>
 
-      {/* KPI Cards Grid */}
+      {/* KPI Stats Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         {/* Total Streams KPI */}
-        <div className="bg-[#101A3B]/80 border border-white/5 p-5 rounded-2xl shadow-lg relative overflow-hidden group">
-          <div className="absolute top-0 right-0 w-24 h-24 bg-[#0052FF]/10 rounded-full blur-xl group-hover:bg-[#0052FF]/20 transition-all" />
+        <div className="bg-transparent border-0 py-2 px-1 shadow-none relative overflow-hidden group">
           <div className="flex justify-between items-start mb-3">
             <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 flex items-center gap-1">
               <Play className="w-3 h-3 text-[#0052FF] fill-current" />
@@ -159,8 +158,7 @@ export const ArtistAnalyticsSection: React.FC<ArtistAnalyticsSectionProps> = ({ 
         </div>
 
         {/* NFT Sales KPI */}
-        <div className="bg-[#101A3B]/80 border border-white/5 p-5 rounded-2xl shadow-lg relative overflow-hidden group">
-          <div className="absolute top-0 right-0 w-24 h-24 bg-emerald-500/10 rounded-full blur-xl group-hover:bg-emerald-500/20 transition-all" />
+        <div className="bg-transparent border-0 py-2 px-1 shadow-none relative overflow-hidden group">
           <div className="flex justify-between items-start mb-3">
             <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 flex items-center gap-1">
               <Gem className="w-3 h-3 text-emerald-400" />
@@ -182,8 +180,7 @@ export const ArtistAnalyticsSection: React.FC<ArtistAnalyticsSectionProps> = ({ 
         </div>
 
         {/* Follower Growth KPI */}
-        <div className="bg-[#101A3B]/80 border border-white/5 p-5 rounded-2xl shadow-lg relative overflow-hidden group">
-          <div className="absolute top-0 right-0 w-24 h-24 bg-purple-500/10 rounded-full blur-xl group-hover:bg-purple-500/20 transition-all" />
+        <div className="bg-transparent border-0 py-2 px-1 shadow-none relative overflow-hidden group">
           <div className="flex justify-between items-start mb-3">
             <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 flex items-center gap-1">
               <Users className="w-3 h-3 text-purple-400" />
@@ -206,7 +203,7 @@ export const ArtistAnalyticsSection: React.FC<ArtistAnalyticsSectionProps> = ({ 
       </div>
 
       {/* Main Interactive Multi-Metric Chart Panel */}
-      <div className="bg-[#101A3B]/60 backdrop-blur-md border border-white/5 p-5 rounded-3xl shadow-xl space-y-4">
+      <div className="bg-transparent backdrop-blur-none border-0 p-0 shadow-none space-y-4">
         {/* Chart Header & Metric Toggle Filters */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div>
@@ -352,8 +349,8 @@ export const ArtistAnalyticsSection: React.FC<ArtistAnalyticsSectionProps> = ({ 
       </div>
 
       {/* Top Tracks Breakdown Table */}
-      <div className="bg-[#101A3B]/60 backdrop-blur-md border border-white/5 p-5 rounded-3xl shadow-xl space-y-3">
-        <div className="flex items-center justify-between pb-2 border-b border-white/5">
+      <div className="bg-transparent backdrop-blur-none border-0 p-0 shadow-none space-y-3">
+        <div className="flex items-center justify-between pb-2">
           <div className="flex items-center gap-2">
             <span className="p-1 rounded-md bg-[#0052FF]/20 text-[#0052FF]">
               <Flame className="w-4 h-4" />
@@ -367,11 +364,11 @@ export const ArtistAnalyticsSection: React.FC<ArtistAnalyticsSectionProps> = ({ 
           </span>
         </div>
 
-        <div className="space-y-2">
+        <div className="space-y-1.5">
           {TOP_TRACKS.map((track, idx) => (
             <div 
               key={track.id}
-              className="flex items-center justify-between p-3 rounded-xl bg-white/[0.02] hover:bg-white/[0.05] transition-all"
+              className="flex items-center justify-between py-2.5 px-1 rounded-[4px] bg-transparent hover:bg-white/[0.03] transition-all"
             >
               <div className="flex items-center gap-3 min-w-0">
                 <span className="w-6 h-6 rounded-lg bg-[#050A24] text-slate-400 text-xs font-bold font-mono flex items-center justify-center shrink-0">

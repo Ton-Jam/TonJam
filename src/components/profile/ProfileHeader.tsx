@@ -105,10 +105,10 @@ export const ProfileHeader: React.FC<ProfileHeaderProps> = ({
 
   return (
     <div className="relative w-full text-white overflow-hidden bg-transparent">
-      {/* 1. Page Header */}
+      {/* 1. Page Header (No back button on profile screens) */}
       <PageHeader
         title="Profile"
-        showBack={true}
+        showBack={false}
         transparent={true}
         className="bg-transparent backdrop-blur-none"
         rightContent={
@@ -125,7 +125,7 @@ export const ProfileHeader: React.FC<ProfileHeaderProps> = ({
             <button
               type="button"
               onClick={handleSettingsClick}
-              className="p-2 text-zinc-200 hover:text-white hover:bg-zinc-800/70 active:scale-95 rounded-full transition-all cursor-pointer flex items-center justify-center"
+              className="p-2 text-zinc-200 hover:text-white hover:bg-white/10 active:scale-95 rounded-full transition-all cursor-pointer flex items-center justify-center"
               title="Settings"
               aria-label="Settings"
             >
@@ -136,7 +136,7 @@ export const ProfileHeader: React.FC<ProfileHeaderProps> = ({
       />
 
       {/* 2. Crisp Mobile-First Cover Picture Banner */}
-      <div className="relative w-full h-36 sm:h-48 md:h-60 overflow-hidden bg-zinc-900">
+      <div className="relative w-full h-36 sm:h-48 md:h-60 overflow-hidden bg-transparent">
         <img
           src={bannerUrl}
           alt="Cover Picture"
@@ -146,7 +146,6 @@ export const ProfileHeader: React.FC<ProfileHeaderProps> = ({
             (e.target as HTMLImageElement).src = getPlaceholderImage('banner');
           }}
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#09090b] via-transparent to-black/30" />
       </div>
 
       {/* 3. Mobile-Optimized Profile Info & Avatar Block */}
@@ -155,7 +154,7 @@ export const ProfileHeader: React.FC<ProfileHeaderProps> = ({
           
           {/* Avatar Photo */}
           <div className="relative group shrink-0">
-            <div className="w-24 h-24 sm:w-32 sm:h-32 md:w-36 md:h-36 rounded-full overflow-hidden shadow-2xl bg-zinc-900 transition-transform duration-300 group-hover:scale-105">
+            <div className="w-24 h-24 sm:w-32 sm:h-32 md:w-36 md:h-36 rounded-full overflow-hidden shadow-none bg-transparent border border-white/10 transition-transform duration-300 group-hover:scale-105">
               <img
                 src={avatarUrl}
                 alt={displayName}
@@ -192,7 +191,7 @@ export const ProfileHeader: React.FC<ProfileHeaderProps> = ({
               </span>
 
               {walletAddress && (
-                <span className="text-[10px] font-mono text-zinc-300 bg-zinc-900/80 px-2.5 py-0.5 rounded-full flex items-center gap-1">
+                <span className="text-[10px] font-mono text-zinc-300 bg-transparent px-2 py-0.5 flex items-center gap-1">
                   <ShieldCheck className="w-3 h-3 text-[#00A3FF]" />
                   {walletAddress.slice(0, 6)}...{walletAddress.slice(-4)}
                 </span>
@@ -287,7 +286,7 @@ export const ProfileHeader: React.FC<ProfileHeaderProps> = ({
                   <button
                     type="button"
                     onClick={handleSettingsClick}
-                    className="min-h-[44px] px-5 py-2.5 bg-zinc-900/90 hover:bg-zinc-800 text-white rounded-full font-bold text-xs uppercase tracking-wider transition-all cursor-pointer flex items-center gap-2 active:scale-95"
+                    className="min-h-[44px] px-5 py-2.5 bg-white/[0.06] hover:bg-white/[0.12] text-white rounded-full font-bold text-xs uppercase tracking-wider transition-all cursor-pointer flex items-center gap-2 active:scale-95 border-0 shadow-none"
                   >
                     <Settings className="w-4 h-4 text-[#00A3FF]" />
                     <span>Settings</span>

@@ -88,9 +88,7 @@ export const SupportArtist: React.FC<SupportArtistProps> = ({
             transition={{ type: 'spring', damping: 24, stiffness: 280 }}
             className="bg-[#0b1026] rounded-3xl p-6 sm:p-7 max-w-md w-full text-white relative shadow-2xl overflow-hidden"
           >
-            {/* Ambient Background Glow */}
-            <div className="absolute top-0 right-0 w-64 h-64 bg-[#0052FF]/15 rounded-full blur-3xl pointer-events-none -mr-20 -mt-20" />
-            <div className="absolute bottom-0 left-0 w-48 h-48 bg-purple-600/10 rounded-full blur-2xl pointer-events-none -ml-16 -mb-16" />
+            {/* Modal content */}
 
             {/* Close Button */}
             <button

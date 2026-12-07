@@ -7,6 +7,7 @@ import { AlbumArtwork } from './AlbumArtwork';
 import VerifiedArtistBadge, { checkIsArtistVerified } from '@/components/common/VerifiedArtistBadge';
 import { TON_LOGO } from '@/constants';
 import { cn } from '@/lib/utils';
+import { useAudio } from '@/contexts/AudioContext';
 
 export type NFTCardVariant = 'sale' | 'auction' | 'owned' | 'sold';
 
@@ -46,6 +47,7 @@ export const NFTCard: React.FC<NFTCardProps> = ({
   className = '',
 }) => {
   const navigate = useNavigate();
+  const { allTracks = [], currentTrack, playTrack, togglePlay } = useAudio();
   const [internalFavorite, setInternalFavorite] = useState(false);
 
   const isFavorite = externalIsFavorite !== undefined ? externalIsFavorite : internalFavorite;
@@ -72,10 +74,28 @@ export const NFTCard: React.FC<NFTCardProps> = ({
   const collectionName = (nft as any).collectionName as string | undefined;
 
   const handleCardClick = () => {
-    if (onViewNFT) {
-      onViewNFT(nft);
+    const matchedTrack = allTracks.find(
+      (t) => t.id === nft.trackId || t.id === nft.id
+    );
+    const trackToPlay = matchedTrack || {
+      id: nft.trackId || nft.id,
+      songId: nft.trackId || nft.id,
+      title: nft.title,
+      artist: artistName,
+      artistId: nft.artistId || '',
+      coverUrl: nft.imageUrl || nft.coverUrl || '',
+      audioUrl: nft.audioUrl || nft.audioIpfsUrl || '',
+      genre: (nft as any).genre || 'NFT',
+      isNFT: true,
+      price: nft.price,
+      artistVerified: Boolean(isVerified),
+      createdAt: nft.createdAt || new Date().toISOString(),
+    };
+
+    if (currentTrack?.id === trackToPlay.id) {
+      togglePlay();
     } else {
-      navigate(`/nft/${nft.id}`);
+      playTrack(trackToPlay as any);
     }
   };
 
@@ -92,8 +112,10 @@ export const NFTCard: React.FC<NFTCardProps> = ({
     e.stopPropagation();
     if (onAction) {
       onAction(nft);
+    } else if (onViewNFT) {
+      onViewNFT(nft);
     } else {
-      handleCardClick();
+      navigate(`/nft/${nft.id}`);
     }
   };
 
@@ -278,15 +300,15 @@ export const NFTCard: React.FC<NFTCardProps> = ({
             type="button"
             onClick={handleActionClick}
             className={cn(
-              'min-h-[32px] px-2.5 py-1 rounded-[var(--tj-radius-compact,5px)] text-xs font-semibold transition-colors duration-150 flex items-center gap-1.5 shrink-0 select-none border cursor-pointer',
+              'min-h-[31px] h-[31px] px-3 py-0 rounded-full text-xs font-semibold transition-colors duration-150 flex items-center gap-1.5 shrink-0 select-none border-0 cursor-pointer',
               variant === 'sale' &&
-                'bg-[var(--tj-color-brand-primary,#229ED9)] hover:bg-[var(--tj-color-brand-hover,#21C2E8)] border-[var(--tj-color-brand-primary,#229ED9)] text-white',
+                'bg-[var(--tj-color-brand-primary,#229ED9)] hover:bg-[var(--tj-color-brand-hover,#21C2E8)] text-white',
               variant === 'auction' &&
-                'bg-[var(--tj-color-state-warning,#FFC857)] hover:opacity-90 border-[var(--tj-color-state-warning,#FFC857)] text-[var(--tj-text-inverse,#07111F)]',
+                'bg-[var(--tj-color-state-warning,#FFC857)] hover:opacity-90 text-[var(--tj-text-inverse,#07111F)]',
               variant === 'owned' &&
-                'bg-[var(--tj-color-state-success-bg,#103B32)] hover:opacity-90 border-[var(--tj-color-border-subtle)] text-[var(--tj-color-state-success,#34D399)]',
+                'bg-[var(--tj-color-state-success-bg,#103B32)] hover:opacity-90 text-[var(--tj-color-state-success,#34D399)]',
               variant === 'sold' &&
-                'bg-[var(--tj-color-surface-elevated,#111C30)] border-[var(--tj-color-border-subtle)] text-[var(--tj-color-text-secondary,#A8B7CC)] hover:text-white'
+                'bg-[var(--tj-color-surface-elevated,#111C30)] text-[var(--tj-color-text-secondary,#A8B7CC)] hover:text-white'
             )}
             data-testid="nft-action-button"
           >

@@ -19,7 +19,7 @@ export const PlaylistSection: React.FC<PlaylistSectionProps> = ({
 
   if (playlists.length === 0) {
     return (
-      <div className="text-center py-12 bg-[#101A3B]/40 rounded-2xl p-6 text-slate-400 text-xs font-bold uppercase tracking-widest">
+      <div className="text-center py-12 bg-transparent border-0 shadow-none rounded-none p-6 text-slate-400 text-xs font-bold uppercase tracking-widest">
         No playlists curated
       </div>
     );
@@ -38,10 +38,10 @@ export const PlaylistSection: React.FC<PlaylistSectionProps> = ({
           <motion.div
             key={playlist.id}
             onClick={() => onSelectPlaylist?.(playlist.id)}
-            className="bg-[#101A3B] rounded-2xl p-3 flex flex-col group hover:bg-[#15234f] transition-all cursor-pointer relative shadow-sm"
+            className="bg-transparent hover:bg-white/[0.02] border-0 shadow-none rounded-[4px] p-1 flex flex-col group transition-all cursor-pointer relative"
           >
             {/* Cover art block */}
-            <div className="relative aspect-square w-full rounded-xl overflow-hidden bg-slate-900 mb-3">
+            <div className="relative aspect-square w-full rounded-[4px] overflow-hidden bg-transparent border border-white/10 mb-3">
               <img
                 src={playlist.coverUrl}
                 alt={playlist.name}
