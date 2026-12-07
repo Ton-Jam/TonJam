@@ -1,5 +1,6 @@
 import React, { useState, useEffect, lazy } from 'react';
-import { Routes, Route, useLocation } from 'react-router-dom';
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { APP_ROUTES } from '@/router/routes';
 import Layout from '@/components/Layout';
 import ScrollToTop from '@/components/ScrollToTop';
 import LoadingScreen from '@/components/LoadingScreen';
@@ -19,6 +20,7 @@ import NFTDetailPage from '@/pages/NFTDetail';
 import PartnershipsPage from '@/pages/Partnerships';
 import UserProfilePage from '@/pages/UserProfile';
 import LibraryPage from '@/pages/Library';
+import TrackDetailPage from '@/pages/TrackDetail';
 
 const RouteLoadingFallback: React.FC = () => (
   <LoadingScreen />
@@ -161,7 +163,6 @@ const MintNFT = lazyWithRetry(() => import('@/pages/MintNFT'));
 const MyNFTs = lazyWithRetry(() => import('@/pages/MyNFTs'));
 const FavoriteTracks = lazyWithRetry(() => import('@/pages/FavoriteTracks'));
 const FavoriteArtists = lazyWithRetry(() => import('@/pages/FavoriteArtists'));
-const ArtistMinting = lazyWithRetry(() => import('@/pages/ArtistMinting'));
 const TrendingNFTs = lazyWithRetry(() => import('@/pages/TrendingNFTs'));
 const AuctionScreen = lazyWithRetry(() => import('@/pages/AuctionScreen'));
 const GenesisScreen = lazyWithRetry(() => import('@/pages/GenesisScreen'));
@@ -171,7 +172,7 @@ const StatsPreview = lazyWithRetry(() => import('@/pages/StatsPreview'));
 const PlaylistDetail = lazyWithRetry(() => import('@/pages/PlaylistDetail'));
 const PostDetail = lazyWithRetry(() => import('@/pages/PostDetail'));
 const SocialFeedPage = lazyWithRetry(() => import('@/pages/SocialFeedPage'));
-const TrackDetail = lazyWithRetry(() => import('@/pages/TrackDetail'));
+const TrackDetail = TrackDetailPage;
 const AdminDashboard = lazyWithRetry(() => import('@/pages/AdminDashboard'));
 const About = lazyWithRetry(() => import('@/pages/About'));
 const Wallet = lazyWithRetry(() => import('@/pages/Wallet'));
@@ -204,19 +205,23 @@ const Partnerships = PartnershipsPage;
 
 const PageWrapper: React.FC<{ children: React.ReactNode }> = ({ children }) => (
   <motion.div
-    initial={{ opacity: 0, x: 20, scale: 0.98 }}
-    animate={{ opacity: 1, x: 0, scale: 1 }}
-    exit={{ opacity: 0, x: -20, scale: 0.98 }}
+    initial={{ opacity: 0, y: 6 }}
+    animate={{ opacity: 1, y: 0 }}
+    exit={{ opacity: 0, y: -4 }}
     transition={{ 
-      duration: 0.4,
+      duration: 0.22,
       ease: [0.22, 1, 0.36, 1],
-      opacity: { duration: 0.3 }
     }}
     className="w-full h-full overflow-x-clip"
   >
     {children}
   </motion.div>
 );
+
+const LegacyMintRedirect: React.FC = () => {
+  const location = useLocation();
+  return <Navigate to={APP_ROUTES.MINT} state={location.state} replace />;
+};
 
 const AppRouter: React.FC = () => {
   return <AppRouterContent />;
@@ -305,11 +310,11 @@ const AppRouterContent: React.FC = () => {
                   <Route path="/create-album" element={<PageWrapper><ProtectedRoute allowedRoles={['artist', 'admin']}><CreateAlbum /></ProtectedRoute></PageWrapper>} />
                   <Route path="/album/create" element={<PageWrapper><ProtectedRoute allowedRoles={['artist', 'admin']}><CreateAlbum /></ProtectedRoute></PageWrapper>} />
                   <Route path="/mint" element={<PageWrapper><ProtectedRoute allowedRoles={['artist', 'admin', 'collector']}><MintNFT /></ProtectedRoute></PageWrapper>} />
-                  <Route path="/mint-nft" element={<PageWrapper><ProtectedRoute allowedRoles={['artist', 'admin', 'collector']}><MintNFT /></ProtectedRoute></PageWrapper>} />
+                  <Route path="/mint-nft" element={<LegacyMintRedirect />} />
                   <Route path="/my-nfts" element={<PageWrapper><ProtectedRoute><MyNFTs /></ProtectedRoute></PageWrapper>} />
                   <Route path="/favorite-tracks" element={<PageWrapper><ProtectedRoute><FavoriteTracks /></ProtectedRoute></PageWrapper>} />
                   <Route path="/favorite-artists" element={<PageWrapper><ProtectedRoute><FavoriteArtists /></ProtectedRoute></PageWrapper>} />
-                  <Route path="/artist-minting" element={<PageWrapper><ProtectedRoute allowedRoles={['artist', 'admin', 'collector']}><MintNFT /></ProtectedRoute></PageWrapper>} />
+                  <Route path="/artist-minting" element={<LegacyMintRedirect />} />
                   <Route path="/library" element={<PageWrapper><ProtectedRoute><Library /></ProtectedRoute></PageWrapper>} />
                   <Route path="/local-tracks" element={<PageWrapper><ProtectedRoute><LocalTracks /></ProtectedRoute></PageWrapper>} />
                   <Route path="/library/local" element={<PageWrapper><ProtectedRoute><LocalTracks /></ProtectedRoute></PageWrapper>} />

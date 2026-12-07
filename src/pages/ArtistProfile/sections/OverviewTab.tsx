@@ -66,7 +66,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
       {/* 0. TON ROYALTY & AUTOMATIC PAYOUT BANNER (Dark Glass, No Border Lines) */}
       <div 
         onClick={() => onNavigateToTab("payouts")}
-        className="bg-neutral-900/60 hover:bg-neutral-900/80 backdrop-blur-md rounded-3xl p-5 sm:p-6 cursor-pointer transition-all flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-xl group"
+        className="bg-zinc-900/75 hover:bg-zinc-900/90 backdrop-blur-md rounded-3xl p-5 sm:p-6 cursor-pointer transition-all flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-xl group border-none"
       >
         <div className="flex items-center gap-4 min-w-0">
           <div className="p-3.5 rounded-2xl bg-[#0098EA]/10 text-[#0098EA] shrink-0 group-hover:scale-110 transition-transform">
@@ -278,10 +278,10 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
             <button
               onClick={() => setDiscographyFilter("popular")}
               aria-pressed={discographyFilter === "popular"}
-              className={`px-3.5 py-1.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer border ${
+              className={`min-h-[38px] px-3.5 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer border-none ${
                 discographyFilter === "popular"
-                  ? "bg-[#00A3FF] text-white border-[#c0c0c0]/40"
-                  : "bg-white/[0.04] text-neutral-300 hover:bg-white/[0.08] hover:text-white border-[#c0c0c0]/25"
+                  ? "bg-[#00A3FF] text-white"
+                  : "bg-zinc-900/80 text-zinc-300 hover:bg-zinc-800 hover:text-white"
               }`}
             >
               Popular releases
@@ -289,10 +289,10 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
             <button
               onClick={() => setDiscographyFilter("albums")}
               aria-pressed={discographyFilter === "albums"}
-              className={`px-3.5 py-1.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer border ${
+              className={`min-h-[38px] px-3.5 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer border-none ${
                 discographyFilter === "albums"
-                  ? "bg-[#00A3FF] text-white border-[#c0c0c0]/40"
-                  : "bg-white/[0.04] text-neutral-300 hover:bg-white/[0.08] hover:text-white border-[#c0c0c0]/25"
+                  ? "bg-[#00A3FF] text-white"
+                  : "bg-zinc-900/80 text-zinc-300 hover:bg-zinc-800 hover:text-white"
               }`}
             >
               Albums
@@ -300,10 +300,10 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
             <button
               onClick={() => setDiscographyFilter("singles")}
               aria-pressed={discographyFilter === "singles"}
-              className={`px-3.5 py-1.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer border ${
+              className={`min-h-[38px] px-3.5 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer border-none ${
                 discographyFilter === "singles"
-                  ? "bg-[#00A3FF] text-white border-[#c0c0c0]/40"
-                  : "bg-white/[0.04] text-neutral-300 hover:bg-white/[0.08] hover:text-white border-[#c0c0c0]/25"
+                  ? "bg-[#00A3FF] text-white"
+                  : "bg-zinc-900/80 text-zinc-300 hover:bg-zinc-800 hover:text-white"
               }`}
             >
               Singles & EPs

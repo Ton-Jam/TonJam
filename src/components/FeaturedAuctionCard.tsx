@@ -186,10 +186,10 @@ export const FeaturedAuctionCard: React.FC<FeaturedAuctionCardProps> = ({
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.3 }}
       onClick={handleCardClick}
-      className={`group relative flex flex-col bg-zinc-950/90 hover:bg-zinc-900 rounded-2xl p-4 shadow-xl hover:shadow-2xl hover:shadow-blue-950/20 transition-all duration-300 cursor-pointer ${className}`}
+      className={`group relative flex flex-col bg-zinc-950/90 hover:bg-zinc-900 border-0 rounded-2xl p-4 shadow-xl hover:shadow-2xl hover:shadow-blue-950/20 transition-all duration-300 cursor-pointer ${className}`}
     >
       {/* 1. Asset Window (Square vinyl/album artwork container) */}
-      <div className="relative aspect-square w-full rounded-xl overflow-hidden bg-zinc-900 group/img shadow-md">
+      <div className="relative aspect-square w-full rounded-xl overflow-hidden bg-zinc-900 border border-white/10 group-hover:border-white/20 transition-colors group/img shadow-md">
         <img
           src={cardData.imageUrl}
           alt={cardData.title}

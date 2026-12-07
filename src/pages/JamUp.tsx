@@ -314,8 +314,8 @@ export default function JamUp() {
                 aria-pressed={isActive}
                 className={`filter-btn filter-chip filter-silver-border border-silver-2 border relative px-5 py-2.5 text-[11px] font-black uppercase tracking-widest rounded-xl transition-all cursor-pointer ${
                   isActive 
-                    ? 'active text-white border-[rgba(192,192,192,0.35)]' 
-                    : 'text-muted-foreground hover:text-foreground bg-muted/20 border-[rgba(192,192,192,0.22)] hover:border-[rgba(192,192,192,0.35)]'
+                    ? 'active text-white border-[#00A3FF]' 
+                    : 'text-muted-foreground hover:text-foreground bg-transparent border-[rgba(192,192,192,0.22)] hover:bg-white/[0.06] hover:border-white/45'
                 }`}
               >
                 {isActive && (

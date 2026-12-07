@@ -11,10 +11,8 @@ const Card = React.forwardRef<
     style={{
       borderRadius: cardTokens?.global?.borderRadius || radius.card,
       backgroundColor: colors.dark.surface,
-      borderColor: colors.dark.border,
       fontFamily: typography.fontFamily.primary,
-      borderWidth: '1px',
-      borderStyle: 'solid',
+      border: 'none',
       backdropFilter: 'none',
       WebkitBackdropFilter: 'none',
       ...style

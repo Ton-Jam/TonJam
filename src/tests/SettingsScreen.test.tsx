@@ -189,7 +189,7 @@ describe('Settings Screen', () => {
     };
   });
 
-  it('renders transparent PageHeader, edge-to-edge account summary without backdrop blur, and 2px silver border tab pills', () => {
+  it('renders transparent PageHeader, edge-to-edge account summary without backdrop blur, and outline inactive tab pills', () => {
     const { container } = render(
       <MemoryRouter initialEntries={['/settings']}>
         <Settings />
@@ -205,8 +205,14 @@ describe('Settings Screen', () => {
     expect(summary.className).not.toContain('backdrop-blur-md');
 
     const accountTab = screen.getByRole('tab', { name: /Account/i });
-    expect(accountTab.className).toContain('filter-silver-border');
-    expect(accountTab.className).toContain('border-2');
+    expect(accountTab.className).toContain('bg-[#00A3FF]');
+    expect(accountTab.className).toContain('border-[#00A3FF]');
+    expect(accountTab.className).not.toContain('border-2');
+
+    const inactiveTab = screen.getAllByRole('tab')[1];
+    expect(inactiveTab.className).toContain('filter-silver-border');
+    expect(inactiveTab.className).toContain('bg-transparent');
+    expect(inactiveTab.className).toContain('border');
   });
 
   it('saves updated profile details to Firestore', async () => {

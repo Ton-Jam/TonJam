@@ -386,7 +386,7 @@ export default function MarketplacePage() {
   };
 
   return (
-    <div className="min-h-screen overflow-x-hidden bg-transparent text-[var(--tj-color-text-primary,#F8FAFC)] pb-36 pt-1 px-0 w-full max-w-full space-y-4">
+    <div className="min-h-screen overflow-x-clip bg-transparent text-[var(--tj-color-text-primary,#F8FAFC)] pb-36 pt-1 px-0 w-full max-w-full space-y-4">
       <MarketplaceHeader
         searchTerm={searchTerm}
         onSearchChange={setSearchTerm}
@@ -483,7 +483,7 @@ export default function MarketplacePage() {
                   "min-h-[38px] px-3 py-1.5 text-xs font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer rounded-[8px] border flex items-center gap-1.5 outline-none focus-visible:ring-2 focus-visible:ring-[#00A3FF]",
                   isTabActive
                     ? "bg-[var(--tj-color-chip-active-background,#063C55)] border-[var(--tj-color-brand-primary,#00B4D8)] text-[var(--tj-color-text-primary,#F8FAFC)]"
-                    : "bg-[var(--tj-color-surface-default,#0B1424)] border-[rgba(192,192,192,0.22)] text-[var(--tj-color-text-secondary,#A8B7CC)] hover:bg-[var(--tj-color-surface-hover,#132B49)] hover:text-[var(--tj-color-text-primary,#F8FAFC)]"
+                    : "bg-transparent border-[rgba(192,192,192,0.22)] text-[var(--tj-color-text-secondary,#A8B7CC)] hover:bg-white/[0.06] hover:border-white/45 hover:text-[var(--tj-color-text-primary,#F8FAFC)]"
                 )}
               >
                 <span>{tab.label}</span>

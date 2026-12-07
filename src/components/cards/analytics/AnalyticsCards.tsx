@@ -33,7 +33,7 @@ export const StreamsCard: React.FC<{
   const maxVal = Math.max(...chartPoints);
 
   return (
-    <div className={`p-4 rounded-[10px] bg-[#0A113A] select-none text-white w-full max-w-[280px] shrink-0 flex flex-col justify-between h-44 ${className}`}>
+    <div className={`p-4 rounded-[10px] bg-[#0A113A] border border-white/10 select-none text-white w-full max-w-[280px] shrink-0 flex flex-col justify-between h-44 ${className}`}>
       <div>
         <div className="flex justify-between items-center mb-1.5">
           <span className="text-[10px] uppercase font-black tracking-widest text-[#9AA0AE]">Total Streams</span>
@@ -74,7 +74,7 @@ export const RevenueCard: React.FC<{
   const maxVal = Math.max(...chartPoints);
 
   return (
-    <div className={`p-4 rounded-[10px] bg-[#0A113A] select-none text-white w-full max-w-[280px] shrink-0 flex flex-col justify-between h-44 ${className}`}>
+    <div className={`p-4 rounded-[10px] bg-[#0A113A] border border-white/10 select-none text-white w-full max-w-[280px] shrink-0 flex flex-col justify-between h-44 ${className}`}>
       <div>
         <div className="flex justify-between items-center mb-1.5">
           <span className="text-[10px] uppercase font-black tracking-widest text-[#9AA0AE]">Total Revenue</span>
@@ -116,7 +116,7 @@ export const FloorPriceAnalytics: React.FC<{
 }> = ({ collectionName, currentFloor, change7d, volume24h, className = '' }) => {
   const isUp = change7d >= 0;
   return (
-    <div className={`p-4 rounded-[10px] bg-[#0A113A] select-none text-white w-full max-w-[280px] shrink-0 flex flex-col justify-between h-40 ${className}`}>
+    <div className={`p-4 rounded-[10px] bg-[#0A113A] border border-white/10 select-none text-white w-full max-w-[280px] shrink-0 flex flex-col justify-between h-40 ${className}`}>
       <div>
         <span className="text-[9px] font-black uppercase text-purple-400 bg-purple-500/10 px-2 py-0.5 rounded-full inline-block">FLOOR ANALYSIS</span>
         <h4 className="text-[13px] font-bold text-white mt-2 truncate">{collectionName}</h4>
@@ -145,7 +145,7 @@ export const MarketplaceVolume: React.FC<{
   className?: string;
 }> = ({ metric, className = '' }) => {
   return (
-    <div className={`p-4 rounded-[10px] bg-[#0A113A] select-none text-white w-full max-w-[280px] shrink-0 ${className}`}>
+    <div className={`p-4 rounded-[10px] bg-[#0A113A] border border-white/10 select-none text-white w-full max-w-[280px] shrink-0 ${className}`}>
       <div className="flex justify-between items-center mb-3">
         <span className="text-[10px] uppercase font-black tracking-widest text-[#9AA0AE]">Volume Volatility</span>
         <span className="text-[9px] text-blue-400 font-mono">24h Peak</span>
@@ -170,7 +170,7 @@ export const TopSellers: React.FC<{
   className?: string;
 }> = ({ sellers, className = '' }) => {
   return (
-    <div className={`p-4 rounded-[10px] bg-[#0A113A] select-none text-white w-full max-w-[280px] shrink-0 ${className}`}>
+    <div className={`p-4 rounded-[10px] bg-[#0A113A] border border-white/10 select-none text-white w-full max-w-[280px] shrink-0 ${className}`}>
       <div className="flex items-center gap-2 mb-3.5">
         <Award className="w-4 h-4 text-amber-500" />
         <span className="text-xs font-black uppercase tracking-widest text-[#9AA0AE]">Top Sellers</span>
@@ -196,7 +196,7 @@ export const TopBuyers: React.FC<{
   className?: string;
 }> = ({ buyers, className = '' }) => {
   return (
-    <div className={`p-4 rounded-[10px] bg-[#0A113A] select-none text-white w-full max-w-[280px] shrink-0 ${className}`}>
+    <div className={`p-4 rounded-[10px] bg-[#0A113A] border border-white/10 select-none text-white w-full max-w-[280px] shrink-0 ${className}`}>
       <div className="flex items-center gap-2 mb-3.5">
         <Award className="w-4 h-4 text-blue-400" />
         <span className="text-xs font-black uppercase tracking-widest text-[#9AA0AE]">Top Buyers</span>
@@ -222,7 +222,7 @@ export const TopCollections: React.FC<{
   className?: string;
 }> = ({ collections, className = '' }) => {
   return (
-    <div className={`p-4 rounded-[10px] bg-[#0A113A] select-none text-white w-full max-w-[280px] shrink-0 ${className}`}>
+    <div className={`p-4 rounded-[10px] bg-[#0A113A] border border-white/10 select-none text-white w-full max-w-[280px] shrink-0 ${className}`}>
       <div className="flex items-center gap-2 mb-3.5">
         <Layers className="w-4 h-4 text-purple-400" />
         <span className="text-xs font-black uppercase tracking-widest text-[#9AA0AE]">Top Collections</span>
@@ -249,7 +249,7 @@ export const FollowersGrowth: React.FC<{
   className?: string;
 }> = ({ currentCount, growthThisMonth, className = '' }) => {
   return (
-    <div className={`p-4 rounded-[10px] bg-[#0A113A] select-none text-white w-full max-w-[280px] shrink-0 ${className}`}>
+    <div className={`p-4 rounded-[10px] bg-[#0A113A] border border-white/10 select-none text-white w-full max-w-[280px] shrink-0 ${className}`}>
       <span className="text-[10px] uppercase font-black tracking-widest text-[#9AA0AE]">Audience Syncs</span>
       <h3 className="text-xl font-black font-mono mt-1">{currentCount.toLocaleString()}</h3>
       <div className="mt-3 flex items-center gap-1 text-[11px] font-mono text-emerald-400">
@@ -268,7 +268,7 @@ export const EngagementCard: React.FC<{
   className?: string;
 }> = ({ likesRate, commentsRate, sharesRate, className = '' }) => {
   return (
-    <div className={`p-4 rounded-[10px] bg-[#0A113A] select-none text-white w-full max-w-[280px] shrink-0 ${className}`}>
+    <div className={`p-4 rounded-[10px] bg-[#0A113A] border border-white/10 select-none text-white w-full max-w-[280px] shrink-0 ${className}`}>
       <div className="flex items-center gap-2 mb-3.5">
         <Activity className="w-4 h-4 text-blue-400" />
         <span className="text-xs font-black uppercase tracking-widest text-[#9AA0AE]">Social Engagement</span>
@@ -304,7 +304,7 @@ export const ListeningAnalytics: React.FC<{
   className?: string;
 }> = ({ averageListeningTime, peakGenre, className = '' }) => {
   return (
-    <div className={`p-4 rounded-[10px] bg-[#0A113A] select-none text-white w-full max-w-[280px] shrink-0 ${className}`}>
+    <div className={`p-4 rounded-[10px] bg-[#0A113A] border border-white/10 select-none text-white w-full max-w-[280px] shrink-0 ${className}`}>
       <span className="text-[10px] uppercase font-black tracking-widest text-[#9AA0AE]">Listening Behavior</span>
       <div className="mt-3.5 flex justify-between items-center">
         <div>

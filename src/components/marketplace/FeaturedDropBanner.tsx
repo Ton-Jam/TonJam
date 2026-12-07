@@ -89,13 +89,13 @@ export const FeaturedDropBanner: React.FC<FeaturedDropBannerProps> = ({
       aria-label="Featured NFT"
       onClick={onExploreDrop}
       className={cn(
-        "group relative w-full rounded-[2px] border-0 overflow-hidden bg-transparent backdrop-blur-none transition-colors duration-200 cursor-pointer",
+        "group relative w-full rounded-[2px] border-0 px-3 py-1 overflow-hidden bg-transparent backdrop-blur-none transition-colors duration-200 cursor-pointer",
         className
       )}
     >
       <div className="py-2 flex items-center gap-3 sm:gap-5">
         {/* Square 1:1 Primary Artwork */}
-        <div className="relative w-24 h-24 sm:w-36 sm:h-36 shrink-0 rounded-[2px] overflow-hidden bg-[#0B1424]/40 border-0">
+        <div className="relative w-24 h-24 sm:w-36 sm:h-36 shrink-0 rounded-[2px] overflow-hidden bg-[#0B1424]/40 border border-white/10 group-hover:border-white/20 transition-colors">
           <ProgressiveImage
             src={
               dropInfo.imageUrl ||

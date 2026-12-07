@@ -40,10 +40,10 @@ const DiscoveryFeed: React.FC = () => {
           onClick={() => setSelectedGenre(null)}
           aria-pressed={!selectedGenre}
           className={cn(
-            "filter-btn filter-silver-border border-silver-2 border-2 px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest transition-all whitespace-nowrap cursor-pointer",
+            "filter-btn filter-silver-border border-silver-2 border px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest transition-all whitespace-nowrap cursor-pointer",
             !selectedGenre 
-              ? "active bg-blue-600 text-white border-[rgba(192,192,192,0.35)]" 
-              : "bg-white/5 text-muted-foreground hover:bg-white/10 border-[rgba(192,192,192,0.22)] hover:border-[rgba(192,192,192,0.35)]"
+              ? "active bg-[#00A3FF] text-white border-[#00A3FF]" 
+              : "bg-transparent text-muted-foreground hover:text-white hover:bg-white/[0.06] border-[rgba(192,192,192,0.22)] hover:border-white/45"
           )}
         >
           All Trends
@@ -54,10 +54,10 @@ const DiscoveryFeed: React.FC = () => {
             onClick={() => setSelectedGenre(genre)}
             aria-pressed={selectedGenre === genre}
             className={cn(
-              "filter-btn filter-silver-border border-silver-2 border-2 px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest transition-all whitespace-nowrap cursor-pointer",
+              "filter-btn filter-silver-border border-silver-2 border px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest transition-all whitespace-nowrap cursor-pointer",
               selectedGenre === genre 
-                ? "active bg-blue-600 text-white border-[rgba(192,192,192,0.35)]" 
-                : "bg-white/5 text-muted-foreground hover:bg-white/10 border-[rgba(192,192,192,0.22)] hover:border-[rgba(192,192,192,0.35)]"
+                ? "active bg-[#00A3FF] text-white border-[#00A3FF]" 
+                : "bg-transparent text-muted-foreground hover:text-white hover:bg-white/[0.06] border-[rgba(192,192,192,0.22)] hover:border-white/45"
             )}
           >
             {genre}

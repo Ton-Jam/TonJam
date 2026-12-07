@@ -58,11 +58,11 @@ const TrendingNFTCard: React.FC<TrendingNFTCardProps> = ({ nft, onClick }) => {
         borderRadius: 'var(--card-radius, 12px)',
         padding: 'var(--card-padding, 10px)',
       }}
-      className="group relative cursor-pointer p-[10px] rounded-[12px] bg-white/[0.02] hover:bg-white/[0.05] transition-all duration-200 flex flex-col w-[168px] shrink-0 select-none"
+      className="group relative cursor-pointer p-[10px] rounded-[12px] bg-white/[0.02] hover:bg-white/[0.05] border-0 transition-all duration-200 flex flex-col w-[168px] shrink-0 select-none"
     >
       {/* Artwork */}
       <div 
-        className="relative aspect-square w-full rounded-[10px] overflow-hidden bg-neutral-900/60"
+        className="relative aspect-square w-full rounded-[10px] overflow-hidden bg-neutral-900/60 border border-white/10 group-hover:border-white/20 transition-colors"
         style={{ borderRadius: 'var(--card-image-radius, 10px)' }}
       >
         {nft.imageUrl ? (

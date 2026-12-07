@@ -83,7 +83,7 @@ export const AlbumArtwork: React.FC<AlbumArtworkProps> = ({
   return (
     <div
       className={cn(
-        'relative aspect-square select-none overflow-hidden transition-all duration-200 group/art',
+        'relative aspect-square select-none overflow-hidden border border-white/10 group-hover/art:border-white/20 group-hover:border-white/20 transition-all duration-200 group/art',
         shapeClass,
         sizeConfig.container,
         isFeatured

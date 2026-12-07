@@ -38,7 +38,7 @@ export const MissionCard: React.FC<{
 
   if (isLoading || !mission) {
     return (
-      <div className={`p-4 rounded-[10px] bg-[#0A113A]/60 animate-pulse w-full max-w-[340px] ${className}`}>
+      <div className={`p-4 rounded-[10px] bg-[#0A113A]/60 border border-white/10 animate-pulse w-full max-w-[340px] ${className}`}>
         <div className="h-4 bg-white/10 rounded w-2/3 mb-2" />
         <div className="h-3 bg-white/10 rounded w-full mb-3" />
         <div className="h-6 bg-white/10 rounded w-1/4" />
@@ -49,7 +49,7 @@ export const MissionCard: React.FC<{
   const percent = Math.min(100, Math.round((mission.progressValue / mission.progressMax) * 100));
 
   return (
-    <div className={`p-4 rounded-[10px] bg-[#0A113A] select-none text-white w-full max-w-[340px] ${className}`}>
+    <div className={`p-4 rounded-[10px] bg-[#0A113A] border border-white/10 select-none text-white w-full max-w-[340px] ${className}`}>
       <div className="flex justify-between items-start mb-2">
         <div className="min-w-0 flex-1 pr-2">
           <h4 className="text-[13px] font-black uppercase tracking-tight leading-snug">{mission.title}</h4>
@@ -118,7 +118,7 @@ export const DailyRewardCard: React.FC<{
   ];
 
   return (
-    <div className={`p-4 rounded-[10px] bg-[#0A113A] select-none text-white w-full max-w-[340px] ${className}`}>
+    <div className={`p-4 rounded-[10px] bg-[#0A113A] border border-white/10 select-none text-white w-full max-w-[340px] ${className}`}>
       <div className="flex items-center gap-2 mb-3.5">
         <Gift className="w-4 h-4 text-blue-400" />
         <span className="text-xs font-black uppercase tracking-widest text-[#9AA0AE]">Consecutive Daily Rewards</span>
@@ -163,7 +163,7 @@ export const StreakCard: React.FC<{
   className?: string;
 }> = ({ streakDays, multiplier, className = '' }) => {
   return (
-    <div className={`p-4 rounded-[10px] bg-gradient-to-tr from-amber-600 to-red-600 select-none text-white w-full max-w-[340px] flex items-center justify-between ${className}`}>
+    <div className={`p-4 rounded-[10px] bg-gradient-to-tr from-amber-600 to-red-600 border border-white/10 select-none text-white w-full max-w-[340px] flex items-center justify-between ${className}`}>
       <div className="space-y-1">
         <div className="flex items-center gap-1.5">
           <Flame className="w-4 h-4 text-yellow-300 fill-yellow-300 animate-bounce" />
@@ -197,7 +197,7 @@ export const ReferralCard: React.FC<{
   };
 
   return (
-    <div className={`p-4 rounded-[10px] bg-[#0A113A] select-none text-white w-full max-w-[340px] ${className}`}>
+    <div className={`p-4 rounded-[10px] bg-[#0A113A] border border-white/10 select-none text-white w-full max-w-[340px] ${className}`}>
       <div className="flex items-center gap-2 mb-3">
         <Users className="w-4 h-4 text-blue-400" />
         <span className="text-xs font-black uppercase tracking-widest text-[#9AA0AE]">Refer & Earn Rewards</span>
@@ -223,7 +223,7 @@ export const XPCard: React.FC<{
 }> = ({ currentXP, nextLevelXP, level, className = '' }) => {
   const percent = Math.min(100, Math.round((currentXP / nextLevelXP) * 100));
   return (
-    <div className={`p-4 rounded-[10px] bg-[#0A113A] select-none text-white w-full max-w-[340px] ${className}`}>
+    <div className={`p-4 rounded-[10px] bg-[#0A113A] border border-white/10 select-none text-white w-full max-w-[340px] ${className}`}>
       <div className="flex justify-between items-center mb-3">
         <span className="text-xs font-black uppercase tracking-widest text-[#9AA0AE]">XP Progress</span>
         <span className="text-sm font-black font-mono text-blue-400">Level {level}</span>
@@ -248,7 +248,7 @@ export const LeaderboardCard: React.FC<{
   className?: string;
 }> = ({ users, title = 'Leaderboard', className = '' }) => {
   return (
-    <div className={`p-4 rounded-[10px] bg-[#0A113A] select-none text-white w-full max-w-[340px] ${className}`}>
+    <div className={`p-4 rounded-[10px] bg-[#0A113A] border border-white/10 select-none text-white w-full max-w-[340px] ${className}`}>
       <div className="flex items-center gap-2 mb-4">
         <Trophy className="w-4 h-4 text-amber-500 fill-current" />
         <span className="text-xs font-black uppercase tracking-widest text-[#9AA0AE]">{title}</span>
@@ -288,7 +288,7 @@ export const ChallengeCard: React.FC<{
   className?: string;
 }> = ({ title, description, endsIn, rewardPool, participantsCount, onJoin, className = '' }) => {
   return (
-    <div className={`p-4 rounded-[10px] bg-gradient-to-tr from-purple-900 to-[#0A113A] select-none text-white w-full max-w-[340px] flex flex-col justify-between h-48 ${className}`}>
+    <div className={`p-4 rounded-[10px] bg-gradient-to-tr from-purple-900 to-[#0A113A] border border-white/10 select-none text-white w-full max-w-[340px] flex flex-col justify-between h-48 ${className}`}>
       <div>
         <div className="flex items-center justify-between mb-3">
           <span className="text-[8px] font-black uppercase bg-purple-600 text-white px-2 py-0.5 rounded-full">ACTIVE CHALLENGE</span>
@@ -324,7 +324,7 @@ export const BonusRewardCard: React.FC<{
   const [revealed, setRevealed] = useState(false);
 
   return (
-    <div className={`p-4 rounded-[10px] bg-gradient-to-tr from-slate-900 to-indigo-950 select-none text-white w-full max-w-[340px] flex flex-col justify-between h-40 ${className}`}>
+    <div className={`p-4 rounded-[10px] bg-gradient-to-tr from-slate-900 to-indigo-950 border border-white/10 select-none text-white w-full max-w-[340px] flex flex-col justify-between h-40 ${className}`}>
       <div>
         <span className="text-[8px] font-black uppercase bg-indigo-600 text-white px-2 py-0.5 rounded-full inline-block mb-2">MYSTERY BONUS</span>
         <h4 className="text-[14px] font-bold text-white leading-tight">{title}</h4>

@@ -202,7 +202,7 @@ export const JamPostCard: React.FC<JamPostCardProps> = ({
         {/* Author Avatar */}
         <div
           onClick={handleAuthorClick}
-          className="w-10 h-10 sm:w-11 sm:h-11 rounded-full overflow-hidden shrink-0 bg-[#060D1C] cursor-pointer active:scale-95 transition-transform"
+          className="w-10 h-10 sm:w-11 sm:h-11 rounded-full overflow-hidden shrink-0 bg-[#060D1C] border border-white/10 cursor-pointer active:scale-95 transition-transform"
         >
           <img
             src={post.author.avatar}
@@ -337,7 +337,7 @@ export const JamPostCard: React.FC<JamPostCardProps> = ({
           {post.attachments && post.attachments.length > 0 && (
             <div className="space-y-2.5 pt-3">
               {post.attachments.map((att, idx) => (
-                <div key={idx} className="overflow-hidden rounded-xl bg-[#060D1C]/60">
+                <div key={idx} className="overflow-hidden rounded-xl bg-[#060D1C]/60 border border-white/10">
                   {att.type === 'image' && (
                     <img
                       src={att.url}
@@ -362,7 +362,7 @@ export const JamPostCard: React.FC<JamPostCardProps> = ({
                       className="flex items-center justify-between p-3 rounded-xl bg-[#102242]/80 hover:bg-[#102242] transition-colors cursor-pointer"
                     >
                       <div className="flex items-center gap-3 min-w-0">
-                        <div className="w-12 h-12 rounded-lg bg-[#060D1C] overflow-hidden shrink-0 relative">
+                        <div className="w-12 h-12 rounded-lg bg-[#060D1C] border border-white/10 overflow-hidden shrink-0 relative">
                           <img
                             src={att.coverUrl || getPlaceholderImage('track')}
                             alt={att.title || 'Track'}
@@ -400,7 +400,7 @@ export const JamPostCard: React.FC<JamPostCardProps> = ({
                       className="flex items-center justify-between p-3 rounded-xl bg-[#102242]/80 hover:bg-[#102242] transition-colors cursor-pointer"
                     >
                       <div className="flex items-center gap-3 min-w-0">
-                        <div className="w-12 h-12 rounded-lg bg-[#060D1C] overflow-hidden shrink-0">
+                        <div className="w-12 h-12 rounded-lg bg-[#060D1C] border border-white/10 overflow-hidden shrink-0">
                           <img
                             src={att.coverUrl || getPlaceholderImage('nft')}
                             alt={att.title || 'NFT'}

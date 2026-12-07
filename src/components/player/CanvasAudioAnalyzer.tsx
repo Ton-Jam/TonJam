@@ -509,8 +509,7 @@ export const CanvasAudioAnalyzer: React.FC<CanvasAudioAnalyzerProps> = React.mem
   return (
     <div
       ref={containerRef}
-      className={`relative w-full rounded-[var(--tj-radius-md,10px)] overflow-hidden bg-[#050A24] p-3 shadow-2xl select-none border-none ${className}`}
-      style={{ backgroundColor: currentPalette.bg }}
+      className={`relative w-full rounded-none overflow-hidden bg-zinc-950/90 px-4 sm:px-6 py-4 select-none border-none ${className}`}
     >
       <div className="flex items-center justify-between mb-2 px-1 text-xs text-[#9AA0AE]">
         <div className="flex items-center gap-2">

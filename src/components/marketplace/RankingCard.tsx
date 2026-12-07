@@ -38,7 +38,7 @@ export const RankingCard: React.FC<RankingCardProps> = ({
     <motion.div
       whileHover={{ backgroundColor: "rgba(255, 255, 255, 0.04)" }}
       onClick={handleInteract}
-      className="flex items-center gap-3 p-2.5 rounded-[var(--tj-mkt-radius-sm,9px)] bg-[#121824] hover:bg-[#182032] backdrop-blur-none transition-all duration-300 cursor-pointer"
+      className="flex items-center gap-3 p-2.5 rounded-[var(--tj-mkt-radius-sm,9px)] bg-[#121824] hover:bg-[#182032] border border-white/10 hover:border-white/20 backdrop-blur-none transition-all duration-300 cursor-pointer"
     >
       {/* Rank Index */}
       <span className="w-5 text-center text-xs font-black text-[#9AA0AE] tabular-nums">

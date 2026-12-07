@@ -30,33 +30,33 @@ export const ProfileStats: React.FC<ProfileStatsProps> = ({ profile }) => {
       id: 'followers',
       label: 'Followers',
       value: profile.followers.toLocaleString(),
-      icon: <Users className="w-4 h-4 text-[#0052FF]" />,
+      icon: <Users className="w-4 h-4 text-[#00A3FF]" />,
       path: '/followers'
     },
     {
       id: 'following',
       label: 'Following',
       value: profile.following.toLocaleString(),
-      icon: <UserCheck className="w-4 h-4 text-slate-400" />,
+      icon: <UserCheck className="w-4 h-4 text-zinc-400" />,
       path: '/following'
     },
     {
       id: 'listeners',
       label: 'Monthly Listeners',
       value: profile.monthlyListeners.toLocaleString(),
-      icon: <Radio className="w-4 h-4 text-[#0052FF]" />,
+      icon: <Radio className="w-4 h-4 text-[#00A3FF]" />,
     },
     {
       id: 'streams',
       label: 'Total Streams',
       value: profile.totalStreams.toLocaleString(),
-      icon: <Play className="w-4 h-4 text-[#0052FF]" />,
+      icon: <Play className="w-4 h-4 text-[#00A3FF]" />,
     },
     {
       id: 'nfts-owned',
       label: 'NFTs Owned',
       value: profile.nftsOwned.toString(),
-      icon: <Gem className="w-4 h-4 text-slate-300" />,
+      icon: <Gem className="w-4 h-4 text-zinc-300" />,
       path: '/my-nfts'
     },
     {
@@ -95,9 +95,9 @@ export const ProfileStats: React.FC<ProfileStatsProps> = ({ profile }) => {
         <div
           key={stat.id}
           onClick={() => handleClick(stat.path)}
-          className={`bg-neutral-950/80 hover:bg-neutral-900/80 rounded-xl p-3.5 flex flex-col justify-between transition-all duration-200 border-none ${
+          className={`bg-zinc-900/85 hover:bg-zinc-800/85 rounded-xl p-3.5 flex flex-col justify-between transition-all duration-200 border-none ${
             stat.highlight 
-              ? 'bg-neutral-950 hover:bg-neutral-900' 
+              ? 'bg-zinc-900 hover:bg-zinc-800' 
               : ''
           } ${
             stat.path ? 'cursor-pointer' : ''

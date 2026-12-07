@@ -139,7 +139,7 @@ export const NFTPriceCard: React.FC<NFTPriceCardProps> = ({
     : "Not Currently Listed";
 
   return (
-    <div className="bg-[var(--tj-color-surface-default,#0D1628)] border-2 border-[rgba(192,192,192,0.22)] rounded-[2px] p-3 min-[360px]:p-4 sm:p-6 relative overflow-hidden transition-colors text-left">
+    <div className="bg-[var(--tj-color-surface-default,#0D1628)] border border-white/10 rounded-[var(--tj-mkt-radius-sm,9px)] p-3 min-[360px]:p-4 sm:p-6 relative overflow-hidden transition-colors text-left">
       {/* Main Pricing Header & Sparkline */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 relative z-10">
         <div className="space-y-2">
@@ -176,7 +176,7 @@ export const NFTPriceCard: React.FC<NFTPriceCardProps> = ({
           <PriceSparkline basePrice={numericTon} history={nft.history} />
 
           {isAuction && (
-              <div className="bg-[var(--tj-color-surface-elevated,#111F36)] border-2 border-[rgba(192,192,192,0.22)] p-3 rounded-[2px] flex items-center justify-between gap-4 text-xs">
+              <div className="bg-[var(--tj-color-surface-elevated,#111F36)] border border-white/10 p-3 rounded-[2px] flex items-center justify-between gap-4 text-xs">
                 <div className="flex flex-col items-start">
                   <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--tj-color-text-secondary,#C2C7CD)]">
                     Highest Bid
@@ -205,14 +205,14 @@ export const NFTPriceCard: React.FC<NFTPriceCardProps> = ({
             <button
               type="button"
               onClick={onManage}
-              className="py-3 px-3 bg-[var(--tj-color-surface-elevated,#111F36)] hover:bg-[var(--tj-color-surface-hover,#132B49)] text-white rounded-[2px] border-2 border-[rgba(192,192,192,0.22)] font-bold text-xs uppercase tracking-wider transition-colors cursor-pointer outline-none"
+              className="py-3 px-3 bg-[var(--tj-color-surface-elevated,#111F36)] hover:bg-[var(--tj-color-surface-hover,#132B49)] text-white rounded-[2px] border border-white/10 font-bold text-xs uppercase tracking-wider transition-colors cursor-pointer outline-none"
             >
               Settings
             </button>
             <button
               type="button"
               onClick={onSend}
-              className="py-3 px-3 bg-[var(--tj-color-surface-elevated,#111F36)] hover:bg-[var(--tj-color-surface-hover,#132B49)] text-white rounded-[2px] border-2 border-[rgba(192,192,192,0.22)] font-bold text-xs uppercase tracking-wider transition-colors flex items-center gap-1.5 cursor-pointer outline-none"
+              className="py-3 px-3 bg-[var(--tj-color-surface-elevated,#111F36)] hover:bg-[var(--tj-color-surface-hover,#132B49)] text-white rounded-[2px] border border-white/10 font-bold text-xs uppercase tracking-wider transition-colors flex items-center gap-1.5 cursor-pointer outline-none"
             >
               <Send className="h-3.5 w-3.5" /> Send
             </button>
@@ -270,7 +270,7 @@ export const NFTPriceCard: React.FC<NFTPriceCardProps> = ({
             <button
               type="button"
               onClick={onOffer}
-              className="flex-1 min-w-[115px] sm:min-w-[125px] py-3 px-3 bg-[var(--tj-color-surface-elevated,#111F36)] hover:bg-[var(--tj-color-surface-hover,#132B49)] text-white rounded-[2px] border-2 border-[rgba(192,192,192,0.22)] font-bold text-xs uppercase tracking-wider transition-colors flex items-center justify-center gap-1.5 cursor-pointer outline-none"
+              className="flex-1 min-w-[115px] sm:min-w-[125px] py-3 px-3 bg-[var(--tj-color-surface-elevated,#111F36)] hover:bg-[var(--tj-color-surface-hover,#132B49)] text-white rounded-[2px] border border-white/10 font-bold text-xs uppercase tracking-wider transition-colors flex items-center justify-center gap-1.5 cursor-pointer outline-none"
             >
               <Handshake className="h-4 w-4 text-[var(--tj-color-brand-primary,#00B4D8)]" /> Make Offer
             </button>
@@ -317,14 +317,14 @@ export const NFTPriceCard: React.FC<NFTPriceCardProps> = ({
       </p>
 
       {primaryActionUnavailable && (
-        <div className="mt-3 p-3 rounded-[2px] bg-[var(--tj-color-surface-elevated,#111F36)] border-0 flex items-center gap-2 text-[11px] text-[var(--tj-color-text-secondary,#C2C7CD)]">
+        <div className="mt-3 p-3 rounded-[2px] bg-[var(--tj-color-surface-elevated,#111F36)] border border-white/10 flex items-center gap-2 text-[11px] text-[var(--tj-color-text-secondary,#C2C7CD)]">
           <AlertCircle className="w-3.5 h-3.5 text-amber-400 shrink-0" />
           <span>{unavailableReason}</span>
         </div>
       )}
 
       {/* Price Drop Alert Settings */}
-      <div className="mt-4 p-3 sm:p-3.5 bg-[var(--tj-color-surface-elevated,#111F36)] border-0 rounded-[2px] space-y-2.5">
+      <div className="mt-4 p-3 sm:p-3.5 bg-[var(--tj-color-surface-elevated,#111F36)] border border-white/10 rounded-[2px] space-y-2.5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
           <div className="flex items-center gap-2.5">
             <div

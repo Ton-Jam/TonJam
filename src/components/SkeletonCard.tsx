@@ -9,12 +9,12 @@ interface SkeletonCardProps {
 const SkeletonCard: React.FC<SkeletonCardProps> = ({ className = '', variant = 'default' }) => {
   if (variant === 'compact') {
     return (
-      <div className={`relative overflow-hidden rounded-[5px] bg-neutral-900/60 w-full select-none ${className}`}>
+      <div className={`relative overflow-hidden rounded-[5px] bg-neutral-900/60 border-0 w-full select-none ${className}`}>
         {/* Animated Shimmer Wave */}
         <div className="absolute inset-0 animate-shimmer pointer-events-none z-10" />
         
         <div className="relative flex items-center gap-3 p-2.5">
-          <div className="relative w-11 h-11 rounded-[5px] bg-neutral-800/80 shrink-0 overflow-hidden flex items-center justify-center">
+          <div className="relative w-11 h-11 rounded-[5px] bg-neutral-800/80 border border-white/10 shrink-0 overflow-hidden flex items-center justify-center">
             <div className="absolute inset-0 animate-shimmer-fast" />
             <img src={TON_LOGO} alt="TON" className="w-4 h-4 opacity-20 animate-blockchain-glow" />
           </div>
@@ -33,13 +33,13 @@ const SkeletonCard: React.FC<SkeletonCardProps> = ({ className = '', variant = '
 
   if (variant === 'row') {
     return (
-      <div className={`relative overflow-hidden rounded-[5px] bg-neutral-900/40 w-full select-none ${className}`}>
+      <div className={`relative overflow-hidden rounded-[5px] bg-neutral-900/40 border-0 w-full select-none ${className}`}>
         {/* Animated Shimmer Wave */}
         <div className="absolute inset-0 animate-shimmer pointer-events-none z-10" />
 
         <div className="relative flex items-center gap-3.5 p-2">
           {/* Thumbnail Skeleton */}
-          <div className="relative w-12 h-12 rounded-[5px] bg-neutral-800/90 shrink-0 overflow-hidden flex items-center justify-center">
+          <div className="relative w-12 h-12 rounded-[5px] bg-neutral-800/90 border border-white/10 shrink-0 overflow-hidden flex items-center justify-center">
             <div className="absolute inset-0 animate-shimmer-fast" />
             <img src={TON_LOGO} alt="TON" className="w-4 h-4 opacity-25 animate-blockchain-glow" />
           </div>
@@ -75,9 +75,9 @@ const SkeletonCard: React.FC<SkeletonCardProps> = ({ className = '', variant = '
 
   // Default Grid NFT Card Skeleton
   return (
-    <div className={`relative overflow-hidden rounded-[5px] bg-transparent flex flex-col w-[155px] shrink-0 select-none ${className}`}>
+    <div className={`relative overflow-hidden rounded-[5px] bg-transparent border-0 p-2 flex flex-col w-[155px] shrink-0 select-none ${className}`}>
       {/* 1:1 Aspect Ratio Artwork Box with Shimmer */}
-      <div className="relative aspect-square w-full rounded-[5px] overflow-hidden bg-neutral-900/90 flex items-center justify-center">
+      <div className="relative aspect-square w-full rounded-[5px] overflow-hidden bg-neutral-900/90 border border-white/10 flex items-center justify-center">
         {/* Multi-layered Shimmering Waves */}
         <div className="absolute inset-0 animate-shimmer pointer-events-none z-10" />
         <div className="absolute inset-0 animate-shimmer-fast opacity-40 pointer-events-none z-10" />

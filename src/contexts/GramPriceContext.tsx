@@ -77,7 +77,7 @@ export const GramPriceProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     if (!tonVal && tonVal !== 0) return '';
     
     let numericValue = 0;
-    let originalSuffix = ' TON';
+    let originalSuffix = ' GRAM';
 
     if (typeof tonVal === 'number') {
       numericValue = tonVal;
@@ -88,7 +88,8 @@ export const GramPriceProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       if (match) {
         numericValue = parseFloat(match[1]);
         if (match[2]) {
-          originalSuffix = ' ' + match[2];
+          const suff = match[2].toUpperCase() === 'TON' ? 'GRAM' : match[2];
+          originalSuffix = ' ' + suff;
         }
       } else {
         const parsed = parseFloat(cleanStr);

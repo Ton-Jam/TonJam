@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
+import { APP_ROUTES } from '@/router/routes';
 import { 
   Music, Image as ImageIcon, Sparkles, Zap, Database, 
   Loader2, Check, Plus, Trash2, Volume2, Info, ChevronRight, Play, Pause,
@@ -15,7 +16,7 @@ import { uploadToPinata, uploadJSONToPinata } from '@/services/storageService';
 import { mintTonJamNFT, TONJAM_COLLECTION_ADDRESS, getTonViewerUrl } from '@/services/tonService';
 import { GasFeeEstimator } from '@/components/GasFeeEstimator';
 import { createActivityPost } from '@/services/socialService';
-import { validateFile, compressImageForNFT, ALLOWED_AUDIO_TYPES, ALLOWED_IMAGE_TYPES } from '@/lib/utils';
+import { validateFile, compressImageForNFT, getPlaceholderImage, ALLOWED_AUDIO_TYPES, ALLOWED_IMAGE_TYPES } from '@/lib/utils';
 import { Track, NFTItem, RoyaltySplitExtended, NFTTrait } from '@/types';
 import { motion, AnimatePresence } from 'motion/react';
 import confetti from 'canvas-confetti';
@@ -488,7 +489,7 @@ export const MintNFT: React.FC = () => {
         contractAddress: TONJAM_COLLECTION_ADDRESS,
         history: [{
           event: 'Minted',
-          from: '0x0000000000000000000000000000000000000000',
+          from: 'TonJam Minting Protocol',
           to: artistName,
           date: new Date().toISOString(),
           price: price
@@ -542,7 +543,7 @@ export const MintNFT: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#070B18] text-white selection:bg-blue-600/30 pb-32">
+    <div className="min-h-screen bg-[#09090b] text-white selection:bg-[#00A3FF]/30 pb-32">
       {/* Top Navigation & Status Bar */}
       <div
         style={{
@@ -550,46 +551,55 @@ export const MintNFT: React.FC = () => {
           backdropFilter: 'none',
           WebkitBackdropFilter: 'none',
         }}
-        className="bg-transparent backdrop-blur-none backdrop-filter-none border-none shadow-none sticky top-0 z-40 px-4 sm:px-6 py-4 flex items-center justify-between"
+        className="bg-transparent backdrop-blur-none backdrop-filter-none border-0 shadow-none sticky top-0 z-40 px-3 sm:px-6 py-4 flex items-center justify-between gap-3"
       >
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 min-w-0">
           <button
             type="button"
             onClick={() => navigate(-1)}
-            className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-full bg-transparent hover:bg-white/10 active:scale-95 transition-all flex items-center justify-center text-[#FFFFFF] border-none cursor-pointer"
+            className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-full bg-transparent hover:bg-white/10 active:scale-95 transition-all flex items-center justify-center text-[#FFFFFF] border-0 cursor-pointer shrink-0"
             aria-label="Go back"
           >
             <TonJamBackArrow size="md" />
           </button>
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="text-[10px] font-mono font-black uppercase tracking-wider text-blue-400 bg-blue-500/10 px-2 py-0.5 rounded-full">
+          <div className="min-w-0">
+            <div className="flex items-center gap-2 flex-wrap">
+              <span className="text-[10px] font-mono font-black uppercase tracking-wider text-[#00A3FF] bg-[#00A3FF]/10 px-2 py-0.5 rounded-full">
                 TON Blockchain Studio
               </span>
               <span className="text-[10px] font-mono font-bold text-emerald-400 flex items-center gap-1">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
                 Pinata IPFS Live
               </span>
             </div>
-            <h1 className="text-base sm:text-lg font-black tracking-tight text-white">
+            <h1 className="text-base sm:text-lg font-black tracking-tight text-white truncate">
               Music NFT Minting Engine
             </h1>
           </div>
         </div>
 
-        {/* TON Wallet Connect Status */}
-        <div className="flex items-center gap-2">
+        {/* Standard Studio Links & TON Wallet Status */}
+        <div className="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={() => navigate(APP_ROUTES.MY_NFTS)}
+            className="hidden sm:inline-flex min-h-[44px] px-3.5 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-xs font-semibold text-zinc-200 hover:text-white transition-colors items-center gap-1.5 border-0 cursor-pointer"
+          >
+            <Layers className="w-3.5 h-3.5 text-[#00A3FF]" />
+            <span>My NFTs</span>
+          </button>
           {userAddress ? (
-            <div className="bg-white/[0.04] px-3 py-1.5 rounded-xl flex items-center gap-2">
+            <div className="min-h-[44px] bg-zinc-900 px-3.5 py-1.5 rounded-xl flex items-center gap-2 border-0">
               <div className="w-2 h-2 rounded-full bg-emerald-400" />
-              <span className="text-xs font-mono font-bold text-slate-300">
+              <span className="text-xs font-mono font-bold text-zinc-300">
                 {userAddress.slice(0, 4)}...{userAddress.slice(-4)}
               </span>
             </div>
           ) : (
             <button
+              type="button"
               onClick={() => tonConnectUI.openModal()}
-              className="min-h-[44px] min-w-[44px] px-4 py-2 bg-[#0052FF] hover:bg-[#1a66ff] active:scale-95 text-white text-xs font-black uppercase tracking-wider rounded-xl transition-all flex items-center gap-1.5 border-none cursor-pointer"
+              className="min-h-[44px] min-w-[44px] px-4 py-2 bg-[#00A3FF] hover:bg-[#24B8FF] active:scale-95 text-white text-xs font-black uppercase tracking-wider rounded-xl transition-all flex items-center gap-1.5 border-0 cursor-pointer"
             >
               <Wallet className="w-4 h-4" />
               <span>Connect Wallet</span>
@@ -599,10 +609,10 @@ export const MintNFT: React.FC = () => {
       </div>
 
       {/* Main Container */}
-      <div className="w-full max-w-full px-2 pt-6">
+      <div className="w-full max-w-full px-3 sm:px-6 pt-4">
         
         {/* Stepper Navigation Indicator */}
-        <div className="bg-[#0B112C] rounded-2xl p-4 sm:p-5 mb-8 shadow-xl shadow-black/30">
+        <div className="bg-zinc-900/90 rounded-2xl p-4 sm:p-5 mb-8 border-0">
           <div className="grid grid-cols-5 gap-2 sm:gap-4 relative">
             {[
               { num: 1, label: 'Media', sub: 'Audio & Art' },
@@ -616,13 +626,14 @@ export const MintNFT: React.FC = () => {
               return (
                 <button
                   key={s.num}
+                  type="button"
                   onClick={() => {
                     if (s.num < step) setStep(s.num as any);
                     else if (s.num === 2 && validateStep1()) setStep(2);
                     else if (s.num === 3 && validateStep1() && validateStep2()) setStep(3);
                     else if (s.num === 4 && validateStep1() && validateStep2() && validateStep3()) setStep(4);
                   }}
-                  className={`flex flex-col items-center text-center p-2 rounded-xl transition-all border-none bg-transparent cursor-pointer ${
+                  className={`min-h-[44px] flex flex-col items-center text-center p-2 rounded-xl transition-all border-0 bg-transparent cursor-pointer ${
                     isActive ? 'scale-105' : 'opacity-70 hover:opacity-100'
                   }`}
                 >
@@ -630,15 +641,15 @@ export const MintNFT: React.FC = () => {
                     isPast
                       ? 'bg-emerald-500 text-white'
                       : isActive
-                      ? 'bg-[#0052FF] text-white shadow-lg shadow-blue-500/40 ring-4 ring-blue-500/20'
-                      : 'bg-white/[0.08] text-slate-400'
+                      ? 'bg-[#00A3FF] text-white'
+                      : 'bg-zinc-800 text-zinc-400'
                   }`}>
                     {isPast ? <Check className="w-4 h-4 stroke-[3]" /> : s.num}
                   </div>
-                  <span className={`text-[11px] font-black uppercase tracking-wider ${isActive ? 'text-white' : 'text-slate-400'}`}>
+                  <span className={`text-[11px] font-black uppercase tracking-wider ${isActive ? 'text-white' : 'text-zinc-400'}`}>
                     {s.label}
                   </span>
-                  <span className="text-[9px] text-slate-500 hidden sm:block">
+                  <span className="text-[9px] text-zinc-500 hidden sm:block">
                     {s.sub}
                   </span>
                 </button>
@@ -656,25 +667,25 @@ export const MintNFT: React.FC = () => {
             className="space-y-6"
           >
             {/* Header info card */}
-            <div className="bg-gradient-to-r from-blue-900/20 via-indigo-900/10 to-transparent p-5 rounded-2xl">
+            <div className="bg-zinc-900/75 p-5 rounded-2xl border-0">
               <h2 className="text-lg font-black text-white flex items-center gap-2">
-                <FileAudio className="w-5 h-5 text-blue-400" />
+                <FileAudio className="w-5 h-5 text-[#00A3FF]" />
                 Upload Lossless Audio & Artwork
               </h2>
-              <p className="text-xs text-slate-400 mt-1 max-w-2xl leading-relaxed">
+              <p className="text-xs text-zinc-400 mt-1 max-w-2xl leading-relaxed">
                 Your audio master will be stored directly on Pinata IPFS decentralized nodes, referenced by an immutable CID on the TON Blockchain smart contract.
               </p>
             </div>
 
             {/* Quick Catalog Track Picker */}
             {allTracks.length > 0 && (
-              <div className="bg-[#0B112C] rounded-2xl p-4 sm:p-5 space-y-3 shadow-xl shadow-black/20">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-black uppercase tracking-wider text-slate-300 flex items-center gap-2">
-                    <Disc className="w-4 h-4 text-[#0088CC]" />
+              <div className="bg-zinc-900/90 rounded-2xl p-4 sm:p-5 space-y-3 border-0">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-black uppercase tracking-wider text-zinc-300 flex items-center gap-2">
+                    <Disc className="w-4 h-4 text-[#00A3FF]" />
                     Or Select Existing Track From Catalog
                   </span>
-                  <span className="text-[10px] font-mono text-slate-500">
+                  <span className="text-[10px] font-mono text-zinc-500">
                     Auto-fills audio, artwork & specs
                   </span>
                 </div>
@@ -696,16 +707,20 @@ export const MintNFT: React.FC = () => {
                         if (t.key) setKeySig(t.key);
                         toast.success(`Loaded "${t.title}" into minting studio`);
                       }}
-                      className="shrink-0 flex items-center gap-2.5 p-2 rounded-xl bg-white/[0.03] hover:bg-white/[0.08] active:scale-95 transition-all text-left cursor-pointer border-none max-w-[220px]"
+                      className="shrink-0 min-h-[44px] flex items-center gap-2.5 p-2 rounded-xl bg-zinc-800/70 hover:bg-zinc-800 active:scale-95 transition-all text-left cursor-pointer border-0 max-w-[220px]"
                     >
                       <img 
-                        src={t.coverUrl} 
+                        src={t.coverUrl || getPlaceholderImage(t.title)} 
                         alt={t.title} 
-                        className="w-9 h-9 rounded-lg object-cover shrink-0" 
+                        referrerPolicy="no-referrer"
+                        onError={(e) => {
+                          (e.currentTarget as HTMLImageElement).src = getPlaceholderImage(t.title);
+                        }}
+                        className="w-9 h-9 rounded-lg object-cover shrink-0 bg-zinc-900" 
                       />
                       <div className="min-w-0 pr-1">
                         <p className="text-xs font-bold text-white truncate">{t.title}</p>
-                        <p className="text-[10px] text-slate-400 truncate">{t.artist}</p>
+                        <p className="text-[10px] text-zinc-400 truncate">{t.artist}</p>
                       </div>
                     </button>
                   ))}
@@ -715,14 +730,14 @@ export const MintNFT: React.FC = () => {
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {/* Audio Upload Card */}
-              <div className="bg-[#0B112C] rounded-2xl p-5 space-y-4 shadow-xl shadow-black/20">
+              <div className="bg-zinc-900/90 rounded-2xl p-5 space-y-4 border-0">
                 <div className="flex items-center justify-between">
-                  <label className="text-xs font-black uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
-                    <Music className="w-4 h-4 text-blue-400" />
+                  <label className="text-xs font-black uppercase tracking-wider text-zinc-300 flex items-center gap-1.5">
+                    <Music className="w-4 h-4 text-[#00A3FF]" />
                     Audio Master (WAV / MP3 / FLAC)
                   </label>
                   {audioFormat && (
-                    <span className="text-[10px] font-mono font-bold text-blue-400 bg-blue-500/10 px-2 py-0.5 rounded-lg">
+                    <span className="text-[10px] font-mono font-bold text-[#00A3FF] bg-[#00A3FF]/10 px-2 py-0.5 rounded-lg">
                       {audioFormat}
                     </span>
                   )}
@@ -738,10 +753,10 @@ export const MintNFT: React.FC = () => {
                     if (dropped) handleAudioFile(dropped);
                   }}
                   onClick={() => audioInputRef.current?.click()}
-                  className={`p-6 rounded-2xl flex flex-col items-center justify-center text-center cursor-pointer transition-all ${
+                  className={`p-6 rounded-2xl flex flex-col items-center justify-center text-center cursor-pointer transition-all border-0 ${
                     isDraggingAudio 
-                      ? 'bg-blue-600/20 scale-[1.01]' 
-                      : 'bg-white/[0.03] hover:bg-white/[0.06]'
+                      ? 'bg-[#00A3FF]/20 scale-[1.01]' 
+                      : 'bg-zinc-950/70 hover:bg-zinc-800/70'
                   }`}
                 >
                   <input
@@ -754,26 +769,26 @@ export const MintNFT: React.FC = () => {
                     }}
                     className="hidden"
                   />
-                  <div className="w-14 h-14 rounded-2xl bg-blue-500/10 text-blue-400 flex items-center justify-center mb-3">
+                  <div className="w-14 h-14 rounded-2xl bg-[#00A3FF]/10 text-[#00A3FF] flex items-center justify-center mb-3">
                     <Upload className="w-7 h-7" />
                   </div>
                   <p className="text-sm font-bold text-white mb-1">
                     {audioFile ? audioFile.name : 'Drop audio master here or click to browse'}
                   </p>
-                  <p className="text-[11px] text-slate-400">
+                  <p className="text-[11px] text-zinc-400">
                     Supports WAV (24-bit recommended), FLAC, MP3, AAC up to 100MB
                   </p>
                 </div>
 
                 {/* Audio Player Preview */}
                 {audioPreview && (
-                  <div className="bg-white/[0.03] rounded-xl p-4 space-y-3">
+                  <div className="bg-zinc-950/70 rounded-xl p-4 space-y-3">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-3">
                         <button
                           type="button"
                           onClick={togglePlayAudio}
-                          className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-full bg-[#0052FF] hover:bg-[#1a66ff] active:scale-95 text-white flex items-center justify-center transition-all border-none cursor-pointer shadow-md shadow-blue-600/30"
+                          className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-full bg-[#00A3FF] hover:bg-[#24B8FF] active:scale-95 text-white flex items-center justify-center transition-all border-0 cursor-pointer"
                           aria-label={isPlayingAudio ? 'Pause preview' : 'Play preview'}
                         >
                           {isPlayingAudio ? (
@@ -786,19 +801,19 @@ export const MintNFT: React.FC = () => {
                           <p className="text-xs font-bold text-white truncate max-w-[180px]">
                             {title || 'Audio Master Preview'}
                           </p>
-                          <p className="text-[10px] font-mono text-slate-400">
+                          <p className="text-[10px] font-mono text-zinc-400">
                             Duration: {Math.floor(audioDuration / 60)}:{String(audioDuration % 60).padStart(2, '0')} min
                           </p>
                         </div>
                       </div>
 
-                      {/* Animated Sound Waveform Indicator */}
+                      {/* Sound Waveform Indicator */}
                       <div className="flex items-center gap-1 h-5">
                         {[40, 70, 95, 60, 85, 45, 90, 65].map((h, i) => (
                           <div
                             key={i}
-                            className={`w-1 rounded-full bg-blue-500 transition-all duration-200 ${
-                              isPlayingAudio ? 'animate-pulse' : 'opacity-40'
+                            className={`w-1 rounded-full bg-[#00A3FF] transition-all duration-200 ${
+                              isPlayingAudio ? 'opacity-100' : 'opacity-40'
                             }`}
                             style={{ height: isPlayingAudio ? `${h}%` : '30%' }}
                           />
@@ -810,13 +825,13 @@ export const MintNFT: React.FC = () => {
               </div>
 
               {/* Cover Artwork Card */}
-              <div className="bg-[#0B112C] rounded-2xl p-5 space-y-4 shadow-xl shadow-black/20">
+              <div className="bg-zinc-900/90 rounded-2xl p-5 space-y-4 border-0">
                 <div className="flex items-center justify-between">
-                  <label className="text-xs font-black uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
-                    <ImageIcon className="w-4 h-4 text-purple-400" />
+                  <label className="text-xs font-black uppercase tracking-wider text-zinc-300 flex items-center gap-1.5">
+                    <ImageIcon className="w-4 h-4 text-[#00A3FF]" />
                     Cover Artwork (1:1 Ratio)
                   </label>
-                  <span className="text-[10px] font-mono font-bold text-purple-400 bg-purple-500/10 px-2 py-0.5 rounded-lg">
+                  <span className="text-[10px] font-mono font-bold text-[#00A3FF] bg-[#00A3FF]/10 px-2 py-0.5 rounded-lg">
                     3000 x 3000px Ideal
                   </span>
                 </div>
@@ -831,10 +846,10 @@ export const MintNFT: React.FC = () => {
                     if (dropped) handleCoverFile(dropped);
                   }}
                   onClick={() => coverInputRef.current?.click()}
-                  className={`p-6 rounded-2xl flex flex-col items-center justify-center text-center cursor-pointer transition-all ${
+                  className={`p-6 rounded-2xl flex flex-col items-center justify-center text-center cursor-pointer transition-all border-0 ${
                     isDraggingCover 
-                      ? 'bg-purple-600/20 scale-[1.01]' 
-                      : 'bg-white/[0.03] hover:bg-white/[0.06]'
+                      ? 'bg-[#00A3FF]/20 scale-[1.01]' 
+                      : 'bg-zinc-950/70 hover:bg-zinc-800/70'
                   }`}
                 >
                   <input
@@ -852,7 +867,11 @@ export const MintNFT: React.FC = () => {
                       <img 
                         src={coverPreview} 
                         alt="Cover preview" 
-                        className="w-32 h-32 rounded-xl object-cover shadow-lg"
+                        referrerPolicy="no-referrer"
+                        onError={(e) => {
+                          (e.currentTarget as HTMLImageElement).src = getPlaceholderImage(title || 'nft');
+                        }}
+                        className="w-32 h-32 rounded-xl object-cover shadow-lg bg-zinc-900"
                       />
                       <div className="absolute inset-0 bg-black/60 rounded-xl opacity-0 group-hover:opacity-100 flex items-center justify-center text-xs font-bold text-white transition-opacity">
                         Change Image
@@ -860,13 +879,13 @@ export const MintNFT: React.FC = () => {
                     </div>
                   ) : (
                     <>
-                      <div className="w-14 h-14 rounded-2xl bg-purple-500/10 text-purple-400 flex items-center justify-center mb-3">
+                      <div className="w-14 h-14 rounded-2xl bg-[#00A3FF]/10 text-[#00A3FF] flex items-center justify-center mb-3">
                         <ImageIcon className="w-7 h-7" />
                       </div>
                       <p className="text-sm font-bold text-white mb-1">
                         Drop high-res artwork or click to browse
                       </p>
-                      <p className="text-[11px] text-slate-400">
+                      <p className="text-[11px] text-zinc-400">
                         PNG, JPG, WEBP up to 15MB
                       </p>
                     </>
@@ -875,7 +894,7 @@ export const MintNFT: React.FC = () => {
 
                 {/* Rarity Tier Selector */}
                 <div className="space-y-1.5 pt-1">
-                  <label className="text-[11px] font-bold text-slate-300">
+                  <label className="text-[11px] font-bold text-zinc-300">
                     NFT Rarity Designation
                   </label>
                   <div className="grid grid-cols-5 gap-1.5">
@@ -884,10 +903,10 @@ export const MintNFT: React.FC = () => {
                         key={tier}
                         type="button"
                         onClick={() => setRarityTier(tier)}
-                        className={`min-h-[44px] py-1 px-2 rounded-xl text-[10px] font-black uppercase tracking-wider transition-all border-none cursor-pointer ${
+                        className={`min-h-[44px] py-1 px-2 rounded-xl text-[10px] font-black uppercase tracking-wider transition-all border-0 cursor-pointer ${
                           rarityTier === tier
-                            ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-md'
-                            : 'bg-white/[0.04] text-slate-400 hover:text-white'
+                            ? 'bg-[#00A3FF] text-white'
+                            : 'bg-zinc-800/80 text-zinc-400 hover:text-white'
                         }`}
                       >
                         {tier}
@@ -903,7 +922,7 @@ export const MintNFT: React.FC = () => {
               <button
                 type="button"
                 onClick={goToNextStep}
-                className="min-h-[44px] px-8 py-3 bg-[#0052FF] hover:bg-[#1a66ff] active:scale-95 text-white font-black text-xs uppercase tracking-wider rounded-xl transition-all flex items-center gap-2 border-none cursor-pointer shadow-lg shadow-blue-600/30"
+                className="min-h-[44px] px-8 py-3 bg-[#00A3FF] hover:bg-[#24B8FF] active:scale-95 text-white font-black text-xs uppercase tracking-wider rounded-xl transition-all flex items-center gap-2 border-0 cursor-pointer"
               >
                 <span>Continue to Metadata</span>
                 <ChevronRight className="w-4 h-4" />
@@ -920,21 +939,21 @@ export const MintNFT: React.FC = () => {
             exit={{ opacity: 0, y: -12 }}
             className="space-y-6"
           >
-            <div className="bg-gradient-to-r from-indigo-900/20 via-blue-900/10 to-transparent p-5 rounded-2xl">
+            <div className="bg-zinc-900/75 p-5 rounded-2xl border-0">
               <h2 className="text-lg font-black text-white flex items-center gap-2">
-                <Sliders className="w-5 h-5 text-indigo-400" />
+                <Sliders className="w-5 h-5 text-[#00A3FF]" />
                 Track Information & TEP-64 Metadata
               </h2>
-              <p className="text-xs text-slate-400 mt-1 max-w-2xl leading-relaxed">
+              <p className="text-xs text-zinc-400 mt-1 max-w-2xl leading-relaxed">
                 Provide official musical metadata according to the TEP-64 standard on TON. This data is indexed across Web3 streaming aggregators and marketplaces.
               </p>
             </div>
 
-            <div className="bg-[#0B112C] rounded-2xl p-6 space-y-6 shadow-xl shadow-black/20">
+            <div className="bg-zinc-900/90 rounded-2xl p-6 space-y-6 border-0">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {/* Title */}
                 <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-slate-300">
+                  <label className="text-xs font-bold text-zinc-300">
                     Track Title <span className="text-rose-400">*</span>
                   </label>
                   <input
@@ -942,13 +961,13 @@ export const MintNFT: React.FC = () => {
                     value={title}
                     onChange={(e) => setTitle(e.target.value)}
                     placeholder="e.g. Cyberpunk Overdrive"
-                    className="w-full min-h-[44px] bg-white/[0.04] text-white px-4 py-2.5 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50 border-none"
+                    className="w-full min-h-[44px] bg-zinc-800/80 text-white px-4 py-2.5 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#00A3FF]/60 border-0"
                   />
                 </div>
 
                 {/* Artist Name */}
                 <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-slate-300">
+                  <label className="text-xs font-bold text-zinc-300">
                     Artist / Creator Name <span className="text-rose-400">*</span>
                   </label>
                   <input
@@ -956,13 +975,13 @@ export const MintNFT: React.FC = () => {
                     value={artistName}
                     onChange={(e) => setArtistName(e.target.value)}
                     placeholder="e.g. DJ Krupy"
-                    className="w-full min-h-[44px] bg-white/[0.04] text-white px-4 py-2.5 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50 border-none"
+                    className="w-full min-h-[44px] bg-zinc-800/80 text-white px-4 py-2.5 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#00A3FF]/60 border-0"
                   />
                 </div>
 
                 {/* Album */}
                 <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-slate-300">
+                  <label className="text-xs font-bold text-zinc-300">
                     Album / Collection Title
                   </label>
                   <input
@@ -970,19 +989,19 @@ export const MintNFT: React.FC = () => {
                     value={album}
                     onChange={(e) => setAlbum(e.target.value)}
                     placeholder="e.g. Genesis LP (Optional)"
-                    className="w-full min-h-[44px] bg-white/[0.04] text-white px-4 py-2.5 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50 border-none"
+                    className="w-full min-h-[44px] bg-zinc-800/80 text-white px-4 py-2.5 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#00A3FF]/60 border-0"
                   />
                 </div>
 
                 {/* Audio Master Quality */}
                 <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-slate-300">
+                  <label className="text-xs font-bold text-zinc-300">
                     Audio Quality Tier
                   </label>
                   <select
                     value={audioQuality}
                     onChange={(e) => setAudioQuality(e.target.value)}
-                    className="w-full min-h-[44px] bg-[#0E1638] text-white px-4 py-2.5 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50 border-none cursor-pointer"
+                    className="w-full min-h-[44px] bg-zinc-800 text-white px-4 py-2.5 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#00A3FF]/60 border-0 cursor-pointer"
                   >
                     <option value="24-bit Lossless Studio WAV">24-bit Lossless Studio WAV</option>
                     <option value="320kbps High-Definition MP3">320kbps High-Definition MP3</option>
@@ -993,7 +1012,7 @@ export const MintNFT: React.FC = () => {
 
                 {/* BPM & Key */}
                 <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-slate-300">
+                  <label className="text-xs font-bold text-zinc-300">
                     Tempo (BPM)
                   </label>
                   <input
@@ -1001,12 +1020,12 @@ export const MintNFT: React.FC = () => {
                     value={bpm}
                     onChange={(e) => setBpm(e.target.value)}
                     placeholder="128"
-                    className="w-full min-h-[44px] bg-white/[0.04] text-white px-4 py-2.5 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50 border-none"
+                    className="w-full min-h-[44px] bg-zinc-800/80 text-white px-4 py-2.5 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#00A3FF]/60 border-0"
                   />
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-slate-300">
+                  <label className="text-xs font-bold text-zinc-300">
                     Musical Key
                   </label>
                   <input
@@ -1014,15 +1033,15 @@ export const MintNFT: React.FC = () => {
                     value={keySig}
                     onChange={(e) => setKeySig(e.target.value)}
                     placeholder="e.g. F# Minor"
-                    className="w-full min-h-[44px] bg-white/[0.04] text-white px-4 py-2.5 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50 border-none"
+                    className="w-full min-h-[44px] bg-zinc-800/80 text-white px-4 py-2.5 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#00A3FF]/60 border-0"
                   />
                 </div>
 
                 {/* Mint Price */}
                 <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-slate-300 flex items-center justify-between">
+                  <label className="text-xs font-bold text-zinc-300 flex items-center justify-between">
                     <span>Initial Mint Price (TON) <span className="text-rose-400">*</span></span>
-                    <span className="text-[10px] text-blue-400 font-mono">
+                    <span className="text-[10px] text-[#00A3FF] font-mono">
                       ≈ ${(parseFloat(price || '0') * 5.4).toFixed(2)} USD
                     </span>
                   </label>
@@ -1034,9 +1053,9 @@ export const MintNFT: React.FC = () => {
                       value={price}
                       onChange={(e) => setPrice(e.target.value)}
                       placeholder="2.5"
-                      className="w-full min-h-[44px] bg-white/[0.04] text-white pl-4 pr-16 py-2.5 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50 border-none"
+                      className="w-full min-h-[44px] bg-zinc-800/80 text-white pl-4 pr-16 py-2.5 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#00A3FF]/60 border-0"
                     />
-                    <span className="absolute right-4 top-3 text-xs font-mono font-black text-blue-400">
+                    <span className="absolute right-4 top-3 text-xs font-mono font-black text-[#00A3FF]">
                       TON
                     </span>
                   </div>
@@ -1044,7 +1063,7 @@ export const MintNFT: React.FC = () => {
 
                 {/* Total Editions / Supply */}
                 <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-slate-300">
+                  <label className="text-xs font-bold text-zinc-300">
                     Supply / Editions <span className="text-rose-400">*</span>
                   </label>
                   <div className="flex gap-2">
@@ -1053,7 +1072,7 @@ export const MintNFT: React.FC = () => {
                       min="1"
                       value={editions}
                       onChange={(e) => setEditions(e.target.value)}
-                      className="w-full min-h-[44px] bg-white/[0.04] text-white px-4 py-2.5 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50 border-none"
+                      className="w-full min-h-[44px] bg-zinc-800/80 text-white px-4 py-2.5 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#00A3FF]/60 border-0"
                     />
                     <div className="flex gap-1">
                       {['1', '10', '50', '100'].map((qty) => (
@@ -1061,7 +1080,7 @@ export const MintNFT: React.FC = () => {
                           key={qty}
                           type="button"
                           onClick={() => setEditions(qty)}
-                          className="min-h-[44px] min-w-[44px] px-3 py-1 bg-white/[0.04] hover:bg-white/[0.08] active:scale-95 rounded-xl text-xs font-bold text-slate-300 transition-all border-none cursor-pointer"
+                          className="min-h-[44px] min-w-[44px] px-3 py-1 bg-zinc-800 hover:bg-zinc-700 active:scale-95 rounded-xl text-xs font-bold text-zinc-300 transition-all border-0 cursor-pointer"
                         >
                           {qty}
                         </button>
@@ -1073,7 +1092,7 @@ export const MintNFT: React.FC = () => {
 
               {/* Genre Chips */}
               <div className="space-y-2">
-                <label className="text-xs font-bold text-slate-300">
+                <label className="text-xs font-bold text-zinc-300">
                   Select Genre Category
                 </label>
                 <div className="flex flex-wrap gap-2">
@@ -1082,10 +1101,10 @@ export const MintNFT: React.FC = () => {
                       key={g}
                       type="button"
                       onClick={() => setGenre(g)}
-                      className={`min-h-[44px] px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all border-none cursor-pointer ${
+                      className={`min-h-[44px] px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all border-0 cursor-pointer ${
                         genre === g
-                          ? 'bg-[#0052FF] text-white shadow-md shadow-blue-500/30'
-                          : 'bg-white/[0.04] text-slate-400 hover:text-white'
+                          ? 'bg-[#00A3FF] text-white'
+                          : 'bg-zinc-800/80 text-zinc-400 hover:text-white'
                       }`}
                     >
                       {g}
@@ -1096,7 +1115,7 @@ export const MintNFT: React.FC = () => {
 
               {/* Description */}
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-slate-300">
+                <label className="text-xs font-bold text-zinc-300">
                   Track Description & Liner Notes
                 </label>
                 <textarea
@@ -1104,28 +1123,28 @@ export const MintNFT: React.FC = () => {
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="Share the inspiration, production stories, and technical details of this track..."
                   rows={3}
-                  className="w-full bg-white/[0.04] text-white p-4 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50 border-none resize-none"
+                  className="w-full bg-zinc-800/80 text-white p-4 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#00A3FF]/60 border-0 resize-none"
                 />
               </div>
 
               {/* Custom Attributes / Traits */}
               <div className="space-y-2 pt-2">
-                <label className="text-xs font-bold text-slate-300 flex items-center justify-between">
+                <label className="text-xs font-bold text-zinc-300 flex items-center justify-between">
                   <span>Custom Metadata Traits (On-Chain Attributes)</span>
-                  <span className="text-[10px] text-slate-400">Total: {customTraits.length}</span>
+                  <span className="text-[10px] text-zinc-400">Total: {customTraits.length}</span>
                 </label>
                 <div className="flex flex-wrap gap-2">
                   {customTraits.map((trait, idx) => (
                     <div 
                       key={idx}
-                      className="bg-white/[0.04] px-3 py-1.5 rounded-xl flex items-center gap-2 text-xs"
+                      className="bg-zinc-800/80 px-3 py-1.5 rounded-xl flex items-center gap-2 text-xs"
                     >
-                      <span className="text-slate-400 font-bold">{trait.trait_type}:</span>
+                      <span className="text-zinc-400 font-bold">{trait.trait_type}:</span>
                       <span className="text-white font-black">{String(trait.value)}</span>
                       <button
                         type="button"
                         onClick={() => handleRemoveTrait(idx)}
-                        className="text-slate-500 hover:text-rose-400 ml-1 transition-colors border-none bg-transparent cursor-pointer"
+                        className="text-zinc-500 hover:text-rose-400 ml-1 transition-colors border-0 bg-transparent cursor-pointer"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
@@ -1133,25 +1152,25 @@ export const MintNFT: React.FC = () => {
                   ))}
                 </div>
 
-                <div className="flex gap-2 pt-1">
+                <div className="flex flex-col sm:flex-row gap-2 pt-1">
                   <input
                     type="text"
                     value={newTraitKey}
                     onChange={(e) => setNewTraitKey(e.target.value)}
                     placeholder="Trait Type (e.g. Master Tape)"
-                    className="flex-1 min-h-[44px] bg-white/[0.04] text-white px-4 py-2 rounded-xl text-xs focus:outline-none border-none"
+                    className="flex-1 min-h-[44px] bg-zinc-800/80 text-white px-4 py-2 rounded-xl text-xs focus:outline-none border-0"
                   />
                   <input
                     type="text"
                     value={newTraitValue}
                     onChange={(e) => setNewTraitValue(e.target.value)}
                     placeholder="Value (e.g. 1/2-Inch Reel)"
-                    className="flex-1 min-h-[44px] bg-white/[0.04] text-white px-4 py-2 rounded-xl text-xs focus:outline-none border-none"
+                    className="flex-1 min-h-[44px] bg-zinc-800/80 text-white px-4 py-2 rounded-xl text-xs focus:outline-none border-0"
                   />
                   <button
                     type="button"
                     onClick={handleAddTrait}
-                    className="min-h-[44px] min-w-[44px] px-4 py-2 bg-white/[0.06] hover:bg-white/[0.1] active:scale-95 text-white text-xs font-bold rounded-xl transition-all border-none cursor-pointer flex items-center gap-1"
+                    className="min-h-[44px] min-w-[44px] px-4 py-2 bg-zinc-800 hover:bg-zinc-700 active:scale-95 text-white text-xs font-bold rounded-xl transition-all border-0 cursor-pointer flex items-center justify-center gap-1"
                   >
                     <Plus className="w-4 h-4" />
                     <span>Add</span>
@@ -1165,14 +1184,14 @@ export const MintNFT: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setStep(1)}
-                className="min-h-[44px] px-6 py-2.5 text-slate-400 hover:text-white text-xs font-black uppercase tracking-wider transition-colors border-none bg-transparent cursor-pointer"
+                className="min-h-[44px] px-6 py-2.5 text-zinc-400 hover:text-white text-xs font-black uppercase tracking-wider transition-colors border-0 bg-transparent cursor-pointer"
               >
                 Back
               </button>
               <button
                 type="button"
                 onClick={goToNextStep}
-                className="min-h-[44px] px-8 py-3 bg-[#0052FF] hover:bg-[#1a66ff] active:scale-95 text-white font-black text-xs uppercase tracking-wider rounded-xl transition-all flex items-center gap-2 border-none cursor-pointer shadow-lg shadow-blue-600/30"
+                className="min-h-[44px] px-8 py-3 bg-[#00A3FF] hover:bg-[#24B8FF] active:scale-95 text-white font-black text-xs uppercase tracking-wider rounded-xl transition-all flex items-center gap-2 border-0 cursor-pointer"
               >
                 <span>Continue to Royalties</span>
                 <ChevronRight className="w-4 h-4" />
@@ -1189,24 +1208,24 @@ export const MintNFT: React.FC = () => {
             exit={{ opacity: 0, y: -12 }}
             className="space-y-6"
           >
-            <div className="bg-gradient-to-r from-purple-900/20 via-blue-900/10 to-transparent p-5 rounded-2xl">
+            <div className="bg-zinc-900/75 p-5 rounded-2xl border-0">
               <h2 className="text-lg font-black text-white flex items-center gap-2">
-                <Percent className="w-5 h-5 text-purple-400" />
+                <Percent className="w-5 h-5 text-[#00A3FF]" />
                 Collaborator Royalty Splits & Secondary Fees
               </h2>
-              <p className="text-xs text-slate-400 mt-1 max-w-2xl leading-relaxed">
+              <p className="text-xs text-zinc-400 mt-1 max-w-2xl leading-relaxed">
                 Automate perpetual payouts on TON. Primary splits are settled at point-of-sale, and secondary royalties (up to 15%) are enforced by smart contracts on every subsequent marketplace trade.
               </p>
             </div>
 
             {/* Primary Splits Section */}
-            <div className="bg-[#0B112C] rounded-2xl p-6 space-y-5 shadow-xl shadow-black/20">
-              <div className="flex items-center justify-between">
+            <div className="bg-zinc-900/90 rounded-2xl p-6 space-y-5 border-0">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
                   <h3 className="text-sm font-black text-white uppercase tracking-wider">
                     Primary Sale Distribution (100% Total)
                   </h3>
-                  <p className="text-xs text-slate-400">
+                  <p className="text-xs text-zinc-400">
                     Distribute mint revenue automatically to collaborators' TON wallets.
                   </p>
                 </div>
@@ -1214,14 +1233,14 @@ export const MintNFT: React.FC = () => {
                   <button
                     type="button"
                     onClick={handleSplitEvenly}
-                    className="min-h-[44px] px-3 py-1.5 bg-white/[0.04] hover:bg-white/[0.08] active:scale-95 text-blue-400 text-xs font-bold rounded-xl transition-all border-none cursor-pointer"
+                    className="min-h-[44px] px-3 py-1.5 bg-zinc-800 hover:bg-zinc-700 active:scale-95 text-[#00A3FF] text-xs font-bold rounded-xl transition-all border-0 cursor-pointer"
                   >
                     Split Evenly
                   </button>
                   <button
                     type="button"
                     onClick={handleAddCollaborator}
-                    className="min-h-[44px] px-3 py-1.5 bg-[#0052FF] hover:bg-[#1a66ff] active:scale-95 text-white text-xs font-bold rounded-xl transition-all flex items-center gap-1 border-none cursor-pointer"
+                    className="min-h-[44px] px-3 py-1.5 bg-[#00A3FF] hover:bg-[#24B8FF] active:scale-95 text-white text-xs font-bold rounded-xl transition-all flex items-center gap-1 border-0 cursor-pointer"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     <span>Add Collaborator</span>
@@ -1230,8 +1249,8 @@ export const MintNFT: React.FC = () => {
               </div>
 
               {/* Total percentage status bar */}
-              <div className="bg-white/[0.03] p-3 rounded-xl flex items-center justify-between">
-                <span className="text-xs font-bold text-slate-400">Distribution Total:</span>
+              <div className="bg-zinc-950/70 p-3 rounded-xl flex items-center justify-between">
+                <span className="text-xs font-bold text-zinc-400">Distribution Total:</span>
                 <span className={`text-xs font-mono font-black ${
                   totalRoyaltyPercentage === 100 ? 'text-emerald-400' : 'text-rose-400'
                 }`}>
@@ -1244,10 +1263,10 @@ export const MintNFT: React.FC = () => {
                 {royaltySplits.map((split, index) => (
                   <div 
                     key={index}
-                    className="bg-white/[0.03] p-4 rounded-xl space-y-3 sm:space-y-0 sm:flex sm:items-center sm:gap-3"
+                    className="bg-zinc-950/70 p-4 rounded-xl space-y-3 sm:space-y-0 sm:flex sm:items-center sm:gap-3"
                   >
                     <div className="w-full sm:w-1/4">
-                      <label className="text-[10px] font-bold text-slate-400 block mb-1">Role / Label</label>
+                      <label className="text-[10px] font-bold text-zinc-400 block mb-1">Role / Label</label>
                       <input
                         type="text"
                         value={split.label}
@@ -1257,12 +1276,12 @@ export const MintNFT: React.FC = () => {
                           setRoyaltySplits(updated);
                         }}
                         placeholder="e.g. Lead Producer"
-                        className="w-full min-h-[44px] bg-black/40 text-white px-3 py-2 rounded-xl text-xs focus:outline-none border-none"
+                        className="w-full min-h-[44px] bg-zinc-900 text-white px-3 py-2 rounded-xl text-xs focus:outline-none border-0"
                       />
                     </div>
 
                     <div className="w-full sm:flex-1">
-                      <label className="text-[10px] font-bold text-slate-400 block mb-1">TON Wallet Address</label>
+                      <label className="text-[10px] font-bold text-zinc-400 block mb-1">TON Wallet Address</label>
                       <input
                         type="text"
                         value={split.address}
@@ -1272,13 +1291,13 @@ export const MintNFT: React.FC = () => {
                           setRoyaltySplits(updated);
                         }}
                         placeholder="EQ... or ton.dns"
-                        className="w-full min-h-[44px] bg-black/40 text-white px-3 py-2 rounded-xl text-xs font-mono focus:outline-none border-none"
+                        className="w-full min-h-[44px] bg-zinc-900 text-white px-3 py-2 rounded-xl text-xs font-mono focus:outline-none border-0"
                       />
                     </div>
 
                     <div className="w-full sm:w-28 flex items-center gap-2">
                       <div className="flex-1">
-                        <label className="text-[10px] font-bold text-slate-400 block mb-1">Share %</label>
+                        <label className="text-[10px] font-bold text-zinc-400 block mb-1">Share %</label>
                         <div className="relative">
                           <input
                             type="number"
@@ -1290,9 +1309,9 @@ export const MintNFT: React.FC = () => {
                               updated[index].percentage = Math.max(0, Math.min(100, Number(e.target.value) || 0));
                               setRoyaltySplits(updated);
                             }}
-                            className="w-full min-h-[44px] bg-black/40 text-white px-3 py-2 rounded-xl text-xs font-mono focus:outline-none border-none pr-7"
+                            className="w-full min-h-[44px] bg-zinc-900 text-white px-3 py-2 rounded-xl text-xs font-mono focus:outline-none border-0 pr-7"
                           />
-                          <span className="absolute right-2.5 top-3 text-xs text-slate-400 font-bold">%</span>
+                          <span className="absolute right-2.5 top-3 text-xs text-zinc-400 font-bold">%</span>
                         </div>
                       </div>
 
@@ -1300,7 +1319,7 @@ export const MintNFT: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => handleRemoveCollaborator(index)}
-                          className="w-11 h-11 min-w-[44px] min-h-[44px] mt-4 flex items-center justify-center text-slate-500 hover:text-rose-400 transition-colors border-none bg-transparent cursor-pointer"
+                          className="w-11 h-11 min-w-[44px] min-h-[44px] mt-4 flex items-center justify-center text-zinc-500 hover:text-rose-400 transition-colors border-0 bg-transparent cursor-pointer"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
@@ -1314,14 +1333,14 @@ export const MintNFT: React.FC = () => {
               <div className="pt-4 space-y-3">
                 <div className="flex items-center justify-between">
                   <div>
-                    <h4 className="text-xs font-black uppercase tracking-wider text-slate-300">
+                    <h4 className="text-xs font-black uppercase tracking-wider text-zinc-300">
                       Secondary Marketplace Resale Royalty
                     </h4>
-                    <p className="text-[11px] text-slate-400">
+                    <p className="text-[11px] text-zinc-400">
                       Royalty % received by the creator every time this NFT trades on secondary markets.
                     </p>
                   </div>
-                  <span className="text-sm font-mono font-black text-purple-400 bg-purple-500/10 px-3 py-1 rounded-xl">
+                  <span className="text-sm font-mono font-black text-[#00A3FF] bg-[#00A3FF]/10 px-3 py-1 rounded-xl">
                     {secondaryRoyalty}%
                   </span>
                 </div>
@@ -1333,9 +1352,9 @@ export const MintNFT: React.FC = () => {
                   step="0.5"
                   value={secondaryRoyalty}
                   onChange={(e) => setSecondaryRoyalty(e.target.value)}
-                  className="w-full h-2 bg-white/10 rounded-lg appearance-none cursor-pointer accent-purple-500"
+                  className="w-full h-2 bg-zinc-800 rounded-lg appearance-none cursor-pointer accent-[#00A3FF]"
                 />
-                <div className="flex justify-between text-[10px] text-slate-500 font-mono">
+                <div className="flex justify-between text-[10px] text-zinc-500 font-mono">
                   <span>0% (No Royalty)</span>
                   <span>5% (Recommended)</span>
                   <span>10% (High Support)</span>
@@ -1347,40 +1366,40 @@ export const MintNFT: React.FC = () => {
               <div className="pt-2">
                 <div 
                   onClick={() => setHasExclusive(!hasExclusive)}
-                  className="bg-white/[0.02] hover:bg-white/[0.04] p-4 rounded-xl flex items-start gap-3 cursor-pointer transition-colors"
+                  className="bg-zinc-950/60 hover:bg-zinc-800/70 p-4 rounded-xl flex items-start gap-3 cursor-pointer transition-colors"
                 >
                   <input
                     type="checkbox"
                     checked={hasExclusive}
                     onChange={(e) => setHasExclusive(e.target.checked)}
-                    className="mt-1 w-4 h-4 accent-[#0052FF] cursor-pointer"
+                    className="mt-1 w-4 h-4 accent-[#00A3FF] cursor-pointer"
                   />
                   <div>
                     <h4 className="text-xs font-bold text-white flex items-center gap-1.5">
-                      <Lock className="w-3.5 h-3.5 text-blue-400" />
+                      <Lock className="w-3.5 h-3.5 text-[#00A3FF]" />
                       Attach Exclusive Unlockable Content
                     </h4>
-                    <p className="text-[11px] text-slate-400 mt-0.5">
+                    <p className="text-[11px] text-zinc-400 mt-0.5">
                       Gated material (stems, backstage pass, demo tracks) accessible only to verifiable NFT holders.
                     </p>
                   </div>
                 </div>
 
                 {hasExclusive && (
-                  <div className="mt-3 p-4 bg-white/[0.03] rounded-xl space-y-3">
+                  <div className="mt-3 p-4 bg-zinc-950/70 rounded-xl space-y-3">
                     <input
                       type="text"
                       value={exclusiveTitle}
                       onChange={(e) => setExclusiveTitle(e.target.value)}
                       placeholder="Perk Title (e.g. Lossless Stems Zip)"
-                      className="w-full min-h-[44px] bg-black/40 text-white px-3 py-2 rounded-xl text-xs focus:outline-none border-none"
+                      className="w-full min-h-[44px] bg-zinc-900 text-white px-3 py-2 rounded-xl text-xs focus:outline-none border-0"
                     />
                     <textarea
                       value={exclusiveDescription}
                       onChange={(e) => setExclusiveDescription(e.target.value)}
                       placeholder="Access instructions or redemption link..."
                       rows={2}
-                      className="w-full bg-black/40 text-white p-3 rounded-xl text-xs focus:outline-none border-none resize-none"
+                      className="w-full bg-zinc-900 text-white p-3 rounded-xl text-xs focus:outline-none border-0 resize-none"
                     />
                   </div>
                 )}
@@ -1392,14 +1411,14 @@ export const MintNFT: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setStep(2)}
-                className="min-h-[44px] px-6 py-2.5 text-slate-400 hover:text-white text-xs font-black uppercase tracking-wider transition-colors border-none bg-transparent cursor-pointer"
+                className="min-h-[44px] px-6 py-2.5 text-zinc-400 hover:text-white text-xs font-black uppercase tracking-wider transition-colors border-0 bg-transparent cursor-pointer"
               >
                 Back
               </button>
               <button
                 type="button"
                 onClick={goToNextStep}
-                className="min-h-[44px] px-8 py-3 bg-[#0052FF] hover:bg-[#1a66ff] active:scale-95 text-white font-black text-xs uppercase tracking-wider rounded-xl transition-all flex items-center gap-2 border-none cursor-pointer shadow-lg shadow-blue-600/30"
+                className="min-h-[44px] px-8 py-3 bg-[#00A3FF] hover:bg-[#24B8FF] active:scale-95 text-white font-black text-xs uppercase tracking-wider rounded-xl transition-all flex items-center gap-2 border-0 cursor-pointer"
               >
                 <span>Review & Pinata IPFS</span>
                 <ChevronRight className="w-4 h-4" />
@@ -1416,36 +1435,40 @@ export const MintNFT: React.FC = () => {
             exit={{ opacity: 0, y: -12 }}
             className="space-y-6"
           >
-            <div className="bg-gradient-to-r from-emerald-900/20 via-blue-900/10 to-transparent p-5 rounded-2xl">
+            <div className="bg-zinc-900/75 p-5 rounded-2xl border-0">
               <h2 className="text-lg font-black text-white flex items-center gap-2">
                 <CheckCircle2 className="w-5 h-5 text-emerald-400" />
                 Review & IPFS Pinata Verification
               </h2>
-              <p className="text-xs text-slate-400 mt-1 max-w-2xl leading-relaxed">
+              <p className="text-xs text-zinc-400 mt-1 max-w-2xl leading-relaxed">
                 Verify your final asset compilation and TEP-64 metadata schema before broadcasting the mint transaction to the TON Blockchain smart contract.
               </p>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {/* Marketplace Card Preview */}
-              <div className="bg-[#0B112C] rounded-2xl p-5 space-y-4 shadow-xl shadow-black/20">
-                <h3 className="text-xs font-black uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
-                  <Eye className="w-4 h-4 text-blue-400" />
+              <div className="bg-zinc-900/90 rounded-2xl p-5 space-y-4 border-0">
+                <h3 className="text-xs font-black uppercase tracking-wider text-zinc-300 flex items-center gap-1.5">
+                  <Eye className="w-4 h-4 text-[#00A3FF]" />
                   Live Marketplace Card Preview
                 </h3>
 
-                <div className="bg-[#070B18] rounded-2xl overflow-hidden p-4 space-y-3">
-                  <div className="relative aspect-square rounded-xl overflow-hidden bg-slate-900">
+                <div className="bg-zinc-950 rounded-2xl overflow-hidden p-4 space-y-3 border-0">
+                  <div className="relative aspect-square rounded-xl overflow-hidden bg-zinc-900">
                     <img 
-                      src={coverPreview} 
+                      src={coverPreview || getPlaceholderImage(title || 'nft')} 
                       alt="NFT preview" 
+                      referrerPolicy="no-referrer"
+                      onError={(e) => {
+                        (e.currentTarget as HTMLImageElement).src = getPlaceholderImage(title || 'nft');
+                      }}
                       className="w-full h-full object-cover"
                     />
                     <div className="absolute top-2.5 left-2.5 bg-black/80 backdrop-blur-md px-2.5 py-1 rounded-lg text-[10px] font-mono font-bold text-white flex items-center gap-1">
                       <Crown className="w-3 h-3 text-amber-400" />
                       <span>{rarityTier}</span>
                     </div>
-                    <div className="absolute top-2.5 right-2.5 bg-[#0052FF] text-white px-2.5 py-1 rounded-lg text-[10px] font-mono font-bold">
+                    <div className="absolute top-2.5 right-2.5 bg-[#00A3FF] text-white px-2.5 py-1 rounded-lg text-[10px] font-mono font-bold">
                       {price} TON
                     </div>
                     
@@ -1453,7 +1476,7 @@ export const MintNFT: React.FC = () => {
                     <button
                       type="button"
                       onClick={togglePlayAudio}
-                      className="absolute inset-0 m-auto w-12 h-12 rounded-full bg-black/60 hover:bg-[#0052FF] text-white flex items-center justify-center transition-all active:scale-95 border-none cursor-pointer"
+                      className="absolute inset-0 m-auto w-12 h-12 rounded-full bg-black/60 hover:bg-[#00A3FF] text-white flex items-center justify-center transition-all active:scale-95 border-0 cursor-pointer"
                       aria-label="Play sample"
                     >
                       {isPlayingAudio ? (
@@ -1466,8 +1489,8 @@ export const MintNFT: React.FC = () => {
 
                   <div>
                     <h4 className="text-sm font-black text-white truncate">{title || 'Untitled Track'}</h4>
-                    <p className="text-xs text-slate-400 truncate">by {artistName}</p>
-                    <div className="flex items-center justify-between pt-2 text-[10px] font-mono text-slate-400">
+                    <p className="text-xs text-zinc-400 truncate">by {artistName}</p>
+                    <div className="flex items-center justify-between pt-2 text-[10px] font-mono text-zinc-400">
                       <span>Supply: {editions} Editions</span>
                       <span className="text-emerald-400 font-bold">{genre}</span>
                     </div>
@@ -1476,9 +1499,9 @@ export const MintNFT: React.FC = () => {
               </div>
 
               {/* TEP-64 Metadata & Pinata Specs */}
-              <div className="bg-[#0B112C] rounded-2xl p-5 space-y-4 shadow-xl shadow-black/20">
+              <div className="bg-zinc-900/90 rounded-2xl p-5 space-y-4 border-0">
                 <div className="flex items-center justify-between">
-                  <h3 className="text-xs font-black uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
+                  <h3 className="text-xs font-black uppercase tracking-wider text-zinc-300 flex items-center gap-1.5">
                     <Code className="w-4 h-4 text-emerald-400" />
                     TEP-64 IPFS Metadata Schema
                   </h3>
@@ -1486,8 +1509,8 @@ export const MintNFT: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => setMetadataViewMode('preview')}
-                      className={`min-h-[44px] px-3 py-1 text-[10px] font-bold rounded-xl transition-all border-none cursor-pointer ${
-                        metadataViewMode === 'preview' ? 'bg-[#0052FF] text-white' : 'bg-white/[0.04] text-slate-400'
+                      className={`min-h-[44px] px-3 py-1 text-[10px] font-bold rounded-xl transition-all border-0 cursor-pointer ${
+                        metadataViewMode === 'preview' ? 'bg-[#00A3FF] text-white' : 'bg-zinc-800 text-zinc-400'
                       }`}
                     >
                       Summary
@@ -1495,8 +1518,8 @@ export const MintNFT: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => setMetadataViewMode('json')}
-                      className={`min-h-[44px] px-3 py-1 text-[10px] font-bold rounded-xl transition-all border-none cursor-pointer ${
-                        metadataViewMode === 'json' ? 'bg-[#0052FF] text-white' : 'bg-white/[0.04] text-slate-400'
+                      className={`min-h-[44px] px-3 py-1 text-[10px] font-bold rounded-xl transition-all border-0 cursor-pointer ${
+                        metadataViewMode === 'json' ? 'bg-[#00A3FF] text-white' : 'bg-zinc-800 text-zinc-400'
                       }`}
                     >
                       JSON
@@ -1505,26 +1528,26 @@ export const MintNFT: React.FC = () => {
                 </div>
 
                 {metadataViewMode === 'json' ? (
-                  <pre className="bg-[#070B18] p-3 rounded-xl text-[10px] font-mono text-emerald-400 overflow-x-auto max-h-64 leading-tight">
+                  <pre className="bg-zinc-950 p-3 rounded-xl text-[10px] font-mono text-emerald-400 overflow-x-auto max-h-64 leading-tight border-0">
                     {JSON.stringify(metadataJSONPreview, null, 2)}
                   </pre>
                 ) : (
-                  <div className="bg-[#070B18] p-3.5 rounded-xl space-y-2.5 text-xs">
+                  <div className="bg-zinc-950 p-3.5 rounded-xl space-y-2.5 text-xs border-0">
                     <div className="flex justify-between">
-                      <span className="text-slate-400">IPFS Pinning Service:</span>
+                      <span className="text-zinc-400">IPFS Pinning Service:</span>
                       <span className="font-bold text-white">Pinata Dedicated Gateway</span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-slate-400">Metadata Standard:</span>
-                      <span className="font-bold text-blue-400">TEP-64 NFT Format</span>
+                      <span className="text-zinc-400">Metadata Standard:</span>
+                      <span className="font-bold text-[#00A3FF]">TEP-64 NFT Format</span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-slate-400">Secondary Royalty:</span>
-                      <span className="font-bold text-purple-400">{secondaryRoyalty}% perpetual</span>
+                      <span className="text-zinc-400">Secondary Royalty:</span>
+                      <span className="font-bold text-zinc-200">{secondaryRoyalty}% perpetual</span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-slate-400">Smart Contract:</span>
-                      <span className="font-mono text-slate-300 text-[10px] truncate max-w-[150px]">
+                      <span className="text-zinc-400">Smart Contract:</span>
+                      <span className="font-mono text-zinc-300 text-[10px] truncate max-w-[150px]">
                         {TONJAM_COLLECTION_ADDRESS}
                       </span>
                     </div>
@@ -1536,12 +1559,12 @@ export const MintNFT: React.FC = () => {
 
                 {/* Target Blockchain */}
                 <div className="space-y-1.5 pt-1">
-                  <label className="text-[11px] font-bold text-slate-300">Target Blockchain Network</label>
+                  <label className="text-[11px] font-bold text-zinc-300">Target Blockchain Network</label>
                   <div className="grid grid-cols-1 gap-2">
                     <button
                       type="button"
                       onClick={() => setBlockchain('ton-testnet')}
-                      className="min-h-[44px] p-2 rounded-xl text-xs font-bold transition-all border-none cursor-pointer bg-[#0052FF] text-white"
+                      className="min-h-[44px] p-2 rounded-xl text-xs font-bold transition-all border-0 cursor-pointer bg-[#00A3FF] text-white"
                     >
                       TON Testnet (-3 Sandbox)
                     </button>
@@ -1551,16 +1574,16 @@ export const MintNFT: React.FC = () => {
                 {/* Rights Attestation Checkbox */}
                 <div 
                   onClick={() => setTermsConfirmed(!termsConfirmed)}
-                  className="bg-blue-950/20 p-3.5 rounded-xl flex items-start gap-2.5 text-xs text-slate-300 cursor-pointer select-none"
+                  className="bg-zinc-950/75 p-3.5 rounded-xl flex items-start gap-2.5 text-xs text-zinc-300 cursor-pointer select-none border-0"
                 >
                   <input
                     type="checkbox"
                     id="terms-checkbox"
                     checked={termsConfirmed}
                     onChange={(e) => setTermsConfirmed(e.target.checked)}
-                    className="mt-0.5 w-4 h-4 accent-[#0052FF] cursor-pointer"
+                    className="mt-0.5 w-4 h-4 accent-[#00A3FF] cursor-pointer"
                   />
-                  <label htmlFor="terms-checkbox" className="cursor-pointer text-[11px] leading-tight text-slate-300">
+                  <label htmlFor="terms-checkbox" className="cursor-pointer text-[11px] leading-tight text-zinc-300">
                     <strong className="text-white">Copyright & Minting Attestation:</strong> I verify that I own or hold all exclusive rights to this sound recording and artwork, and authorize minting to the TON Blockchain with immutable IPFS storage.
                   </label>
                 </div>
@@ -1572,7 +1595,7 @@ export const MintNFT: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setStep(3)}
-                className="min-h-[44px] px-6 py-2.5 text-slate-400 hover:text-white text-xs font-black uppercase tracking-wider transition-colors border-none bg-transparent cursor-pointer"
+                className="min-h-[44px] px-6 py-2.5 text-zinc-400 hover:text-white text-xs font-black uppercase tracking-wider transition-colors border-0 bg-transparent cursor-pointer"
               >
                 Back
               </button>
@@ -1580,7 +1603,7 @@ export const MintNFT: React.FC = () => {
                 type="button"
                 onClick={handleExecuteMint}
                 disabled={!termsConfirmed}
-                className="min-h-[44px] px-8 py-3 bg-[#0052FF] hover:bg-[#1a66ff] disabled:opacity-50 active:scale-95 text-white font-black text-xs uppercase tracking-wider rounded-xl transition-all flex items-center gap-2 border-none cursor-pointer shadow-lg shadow-blue-600/30"
+                className="min-h-[44px] px-8 py-3 bg-[#00A3FF] hover:bg-[#24B8FF] disabled:opacity-50 active:scale-95 text-white font-black text-xs uppercase tracking-wider rounded-xl transition-all flex items-center gap-2 border-0 cursor-pointer"
               >
                 <Zap className="w-4 h-4 fill-white" />
                 <span>Confirm & Mint on TON</span>
@@ -1598,11 +1621,10 @@ export const MintNFT: React.FC = () => {
           >
             {isMinting ? (
               /* Minting Progress in Execution */
-              <div className="bg-[#0B112C] rounded-2xl p-8 text-center space-y-6 shadow-2xl shadow-black/40 w-full">
+              <div className="bg-zinc-900/90 rounded-2xl p-8 text-center space-y-6 w-full border-0">
                 <div className="relative w-20 h-20 mx-auto">
-                  <div className="absolute inset-0 rounded-full blur-xl bg-gradient-to-r from-blue-600 to-indigo-600 opacity-50 animate-pulse" />
-                  <div className="w-20 h-20 rounded-full bg-blue-500/10 flex items-center justify-center relative z-10">
-                    <Loader2 className="w-10 h-10 text-[#0052FF] animate-spin" />
+                  <div className="w-20 h-20 rounded-full bg-[#00A3FF]/10 flex items-center justify-center relative z-10">
+                    <Loader2 className="w-10 h-10 text-[#00A3FF] animate-spin" />
                   </div>
                 </div>
 
@@ -1610,39 +1632,39 @@ export const MintNFT: React.FC = () => {
                   <h3 className="text-base font-black uppercase tracking-wider text-white">
                     Minting Music NFT on TON Blockchain
                   </h3>
-                  <p className="text-xs text-blue-400 font-mono">
+                  <p className="text-xs text-[#00A3FF] font-mono">
                     {mintStatusText}
                   </p>
                 </div>
 
                 {/* Progress bar */}
-                <div className="w-full bg-white/[0.04] h-2 rounded-full overflow-hidden">
+                <div className="w-full bg-zinc-800 h-2 rounded-full overflow-hidden">
                   <motion.div
-                    className="h-full bg-gradient-to-r from-[#0052FF] to-emerald-400"
+                    className="h-full bg-gradient-to-r from-[#00A3FF] to-emerald-400"
                     initial={{ width: '0%' }}
                     animate={{ width: `${mintProgress}%` }}
                     transition={{ duration: 0.3 }}
                   />
                 </div>
-                <div className="text-[11px] font-mono text-slate-400">
+                <div className="text-[11px] font-mono text-zinc-400">
                   {mintProgress}% complete
                 </div>
 
                 {/* Milestones list */}
-                <div className="space-y-2.5 text-left bg-[#070B18] p-4 rounded-xl">
+                <div className="space-y-2.5 text-left bg-zinc-950 p-4 rounded-xl border-0">
                   {mintingMilestones.map((m) => (
                     <div key={m.id} className="flex items-center justify-between text-xs">
                       <span className={`font-mono ${
-                        m.done ? 'text-emerald-400 font-bold' : m.inProgress ? 'text-blue-400 font-bold animate-pulse' : 'text-slate-500'
+                        m.done ? 'text-emerald-400 font-bold' : m.inProgress ? 'text-[#00A3FF] font-bold' : 'text-zinc-500'
                       }`}>
                         {m.label}
                       </span>
                       {m.done ? (
                         <Check className="w-4 h-4 text-emerald-400 stroke-[3]" />
                       ) : m.inProgress ? (
-                        <Loader2 className="w-4 h-4 text-blue-400 animate-spin" />
+                        <Loader2 className="w-4 h-4 text-[#00A3FF] animate-spin" />
                       ) : (
-                        <span className="w-2 h-2 rounded-full bg-slate-700" />
+                        <span className="w-2 h-2 rounded-full bg-zinc-700" />
                       )}
                     </div>
                   ))}
@@ -1650,7 +1672,7 @@ export const MintNFT: React.FC = () => {
               </div>
             ) : mintedNFT ? (
               /* Minting Succeeded Receipt Card */
-              <div className="bg-[#0B112C] rounded-2xl p-6 sm:p-8 text-center space-y-6 shadow-2xl shadow-black/40 w-full">
+              <div className="bg-zinc-900/90 rounded-2xl p-6 sm:p-8 text-center space-y-6 w-full border-0">
                 <div className="w-16 h-16 rounded-full bg-emerald-500/10 text-emerald-400 flex items-center justify-center mx-auto">
                   <CheckCircle2 className="w-10 h-10" />
                 </div>
@@ -1662,21 +1684,25 @@ export const MintNFT: React.FC = () => {
                   <h3 className="text-xl font-black text-white pt-2">
                     "{mintedNFT.title}" is Live on TON!
                   </h3>
-                  <p className="text-xs text-slate-400 max-w-md mx-auto">
+                  <p className="text-xs text-zinc-400 max-w-md mx-auto">
                     Your music NFT has been pinned to Pinata IPFS and minted directly to the TON Blockchain smart contract.
                   </p>
                 </div>
 
                 {/* Summary Card */}
-                <div className="bg-[#070B18] p-4 rounded-2xl flex items-center gap-4 text-left">
+                <div className="bg-zinc-950 p-4 rounded-2xl flex items-center gap-4 text-left border-0">
                   <img
-                    src={mintedNFT.imageUrl || coverPreview}
-                    alt=""
-                    className="w-16 h-16 rounded-xl object-cover shrink-0"
+                    src={mintedNFT.imageUrl || coverPreview || getPlaceholderImage(mintedNFT.title)}
+                    alt={mintedNFT.title}
+                    referrerPolicy="no-referrer"
+                    onError={(e) => {
+                      (e.currentTarget as HTMLImageElement).src = getPlaceholderImage(mintedNFT.title);
+                    }}
+                    className="w-16 h-16 rounded-xl object-cover shrink-0 bg-zinc-900"
                   />
                   <div className="min-w-0 flex-1">
                     <h4 className="text-sm font-black text-white truncate">{mintedNFT.title}</h4>
-                    <p className="text-xs text-slate-400 truncate">by {mintedNFT.creator}</p>
+                    <p className="text-xs text-zinc-400 truncate">by {mintedNFT.creator}</p>
                     <div className="flex items-center gap-2 mt-1 text-[10px] font-mono text-emerald-400 font-bold">
                       <span>Supply: {mintedNFT.supply}</span>
                       <span>•</span>
@@ -1686,42 +1712,76 @@ export const MintNFT: React.FC = () => {
                 </div>
 
                 {/* Direct Explorer & IPFS Links */}
-                <div className="grid grid-cols-2 gap-3 text-left">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-left">
                   <a
                     href={getTonViewerUrl(TONJAM_COLLECTION_ADDRESS)}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="min-h-[44px] bg-white/[0.04] hover:bg-white/[0.08] p-3 rounded-xl flex items-center justify-between text-xs text-slate-200 transition-colors cursor-pointer"
+                    className="min-h-[44px] bg-zinc-800/80 hover:bg-zinc-800 p-3 rounded-xl flex items-center justify-between text-xs text-zinc-200 transition-colors cursor-pointer"
                   >
                     <span className="font-bold flex items-center gap-1.5">
-                      <Zap className="w-3.5 h-3.5 text-blue-400" />
+                      <Zap className="w-3.5 h-3.5 text-[#00A3FF]" />
                       TonViewer (Testnet)
                     </span>
-                    <ExternalLink className="w-3.5 h-3.5 text-slate-400" />
+                    <ExternalLink className="w-3.5 h-3.5 text-zinc-400" />
                   </a>
 
                   <a
                     href={ipfsMetadataHash || 'https://gateway.pinata.cloud'}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="min-h-[44px] bg-white/[0.04] hover:bg-white/[0.08] p-3 rounded-xl flex items-center justify-between text-xs text-slate-200 transition-colors cursor-pointer"
+                    className="min-h-[44px] bg-zinc-800/80 hover:bg-zinc-800 p-3 rounded-xl flex items-center justify-between text-xs text-zinc-200 transition-colors cursor-pointer"
                   >
                     <span className="font-bold flex items-center gap-1.5">
                       <Database className="w-3.5 h-3.5 text-emerald-400" />
                       Pinata IPFS
                     </span>
-                    <ExternalLink className="w-3.5 h-3.5 text-slate-400" />
+                    <ExternalLink className="w-3.5 h-3.5 text-zinc-400" />
                   </a>
                 </div>
 
-                {/* Primary Action Buttons */}
-                <div className="flex flex-col sm:flex-row gap-3 pt-2">
+                {/* Standard TonJam Post-Mint Routing */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
                   <button
                     type="button"
-                    onClick={() => navigate('/marketplace')}
-                    className="flex-1 min-h-[44px] py-3 bg-[#0052FF] hover:bg-[#1a66ff] active:scale-95 text-white font-black text-xs uppercase tracking-wider rounded-xl transition-all border-none cursor-pointer shadow-lg shadow-blue-600/30"
+                    onClick={() => navigate(APP_ROUTES.NFT_DETAIL(mintedNFT.id))}
+                    className="min-h-[44px] py-3 bg-[#00A3FF] hover:bg-[#24B8FF] active:scale-95 text-white font-black text-xs uppercase tracking-wider rounded-xl transition-all border-0 cursor-pointer flex items-center justify-center gap-2"
                   >
-                    View on Marketplace
+                    <span>View NFT Details</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </button>
+                  {mintedNFT.trackId && (
+                    <button
+                      type="button"
+                      onClick={() => navigate(APP_ROUTES.TRACK_DETAIL(mintedNFT.trackId!))}
+                      className="min-h-[44px] py-3 bg-zinc-800 hover:bg-zinc-700 active:scale-95 text-white font-bold text-xs uppercase tracking-wider rounded-xl transition-all border-0 cursor-pointer"
+                    >
+                      View Track Page
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => navigate(APP_ROUTES.MY_NFTS)}
+                    className="min-h-[44px] px-5 py-3 bg-zinc-800 hover:bg-zinc-700 active:scale-95 text-zinc-200 hover:text-white font-bold text-xs uppercase tracking-wider rounded-xl transition-all border-0 cursor-pointer"
+                  >
+                    My NFT Collection
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => navigate(APP_ROUTES.MARKETPLACE)}
+                    className="min-h-[44px] px-5 py-3 bg-zinc-800 hover:bg-zinc-700 active:scale-95 text-zinc-200 hover:text-white font-bold text-xs uppercase tracking-wider rounded-xl transition-all border-0 cursor-pointer"
+                  >
+                    Explore Marketplace
+                  </button>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => navigate(APP_ROUTES.STUDIO)}
+                    className="min-h-[44px] px-5 py-2.5 bg-transparent hover:bg-white/5 text-zinc-400 hover:text-white font-bold text-xs uppercase tracking-wider rounded-xl transition-all border-0 cursor-pointer"
+                  >
+                    Return to Artist Studio
                   </button>
                   <button
                     type="button"
@@ -1734,14 +1794,14 @@ export const MintNFT: React.FC = () => {
                       setTitle('');
                       setMintedNFT(null);
                     }}
-                    className="min-h-[44px] px-6 py-3 bg-white/[0.04] hover:bg-white/[0.08] active:scale-95 text-slate-300 hover:text-white font-bold text-xs uppercase tracking-wider rounded-xl transition-all border-none cursor-pointer"
+                    className="min-h-[44px] px-5 py-2.5 bg-transparent hover:bg-white/5 text-[#00A3FF] font-bold text-xs uppercase tracking-wider rounded-xl transition-all border-0 cursor-pointer"
                   >
                     Mint Another Track
                   </button>
                 </div>
               </div>
             ) : mintError ? (
-              <div className="bg-[#0B112C] rounded-2xl p-6 sm:p-8 text-center space-y-6 shadow-2xl shadow-black/40 w-full">
+              <div className="bg-zinc-900/90 rounded-2xl p-6 sm:p-8 text-center space-y-6 w-full border-0">
                 <div className="w-16 h-16 rounded-full bg-rose-500/10 text-rose-400 flex items-center justify-center mx-auto">
                   <AlertTriangle className="w-8 h-8" />
                 </div>
@@ -1763,7 +1823,7 @@ export const MintNFT: React.FC = () => {
                       setMintError(null);
                       handleExecuteMint();
                     }}
-                    className="flex-1 min-h-[44px] py-3 bg-[#0052FF] hover:bg-[#1a66ff] active:scale-95 text-white font-black text-xs uppercase tracking-wider rounded-xl transition-all border-none cursor-pointer shadow-lg shadow-blue-600/30"
+                    className="flex-1 min-h-[44px] py-3 bg-[#00A3FF] hover:bg-[#24B8FF] active:scale-95 text-white font-black text-xs uppercase tracking-wider rounded-xl transition-all border-0 cursor-pointer"
                   >
                     Retry Transaction
                   </button>
@@ -1773,7 +1833,7 @@ export const MintNFT: React.FC = () => {
                       setMintError(null);
                       setStep(4);
                     }}
-                    className="min-h-[44px] px-6 py-3 bg-white/[0.04] hover:bg-white/[0.08] active:scale-95 text-slate-300 hover:text-white font-bold text-xs uppercase tracking-wider rounded-xl transition-all border-none cursor-pointer"
+                    className="min-h-[44px] px-6 py-3 bg-zinc-800 hover:bg-zinc-700 active:scale-95 text-zinc-300 hover:text-white font-bold text-xs uppercase tracking-wider rounded-xl transition-all border-0 cursor-pointer"
                   >
                     Return to Review
                   </button>

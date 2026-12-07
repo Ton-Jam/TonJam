@@ -25,7 +25,7 @@ const ScrollToTopButton: React.FC<ScrollToTopButtonProps> = ({ isMobileNavHidden
       }
     };
 
-    window.addEventListener('scroll', toggleVisibility);
+    window.addEventListener('scroll', toggleVisibility, { passive: true });
     return () => window.removeEventListener('scroll', toggleVisibility);
   }, []);
 

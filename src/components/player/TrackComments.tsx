@@ -193,34 +193,33 @@ export const TrackComments: React.FC<TrackCommentsProps> = React.memo(({
 
   return (
     <div
-      className={`w-full h-full flex flex-col bg-[#060B28] text-[#F2F4F8] select-none rounded-[20px] border border-[#18285C] shadow-2xl overflow-hidden ${className}`}
+      className={`w-full h-full flex flex-col bg-zinc-950/90 backdrop-blur-xl text-white select-none rounded-none border-none overflow-hidden ${className}`}
     >
       {/* Header Bar */}
-      <div className="p-4 bg-gradient-to-r from-[#0a123d] via-[#0d174d] to-[#080d2d] border-b border-[#18285C] flex items-center justify-between gap-3">
+      <div className="px-4 sm:px-6 py-3.5 bg-zinc-900/75 border-none flex items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-xl bg-[#0098EA]/20 border border-[#0098EA]/40 flex items-center justify-center text-[#0098EA]">
+          <div className="w-8 h-8 rounded-xl bg-[#00A3FF]/15 border-none flex items-center justify-center text-[#00A3FF]">
             <MessageSquare className="w-4 h-4" />
           </div>
           <div>
-            <h3 className="text-xs font-black uppercase tracking-wider text-white flex items-center gap-1.5">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-white flex items-center gap-1.5">
               Live Track Comments
-              <span className="px-2 py-0.5 rounded-full text-[9px] font-mono bg-[#0098EA]/20 text-[#0098EA] border border-[#0098EA]/30">
+              <span className="px-2 py-0.5 rounded-full text-[10px] font-mono bg-[#00A3FF]/20 text-[#00A3FF] border-none">
                 {comments.length}
               </span>
             </h3>
-            <p className="text-[10px] text-[#9AA0AE]">
-              Time-stamped commentary for <span className="text-slate-200 font-semibold">{track?.title || "Track"}</span>
+            <p className="text-[11px] text-zinc-400">
+              Time-stamped commentary for <span className="text-zinc-200 font-semibold">{track?.title || "Track"}</span>
             </p>
           </div>
         </div>
 
         <div className="flex items-center gap-2">
-          {/* Close Button */}
           {onClose && (
             <button
               type="button"
               onClick={onClose}
-              className="p-1.5 text-[#9AA0AE] hover:text-white bg-white/5 hover:bg-white/10 rounded-xl transition-colors"
+              className="min-w-[36px] min-h-[36px] flex items-center justify-center text-zinc-400 hover:text-white bg-zinc-800/70 hover:bg-zinc-800 rounded-full transition-colors border-none cursor-pointer"
               title="Close Comments"
               aria-label="Close Comments"
             >
@@ -231,26 +230,24 @@ export const TrackComments: React.FC<TrackCommentsProps> = React.memo(({
       </div>
 
       {/* Visual Timeline Waveform Scrubber Pins */}
-      <div className="px-4 py-2.5 bg-[#091136] border-b border-[#18285C]/60 flex flex-col gap-1.5">
-        <div className="flex items-center justify-between text-[10px] text-[#9AA0AE]">
-          <span className="font-mono font-bold text-amber-400 flex items-center gap-1">
+      <div className="px-4 sm:px-6 py-2.5 bg-zinc-900/50 border-none flex flex-col gap-1.5">
+        <div className="flex items-center justify-between text-[10px] text-zinc-400">
+          <span className="font-mono font-semibold text-amber-400 flex items-center gap-1 tabular-nums">
             <Volume2 className="w-3 h-3" />
             Now playing: {formattedCurrentTime}
           </span>
-          <span className="text-[9px] uppercase tracking-wider text-slate-400">
-            Click pin to jump audio
+          <span className="text-[10px] uppercase tracking-wider text-zinc-500">
+            Tap pin to jump
           </span>
         </div>
 
         {/* Timeline bar with marker pins */}
-        <div className="relative w-full h-3 bg-[#04081E] rounded-full overflow-hidden border border-[#18285C] flex items-center px-1">
-          {/* Progress fill */}
+        <div className="relative w-full h-3 bg-zinc-950 rounded-full overflow-hidden border-none flex items-center px-1">
           <div
-            className="absolute left-0 top-0 bottom-0 bg-gradient-to-r from-cyan-500 to-[#0098EA] opacity-30"
+            className="absolute left-0 top-0 bottom-0 bg-[#00A3FF]/35"
             style={{ width: `${progress}%` }}
           />
 
-          {/* Comment pins */}
           {comments.map((cmt) => {
             const posPct = trackDuration > 0 ? (cmt.timeInSeconds / trackDuration) * 100 : 0;
             const isNearCurrent = Math.abs(currentPlaybackSeconds - cmt.timeInSeconds) <= 3;
@@ -258,12 +255,13 @@ export const TrackComments: React.FC<TrackCommentsProps> = React.memo(({
             return (
               <button
                 key={`pin-${cmt.id}`}
+                type="button"
                 onClick={(e) => handleJumpToTime(cmt.timeInSeconds, e)}
                 title={`Jump to ${cmt.formattedTime}: "${cmt.content.slice(0, 30)}..."`}
-                className={`absolute top-1/2 -translate-y-1/2 w-2.5 h-2.5 rounded-full -ml-1.25 transition-transform hover:scale-150 z-10 ${
+                className={`absolute top-1/2 -translate-y-1/2 w-2.5 h-2.5 rounded-full -ml-1.25 transition-transform hover:scale-150 z-10 border-none cursor-pointer ${
                   isNearCurrent
-                    ? "bg-amber-400 ring-2 ring-amber-300 ring-offset-1 ring-offset-black scale-125"
-                    : "bg-[#0098EA] hover:bg-white"
+                    ? "bg-amber-400 scale-125"
+                    : "bg-[#00A3FF] hover:bg-white"
                 }`}
                 style={{ left: `${Math.min(96, Math.max(2, posPct))}%` }}
               />
@@ -273,42 +271,45 @@ export const TrackComments: React.FC<TrackCommentsProps> = React.memo(({
       </div>
 
       {/* Sort & Filter Controls */}
-      <div className="px-4 py-2 bg-[#080E2E] border-b border-[#18285C]/50 flex items-center justify-between gap-2 text-[10px]">
-        <span className="text-[#9AA0AE] uppercase tracking-wider font-bold">Sort Order:</span>
-        <div className="flex items-center gap-1.5">
+      <div className="px-4 sm:px-6 py-2 bg-zinc-900/35 border-none flex items-center justify-between gap-2 text-[11px]">
+        <span className="text-zinc-400 uppercase tracking-wider font-semibold">Sort:</span>
+        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
           <button
+            type="button"
             onClick={() => setSortMode("chronological")}
-            className={`px-2.5 py-1 rounded-lg font-bold transition-all flex items-center gap-1 ${
+            className={`min-h-[32px] px-3 py-1 rounded-full font-semibold transition-colors flex items-center gap-1 border-none cursor-pointer ${
               sortMode === "chronological"
-                ? "bg-[#0098EA] text-white shadow-sm"
-                : "bg-white/5 text-[#9AA0AE] hover:text-white"
+                ? "bg-[#00A3FF] text-white"
+                : "bg-zinc-900 text-zinc-400 hover:text-white"
             }`}
           >
             <Clock className="w-3 h-3" />
-            Timeline (0:00 → End)
+            <span>Timeline</span>
           </button>
 
           <button
+            type="button"
             onClick={() => setSortMode("newest")}
-            className={`px-2.5 py-1 rounded-lg font-bold transition-all ${
+            className={`min-h-[32px] px-3 py-1 rounded-full font-semibold transition-colors border-none cursor-pointer ${
               sortMode === "newest"
-                ? "bg-[#0098EA] text-white shadow-sm"
-                : "bg-white/5 text-[#9AA0AE] hover:text-white"
+                ? "bg-[#00A3FF] text-white"
+                : "bg-zinc-900 text-zinc-400 hover:text-white"
             }`}
           >
             Newest
           </button>
 
           <button
+            type="button"
             onClick={() => setSortMode("top")}
-            className={`px-2.5 py-1 rounded-lg font-bold transition-all flex items-center gap-1 ${
+            className={`min-h-[32px] px-3 py-1 rounded-full font-semibold transition-colors flex items-center gap-1 border-none cursor-pointer ${
               sortMode === "top"
-                ? "bg-[#0098EA] text-white shadow-sm"
-                : "bg-white/5 text-[#9AA0AE] hover:text-white"
+                ? "bg-[#00A3FF] text-white"
+                : "bg-zinc-900 text-zinc-400 hover:text-white"
             }`}
           >
             <Flame className="w-3 h-3 text-amber-400" />
-            Top
+            <span>Top</span>
           </button>
         </div>
       </div>
@@ -316,13 +317,13 @@ export const TrackComments: React.FC<TrackCommentsProps> = React.memo(({
       {/* Chronological Comment List */}
       <div
         ref={listRef}
-        className="p-3.5 space-y-3"
+        className="px-4 sm:px-6 py-3 space-y-2.5"
       >
         {sortedComments.length === 0 ? (
-          <div className="text-center py-10 space-y-2">
-            <MessageSquare className="w-8 h-8 text-slate-600 mx-auto" />
-            <p className="text-xs text-slate-400">No timestamped comments yet.</p>
-            <p className="text-[10px] text-slate-500">Be the first to drop a comment at {formattedCurrentTime}!</p>
+          <div className="text-center py-8 space-y-2 bg-zinc-900/50 rounded-xl">
+            <MessageSquare className="w-7 h-7 text-zinc-600 mx-auto" />
+            <p className="text-xs text-zinc-300">No timestamped comments yet.</p>
+            <p className="text-[11px] text-zinc-500">Be the first to drop a comment at {formattedCurrentTime}!</p>
           </div>
         ) : (
           sortedComments.map((comment, idx) => {
@@ -334,73 +335,73 @@ export const TrackComments: React.FC<TrackCommentsProps> = React.memo(({
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.25, delay: Math.min(idx * 0.03, 0.2) }}
-                className={`p-3 rounded-2xl border transition-all relative group flex flex-col gap-2 ${
+                className={`p-3 rounded-xl border-none transition-colors relative group flex flex-col gap-2 ${
                   isCurrentActiveTime
-                    ? "bg-gradient-to-r from-[#101c54] to-[#141242] border-amber-400/60 shadow-lg shadow-amber-500/10 ring-1 ring-amber-400/40"
-                    : "bg-[#091136]/80 hover:bg-[#0c1645] border-[#18285C]"
+                    ? "bg-zinc-800/95"
+                    : "bg-zinc-900/80 hover:bg-zinc-800/80"
                 }`}
               >
-                {/* Active Indicator Beacon */}
                 {isCurrentActiveTime && (
-                  <div className="absolute -top-2 left-4 px-2 py-0.5 rounded-full text-[8px] font-black uppercase tracking-widest bg-amber-400 text-slate-950 flex items-center gap-1 shadow-md">
+                  <div className="inline-flex self-start px-2 py-0.5 rounded-full text-[9px] font-semibold uppercase tracking-wider bg-amber-400 text-zinc-950 items-center gap-1">
                     <Zap className="w-2.5 h-2.5 fill-current" />
-                    Now Playing Section
+                    Playing Now
                   </div>
                 )}
 
-                {/* Comment Header */}
                 <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2 min-w-0">
                     <img
                       src={comment.userAvatar}
                       alt={comment.userName}
                       referrerPolicy="no-referrer"
-                      className="w-6 h-6 rounded-full object-cover"
+                      className="w-7 h-7 rounded-full object-cover shrink-0"
+                      onError={(e) => {
+                        (e.target as HTMLImageElement).src = getPlaceholderImage("avatar");
+                      }}
                     />
-                    <div className="flex items-center gap-1.5 flex-wrap">
-                      <span className="text-xs font-bold text-white">{comment.userName}</span>
+                    <div className="flex items-center gap-1.5 flex-wrap min-w-0">
+                      <span className="text-xs font-semibold text-white truncate">{comment.userName}</span>
                       {comment.badge && (
-                        <span className="text-[8px] font-black uppercase tracking-wider px-1.5 py-0.2 bg-[#0098EA]/20 text-[#0098EA] rounded border border-[#0098EA]/30">
+                        <span className="text-[9px] font-semibold uppercase tracking-wider px-1.5 py-0.5 bg-[#00A3FF]/20 text-[#00A3FF] rounded border-none">
                           {comment.badge}
                         </span>
                       )}
                     </div>
                   </div>
 
-                  {/* Timestamp Jump Button */}
                   <button
+                    type="button"
                     onClick={(e) => handleJumpToTime(comment.timeInSeconds, e)}
-                    className="px-2.5 py-1 rounded-xl bg-gradient-to-r from-cyan-500/20 via-[#0098EA]/20 to-blue-600/20 hover:from-cyan-500/30 hover:to-blue-600/30 border border-[#0098EA]/40 text-cyan-300 hover:text-white font-mono font-bold text-[11px] flex items-center gap-1 shadow-sm active:scale-95 transition-all"
-                    title={`Click to jump player audio to ${comment.formattedTime}`}
+                    className="px-2.5 py-1 rounded-full bg-[#00A3FF]/15 hover:bg-[#00A3FF]/25 border-none text-[#00A3FF] hover:text-white font-mono font-semibold text-[11px] flex items-center gap-1 active:scale-95 transition-all cursor-pointer shrink-0 tabular-nums"
+                    title={`Jump to ${comment.formattedTime}`}
                   >
-                    <Play className="w-2.5 h-2.5 fill-current text-cyan-400" />
+                    <Play className="w-2.5 h-2.5 fill-current" />
                     <span>{comment.formattedTime}</span>
                   </button>
                 </div>
 
-                {/* Comment Text Content */}
-                <p className="text-xs text-slate-200 leading-relaxed pl-8 font-normal">
+                <p className="text-xs text-zinc-200 leading-relaxed pl-9 font-normal">
                   {comment.content}
                 </p>
 
-                {/* Footer / Actions */}
-                <div className="flex items-center justify-between text-[10px] text-[#9AA0AE] pl-8 pt-1">
-                  <span className="text-slate-500">{comment.createdAt}</span>
+                <div className="flex items-center justify-between text-[11px] text-zinc-400 pl-9 pt-0.5">
+                  <span className="text-zinc-500">{comment.createdAt}</span>
 
                   <button
+                    type="button"
                     onClick={() => toggleLike(comment.id)}
-                    className={`flex items-center gap-1 px-2 py-0.5 rounded-lg transition-colors ${
+                    className={`flex items-center gap-1 px-2.5 py-1 rounded-full transition-colors border-none cursor-pointer ${
                       comment.isLiked
-                        ? "text-[#0098EA] bg-[#0098EA]/10 font-bold"
-                        : "text-[#9AA0AE] hover:text-white hover:bg-white/5"
+                        ? "text-[#00A3FF] bg-[#00A3FF]/15 font-semibold"
+                        : "text-zinc-400 hover:text-white hover:bg-zinc-800"
                     }`}
                   >
                     <Heart
                       className={`w-3 h-3 ${
-                        comment.isLiked ? "fill-[#0098EA] text-[#0098EA]" : ""
+                        comment.isLiked ? "fill-[#00A3FF] text-[#00A3FF]" : ""
                       }`}
                     />
-                    <span>{comment.likes}</span>
+                    <span className="tabular-nums">{comment.likes}</span>
                   </button>
                 </div>
               </motion.div>
@@ -410,36 +411,32 @@ export const TrackComments: React.FC<TrackCommentsProps> = React.memo(({
       </div>
 
       {/* Comment Input Footer */}
-      <div className="p-3 bg-[#080E2E] border-t border-[#18285C] space-y-2">
-        {/* Timestamp Attachment Control Bar */}
-        <div className="flex items-center justify-between text-[11px]">
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setAttachTimestamp(!attachTimestamp)}
-              className={`px-2.5 py-1 rounded-xl border text-[10px] font-bold flex items-center gap-1.5 transition-all ${
-                attachTimestamp
-                  ? "bg-amber-400/20 border-amber-400/40 text-amber-300"
-                  : "bg-white/5 border-white/10 text-slate-400 hover:text-white"
-              }`}
-            >
-              <MapPin className="w-3 h-3 text-amber-400" />
-              <span>
-                {attachTimestamp
-                  ? `Attach Time: ${formattedCurrentTime}`
-                  : "No Timestamp attached"}
-              </span>
-            </button>
-          </div>
+      <div className="px-4 sm:px-6 py-3 bg-zinc-900/75 border-none space-y-2.5">
+        <div className="flex items-center justify-between text-[11px] gap-2 flex-wrap">
+          <button
+            type="button"
+            onClick={() => setAttachTimestamp(!attachTimestamp)}
+            className={`px-3 py-1 rounded-full border-none text-[11px] font-semibold flex items-center gap-1.5 transition-colors cursor-pointer ${
+              attachTimestamp
+                ? "bg-amber-400/20 text-amber-300"
+                : "bg-zinc-800 text-zinc-400 hover:text-white"
+            }`}
+          >
+            <MapPin className="w-3 h-3 text-amber-400" />
+            <span>
+              {attachTimestamp
+                ? `Timestamp: ${formattedCurrentTime}`
+                : "No Timestamp"}
+            </span>
+          </button>
 
-          {/* Quick Emoji Bar */}
           <div className="flex items-center gap-1">
             {["🔥", "💎", "🎧", "❤️", "⚡"].map((emoji) => (
               <button
                 key={emoji}
                 type="button"
                 onClick={() => handleAddEmoji(emoji)}
-                className="w-6 h-6 rounded-md bg-white/5 hover:bg-white/10 text-xs flex items-center justify-center transition-transform hover:scale-125"
+                className="w-7 h-7 rounded-lg bg-zinc-800/80 hover:bg-zinc-700 text-xs flex items-center justify-center transition-transform hover:scale-110 border-none cursor-pointer"
               >
                 {emoji}
               </button>
@@ -447,23 +444,22 @@ export const TrackComments: React.FC<TrackCommentsProps> = React.memo(({
           </div>
         </div>
 
-        {/* Form input */}
         <form onSubmit={handleSendComment} className="flex gap-2">
           <input
             type="text"
             value={commentText}
             onChange={(e) => setCommentText(e.target.value)}
-            placeholder={`Add a timestamped comment at ${attachTimestamp ? formattedCurrentTime : 'this track'}...`}
-            className="flex-1 bg-[#04081E] border border-[#18285C] rounded-xl px-3 py-2 text-xs text-white placeholder-[#9AA0AE] focus:outline-none focus:border-[#0098EA] transition-colors"
+            placeholder={`Add a comment at ${attachTimestamp ? formattedCurrentTime : 'this track'}...`}
+            className="flex-1 min-h-[44px] bg-zinc-950 border-none rounded-full px-4 py-2 text-xs text-white placeholder:text-zinc-500 focus:outline-none"
           />
           <button
             type="submit"
             disabled={!commentText.trim()}
             title="Post comment"
             aria-label="Post comment"
-            className="w-8 h-8 bg-gradient-to-r from-[#0098EA] to-blue-600 hover:from-[#00A3FF] hover:to-blue-500 disabled:opacity-40 text-white rounded-xl flex items-center justify-center transition-all shadow-md active:scale-95 shrink-0"
+            className="min-w-[44px] min-h-[44px] bg-[#00A3FF] hover:bg-[#24B8FF] disabled:opacity-40 text-white rounded-full flex items-center justify-center transition-colors border-none cursor-pointer shrink-0"
           >
-            <Send className="w-3.5 h-3.5" />
+            <Send className="w-4 h-4" />
           </button>
         </form>
       </div>

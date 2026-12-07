@@ -24,8 +24,8 @@ export const FilterPill: React.FC<FilterPillProps> = ({
       className={cn(
         "filter-pill filter-silver-border border-silver-2 inline-flex items-center justify-center min-h-[34px] px-3.5 py-1.5 rounded-[var(--tj-radius-pill,999px)] text-[11px] font-semibold whitespace-nowrap transition-colors duration-150 select-none cursor-pointer outline-none border shadow-none shrink-0",
         active
-          ? "active bg-[#00A3FF] border-[rgba(192,192,192,0.35)] text-[var(--tj-color-text-primary,#FFFFFF)]"
-          : "bg-[var(--tj-color-chip-background,#102943)] border-[rgba(192,192,192,0.22)] text-[var(--tj-color-text-secondary,#C2C7CD)] hover:text-[var(--tj-color-text-primary,#FFFFFF)] hover:bg-[var(--tj-color-surface-hover,#132B49)] hover:border-[rgba(192,192,192,0.35)]",
+          ? "active bg-[#00A3FF] border-[#00A3FF] text-[var(--tj-color-text-primary,#FFFFFF)]"
+          : "bg-transparent border-[rgba(192,192,192,0.22)] text-[var(--tj-color-text-secondary,#C2C7CD)] hover:text-[var(--tj-color-text-primary,#FFFFFF)] hover:bg-white/[0.06] hover:border-white/45",
         className
       )}
     >

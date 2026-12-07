@@ -1,6 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import { motion, useScroll, useTransform } from 'motion/react';
-import { Bell, Wallet, Search, MoreHorizontal, LayoutDashboard } from 'lucide-react';
+import React from 'react';
+import { Wallet, Search, LayoutDashboard } from 'lucide-react';
 import { TonJamBackArrow } from '@/components/icons/TonJamBackArrow';
 import { useNavigate } from 'react-router-dom';
 import { APP_LOGO } from '@/constants';
@@ -34,43 +33,14 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
   avatarUrl,
   onAvatarClick,
   rightActionSlot,
-  isSticky = true,
 }) => {
-  const { scrollY } = useScroll();
-  const [isScrolled, setIsScrolled] = useState(false);
-  const [isHidden, setIsHidden] = useState(false);
-  const [lastScrollY, setLastScrollY] = useState(0);
   const navigate = useNavigate();
   const { userProfile } = useAudio();
   const isArtistVerified = userProfile?.isVerifiedArtist || userProfile?.role === 'artist';
 
-  // Background opacity transitions seamlessly on scroll
-  const bgOpacity = useTransform(scrollY, [0, 50], [0, 0.85]);
-  const blurValue = useTransform(scrollY, [0, 50], [0, 16]);
-
-  useEffect(() => {
-    const handleScroll = () => {
-      const currentScrollY = window.scrollY;
-      if (currentScrollY > lastScrollY && currentScrollY > 40) {
-        setIsHidden(true);
-      } else if (currentScrollY < lastScrollY || currentScrollY <= 20) {
-        setIsHidden(false);
-      }
-      setLastScrollY(currentScrollY);
-      setIsScrolled(currentScrollY > 20);
-    };
-
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, [lastScrollY]);
-
   return (
-    <motion.header
-      className={`
-        w-full h-16 px-4 flex items-center justify-between z-40 transition-transform duration-300 ease-in-out border-none shadow-none bg-transparent backdrop-blur-none backdrop-filter-none
-        ${isSticky ? 'sticky top-0' : 'relative'}
-        ${isHidden ? '-translate-y-full' : 'translate-y-0'}
-      `}
+    <header
+      className="relative w-full h-16 px-4 flex items-center justify-between z-40 translate-y-0 border-none shadow-none bg-transparent backdrop-blur-none backdrop-filter-none"
       style={{
         background: 'var(--tj-header-bg, transparent)',
         backdropFilter: 'none',
@@ -161,7 +131,7 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
           </button>
         )}
       </div>
-    </motion.header>
+    </header>
   );
 };
 export default GlobalHeader;

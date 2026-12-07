@@ -133,6 +133,7 @@ export const PlaylistCard: React.FC<PlaylistCardProps> = ({
         className={cn(
           'group relative flex items-center justify-between gap-3 p-2.5 rounded-[14px] transition-all duration-200 select-none cursor-pointer',
           'bg-[#0F1C32] hover:bg-[#132B49] active:bg-[#193657]',
+          'border-0',
           'shadow-[0_4px_16px_rgba(0,0,0,0.25)]',
           isPlaying && 'bg-[#132B49]',
           className
@@ -242,6 +243,7 @@ export const PlaylistCard: React.FC<PlaylistCardProps> = ({
       className={cn(
         'group relative flex flex-col p-3 rounded-[16px] transition-all duration-200 select-none cursor-pointer',
         'bg-[#0F1C32] hover:bg-[#132B49] active:bg-[#193657]',
+        'border-0',
         'shadow-[0_8px_24px_rgba(0,0,0,0.35)] hover:shadow-[0_12px_32px_rgba(0,0,0,0.45),0_0_24px_rgba(0,180,216,0.15)]',
         className
       )}
@@ -250,7 +252,7 @@ export const PlaylistCard: React.FC<PlaylistCardProps> = ({
       data-style={artworkStyle}
     >
       {/* Artwork Container */}
-      <div className="relative w-full aspect-square rounded-[12px] overflow-hidden mb-3 bg-[#0B1728]">
+      <div className="relative w-full aspect-square rounded-[12px] overflow-hidden mb-3 bg-[#0B1728] border border-white/10 group-hover:border-white/20 transition-colors">
         {artworkStyle === 'single' ? (
           <AlbumArtwork
             src={playlist.coverUrl}

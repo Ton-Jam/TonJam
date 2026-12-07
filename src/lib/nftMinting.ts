@@ -54,7 +54,7 @@ export function validateNFTMetadata(params: MintNFTParams): ValidationResult {
 
   const priceNum = parseFloat(params.price);
   if (isNaN(priceNum) || priceNum <= 0) {
-    errors.push("Price must be greater than 0 TON");
+    errors.push("Price must be greater than 0 GRAM");
   }
 
   const editionsNum = parseInt(params.editions, 10);
@@ -219,7 +219,7 @@ export function useTrackMinting() {
       try {
         const gasFee = await getEstimatedGasFee();
         const sim = await simulateTransaction({ address: walletAddress, metadataUrl: ipfsMetadataUrl });
-        console.log(`Estimated gas fee on TON: ${gasFee.toFixed(4)} TON. Simulation result:`, sim.message);
+        console.log(`Estimated gas fee on TON: ${gasFee.toFixed(4)} GRAM. Simulation result:`, sim.message);
       } catch (err) {
         console.warn("Pre-flight gas estimation skipped:", err);
       }

@@ -23,13 +23,6 @@ export function useSwipeScroll() {
       startTime = Date.now();
     };
 
-    const handleTouchMove = (e: TouchEvent) => {
-      if (!isDown) return;
-      const x = e.touches[0].pageX - el.offsetLeft;
-      const walk = (x - startX) * 1.2; // slight multiplier for smooth responsive drag
-      el.scrollLeft = scrollLeft - walk;
-    };
-
     const handleTouchEnd = (e: TouchEvent) => {
       if (!isDown) return;
       isDown = false;
@@ -38,7 +31,7 @@ export function useSwipeScroll() {
       const endX = e.changedTouches[0].pageX - el.offsetLeft;
       const distance = endX - startX;
 
-      // Flick detection: if swipe was fast (< 300ms) and distance > 40px, snap to next/prev item
+      // Flick detection: if swipe was fast (< 300ms) and distance > 40px, snap smoothly to next/prev item
       if (elapsed < 300 && Math.abs(distance) > 40) {
         const cardWidth = el.querySelector('.swipe-scroll-item')?.clientWidth || 160;
         const direction = distance > 0 ? -1 : 1;
@@ -50,12 +43,10 @@ export function useSwipeScroll() {
     };
 
     el.addEventListener('touchstart', handleTouchStart, { passive: true });
-    el.addEventListener('touchmove', handleTouchMove, { passive: true });
     el.addEventListener('touchend', handleTouchEnd, { passive: true });
 
     return () => {
       el.removeEventListener('touchstart', handleTouchStart);
-      el.removeEventListener('touchmove', handleTouchMove);
       el.removeEventListener('touchend', handleTouchEnd);
     };
   }, []);

@@ -100,7 +100,7 @@ describe('NFT Marketplace UI Refinement', () => {
     expect(tokensCss).toContain('--tj-mkt-card-radius: 2px;');
   });
 
-  it('renders MarketplaceHeader with activity shortcut, 2px silver-bordered search field, and icon-only wallet button', () => {
+  it('renders MarketplaceHeader with 1px silver-bordered search field, icon-only wallet button, and single NotificationBell without second activity button', () => {
     const onActivityClick = vi.fn();
     const { container } = render(
       <MarketplaceHeader
@@ -114,14 +114,13 @@ describe('NFT Marketplace UI Refinement', () => {
     const searchWrapper = container.querySelector('.search-input-wrapper');
     expect(searchWrapper).not.toBeNull();
     expect(searchWrapper!.className).toContain('rounded-[8px]');
-    expect(searchWrapper!.className).toContain('border-2');
+    expect(searchWrapper!.className).toContain('border');
 
-    const activityBtn = screen.getByRole('button', { name: /Marketplace Activity/i });
-    fireEvent.click(activityBtn);
-    expect(onActivityClick).toHaveBeenCalledTimes(1);
+    expect(screen.getByTestId('notification-bell')).toBeDefined();
+    expect(screen.queryByRole('button', { name: /Marketplace Activity/i })).toBeNull();
   });
 
-  it('renders MusicNFTCard with free-floating unboxed styling, 2px artwork corner radius, and all 4 variants (buy_now, auction, sold, unlisted)', () => {
+  it('renders MusicNFTCard with borderless outer card, subtle 1px cover art outline, 2px artwork corner radius, and all 4 variants (buy_now, auction, sold, unlisted)', () => {
     const onQuickBuy = vi.fn();
     const onViewNFT = vi.fn();
 
@@ -147,8 +146,14 @@ describe('NFT Marketplace UI Refinement', () => {
     const card = screen.getByRole('button', { name: /View NFT: Neon Frequencies/i });
     expect(card.className).toContain('rounded-[2px]');
     expect(card.className).toContain('border-0');
+    expect(card.className).not.toContain('border-white/10');
+    expect(card.className).not.toContain('border-2');
     expect(card.className).toContain('bg-transparent');
     expect(card.className).toContain('shadow-none');
+    const nftArt = card.querySelector('.aspect-square') as HTMLElement;
+    expect(nftArt).not.toBeNull();
+    expect(nftArt.className).toContain('border');
+    expect(nftArt.className).toContain('border-white/10');
     expect(card.getAttribute('data-card-variant')).toBe('buy_now');
     expect(screen.getByText('3/10 left')).toBeInTheDocument();
 
@@ -211,7 +216,7 @@ describe('NFT Marketplace UI Refinement', () => {
     expect(screen.getByText('Not Listed')).toBeInTheDocument();
   });
 
-  it('renders AuctionCard, CollectionCard, VerifiedArtistCard, FeaturedDropBanner, and MarketplaceTransparency with free-floating 2px radii and zero enclosing borders', () => {
+  it('renders AuctionCard, CollectionCard, VerifiedArtistCard, FeaturedDropBanner, and MarketplaceTransparency with 2px radii, borderless outer cards, and 1px outline on cover art', () => {
     const { container: aucContainer } = render(
       <AuctionCard
         auction={{
@@ -230,9 +235,15 @@ describe('NFT Marketplace UI Refinement', () => {
         onView={vi.fn()}
       />
     );
-    expect((aucContainer.firstElementChild as HTMLElement).className).toContain('rounded-[2px]');
-    expect((aucContainer.firstElementChild as HTMLElement).className).toContain('border-0');
-    expect((aucContainer.firstElementChild as HTMLElement).className).toContain('bg-transparent');
+    const aucCard = aucContainer.firstElementChild as HTMLElement;
+    expect(aucCard.className).toContain('rounded-[2px]');
+    expect(aucCard.className).toContain('border-0');
+    expect(aucCard.className).not.toContain('border-white/10');
+    expect(aucCard.className).not.toContain('border-2');
+    expect(aucCard.className).toContain('bg-transparent');
+    const aucArt = aucCard.querySelector('.aspect-square') as HTMLElement;
+    expect(aucArt.className).toContain('border');
+    expect(aucArt.className).toContain('border-white/10');
 
     const { container: colContainer } = render(
       <CollectionCard
@@ -249,9 +260,15 @@ describe('NFT Marketplace UI Refinement', () => {
         onView={vi.fn()}
       />
     );
-    expect((colContainer.firstElementChild as HTMLElement).className).toContain('rounded-[2px]');
-    expect((colContainer.firstElementChild as HTMLElement).className).toContain('border-0');
-    expect((colContainer.firstElementChild as HTMLElement).className).toContain('bg-transparent');
+    const colCard = colContainer.firstElementChild as HTMLElement;
+    expect(colCard.className).toContain('rounded-[2px]');
+    expect(colCard.className).toContain('border-0');
+    expect(colCard.className).not.toContain('border-white/10');
+    expect(colCard.className).not.toContain('border-2');
+    expect(colCard.className).toContain('bg-transparent');
+    const colArt = colCard.querySelector('.aspect-square') as HTMLElement;
+    expect(colArt.className).toContain('border');
+    expect(colArt.className).toContain('border-white/10');
 
     const { container: artistContainer } = render(
       <VerifiedArtistCard
@@ -266,9 +283,15 @@ describe('NFT Marketplace UI Refinement', () => {
         onView={vi.fn()}
       />
     );
-    expect((artistContainer.firstElementChild as HTMLElement).className).toContain('rounded-[2px]');
-    expect((artistContainer.firstElementChild as HTMLElement).className).toContain('border-0');
-    expect((artistContainer.firstElementChild as HTMLElement).className).toContain('bg-transparent');
+    const artistCard = artistContainer.firstElementChild as HTMLElement;
+    expect(artistCard.className).toContain('rounded-[2px]');
+    expect(artistCard.className).toContain('border-0');
+    expect(artistCard.className).not.toContain('border-white/10');
+    expect(artistCard.className).not.toContain('border-2');
+    expect(artistCard.className).toContain('bg-transparent');
+    const artistArt = artistCard.querySelector('.aspect-square') as HTMLElement;
+    expect(artistArt.className).toContain('border');
+    expect(artistArt.className).toContain('border-white/10');
 
     render(
       <FeaturedDropBanner
@@ -292,16 +315,25 @@ describe('NFT Marketplace UI Refinement', () => {
     const bannerSection = screen.getByLabelText('Featured NFT');
     expect(bannerSection.className).toContain('rounded-[2px]');
     expect(bannerSection.className).toContain('border-0');
+    expect(bannerSection.className).not.toContain('border-white/10');
+    expect(bannerSection.className).not.toContain('border-2');
     expect(bannerSection.className).toContain('bg-transparent');
+    const bannerArt = bannerSection.querySelector('.w-24') as HTMLElement;
+    expect(bannerArt).not.toBeNull();
+    expect(bannerArt.className).toContain('border');
+    expect(bannerArt.className).toContain('border-white/10');
     expect(screen.getByText(/2 of 5 left/i)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /View NFT/i })).toBeInTheDocument();
 
     const { container: transContainer } = render(
       <MarketplaceTransparency onConnectWallet={vi.fn()} isWalletConnected={false} />
     );
-    expect((transContainer.firstElementChild as HTMLElement).className).toContain('rounded-[2px]');
-    expect((transContainer.firstElementChild as HTMLElement).className).toContain('border-0');
-    expect((transContainer.firstElementChild as HTMLElement).className).toContain('bg-transparent');
+    const transCard = transContainer.firstElementChild as HTMLElement;
+    expect(transCard.className).toContain('rounded-[2px]');
+    expect(transCard.className).toContain('border-0');
+    expect(transCard.className).not.toContain('border-white/10');
+    expect(transCard.className).not.toContain('border-2');
+    expect(transCard.className).toContain('bg-transparent');
   });
 
   it('displays purchase breakdown (NFT price, 5% platform fee, network fee, total payable) and enforces on-chain confirmation before showing Transaction Successful', async () => {

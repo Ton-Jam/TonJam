@@ -214,7 +214,7 @@ export const Playlists: React.FC<PlaylistsProps> = ({
                   {/* Cover Art Box */}
                   <motion.div
                     layoutId={`playlist-cover-${playlist.id}`}
-                    className="relative aspect-square w-full rounded-[var(--tj-radius-md,8px)] overflow-hidden mb-3 bg-[var(--tj-color-bg-secondary,#0B1424)]"
+                    className="relative aspect-square w-full rounded-[var(--tj-radius-md,8px)] overflow-hidden mb-3 bg-[var(--tj-color-bg-secondary,#0B1424)] border border-white/10 group-hover:border-white/20 transition-colors"
                   >
                     <img
                       src={playlist.coverUrl}
@@ -287,7 +287,7 @@ export const Playlists: React.FC<PlaylistsProps> = ({
                   <div className="flex items-center gap-3.5 min-w-0 flex-1">
                     <motion.div
                       layoutId={`playlist-cover-${playlist.id}`}
-                      className="relative w-14 h-14 rounded-[6px] overflow-hidden bg-[var(--tj-color-bg-secondary,#0B1424)] shrink-0"
+                      className="relative w-14 h-14 rounded-[6px] overflow-hidden bg-[var(--tj-color-bg-secondary,#0B1424)] border border-white/10 group-hover:border-white/20 transition-colors shrink-0"
                     >
                       <img
                         src={playlist.coverUrl}

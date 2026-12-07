@@ -102,7 +102,7 @@ export const DISCOVER_CATEGORIES: DiscoverCategory[] = [
     id: 'cat-14', 
     title: 'Country Music', 
     query: 'Country', 
-    gradient: 'bg-gradient-to-br from-amber-700 to-stone-900', 
+    gradient: 'bg-gradient-to-br from-amber-700 to-zinc-900', 
     imgUrl: 'https://i.postimg.cc/nMBhtVqJ/placeholder.jpg' 
   },
   { 
@@ -116,7 +116,7 @@ export const DISCOVER_CATEGORIES: DiscoverCategory[] = [
     id: 'cat-16', 
     title: 'Trap Music', 
     query: 'Trap', 
-    gradient: 'bg-gradient-to-br from-orange-700 to-stone-900', 
+    gradient: 'bg-gradient-to-br from-orange-700 to-zinc-900', 
     imgUrl: 'https://i.postimg.cc/18tS4yVY/placeholder.jpg' 
   },
   { 

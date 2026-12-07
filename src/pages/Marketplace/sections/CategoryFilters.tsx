@@ -54,8 +54,8 @@ export const CategoryFilters: React.FC<CategoryFiltersProps> = ({
               aria-label={`Filter by ${cat}`}
               className={`category-filter-btn filter-btn filter-silver-border border-silver-2 border px-4 py-2 rounded-full text-xs font-semibold tracking-wide transition-all duration-200 shrink-0 select-none cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00A3FF] ${
                 isActive
-                  ? "active bg-[#00A3FF] border-[rgba(192,192,192,0.35)] text-[#FFFFFF] shadow-none font-bold"
-                  : "bg-[#0A1628] text-[#C2C7CD] border-[rgba(192,192,192,0.22)] hover:text-[#FFFFFF] hover:bg-[#0F1C32] hover:border-[rgba(192,192,192,0.35)]"
+                  ? "active bg-[#00A3FF] border-[#00A3FF] text-[#FFFFFF] shadow-none font-bold"
+                  : "bg-transparent text-[#C2C7CD] border-[rgba(192,192,192,0.22)] hover:text-[#FFFFFF] hover:bg-white/[0.06] hover:border-white/45"
               }`}
             >
               {cat}

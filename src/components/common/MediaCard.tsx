@@ -47,13 +47,13 @@ export const MediaCard = React.forwardRef<HTMLDivElement, MediaCardProps>(
         onClick={onClick}
         className={cn(
           "group relative cursor-pointer flex flex-col shrink-0 select-none",
-          "w-[138px] sm:w-[156px] md:w-[168px] p-0 rounded-[2px] bg-transparent border-0 shadow-none transition-transform duration-200",
+          "w-[138px] sm:w-[156px] md:w-[168px] p-2 rounded-[2px] bg-transparent border-0 shadow-none transition-colors duration-200",
           className
         )}
         style={{
           width: 'var(--card-width, 156px)',
           borderRadius: 'var(--card-radius, 2px)',
-          padding: '0px',
+          padding: 'var(--card-padding, 8px)',
           ...motionProps.style,
         }}
         {...motionProps}
@@ -61,7 +61,7 @@ export const MediaCard = React.forwardRef<HTMLDivElement, MediaCardProps>(
         {/* 1:1 Aspect Ratio Artwork Container */}
         <div
           className={cn(
-            "relative aspect-square w-full rounded-[2px] overflow-hidden bg-transparent flex-shrink-0",
+            "relative aspect-square w-full rounded-[2px] overflow-hidden bg-transparent border border-white/10 group-hover:border-white/20 transition-colors flex-shrink-0",
             artworkClassName
           )}
           style={{

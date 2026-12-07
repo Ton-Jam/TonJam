@@ -505,12 +505,12 @@ const Settings: React.FC = () => {
       className={cn(
         'flex items-center justify-between py-3.5 px-3 sm:px-4 min-h-[56px] transition-colors duration-150 rounded-[var(--tj-radius-md,10px)]',
         onClick &&
-          'cursor-pointer group hover:bg-[var(--tj-surface-hover,#17243A)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#229ED9]'
+          'cursor-pointer group hover:bg-zinc-800/80 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00A3FF]'
       )}
       onClick={onClick}
     >
       <div className="flex items-center gap-3.5 min-w-0 pr-3">
-        <div className="w-10 h-10 rounded-[var(--tj-radius-sm,8px)] bg-[#229ED9]/12 flex items-center justify-center text-[#229ED9] shrink-0">
+        <div className="w-10 h-10 rounded-[var(--tj-radius-sm,8px)] bg-[#00A3FF]/12 flex items-center justify-center text-[#00A3FF] shrink-0">
           <Icon className="h-4 w-4 sm:h-5 sm:w-5" />
         </div>
         <div className="flex flex-col min-w-0">
@@ -518,7 +518,7 @@ const Settings: React.FC = () => {
             {title}
           </span>
           {description && (
-            <span className="text-[11px] font-medium text-[var(--tj-text-secondary,#A8B7CC)] mt-0.5 leading-snug line-clamp-2">
+            <span className="text-[11px] font-medium text-zinc-400 mt-0.5 leading-snug line-clamp-2">
               {description}
             </span>
           )}
@@ -529,28 +529,31 @@ const Settings: React.FC = () => {
         className="flex items-center gap-2 shrink-0"
       >
         {children || (
-          <ChevronRight className="h-4 w-4 text-[var(--tj-text-muted,#7F91AA)] group-hover:translate-x-0.5 transition-transform" />
+          <ChevronRight className="h-4 w-4 text-zinc-500 group-hover:translate-x-0.5 transition-transform" />
         )}
       </div>
     </div>
   );
 
   return (
-    <div className="w-full min-h-screen pb-36 sm:pb-28 md:pb-20 animate-in fade-in duration-300">
+    <div className="w-full min-h-screen bg-[#09090b] pb-36 sm:pb-28 md:pb-20 animate-in fade-in duration-300">
       <PageHeader title="Settings" showBack={true} />
 
       <div className="w-full max-w-full px-3 sm:px-6 pt-2 space-y-6">
         {/* Account Overview Strip (No Backdrop) */}
         <section
           aria-label="Account summary"
-          className="w-full bg-[var(--tj-bg-elevated,#0B1424)] rounded-[var(--tj-radius-md,10px)] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 backdrop-blur-none"
+          className="w-full bg-zinc-900/90 rounded-[var(--tj-radius-md,10px)] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 backdrop-blur-none border-0"
         >
           <div className="flex items-center gap-3.5 min-w-0">
             <img
               src={profile.avatar || getPlaceholderImage(profile.name || 'user')}
               alt={profile.name || 'Profile avatar'}
               referrerPolicy="no-referrer"
-              className="w-12 h-12 rounded-[var(--tj-radius-sm,8px)] object-cover shrink-0 bg-[#111C30]"
+              onError={(e) => {
+                (e.currentTarget as HTMLImageElement).src = getPlaceholderImage(profile.name || 'user');
+              }}
+              className="w-12 h-12 rounded-[var(--tj-radius-sm,8px)] object-cover shrink-0 bg-zinc-800"
             />
             <div className="min-w-0">
               <div className="flex items-center gap-1.5">
@@ -558,10 +561,10 @@ const Settings: React.FC = () => {
                   {profile.name || userProfile?.name || 'TonJam Member'}
                 </span>
                 {userProfile?.isVerifiedArtist && (
-                  <ShieldCheck className="w-4 h-4 text-[#229ED9] shrink-0" aria-label="Verified Artist" />
+                  <ShieldCheck className="w-4 h-4 text-[#00A3FF] shrink-0" aria-label="Verified Artist" />
                 )}
               </div>
-              <p className="text-xs text-[var(--tj-text-secondary,#A8B7CC)] truncate">
+              <p className="text-xs text-zinc-400 truncate">
                 @{profile.username || userProfile?.username || 'listener'}
                 {user?.email ? ` · ${user.email}` : ''}
               </p>
@@ -572,7 +575,7 @@ const Settings: React.FC = () => {
             <button
               type="button"
               onClick={() => navigate('/profile')}
-              className="min-h-[40px] px-4 py-2 rounded-[var(--tj-radius-sm,8px)] bg-[var(--tj-surface,#111C30)] hover:bg-[var(--tj-surface-hover,#17243A)] text-xs font-semibold text-white transition-colors cursor-pointer whitespace-nowrap"
+              className="min-h-[44px] px-4 py-2 rounded-[var(--tj-radius-sm,8px)] bg-zinc-800 hover:bg-zinc-700 text-xs font-semibold text-white transition-colors cursor-pointer whitespace-nowrap border-0"
             >
               View Profile
             </button>
@@ -580,10 +583,10 @@ const Settings: React.FC = () => {
               type="button"
               onClick={() => handleTabChange('web3')}
               className={cn(
-                'min-h-[40px] px-4 py-2 rounded-[var(--tj-radius-sm,8px)] text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap flex items-center gap-1.5',
+                'min-h-[44px] px-4 py-2 rounded-[var(--tj-radius-sm,8px)] text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap flex items-center gap-1.5 border-0',
                 isWalletConnected
-                  ? 'bg-[#229ED9]/15 text-[#229ED9] hover:bg-[#229ED9]/25'
-                  : 'bg-[#229ED9] hover:bg-[#168AC4] text-white'
+                  ? 'bg-[#00A3FF]/15 text-[#00A3FF] hover:bg-[#00A3FF]/25'
+                  : 'bg-[#00A3FF] hover:bg-[#24B8FF] text-white'
               )}
             >
               <Wallet className="w-3.5 h-3.5" />
@@ -598,12 +601,12 @@ const Settings: React.FC = () => {
           </div>
         </section>
 
-        {/* Global Filter-Button Style Tab Bar (2px Subtle Silver Border) */}
+        {/* Borderless Neutral Zinc Tab Bar */}
         <Tabs value={activeTab} onValueChange={handleTabChange} className="w-full space-y-6">
           <div className="-mx-3 px-3 sm:-mx-6 sm:px-6 overflow-x-auto pb-1 no-scrollbar touch-pan-x">
             <TabsList
               aria-label="Settings sections"
-              className="bg-transparent p-0 pr-3 sm:pr-6 h-auto inline-flex items-center gap-2 rounded-none"
+              className="bg-transparent p-0 pr-3 sm:pr-6 h-auto inline-flex items-center gap-2 rounded-none border-0"
             >
               {SETTINGS_TABS.map((tab) => {
                 const isSelected = activeTab === tab.id;
@@ -614,10 +617,10 @@ const Settings: React.FC = () => {
                     value={tab.id}
                     aria-pressed={isSelected}
                     className={cn(
-                      'filter-btn filter-pill filter-silver-border border-silver-2 border min-h-[38px] rounded-full px-4 py-2 text-xs font-semibold tracking-tight transition-all shadow-none flex items-center gap-2 whitespace-nowrap shrink-0 cursor-pointer',
+                      'filter-btn filter-pill filter-silver-border border min-h-[44px] rounded-full px-4 py-2 text-xs font-semibold tracking-tight transition-all shadow-none flex items-center gap-2 whitespace-nowrap shrink-0 cursor-pointer',
                       isSelected
-                        ? 'active bg-[#00A3FF] border-[rgba(192,192,192,0.35)] text-white shadow-none'
-                        : 'bg-[#102943] border-[rgba(192,192,192,0.22)] text-[#C2C7CD] hover:text-white hover:bg-[#132B49] hover:border-[rgba(192,192,192,0.35)]'
+                        ? 'active bg-[#00A3FF] border-[#00A3FF] text-white shadow-none'
+                        : 'bg-transparent border-[rgba(192,192,192,0.22)] text-zinc-300 hover:text-white hover:bg-white/[0.06] hover:border-white/45'
                     )}
                   >
                     <Icon className="w-3.5 h-3.5 shrink-0" />
@@ -639,28 +642,31 @@ const Settings: React.FC = () => {
               {/* 1. ACCOUNT TAB */}
               <TabsContent value="account" className="mt-0 space-y-6">
                 {/* Cover Banner Editor */}
-                <div className="w-full bg-[var(--tj-bg-elevated,#0B1424)] rounded-[var(--tj-radius-md,10px)] overflow-hidden relative group backdrop-blur-none">
-                  <div className="aspect-[21/9] sm:aspect-[24/7] w-full bg-[#111C30] overflow-hidden relative">
+                <div className="w-full bg-zinc-900/90 rounded-[var(--tj-radius-md,10px)] overflow-hidden relative group backdrop-blur-none border-0">
+                  <div className="aspect-[21/9] sm:aspect-[24/7] w-full bg-zinc-950 overflow-hidden relative">
                     {profile.coverPhoto ? (
                       <img
                         src={profile.coverPhoto}
                         referrerPolicy="no-referrer"
+                        onError={(e) => {
+                          (e.currentTarget as HTMLImageElement).src = getPlaceholderImage(profile.name || 'cover');
+                        }}
                         className="w-full h-full object-cover"
                         alt="Profile cover banner"
                       />
                     ) : (
-                      <div className="w-full h-full flex flex-col items-center justify-center text-[var(--tj-text-muted,#7F91AA)] p-4 text-center">
+                      <div className="w-full h-full flex flex-col items-center justify-center text-zinc-500 p-4 text-center">
                         <LayoutGrid className="w-8 h-8 mb-2 opacity-60" />
                         <span className="text-xs font-semibold">Upload artist cover banner (16:9 recommended)</span>
                       </div>
                     )}
 
-                    {/* Action Controls — always accessible in bottom-right on touch, subtle overlay on desktop hover */}
+                    {/* Action Controls */}
                     <div className="absolute bottom-3 right-3 flex flex-wrap items-center gap-2 z-10">
                       <button
                         type="button"
                         onClick={() => coverInputRef.current?.click()}
-                        className="min-h-[38px] px-3.5 py-2 bg-[#07111F]/90 hover:bg-[#07111F] text-white rounded-[var(--tj-radius-sm,8px)] text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer"
+                        className="min-h-[44px] px-3.5 py-2 bg-zinc-950/90 hover:bg-zinc-900 text-white rounded-[var(--tj-radius-sm,8px)] text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer border-0"
                         aria-label="Upload custom cover photo"
                       >
                         <Upload className="w-3.5 h-3.5" />
@@ -670,7 +676,7 @@ const Settings: React.FC = () => {
                         type="button"
                         onClick={generateAICover}
                         disabled={aiLoading}
-                        className="min-h-[38px] px-3.5 py-2 bg-[#229ED9] hover:bg-[#168AC4] disabled:opacity-60 text-white rounded-[var(--tj-radius-sm,8px)] text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer"
+                        className="min-h-[44px] px-3.5 py-2 bg-[#00A3FF] hover:bg-[#24B8FF] disabled:opacity-60 text-white rounded-[var(--tj-radius-sm,8px)] text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer border-0"
                         aria-label="Generate cover image"
                       >
                         {aiLoading ? (
@@ -701,11 +707,14 @@ const Settings: React.FC = () => {
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                   {/* Left Column: Avatar & Verification Status */}
                   <div className="lg:col-span-1 space-y-6">
-                    <div className="bg-[var(--tj-bg-elevated,#0B1424)] rounded-[var(--tj-radius-md,10px)] p-6 text-center flex flex-col items-center backdrop-blur-none">
-                      <div className="w-28 h-28 rounded-[var(--tj-radius-md,10px)] relative group overflow-hidden mb-4 bg-[#111C30]">
+                    <div className="bg-zinc-900/90 rounded-[var(--tj-radius-md,10px)] p-6 text-center flex flex-col items-center backdrop-blur-none border-0">
+                      <div className="w-28 h-28 rounded-[var(--tj-radius-md,10px)] relative group overflow-hidden mb-4 bg-zinc-800">
                         <img
                           src={profile.avatar || getPlaceholderImage(profile.name || 'user')}
                           referrerPolicy="no-referrer"
+                          onError={(e) => {
+                            (e.currentTarget as HTMLImageElement).src = getPlaceholderImage(profile.name || 'user');
+                          }}
                           className="w-full h-full object-cover"
                           alt="Profile avatar"
                         />
@@ -718,7 +727,7 @@ const Settings: React.FC = () => {
                       <h3 className="text-base font-bold text-white">
                         {profile.name || 'TonJam Creator'}
                       </h3>
-                      <p className="text-xs font-semibold text-[#229ED9] mt-0.5">
+                      <p className="text-xs font-semibold text-[#00A3FF] mt-0.5">
                         @{profile.username || 'handle'}
                       </p>
 
@@ -733,7 +742,7 @@ const Settings: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => fileInputRef.current?.click()}
-                        className="mt-4 min-h-[40px] px-4 py-2 bg-[var(--tj-surface,#111C30)] hover:bg-[var(--tj-surface-hover,#17243A)] text-xs font-semibold rounded-[var(--tj-radius-sm,8px)] text-white transition-colors flex items-center gap-2 cursor-pointer"
+                        className="mt-4 min-h-[44px] px-4 py-2 bg-zinc-800 hover:bg-zinc-700 text-xs font-semibold rounded-[var(--tj-radius-sm,8px)] text-white transition-colors flex items-center gap-2 cursor-pointer border-0"
                       >
                         <Upload className="w-3.5 h-3.5" />
                         <span>Change Photo</span>
@@ -741,18 +750,18 @@ const Settings: React.FC = () => {
                     </div>
 
                     {/* Artist Verification Card */}
-                    <div className="bg-[var(--tj-bg-elevated,#0B1424)] rounded-[var(--tj-radius-md,10px)] p-5 space-y-3 backdrop-blur-none">
+                    <div className="bg-zinc-900/90 rounded-[var(--tj-radius-md,10px)] p-5 space-y-3 backdrop-blur-none border-0">
                       <div className="flex items-center gap-2.5">
-                        <ShieldCheck className="w-5 h-5 text-[#229ED9]" />
+                        <ShieldCheck className="w-5 h-5 text-[#00A3FF]" />
                         <h4 className="text-sm font-bold text-white">Artist Verification</h4>
                       </div>
-                      <p className="text-xs text-[var(--tj-text-secondary,#A8B7CC)] leading-relaxed">
+                      <p className="text-xs text-zinc-400 leading-relaxed">
                         Verified artists gain verified status, priority discovery placement, and direct royalty split payouts.
                       </p>
                       <button
                         type="button"
                         onClick={() => handleTabChange('web3')}
-                        className="w-full min-h-[42px] py-2.5 bg-[#229ED9] hover:bg-[#168AC4] text-white rounded-[var(--tj-radius-sm,8px)] text-xs font-semibold transition-colors cursor-pointer"
+                        className="w-full min-h-[44px] py-2.5 bg-[#00A3FF] hover:bg-[#24B8FF] text-white rounded-[var(--tj-radius-sm,8px)] text-xs font-semibold transition-colors cursor-pointer border-0"
                       >
                         View Verification Status
                       </button>
@@ -761,10 +770,10 @@ const Settings: React.FC = () => {
 
                   {/* Right Column: Profile Form */}
                   <div className="lg:col-span-2">
-                    <div className="bg-[var(--tj-bg-elevated,#0B1424)] rounded-[var(--tj-radius-md,10px)] p-5 sm:p-7 space-y-5 backdrop-blur-none">
+                    <div className="bg-zinc-900/90 rounded-[var(--tj-radius-md,10px)] p-5 sm:p-7 space-y-5 backdrop-blur-none border-0">
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div className="space-y-1.5">
-                          <label htmlFor="settings-name" className="text-xs font-semibold text-[var(--tj-text-secondary,#A8B7CC)]">
+                          <label htmlFor="settings-name" className="text-xs font-semibold text-zinc-400">
                             Display Name
                           </label>
                           <input
@@ -773,16 +782,16 @@ const Settings: React.FC = () => {
                             maxLength={200}
                             value={profile.name}
                             onChange={(e) => setProfile({ ...profile, name: e.target.value })}
-                            className="w-full bg-[var(--tj-surface,#111C30)] rounded-[var(--tj-radius-sm,8px)] px-4 py-3 text-sm font-medium text-white placeholder:text-[var(--tj-text-muted,#7F91AA)] focus:outline-none focus:ring-2 focus:ring-[#229ED9]"
+                            className="w-full min-h-[44px] bg-zinc-800/90 rounded-[var(--tj-radius-sm,8px)] px-4 py-3 text-sm font-medium text-white placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-[#00A3FF] border-0"
                             placeholder="Artist / Creator Name"
                           />
                         </div>
                         <div className="space-y-1.5">
-                          <label htmlFor="settings-username" className="text-xs font-semibold text-[var(--tj-text-secondary,#A8B7CC)]">
+                          <label htmlFor="settings-username" className="text-xs font-semibold text-zinc-400">
                             Handle
                           </label>
                           <div className="relative">
-                            <span className="absolute left-4 top-1/2 -translate-y-1/2 text-[var(--tj-text-muted,#7F91AA)] font-semibold">
+                            <span className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500 font-semibold">
                               @
                             </span>
                             <input
@@ -791,7 +800,7 @@ const Settings: React.FC = () => {
                               maxLength={100}
                               value={profile.username}
                               onChange={(e) => setProfile({ ...profile, username: e.target.value })}
-                              className="w-full bg-[var(--tj-surface,#111C30)] rounded-[var(--tj-radius-sm,8px)] pl-9 pr-4 py-3 text-sm font-medium text-white placeholder:text-[var(--tj-text-muted,#7F91AA)] focus:outline-none focus:ring-2 focus:ring-[#229ED9]"
+                              className="w-full min-h-[44px] bg-zinc-800/90 rounded-[var(--tj-radius-sm,8px)] pl-9 pr-4 py-3 text-sm font-medium text-white placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-[#00A3FF] border-0"
                               placeholder="username"
                             />
                           </div>
@@ -800,14 +809,14 @@ const Settings: React.FC = () => {
 
                       <div className="space-y-1.5">
                         <div className="flex items-center justify-between">
-                          <label htmlFor="settings-bio" className="text-xs font-semibold text-[var(--tj-text-secondary,#A8B7CC)]">
+                          <label htmlFor="settings-bio" className="text-xs font-semibold text-zinc-400">
                             Bio
                           </label>
                           <button
                             type="button"
                             onClick={generateAIBio}
                             disabled={aiLoading}
-                            className="text-xs font-semibold text-[#229ED9] hover:text-[#33C7E5] flex items-center gap-1 cursor-pointer focus:outline-none"
+                            className="min-h-[36px] text-xs font-semibold text-[#00A3FF] hover:text-[#24B8FF] flex items-center gap-1 cursor-pointer focus:outline-none border-0 bg-transparent"
                           >
                             {aiLoading ? <Loader2 className="w-3 h-3 animate-spin" /> : <Sparkles className="w-3 h-3" />}
                             <span>Draft Bio</span>
@@ -818,42 +827,42 @@ const Settings: React.FC = () => {
                           maxLength={2000}
                           value={profile.bio}
                           onChange={(e) => setProfile({ ...profile, bio: e.target.value })}
-                          className="w-full bg-[var(--tj-surface,#111C30)] rounded-[var(--tj-radius-sm,8px)] px-4 py-3 text-sm font-medium text-white placeholder:text-[var(--tj-text-muted,#7F91AA)] focus:outline-none focus:ring-2 focus:ring-[#229ED9] min-h-[100px] resize-none"
+                          className="w-full bg-zinc-800/90 rounded-[var(--tj-radius-sm,8px)] px-4 py-3 text-sm font-medium text-white placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-[#00A3FF] min-h-[100px] resize-none border-0"
                           placeholder="Tell listeners about your music and creative journey..."
                         />
                       </div>
 
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div className="space-y-1.5">
-                          <label htmlFor="settings-location" className="text-xs font-semibold text-[var(--tj-text-secondary,#A8B7CC)]">
+                          <label htmlFor="settings-location" className="text-xs font-semibold text-zinc-400">
                             Location
                           </label>
                           <div className="relative">
-                            <MapPin className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--tj-text-muted,#7F91AA)]" />
+                            <MapPin className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500" />
                             <input
                               id="settings-location"
                               type="text"
                               maxLength={120}
                               value={profile.location}
                               onChange={(e) => setProfile({ ...profile, location: e.target.value })}
-                              className="w-full bg-[var(--tj-surface,#111C30)] rounded-[var(--tj-radius-sm,8px)] pl-10 pr-4 py-3 text-sm font-medium text-white placeholder:text-[var(--tj-text-muted,#7F91AA)] focus:outline-none focus:ring-2 focus:ring-[#229ED9]"
+                              className="w-full min-h-[44px] bg-zinc-800/90 rounded-[var(--tj-radius-sm,8px)] pl-10 pr-4 py-3 text-sm font-medium text-white placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-[#00A3FF] border-0"
                               placeholder="e.g. Lagos, NG / Remote"
                             />
                           </div>
                         </div>
                         <div className="space-y-1.5">
-                          <label htmlFor="settings-website" className="text-xs font-semibold text-[var(--tj-text-secondary,#A8B7CC)]">
+                          <label htmlFor="settings-website" className="text-xs font-semibold text-zinc-400">
                             Website
                           </label>
                           <div className="relative">
-                            <Globe className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--tj-text-muted,#7F91AA)]" />
+                            <Globe className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500" />
                             <input
                               id="settings-website"
                               type="url"
                               maxLength={300}
                               value={profile.website}
                               onChange={(e) => setProfile({ ...profile, website: e.target.value })}
-                              className="w-full bg-[var(--tj-surface,#111C30)] rounded-[var(--tj-radius-sm,8px)] pl-10 pr-4 py-3 text-sm font-medium text-white placeholder:text-[var(--tj-text-muted,#7F91AA)] focus:outline-none focus:ring-2 focus:ring-[#229ED9]"
+                              className="w-full min-h-[44px] bg-zinc-800/90 rounded-[var(--tj-radius-sm,8px)] pl-10 pr-4 py-3 text-sm font-medium text-white placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-[#00A3FF] border-0"
                               placeholder="https://yourdomain.com"
                             />
                           </div>
@@ -861,23 +870,23 @@ const Settings: React.FC = () => {
                       </div>
 
                       <div className="space-y-2 pt-1">
-                        <span className="text-xs font-semibold text-[var(--tj-text-secondary,#A8B7CC)] block">
+                        <span className="text-xs font-semibold text-zinc-400 block">
                           Social Links
                         </span>
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                          <div className="flex items-center gap-3 bg-[var(--tj-surface,#111C30)] rounded-[var(--tj-radius-sm,8px)] px-3.5 py-2.5">
-                            <Twitter className="w-4 h-4 text-[#229ED9] shrink-0" />
+                          <div className="flex items-center gap-3 bg-zinc-800/90 rounded-[var(--tj-radius-sm,8px)] px-3.5 py-2.5 min-h-[44px]">
+                            <Twitter className="w-4 h-4 text-[#00A3FF] shrink-0" />
                             <input
                               type="text"
                               aria-label="X / Twitter Profile URL"
                               maxLength={300}
                               value={profile.twitter}
                               onChange={(e) => setProfile({ ...profile, twitter: e.target.value })}
-                              className="flex-1 bg-transparent text-xs font-medium text-white placeholder:text-[var(--tj-text-muted,#7F91AA)] focus:outline-none"
+                              className="flex-1 bg-transparent text-xs font-medium text-white placeholder:text-zinc-500 focus:outline-none border-0"
                               placeholder="X (Twitter) Profile URL"
                             />
                           </div>
-                          <div className="flex items-center gap-3 bg-[var(--tj-surface,#111C30)] rounded-[var(--tj-radius-sm,8px)] px-3.5 py-2.5">
+                          <div className="flex items-center gap-3 bg-zinc-800/90 rounded-[var(--tj-radius-sm,8px)] px-3.5 py-2.5 min-h-[44px]">
                             <Instagram className="w-4 h-4 text-pink-400 shrink-0" />
                             <input
                               type="text"
@@ -885,7 +894,7 @@ const Settings: React.FC = () => {
                               maxLength={300}
                               value={profile.instagram}
                               onChange={(e) => setProfile({ ...profile, instagram: e.target.value })}
-                              className="flex-1 bg-transparent text-xs font-medium text-white placeholder:text-[var(--tj-text-muted,#7F91AA)] focus:outline-none"
+                              className="flex-1 bg-transparent text-xs font-medium text-white placeholder:text-zinc-500 focus:outline-none border-0"
                               placeholder="Instagram Profile URL"
                             />
                           </div>
@@ -896,7 +905,7 @@ const Settings: React.FC = () => {
                         <button
                           type="button"
                           onClick={handleResetProfile}
-                          className="min-h-[40px] px-3 py-2 text-xs font-semibold text-[var(--tj-text-secondary,#A8B7CC)] hover:text-white transition-colors cursor-pointer rounded-[var(--tj-radius-sm,8px)]"
+                          className="min-h-[44px] px-3 py-2 text-xs font-semibold text-zinc-400 hover:text-white transition-colors cursor-pointer rounded-[var(--tj-radius-sm,8px)] border-0 bg-transparent"
                         >
                           Reset Changes
                         </button>
@@ -904,7 +913,7 @@ const Settings: React.FC = () => {
                           type="button"
                           onClick={handleSaveProfile}
                           disabled={isSaving}
-                          className="bg-[#229ED9] hover:bg-[#168AC4] text-white rounded-[var(--tj-radius-sm,8px)] px-6 h-11 text-xs font-semibold cursor-pointer"
+                          className="bg-[#00A3FF] hover:bg-[#24B8FF] text-white rounded-[var(--tj-radius-sm,8px)] px-6 h-11 text-xs font-semibold cursor-pointer border-0"
                         >
                           {isSaving ? (
                             <Loader2 className="w-4 h-4 animate-spin mr-2" />
@@ -921,9 +930,9 @@ const Settings: React.FC = () => {
 
               {/* 2. PREFERENCES TAB */}
               <TabsContent value="interface" className="mt-0 space-y-6">
-                <div className="bg-[var(--tj-bg-elevated,#0B1424)] rounded-[var(--tj-radius-md,10px)] p-4 sm:p-6 space-y-2 backdrop-blur-none">
+                <div className="bg-zinc-900/90 rounded-[var(--tj-radius-md,10px)] p-4 sm:p-6 space-y-2 backdrop-blur-none border-0">
                   <div className="flex items-center gap-3 mb-3 px-2">
-                    <Palette className="w-5 h-5 text-[#229ED9]" />
+                    <Palette className="w-5 h-5 text-[#00A3FF]" />
                     <h2 className="text-base font-bold text-white">Display & Playback</h2>
                   </div>
 
@@ -936,11 +945,11 @@ const Settings: React.FC = () => {
                       <Select value={theme} onValueChange={(val: any) => setTheme(val)}>
                         <SelectTrigger
                           aria-label="Select Interface Palette"
-                          className="w-[124px] h-9 bg-[var(--tj-surface,#111C30)] rounded-[var(--tj-radius-sm,8px)] text-xs font-semibold px-3 border-0 shadow-none"
+                          className="w-[124px] h-9 bg-zinc-800 rounded-[var(--tj-radius-sm,8px)] text-xs font-semibold px-3 border-0 shadow-none"
                         >
                           <SelectValue placeholder="Theme" />
                         </SelectTrigger>
-                        <SelectContent className="bg-[#0B1424] rounded-[var(--tj-radius-sm,8px)] border-0 shadow-xl">
+                        <SelectContent className="bg-zinc-900 rounded-[var(--tj-radius-sm,8px)] border-0 shadow-xl">
                           <SelectItem value="light" className="text-xs font-semibold">Light</SelectItem>
                           <SelectItem value="dark" className="text-xs font-semibold">Dark</SelectItem>
                           <SelectItem value="system" className="text-xs font-semibold">System</SelectItem>
@@ -951,13 +960,13 @@ const Settings: React.FC = () => {
                     <SettingRow
                       icon={Coins}
                       title="Fiat Currency Display"
-                      description="Convert TON and JAM amounts into estimated fiat value"
+                      description="Convert GRAM and JAM amounts into estimated fiat value"
                     >
                       <Switch
                         checked={localCurrencyEnabled}
                         onCheckedChange={setLocalCurrencyEnabled}
                         aria-label="Toggle Local Currency Display"
-                        className="data-[state=checked]:bg-[#229ED9]"
+                        className="data-[state=checked]:bg-[#00A3FF]"
                       />
                     </SettingRow>
 
@@ -970,11 +979,11 @@ const Settings: React.FC = () => {
                         <Select value={fiatCurrency} onValueChange={setFiatCurrency}>
                           <SelectTrigger
                             aria-label="Select Preferred Fiat Currency"
-                            className="w-[124px] h-9 bg-[var(--tj-surface,#111C30)] rounded-[var(--tj-radius-sm,8px)] text-xs font-semibold px-3 border-0 shadow-none"
+                            className="w-[124px] h-9 bg-zinc-800 rounded-[var(--tj-radius-sm,8px)] text-xs font-semibold px-3 border-0 shadow-none"
                           >
                             <SelectValue placeholder="Currency" />
                           </SelectTrigger>
-                          <SelectContent className="bg-[#0B1424] rounded-[var(--tj-radius-sm,8px)] border-0 shadow-xl">
+                          <SelectContent className="bg-zinc-900 rounded-[var(--tj-radius-sm,8px)] border-0 shadow-xl">
                             <SelectItem value="USD" className="text-xs font-semibold">USD ($)</SelectItem>
                             <SelectItem value="EUR" className="text-xs font-semibold">EUR (€)</SelectItem>
                             <SelectItem value="GBP" className="text-xs font-semibold">GBP (£)</SelectItem>
@@ -992,11 +1001,11 @@ const Settings: React.FC = () => {
                       <Select value={fontSize} onValueChange={handleFontSizeChange}>
                         <SelectTrigger
                           aria-label="Select Text Readability Scale"
-                          className="w-[140px] h-9 bg-[var(--tj-surface,#111C30)] rounded-[var(--tj-radius-sm,8px)] text-xs font-semibold px-3 border-0 shadow-none"
+                          className="w-[140px] h-9 bg-zinc-800 rounded-[var(--tj-radius-sm,8px)] text-xs font-semibold px-3 border-0 shadow-none"
                         >
                           <SelectValue placeholder="Font Size" />
                         </SelectTrigger>
-                        <SelectContent className="bg-[#0B1424] rounded-[var(--tj-radius-sm,8px)] border-0 shadow-xl">
+                        <SelectContent className="bg-zinc-900 rounded-[var(--tj-radius-sm,8px)] border-0 shadow-xl">
                           <SelectItem value="compact" className="text-xs font-semibold">Compact (15px)</SelectItem>
                           <SelectItem value="standard" className="text-xs font-semibold">Standard (16px)</SelectItem>
                           <SelectItem value="large" className="text-xs font-semibold">Enhanced (17px)</SelectItem>
@@ -1013,11 +1022,11 @@ const Settings: React.FC = () => {
                       <Select value={language} onValueChange={(val: any) => setLanguage(val)}>
                         <SelectTrigger
                           aria-label="Select Display Language"
-                          className="w-[140px] h-9 bg-[var(--tj-surface,#111C30)] rounded-[var(--tj-radius-sm,8px)] text-xs font-semibold px-3 border-0 shadow-none"
+                          className="w-[140px] h-9 bg-zinc-800 rounded-[var(--tj-radius-sm,8px)] text-xs font-semibold px-3 border-0 shadow-none"
                         >
                           <SelectValue placeholder="Language" />
                         </SelectTrigger>
-                        <SelectContent className="bg-[#0B1424] rounded-[var(--tj-radius-sm,8px)] border-0 shadow-xl">
+                        <SelectContent className="bg-zinc-900 rounded-[var(--tj-radius-sm,8px)] border-0 shadow-xl">
                           <SelectItem value="en" className="text-xs font-semibold">English</SelectItem>
                           <SelectItem value="ru" className="text-xs font-semibold">Русский</SelectItem>
                           <SelectItem value="uk" className="text-xs font-semibold">Українська</SelectItem>
@@ -1037,11 +1046,11 @@ const Settings: React.FC = () => {
                       <Select value={artworkStyle} onValueChange={(val: any) => setArtworkStyle(val)}>
                         <SelectTrigger
                           aria-label="Select Artwork Presentation Style"
-                          className="w-[140px] h-9 bg-[var(--tj-surface,#111C30)] rounded-[var(--tj-radius-sm,8px)] text-xs font-semibold px-3 border-0 shadow-none"
+                          className="w-[140px] h-9 bg-zinc-800 rounded-[var(--tj-radius-sm,8px)] text-xs font-semibold px-3 border-0 shadow-none"
                         >
                           <SelectValue placeholder="Style" />
                         </SelectTrigger>
-                        <SelectContent className="bg-[#0B1424] rounded-[var(--tj-radius-sm,8px)] border-0 shadow-xl">
+                        <SelectContent className="bg-zinc-900 rounded-[var(--tj-radius-sm,8px)] border-0 shadow-xl">
                           <SelectItem value="spotify" className="text-xs font-semibold">Standard</SelectItem>
                           <SelectItem value="vinyl" className="text-xs font-semibold">Analog Vinyl</SelectItem>
                           <SelectItem value="visualizer" className="text-xs font-semibold">Visualizer</SelectItem>
@@ -1057,11 +1066,11 @@ const Settings: React.FC = () => {
                       <Select value={cdnRegion} onValueChange={handleCdnRegionChange}>
                         <SelectTrigger
                           aria-label="Select Data Relay Region"
-                          className="w-[140px] h-9 bg-[var(--tj-surface,#111C30)] rounded-[var(--tj-radius-sm,8px)] text-xs font-semibold px-3 border-0 shadow-none"
+                          className="w-[140px] h-9 bg-zinc-800 rounded-[var(--tj-radius-sm,8px)] text-xs font-semibold px-3 border-0 shadow-none"
                         >
                           <SelectValue placeholder="Region" />
                         </SelectTrigger>
-                        <SelectContent className="bg-[#0B1424] rounded-[var(--tj-radius-sm,8px)] border-0 shadow-xl">
+                        <SelectContent className="bg-zinc-900 rounded-[var(--tj-radius-sm,8px)] border-0 shadow-xl">
                           <SelectItem value="eu-west" className="text-xs font-semibold">Europe (EU-1)</SelectItem>
                           <SelectItem value="us-east" className="text-xs font-semibold">America (US-1)</SelectItem>
                           <SelectItem value="asia" className="text-xs font-semibold">Asia-Pacific</SelectItem>
@@ -1078,7 +1087,7 @@ const Settings: React.FC = () => {
                         checked={isOffline}
                         onCheckedChange={toggleOfflineMode}
                         aria-label="Toggle Offline Listening"
-                        className="data-[state=checked]:bg-[#229ED9]"
+                        className="data-[state=checked]:bg-[#00A3FF]"
                       />
                     </SettingRow>
                   </div>
@@ -1087,9 +1096,9 @@ const Settings: React.FC = () => {
 
               {/* 3. NOTIFICATIONS TAB */}
               <TabsContent value="notifications" className="mt-0 space-y-6">
-                <div className="bg-[var(--tj-bg-elevated,#0B1424)] rounded-[var(--tj-radius-md,10px)] p-4 sm:p-6 space-y-2 backdrop-blur-none">
+                <div className="bg-zinc-900/90 rounded-[var(--tj-radius-md,10px)] p-4 sm:p-6 space-y-2 backdrop-blur-none border-0">
                   <div className="flex items-center gap-3 mb-3 px-2">
-                    <Bell className="w-5 h-5 text-[#229ED9]" />
+                    <Bell className="w-5 h-5 text-[#00A3FF]" />
                     <h2 className="text-base font-bold text-white">Notification Preferences</h2>
                   </div>
 
@@ -1103,7 +1112,7 @@ const Settings: React.FC = () => {
                         checked={preferences.directAlerts}
                         onCheckedChange={(val) => updatePreferences({ ...preferences, directAlerts: val })}
                         aria-label="Toggle Transaction Alerts"
-                        className="data-[state=checked]:bg-[#229ED9]"
+                        className="data-[state=checked]:bg-[#00A3FF]"
                       />
                     </SettingRow>
 
@@ -1116,7 +1125,7 @@ const Settings: React.FC = () => {
                         checked={preferences.marketActivity}
                         onCheckedChange={(val) => updatePreferences({ ...preferences, marketActivity: val })}
                         aria-label="Toggle Market Fluctuations alerts"
-                        className="data-[state=checked]:bg-[#229ED9]"
+                        className="data-[state=checked]:bg-[#00A3FF]"
                       />
                     </SettingRow>
 
@@ -1129,7 +1138,7 @@ const Settings: React.FC = () => {
                         checked={preferences.dropsAndReleases}
                         onCheckedChange={(val) => updatePreferences({ ...preferences, dropsAndReleases: val })}
                         aria-label="Toggle New Drops alerts"
-                        className="data-[state=checked]:bg-[#229ED9]"
+                        className="data-[state=checked]:bg-[#00A3FF]"
                       />
                     </SettingRow>
 
@@ -1155,7 +1164,7 @@ const Settings: React.FC = () => {
                             ? 'bg-emerald-500/15 text-emerald-400'
                             : pushStatus === 'denied'
                             ? 'bg-red-500/15 text-red-400'
-                            : 'bg-[#229ED9]/15 text-[#229ED9]'
+                            : 'bg-[#00A3FF]/15 text-[#00A3FF]'
                         )}
                       >
                         {pushStatus === 'granted'
@@ -1168,15 +1177,15 @@ const Settings: React.FC = () => {
 
                     <div className="flex items-center justify-between py-3.5 px-3 sm:px-4 rounded-[var(--tj-radius-md,10px)]">
                       <div className="flex items-center gap-3.5 min-w-0 pr-3">
-                        <div className="w-10 h-10 rounded-[var(--tj-radius-sm,8px)] bg-[#229ED9]/12 flex items-center justify-center text-[#229ED9] shrink-0">
+                        <div className="w-10 h-10 rounded-[var(--tj-radius-sm,8px)] bg-[#00A3FF]/12 flex items-center justify-center text-[#00A3FF] shrink-0">
                           <Wallet className="h-4 w-4 sm:h-5 sm:w-5" />
                         </div>
                         <div className="flex flex-col min-w-0">
                           <label htmlFor="revenue-threshold" className="text-xs sm:text-sm font-semibold text-white cursor-pointer">
-                            Revenue Alert Threshold (TON)
+                            Revenue Alert Threshold (GRAM)
                           </label>
-                          <span className="text-[11px] font-medium text-[var(--tj-text-secondary,#A8B7CC)] mt-0.5">
-                            Notify when earnings surpass this TON amount
+                          <span className="text-[11px] font-medium text-zinc-400 mt-0.5">
+                            Notify when earnings surpass this GRAM amount
                           </span>
                         </div>
                       </div>
@@ -1184,7 +1193,7 @@ const Settings: React.FC = () => {
                         id="revenue-threshold"
                         type="number"
                         min={0}
-                        aria-label="Revenue Signal Threshold in TON"
+                        aria-label="Revenue Signal Threshold in GRAM"
                         value={preferences.revenueThreshold ?? 100}
                         onChange={(e) =>
                           updatePreferences({
@@ -1192,7 +1201,7 @@ const Settings: React.FC = () => {
                             revenueThreshold: Math.max(0, Number(e.target.value) || 0),
                           })
                         }
-                        className="w-20 bg-[var(--tj-surface,#111C30)] rounded-[var(--tj-radius-sm,8px)] py-2 px-3 text-center text-xs font-bold text-white tabular-nums outline-none focus:ring-2 focus:ring-[#229ED9]"
+                        className="w-20 min-h-[44px] bg-zinc-800/90 rounded-[var(--tj-radius-sm,8px)] py-2 px-3 text-center text-xs font-bold text-white tabular-nums outline-none focus:ring-2 focus:ring-[#00A3FF] border-0"
                       />
                     </div>
                   </div>
@@ -1203,10 +1212,10 @@ const Settings: React.FC = () => {
               <TabsContent value="web3" className="mt-0 space-y-6">
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                   {/* TON Wallet Card */}
-                  <div className="bg-[var(--tj-bg-elevated,#0B1424)] rounded-[var(--tj-radius-md,10px)] p-5 sm:p-6 space-y-5 backdrop-blur-none">
+                  <div className="bg-zinc-900/90 rounded-[var(--tj-radius-md,10px)] p-5 sm:p-6 space-y-5 backdrop-blur-none border-0">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-3">
-                        <Wallet className="w-5 h-5 text-[#229ED9]" />
+                        <Wallet className="w-5 h-5 text-[#00A3FF]" />
                         <h2 className="text-base font-bold text-white">TON Wallet</h2>
                       </div>
                       <span
@@ -1214,30 +1223,30 @@ const Settings: React.FC = () => {
                           'px-3 py-1 rounded-full text-[11px] font-semibold',
                           isWalletConnected
                             ? 'bg-emerald-500/15 text-emerald-400'
-                            : 'bg-[#111C30] text-[var(--tj-text-secondary,#A8B7CC)]'
+                            : 'bg-zinc-800 text-zinc-400'
                         )}
                       >
                         {isWalletConnected ? 'Connected' : 'Not Connected'}
                       </span>
                     </div>
 
-                    <div className="p-4 sm:p-5 bg-[var(--tj-surface,#111C30)] rounded-[var(--tj-radius-md,10px)] space-y-4">
-                      <p className="text-xs text-[var(--tj-text-secondary,#A8B7CC)] leading-relaxed">
+                    <div className="p-4 sm:p-5 bg-zinc-950/75 rounded-[var(--tj-radius-md,10px)] space-y-4 border-0">
+                      <p className="text-xs text-zinc-400 leading-relaxed">
                         Connect your TON wallet (Tonkeeper, MyTonWallet, Telegram Wallet) to mint music NFTs, claim streaming royalties, and vote in governance.
                       </p>
 
                       {isWalletConnected && tonAddress ? (
                         <div className="space-y-3">
-                          <div className="flex items-center justify-between p-3 bg-[#0B1424] rounded-[var(--tj-radius-sm,8px)] font-mono text-xs">
-                            <span className="text-[var(--tj-text-muted,#7F91AA)]">Address</span>
+                          <div className="flex items-center justify-between p-3 bg-zinc-900 rounded-[var(--tj-radius-sm,8px)] font-mono text-xs">
+                            <span className="text-zinc-500">Address</span>
                             <div className="flex items-center gap-2">
-                              <span className="text-[#229ED9] font-semibold">
+                              <span className="text-[#00A3FF] font-semibold">
                                 {tonAddress.slice(0, 6)}...{tonAddress.slice(-6)}
                               </span>
                               <button
                                 type="button"
                                 onClick={copyAddress}
-                                className="p-1.5 text-[var(--tj-text-secondary,#A8B7CC)] hover:text-white rounded transition-colors cursor-pointer"
+                                className="min-w-[36px] min-h-[36px] flex items-center justify-center p-1.5 text-zinc-400 hover:text-white rounded transition-colors cursor-pointer border-0 bg-transparent"
                                 aria-label="Copy wallet address"
                               >
                                 {hasCopiedAddress ? (
@@ -1250,19 +1259,19 @@ const Settings: React.FC = () => {
                           </div>
 
                           <div className="grid grid-cols-2 gap-3">
-                            <div className="p-3 bg-[#0B1424] rounded-[var(--tj-radius-sm,8px)]">
-                              <span className="text-[11px] text-[var(--tj-text-muted,#7F91AA)] block">
-                                TON Balance
+                            <div className="p-3 bg-zinc-900 rounded-[var(--tj-radius-sm,8px)]">
+                              <span className="text-[11px] text-zinc-500 block">
+                                GRAM Balance
                               </span>
                               <span className="text-sm font-bold text-white font-mono tabular-nums">
                                 {(walletCtx?.tonBalance ?? 0).toFixed(2)} TON
                               </span>
                             </div>
-                            <div className="p-3 bg-[#0B1424] rounded-[var(--tj-radius-sm,8px)]">
-                              <span className="text-[11px] text-[var(--tj-text-muted,#7F91AA)] block">
+                            <div className="p-3 bg-zinc-900 rounded-[var(--tj-radius-sm,8px)]">
+                              <span className="text-[11px] text-zinc-500 block">
                                 Network
                               </span>
-                              <span className="text-sm font-bold text-[#229ED9] uppercase">
+                              <span className="text-sm font-bold text-[#00A3FF] uppercase">
                                 {walletCtx?.network || 'testnet'}
                               </span>
                             </div>
@@ -1273,7 +1282,7 @@ const Settings: React.FC = () => {
                               type="button"
                               onClick={() => walletCtx?.refreshBalance?.()}
                               disabled={walletCtx?.isLoadingBalance}
-                              className="flex-1 min-h-[40px] px-3 py-2 bg-[#0B1424] hover:bg-[#17243A] text-white rounded-[var(--tj-radius-sm,8px)] text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+                              className="flex-1 min-h-[44px] px-3 py-2 bg-zinc-900 hover:bg-zinc-800 text-white rounded-[var(--tj-radius-sm,8px)] text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer transition-colors border-0"
                             >
                               <RefreshCw
                                 className={cn(
@@ -1287,7 +1296,7 @@ const Settings: React.FC = () => {
                               type="button"
                               onClick={handleWalletDisconnect}
                               disabled={isDisconnectingWallet}
-                              className="flex-1 min-h-[40px] px-3 py-2 bg-red-500/15 hover:bg-red-500/25 text-red-400 rounded-[var(--tj-radius-sm,8px)] text-xs font-semibold cursor-pointer transition-colors"
+                              className="flex-1 min-h-[44px] px-3 py-2 bg-red-500/15 hover:bg-red-500/25 text-red-400 rounded-[var(--tj-radius-sm,8px)] text-xs font-semibold cursor-pointer transition-colors border-0"
                             >
                               {isDisconnectingWallet ? 'Disconnecting...' : 'Disconnect Wallet'}
                             </button>
@@ -1297,7 +1306,7 @@ const Settings: React.FC = () => {
                         <button
                           type="button"
                           onClick={handleWalletConnect}
-                          className="w-full min-h-[44px] py-2.5 bg-[#229ED9] hover:bg-[#168AC4] text-white rounded-[var(--tj-radius-sm,8px)] text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer transition-colors"
+                          className="w-full min-h-[44px] py-2.5 bg-[#00A3FF] hover:bg-[#24B8FF] text-white rounded-[var(--tj-radius-sm,8px)] text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer transition-colors border-0"
                         >
                           <Wallet className="w-4 h-4" />
                           <span>Connect TON Wallet</span>
@@ -1306,7 +1315,7 @@ const Settings: React.FC = () => {
                     </div>
 
                     <div className="space-y-3">
-                      <h3 className="text-xs font-semibold text-[var(--tj-text-secondary,#A8B7CC)]">
+                      <h3 className="text-xs font-semibold text-zinc-400">
                         Collaborators & Co-creators
                       </h3>
                       <CollaboratorManager
@@ -1317,15 +1326,15 @@ const Settings: React.FC = () => {
                   </div>
 
                   {/* Royalty Engine Card */}
-                  <div className="bg-[var(--tj-bg-elevated,#0B1424)] rounded-[var(--tj-radius-md,10px)] p-5 sm:p-6 space-y-5 backdrop-blur-none">
+                  <div className="bg-zinc-900/90 rounded-[var(--tj-radius-md,10px)] p-5 sm:p-6 space-y-5 backdrop-blur-none border-0">
                     <div className="flex items-center gap-3">
-                      <Sparkles className="w-5 h-5 text-[#229ED9]" />
+                      <Sparkles className="w-5 h-5 text-[#00A3FF]" />
                       <h2 className="text-base font-bold text-white">Royalty Splits</h2>
                     </div>
 
                     <div className="space-y-5">
                       <div className="space-y-2.5">
-                        <h3 className="text-xs font-semibold text-[#229ED9]">
+                        <h3 className="text-xs font-semibold text-[#00A3FF]">
                           Streaming Revenue Split
                         </h3>
                         <RoyaltySplitManager
@@ -1351,7 +1360,7 @@ const Settings: React.FC = () => {
                         type="button"
                         onClick={handleSaveProfile}
                         disabled={isSaving}
-                        className="w-full bg-[#229ED9] hover:bg-[#168AC4] text-white rounded-[var(--tj-radius-sm,8px)] h-11 text-xs font-semibold cursor-pointer"
+                        className="w-full bg-[#00A3FF] hover:bg-[#24B8FF] text-white rounded-[var(--tj-radius-sm,8px)] h-11 text-xs font-semibold cursor-pointer border-0"
                       >
                         {isSaving ? (
                           <Loader2 className="w-4 h-4 animate-spin mr-2" />
@@ -1365,10 +1374,10 @@ const Settings: React.FC = () => {
                 </div>
 
                 {/* Artist Verification Full Section */}
-                <div className="bg-[var(--tj-bg-elevated,#0B1424)] rounded-[var(--tj-radius-md,10px)] p-5 sm:p-7 space-y-6 backdrop-blur-none">
+                <div className="bg-zinc-900/90 rounded-[var(--tj-radius-md,10px)] p-5 sm:p-7 space-y-6 backdrop-blur-none border-0">
                   <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-5">
                     <div className="flex items-center gap-4">
-                      <div className="w-12 h-12 rounded-[var(--tj-radius-md,10px)] bg-[#229ED9]/15 flex items-center justify-center text-[#229ED9] shrink-0">
+                      <div className="w-12 h-12 rounded-[var(--tj-radius-md,10px)] bg-[#00A3FF]/15 flex items-center justify-center text-[#00A3FF] shrink-0">
                         <ShieldCheck className="w-6 h-6" />
                       </div>
                       <div>
@@ -1385,7 +1394,7 @@ const Settings: React.FC = () => {
                         <Button
                           type="button"
                           onClick={() => navigate('/artist-verification')}
-                          className="bg-[#229ED9] hover:bg-[#168AC4] text-white rounded-[var(--tj-radius-sm,8px)] h-11 px-5 text-xs font-semibold cursor-pointer"
+                          className="bg-[#00A3FF] hover:bg-[#24B8FF] text-white rounded-[var(--tj-radius-sm,8px)] h-11 px-5 text-xs font-semibold cursor-pointer border-0"
                         >
                           Apply for Verification
                         </Button>
@@ -1393,7 +1402,7 @@ const Settings: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => navigate('/artist-verification')}
-                        className="min-h-[44px] px-4 py-2 text-xs font-semibold text-[var(--tj-text-secondary,#A8B7CC)] hover:text-white transition-colors rounded-[var(--tj-radius-sm,8px)] cursor-pointer flex items-center gap-1"
+                        className="min-h-[44px] px-4 py-2 text-xs font-semibold text-zinc-400 hover:text-white transition-colors rounded-[var(--tj-radius-sm,8px)] cursor-pointer flex items-center gap-1 border-0 bg-transparent"
                       >
                         <span>Requirements</span>
                         <ExternalLink className="w-3.5 h-3.5" />
@@ -1408,25 +1417,25 @@ const Settings: React.FC = () => {
               <TabsContent value="system" className="mt-0 space-y-6">
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                   {/* Storage Card */}
-                  <div className="bg-[var(--tj-bg-elevated,#0B1424)] rounded-[var(--tj-radius-md,10px)] p-5 sm:p-6 space-y-5 backdrop-blur-none">
+                  <div className="bg-zinc-900/90 rounded-[var(--tj-radius-md,10px)] p-5 sm:p-6 space-y-5 backdrop-blur-none border-0">
                     <div className="flex items-center gap-3">
-                      <Database className="w-5 h-5 text-[#229ED9]" />
+                      <Database className="w-5 h-5 text-[#00A3FF]" />
                       <h2 className="text-base font-bold text-white">Local Storage & Cache</h2>
                     </div>
 
-                    <div className="p-4 sm:p-5 bg-[var(--tj-surface,#111C30)] rounded-[var(--tj-radius-md,10px)] space-y-5">
+                    <div className="p-4 sm:p-5 bg-zinc-950/75 rounded-[var(--tj-radius-md,10px)] space-y-5 border-0">
                       <div className="flex items-center justify-between">
                         <div className="space-y-0.5">
-                          <span className="text-[11px] font-semibold text-[var(--tj-text-secondary,#A8B7CC)]">
+                          <span className="text-[11px] font-semibold text-zinc-400">
                             Cache Size
                           </span>
                           <p className="text-xl font-bold text-white tabular-nums">{totalSizeMB} MB</p>
                         </div>
                         <div className="text-right space-y-0.5">
-                          <span className="text-[11px] font-semibold text-[var(--tj-text-secondary,#A8B7CC)]">
+                          <span className="text-[11px] font-semibold text-zinc-400">
                             Offline Tracks
                           </span>
-                          <p className="text-xl font-bold text-[#229ED9] tabular-nums">{cachedCount}</p>
+                          <p className="text-xl font-bold text-[#00A3FF] tabular-nums">{cachedCount}</p>
                         </div>
                       </div>
 
@@ -1434,7 +1443,7 @@ const Settings: React.FC = () => {
                         <Button
                           type="button"
                           onClick={() => setIsStorageModalOpen(true)}
-                          className="w-full h-11 bg-[#0B1424] hover:bg-[#17243A] rounded-[var(--tj-radius-sm,8px)] text-xs font-semibold text-white cursor-pointer"
+                          className="w-full h-11 bg-zinc-900 hover:bg-zinc-800 rounded-[var(--tj-radius-sm,8px)] text-xs font-semibold text-white cursor-pointer border-0"
                         >
                           Manage Cached Audio
                         </Button>
@@ -1442,7 +1451,7 @@ const Settings: React.FC = () => {
                           type="button"
                           onClick={handleClearCache}
                           disabled={isPurging || cachedCount === 0}
-                          className="w-full h-11 bg-red-500/15 hover:bg-red-500/25 disabled:opacity-50 text-red-400 rounded-[var(--tj-radius-sm,8px)] text-xs font-semibold cursor-pointer"
+                          className="w-full h-11 bg-red-500/15 hover:bg-red-500/25 disabled:opacity-50 text-red-400 rounded-[var(--tj-radius-sm,8px)] text-xs font-semibold cursor-pointer border-0"
                         >
                           {isPurging ? 'Clearing Storage...' : 'Clear Audio Cache'}
                         </Button>
@@ -1451,7 +1460,7 @@ const Settings: React.FC = () => {
                   </div>
 
                   {/* Privacy & Account Security */}
-                  <div className="bg-[var(--tj-bg-elevated,#0B1424)] rounded-[var(--tj-radius-md,10px)] p-5 sm:p-6 space-y-5 backdrop-blur-none">
+                  <div className="bg-zinc-900/90 rounded-[var(--tj-radius-md,10px)] p-5 sm:p-6 space-y-5 backdrop-blur-none border-0">
                     <div className="flex items-center gap-3">
                       <Key className="w-5 h-5 text-amber-400" />
                       <h2 className="text-base font-bold text-white">Privacy & Security</h2>
@@ -1467,7 +1476,7 @@ const Settings: React.FC = () => {
                           checked={privateMode}
                           onCheckedChange={handlePrivateModeChange}
                           aria-label="Toggle Private Mode"
-                          className="data-[state=checked]:bg-[#229ED9]"
+                          className="data-[state=checked]:bg-[#00A3FF]"
                         />
                       </SettingRow>
 
@@ -1486,7 +1495,7 @@ const Settings: React.FC = () => {
                           type="button"
                           variant="ghost"
                           onClick={() => signOut()}
-                          className="w-full h-11 bg-red-500/15 hover:bg-red-500/25 text-red-400 rounded-[var(--tj-radius-sm,8px)] text-xs font-semibold group cursor-pointer"
+                          className="w-full h-11 bg-red-500/15 hover:bg-red-500/25 text-red-400 rounded-[var(--tj-radius-sm,8px)] text-xs font-semibold group cursor-pointer border-0"
                         >
                           <LogOut className="w-4 h-4 mr-2 transition-transform group-hover:-translate-x-0.5" />
                           Sign Out
@@ -1499,14 +1508,12 @@ const Settings: React.FC = () => {
                 {/* About & Legal Links */}
                 <div className="text-center space-y-3 pt-4 pb-2">
                   <div className="flex items-center justify-center gap-3">
-                    <span className="h-px w-8 bg-white/10" />
-                    <Settings2 className="w-4 h-4 text-[var(--tj-text-muted,#7F91AA)]" />
-                    <span className="h-px w-8 bg-white/10" />
+                    <Settings2 className="w-4 h-4 text-zinc-500" />
                   </div>
-                  <p className="text-xs font-medium text-[var(--tj-text-secondary,#A8B7CC)]">
+                  <p className="text-xs font-medium text-zinc-400">
                     TonJam Web3 Music Platform
                   </p>
-                  <div className="flex items-center justify-center gap-4 text-xs text-[var(--tj-text-muted,#7F91AA)]">
+                  <div className="flex items-center justify-center gap-4 text-xs text-zinc-500">
                     <Link to="/governance" className="hover:text-white transition-colors">
                       Governance
                     </Link>

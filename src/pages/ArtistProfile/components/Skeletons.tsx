@@ -4,21 +4,21 @@ export const ProfileHeaderSkeleton: React.FC = () => {
   return (
     <div className="w-full space-y-6 animate-pulse">
       {/* Banner Skeleton */}
-      <div className="w-full h-[240px] bg-neutral-900 rounded-[10px]" />
+      <div className="w-full h-[240px] bg-zinc-900 rounded-[10px]" />
       
       <div className="px-4 flex flex-col md:flex-row items-start md:items-end gap-6 -mt-16 md:-mt-20">
-        <div className="w-24 h-24 md:w-32 md:h-32 rounded-full bg-neutral-800 border-4 border-black" />
+        <div className="w-24 h-24 md:w-32 md:h-32 rounded-full bg-zinc-800" />
         <div className="flex-1 space-y-3 pt-6 md:pt-0">
-          <div className="h-8 bg-neutral-800 rounded-[10px] w-1/3" />
-          <div className="h-4 bg-neutral-800 rounded-[10px] w-1/4" />
+          <div className="h-8 bg-zinc-800 rounded-[10px] w-1/3" />
+          <div className="h-4 bg-zinc-800 rounded-[10px] w-1/4" />
         </div>
       </div>
       
       {/* Quick Action Skeletons */}
       <div className="px-4 flex flex-wrap gap-3">
-        <div className="h-10 bg-neutral-800 rounded-full w-28" />
-        <div className="h-10 bg-neutral-800 rounded-full w-28" />
-        <div className="h-10 bg-neutral-800 rounded-full w-32" />
+        <div className="h-10 bg-zinc-800 rounded-full w-28" />
+        <div className="h-10 bg-zinc-800 rounded-full w-28" />
+        <div className="h-10 bg-zinc-800 rounded-full w-32" />
       </div>
     </div>
   );

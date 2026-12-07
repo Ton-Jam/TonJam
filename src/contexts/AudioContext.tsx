@@ -1953,7 +1953,7 @@ export const AudioProvider: React.FC<{ children: React.ReactNode }> = ({
               userId: sellerId,
               type: 'bid_update',
               title: 'BID UPDATE ON YOUR NFT!',
-              message: `New bid of ${offerPrice} TON placed on your listed music NFT "${targetNft.title}" by ${bidderDisplay}.`,
+              message: `New bid of ${offerPrice} GRAM placed on your listed music NFT "${targetNft.title}" by ${bidderDisplay}.`,
               link: `/nft/${targetNft.id}`,
               metadata: {
                 nftId: targetNft.id,
@@ -1974,7 +1974,7 @@ export const AudioProvider: React.FC<{ children: React.ReactNode }> = ({
 
           if (isCurrentUserOwner) {
             toast.info(`🎯 Bid Update on "${targetNft.title}"!`, {
-              description: `New bid of ${offerPrice} TON from ${bidderDisplay}.`,
+              description: `New bid of ${offerPrice} GRAM from ${bidderDisplay}.`,
               action: {
                 label: "View NFT",
                 onClick: () => {
@@ -2702,11 +2702,11 @@ export const AudioProvider: React.FC<{ children: React.ReactNode }> = ({
           tonBalance: (prev.tonBalance || 0) + Number(amount),
         }));
 
-        addNotification(`Successfully deposited ${amount} TON`, "success");
+        addNotification(`Successfully deposited ${amount} GRAM`, "success");
       }
     } catch (error) {
       console.error("Deposit error:", error);
-      addNotification("Failed to deposit TON", "error");
+      addNotification("Failed to deposit GRAM", "error");
     } finally {
       setIsLoading(false);
     }
@@ -2722,14 +2722,14 @@ export const AudioProvider: React.FC<{ children: React.ReactNode }> = ({
       }
 
       if ((userProfile.tonBalance || 0) < Number(amount)) {
-        addNotification("Insufficient TON balance", "error");
+        addNotification("Insufficient GRAM balance", "error");
         return;
       }
 
       addNotification("On-chain TON withdrawal requires backend treasury settlement", "error");
     } catch (error) {
       console.error("Withdrawal error:", error);
-      addNotification("Failed to withdraw TON", "error");
+      addNotification("Failed to withdraw GRAM", "error");
     } finally {
       setIsLoading(false);
     }
@@ -3271,8 +3271,8 @@ export const AudioProvider: React.FC<{ children: React.ReactNode }> = ({
 
     const price = parseFloat(track.price);
     if (userProfile.tonBalance && userProfile.tonBalance < price) {
-      toast.error("Insufficient TON balance in your wallet");
-      addNotification("Insufficient TON balance in your neural link", "error");
+      toast.error("Insufficient GRAM balance in your wallet");
+      addNotification("Insufficient GRAM balance in your neural link", "error");
       return;
     }
 
@@ -3308,7 +3308,7 @@ export const AudioProvider: React.FC<{ children: React.ReactNode }> = ({
 
       toast.success(`🎉 Successfully acquired "${track.title}"!`, {
         id: toastId,
-        description: `Purchased for ${price} TON. Added to your collection.`
+        description: `Purchased for ${price} GRAM. Added to your collection.`
       });
       addNotification(
         `Neural acquisition complete: "${track.title}"`,

@@ -120,30 +120,33 @@ export const ProfileHeader: React.FC<ProfileHeaderProps> = ({
               title="Share Profile"
               aria-label="Share Profile"
             >
-              <Share2 className="w-5 h-5 text-[#229ED9]" />
+              <Share2 className="w-5 h-5 text-[#00A3FF]" />
             </button>
             <button
               type="button"
               onClick={handleSettingsClick}
-              className="p-2 text-slate-200 hover:text-white hover:bg-white/10 active:scale-95 rounded-full transition-all cursor-pointer flex items-center justify-center"
+              className="p-2 text-zinc-200 hover:text-white hover:bg-zinc-800/70 active:scale-95 rounded-full transition-all cursor-pointer flex items-center justify-center"
               title="Settings"
               aria-label="Settings"
             >
-              <Settings className="w-5 h-5 text-[#229ED9]" />
+              <Settings className="w-5 h-5 text-[#00A3FF]" />
             </button>
           </div>
         }
       />
 
       {/* 2. Crisp Mobile-First Cover Picture Banner */}
-      <div className="relative w-full h-36 sm:h-48 md:h-60 overflow-hidden bg-[#111C30]">
+      <div className="relative w-full h-36 sm:h-48 md:h-60 overflow-hidden bg-zinc-900">
         <img
           src={bannerUrl}
           alt="Cover Picture"
           className="w-full h-full object-cover"
           referrerPolicy="no-referrer"
+          onError={(e) => {
+            (e.target as HTMLImageElement).src = getPlaceholderImage('banner');
+          }}
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#0e285a] via-transparent to-black/30" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#09090b] via-transparent to-black/30" />
       </div>
 
       {/* 3. Mobile-Optimized Profile Info & Avatar Block */}
@@ -152,12 +155,15 @@ export const ProfileHeader: React.FC<ProfileHeaderProps> = ({
           
           {/* Avatar Photo */}
           <div className="relative group shrink-0">
-            <div className="w-24 h-24 sm:w-32 sm:h-32 md:w-36 md:h-36 rounded-full overflow-hidden shadow-2xl bg-[#111C30] ring-4 ring-[#080D1A] transition-transform duration-300 group-hover:scale-105">
+            <div className="w-24 h-24 sm:w-32 sm:h-32 md:w-36 md:h-36 rounded-full overflow-hidden shadow-2xl bg-zinc-900 transition-transform duration-300 group-hover:scale-105">
               <img
                 src={avatarUrl}
                 alt={displayName}
                 className="w-full h-full object-cover"
                 referrerPolicy="no-referrer"
+                onError={(e) => {
+                  (e.target as HTMLImageElement).src = getPlaceholderImage('artist');
+                }}
               />
             </div>
 
@@ -181,13 +187,13 @@ export const ProfileHeader: React.FC<ProfileHeaderProps> = ({
             
             {/* Role & Wallet Badges */}
             <div className="flex items-center justify-center md:justify-start gap-2 flex-wrap pt-1">
-              <span className="text-[10px] sm:text-[11px] font-black uppercase tracking-widest text-[#229ED9] bg-[#229ED9]/15 px-3 py-1 rounded-full">
+              <span className="text-[10px] sm:text-[11px] font-black uppercase tracking-widest text-[#00A3FF] bg-[#00A3FF]/15 px-3 py-1 rounded-full">
                 {isVerifiedArtist ? 'Verified Artist' : 'Music Collector'}
               </span>
 
               {walletAddress && (
-                <span className="text-[10px] font-mono text-zinc-300 bg-white/5 px-2.5 py-0.5 rounded-full flex items-center gap-1">
-                  <ShieldCheck className="w-3 h-3 text-[#229ED9]" />
+                <span className="text-[10px] font-mono text-zinc-300 bg-zinc-900/80 px-2.5 py-0.5 rounded-full flex items-center gap-1">
+                  <ShieldCheck className="w-3 h-3 text-[#00A3FF]" />
                   {walletAddress.slice(0, 6)}...{walletAddress.slice(-4)}
                 </span>
               )}
@@ -244,10 +250,10 @@ export const ProfileHeader: React.FC<ProfileHeaderProps> = ({
                     whileHover={{ scale: 1.04 }}
                     whileTap={{ scale: 0.96 }}
                     onClick={onFollow}
-                    className={`px-6 py-2.5 rounded-full font-black text-xs uppercase tracking-wider cursor-pointer shadow-lg transition-colors duration-300 flex items-center gap-1.5 ${
+                    className={`min-h-[44px] px-6 py-2.5 rounded-full font-black text-xs uppercase tracking-wider cursor-pointer transition-colors duration-300 flex items-center gap-1.5 ${
                       isFollowing
-                        ? 'bg-white/10 hover:bg-white/20 text-white'
-                        : 'bg-[#229ED9] hover:bg-[#168AC4] text-white shadow-[#229ED9]/25'
+                        ? 'bg-zinc-800 hover:bg-zinc-700 text-white'
+                        : 'bg-[#00A3FF] hover:bg-[#24B8FF] text-white'
                     }`}
                   >
                     {isFollowing ? (
@@ -268,7 +274,7 @@ export const ProfileHeader: React.FC<ProfileHeaderProps> = ({
                       whileHover={{ scale: 1.04 }}
                       whileTap={{ scale: 0.96 }}
                       onClick={onTipArtist}
-                      className="px-5 py-2.5 bg-amber-400 hover:bg-amber-300 text-black font-black text-xs uppercase tracking-wider rounded-full shadow-lg transition-colors flex items-center gap-1.5 cursor-pointer"
+                      className="min-h-[44px] px-5 py-2.5 bg-amber-400 hover:bg-amber-300 text-black font-black text-xs uppercase tracking-wider rounded-full transition-colors flex items-center gap-1.5 cursor-pointer"
                     >
                       <Zap className="w-4 h-4 fill-current" />
                       <span>Tip TON</span>
@@ -277,13 +283,13 @@ export const ProfileHeader: React.FC<ProfileHeaderProps> = ({
                 </>
               ) : (
                 <>
-                  {/* Settings Button (Replaces Edit Profile icon button) */}
+                  {/* Settings Button */}
                   <button
                     type="button"
                     onClick={handleSettingsClick}
-                    className="px-5 py-2.5 bg-[#111C30] hover:bg-[#182742] text-white rounded-full font-bold text-xs uppercase tracking-wider transition-all cursor-pointer shadow-md flex items-center gap-2 active:scale-95"
+                    className="min-h-[44px] px-5 py-2.5 bg-zinc-900/90 hover:bg-zinc-800 text-white rounded-full font-bold text-xs uppercase tracking-wider transition-all cursor-pointer flex items-center gap-2 active:scale-95"
                   >
-                    <Settings className="w-4 h-4 text-[#229ED9]" />
+                    <Settings className="w-4 h-4 text-[#00A3FF]" />
                     <span>Settings</span>
                   </button>
 
@@ -293,7 +299,7 @@ export const ProfileHeader: React.FC<ProfileHeaderProps> = ({
                       <button
                         type="button"
                         onClick={() => navigate('/artist-dashboard')}
-                        className="px-5 py-2.5 bg-[#229ED9] hover:bg-[#168AC4] text-white rounded-full font-black text-xs uppercase tracking-wider transition-all cursor-pointer shadow-lg flex items-center gap-1.5 active:scale-95 shadow-[#229ED9]/25"
+                        className="min-h-[44px] px-5 py-2.5 bg-[#00A3FF] hover:bg-[#24B8FF] text-white rounded-full font-black text-xs uppercase tracking-wider transition-all cursor-pointer flex items-center gap-1.5 active:scale-95"
                         title="Artist Dashboard"
                       >
                         <LayoutDashboard className="w-3.5 h-3.5" />

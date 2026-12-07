@@ -39,7 +39,7 @@ export const UserCard: React.FC<UserCardProps> = ({
 
   if (isLoading || !userData) {
     return (
-      <div className={`flex flex-col p-4 rounded-[10px] bg-[#0A113A] animate-pulse w-[180px] shrink-0 ${className}`}>
+      <div className={`flex flex-col p-4 rounded-[10px] bg-[#0A113A] border border-white/10 animate-pulse w-[180px] shrink-0 ${className}`}>
         <div className="w-16 h-16 rounded-full bg-white/10 mx-auto mb-3" />
         <div className="h-4 bg-white/10 rounded w-3/4 mx-auto mb-2" />
         <div className="h-3 bg-white/10 rounded w-1/2 mx-auto" />
@@ -62,7 +62,7 @@ export const UserCard: React.FC<UserCardProps> = ({
     <motion.div
       whileHover={{ scale: 1.02 }}
       whileTap={{ scale: 0.98 }}
-      className={`flex flex-col p-4 rounded-[10px] bg-[#0A113A] hover:bg-[#101A3B] transition-colors cursor-pointer w-[180px] shrink-0 snap-start select-none relative group text-center ${className}`}
+      className={`flex flex-col p-4 rounded-[10px] bg-[#0A113A] hover:bg-[#101A3B] border border-white/10 hover:border-white/20 transition-colors cursor-pointer w-[180px] shrink-0 snap-start select-none relative group text-center ${className}`}
     >
       {/* Avatar Section */}
       <div className="relative w-16 h-16 mx-auto mb-3 shrink-0 bg-slate-950 rounded-full">

@@ -435,7 +435,7 @@ export const CreateAlbum: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#070B14] text-white p-4 sm:p-6 pb-28 relative overflow-x-hidden">
+    <div className="min-h-screen bg-[#070B14] text-white p-4 sm:p-6 pb-28 relative overflow-x-clip">
       <MintingProgressOverlay 
         isVisible={isLoading} 
         steps={mintingSteps} 

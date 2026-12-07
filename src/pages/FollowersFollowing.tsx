@@ -251,23 +251,23 @@ export const FollowersFollowing: React.FC = () => {
   );
 
   return (
-    <div className="min-h-screen bg-[#050a24] text-white pb-12">
+    <div className="min-h-screen bg-[#09090b] text-white pb-24">
       <PageHeader title={activeTab === 'followers' ? 'Followers' : 'Following'} showBack={true} />
-      <div className="p-4 sm:p-6 lg:p-8 space-y-6 pt-2">
+      <div className="px-3 sm:px-6 lg:px-8 space-y-6 pt-2">
         {/* Main Tabs Header */}
-        <div className="flex items-center gap-2 bg-[#0e163d]/60 p-1.5 rounded-2xl max-w-md">
+        <div className="flex items-center gap-2 bg-zinc-900/80 p-1.5 rounded-2xl max-w-md border-none">
         <button
           onClick={() => handleTabChange('followers')}
           aria-pressed={activeTab === 'followers'}
-          className={`flex-1 py-2.5 px-4 rounded-xl text-xs font-black uppercase tracking-wider transition-all cursor-pointer flex items-center justify-center gap-2 border ${
+          className={`flex-1 min-h-[44px] py-2.5 px-4 rounded-xl text-xs font-black uppercase tracking-wider transition-all cursor-pointer flex items-center justify-center gap-2 border-none ${
             activeTab === 'followers'
-              ? 'bg-blue-600 text-white shadow-lg shadow-blue-600/30 border-[#c0c0c0]/40'
-              : 'text-slate-400 hover:text-white hover:bg-white/5 border-[#c0c0c0]/25'
+              ? 'bg-[#00A3FF] text-white'
+              : 'text-zinc-400 hover:text-white hover:bg-zinc-800/70'
           }`}
         >
           <Users className="w-4 h-4" />
           <span>Followers</span>
-          <span className="text-[10px] font-mono px-1.5 py-0.5 rounded-md bg-black/30">
+          <span className="text-[10px] font-mono px-1.5 py-0.5 rounded-md bg-black/30 tabular-nums">
             {totalFollowersCount}
           </span>
         </button>
@@ -275,32 +275,32 @@ export const FollowersFollowing: React.FC = () => {
         <button
           onClick={() => handleTabChange('following')}
           aria-pressed={activeTab === 'following'}
-          className={`flex-1 py-2.5 px-4 rounded-xl text-xs font-black uppercase tracking-wider transition-all cursor-pointer flex items-center justify-center gap-2 border ${
+          className={`flex-1 min-h-[44px] py-2.5 px-4 rounded-xl text-xs font-black uppercase tracking-wider transition-all cursor-pointer flex items-center justify-center gap-2 border-none ${
             activeTab === 'following'
-              ? 'bg-blue-600 text-white shadow-lg shadow-blue-600/30 border-[#c0c0c0]/40'
-              : 'text-slate-400 hover:text-white hover:bg-white/5 border-[#c0c0c0]/25'
+              ? 'bg-[#00A3FF] text-white'
+              : 'text-zinc-400 hover:text-white hover:bg-zinc-800/70'
           }`}
         >
           <UserCheck className="w-4 h-4" />
           <span>Following</span>
-          <span className="text-[10px] font-mono px-1.5 py-0.5 rounded-md bg-black/30">
+          <span className="text-[10px] font-mono px-1.5 py-0.5 rounded-md bg-black/30 tabular-nums">
             {followedUserIds.length}
           </span>
         </button>
       </div>
 
       {/* Filters & Search Control Bar */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 bg-[#0e163d]/40 p-3 rounded-2xl border border-white/5">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 bg-zinc-900/70 p-3 rounded-2xl border-none">
         
         {/* Search */}
         <div className="relative flex-1 max-w-md">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             placeholder="Search by name, handle, genre..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full bg-[#050a24] text-xs text-white placeholder-slate-500 rounded-xl pl-9 pr-3 py-2.5 focus:outline-none focus:ring-1 focus:ring-blue-500 border border-white/5"
+            className="w-full min-h-[44px] bg-zinc-950/80 text-xs text-white placeholder-zinc-500 rounded-xl pl-9 pr-3 py-2.5 focus:outline-none focus:ring-1 focus:ring-[#00A3FF] border-none"
           />
         </div>
 
@@ -311,10 +311,10 @@ export const FollowersFollowing: React.FC = () => {
               key={filter}
               onClick={() => setRoleFilter(filter)}
               aria-pressed={roleFilter === filter}
-              className={`px-3 py-1.5 text-[11px] font-bold rounded-xl transition-all cursor-pointer shrink-0 border ${
+              className={`min-h-[38px] px-3.5 py-1.5 text-[11px] font-bold rounded-full transition-all cursor-pointer shrink-0 border-none ${
                 roleFilter === filter
-                  ? 'bg-[#0088CC] text-white shadow-[0_0_12px_rgba(0,136,204,0.4)] border-[#c0c0c0]/40'
-                  : 'bg-[#050a24] text-slate-400 hover:text-white hover:bg-[#0088CC]/20 border-[#c0c0c0]/25'
+                  ? 'bg-[#00A3FF] text-white'
+                  : 'bg-zinc-950/80 text-zinc-400 hover:text-white hover:bg-zinc-800'
               }`}
             >
               {filter}
@@ -326,8 +326,8 @@ export const FollowersFollowing: React.FC = () => {
       {/* Infinite Scroll List */}
       <div className="space-y-3">
         {isLoadingUsers && visibleUsers.length === 0 ? (
-          <div className="py-12 flex items-center justify-center gap-2 text-xs text-slate-400">
-            <Loader2 className="w-4 h-4 animate-spin text-blue-400" />
+          <div className="py-12 flex items-center justify-center gap-2 text-xs text-zinc-400">
+            <Loader2 className="w-4 h-4 animate-spin text-[#00A3FF]" />
             <span>Loading community profiles...</span>
           </div>
         ) : visibleUsers.map((user, idx) => {
@@ -340,7 +340,7 @@ export const FollowersFollowing: React.FC = () => {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.2, delay: (idx % 10) * 0.03 }}
               onClick={() => navigate(user.role === 'Artist' ? `/artist/${user.id}` : `/user/${user.id}`)}
-              className="bg-[#0e163d]/60 hover:bg-[#121c4e] rounded-2xl p-4 border border-white/5 hover:border-blue-500/30 transition-all cursor-pointer flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-lg group"
+              className="bg-zinc-900/75 hover:bg-zinc-800/80 rounded-2xl p-4 border-none transition-all cursor-pointer flex flex-col sm:flex-row sm:items-center justify-between gap-4 group"
             >
               {/* Left: User Avatar & Meta */}
               <div className="flex items-start sm:items-center gap-3.5">
@@ -348,54 +348,55 @@ export const FollowersFollowing: React.FC = () => {
                   <img
                     src={user.avatarUrl}
                     alt={user.name}
-                    className="w-12 h-12 rounded-full object-cover border border-white/10 group-hover:scale-105 transition-transform"
+                    referrerPolicy="no-referrer"
+                    className="w-12 h-12 rounded-full object-cover group-hover:scale-105 transition-transform bg-zinc-950"
                     onError={(e) => {
                       (e.target as HTMLImageElement).src = getPlaceholderImage('artist');
                     }}
                   />
                   {user.isVerified && (
-                    <span className="absolute -bottom-1 -right-1 bg-cyan-500 text-black p-0.5 rounded-full ring-2 ring-[#0e163d]">
-                      <BadgeCheck className="w-3.5 h-3.5 fill-cyan-400 text-black" />
+                    <span className="absolute -bottom-1 -right-1 bg-[#00A3FF] text-black p-0.5 rounded-full">
+                      <BadgeCheck className="w-3.5 h-3.5 fill-[#00A3FF] text-black" />
                     </span>
                   )}
                 </div>
 
                 <div className="space-y-1">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <h3 className="text-sm font-black text-white group-hover:text-blue-400 transition-colors">
+                    <h3 className="text-sm font-black text-white group-hover:text-[#00A3FF] transition-colors">
                       {user.name}
                     </h3>
-                    <span className="text-xs text-slate-400 font-mono">
+                    <span className="text-xs text-zinc-400 font-mono">
                       {user.username}
                     </span>
 
                     {user.followsYou && (
-                      <span className="text-[9px] font-black uppercase tracking-wider text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-md border border-emerald-500/20">
+                      <span className="text-[9px] font-black uppercase tracking-wider text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-md border-none">
                         Follows You
                       </span>
                     )}
 
-                    <span className="text-[9px] font-bold uppercase tracking-wider text-blue-300 bg-blue-500/10 px-2 py-0.5 rounded-md border border-blue-500/20">
+                    <span className="text-[9px] font-bold uppercase tracking-wider text-[#00A3FF] bg-[#00A3FF]/10 px-2 py-0.5 rounded-md border-none">
                       {user.role}
                     </span>
                   </div>
 
-                  <p className="text-xs text-slate-400 line-clamp-1 max-w-xl">
+                  <p className="text-xs text-zinc-400 line-clamp-1 max-w-xl">
                     {user.bio}
                   </p>
 
-                  <div className="flex items-center gap-3 text-[11px] text-slate-400 font-mono">
+                  <div className="flex items-center gap-3 text-[11px] text-zinc-400 font-mono">
                     <span>
-                      <strong className="text-white">{user.followersCount.toLocaleString()}</strong> followers
+                      <strong className="text-white tabular-nums">{user.followersCount.toLocaleString()}</strong> followers
                     </span>
                     <span>•</span>
                     <span>
-                      <strong className="text-white">{user.tracksCount}</strong> tracks
+                      <strong className="text-white tabular-nums">{user.tracksCount}</strong> tracks
                     </span>
                     {user.genre && (
                       <>
                         <span>•</span>
-                        <span className="text-cyan-400">{user.genre}</span>
+                        <span className="text-[#00A3FF]">{user.genre}</span>
                       </>
                     )}
                   </div>
@@ -409,18 +410,19 @@ export const FollowersFollowing: React.FC = () => {
                     e.stopPropagation();
                     toast.info(`Opening message thread with ${user.name}`);
                   }}
-                  className="p-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 hover:text-white transition-all cursor-pointer border border-white/5"
+                  className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl bg-zinc-800/80 hover:bg-zinc-700 text-zinc-300 hover:text-white transition-all cursor-pointer border-none"
                   title="Send Message"
+                  aria-label="Send Message"
                 >
                   <MessageSquare className="w-4 h-4" />
                 </button>
 
                 <button
                   onClick={(e) => handleToggleFollow(user, e)}
-                  className={`pill px-4 py-2 rounded-full text-xs font-black tracking-wider uppercase transition-all cursor-pointer flex items-center gap-1.5 shadow-md border-0 ${
+                  className={`min-h-[44px] px-4 py-2 rounded-full text-xs font-black tracking-wider uppercase transition-all cursor-pointer flex items-center gap-1.5 border-none ${
                     isFollowing
-                      ? 'bg-white/10 hover:bg-rose-600/20 text-slate-200 hover:text-rose-300'
-                      : 'bg-blue-600 hover:bg-blue-500 text-white shadow-blue-600/30'
+                      ? 'bg-zinc-800 hover:bg-rose-600/20 text-zinc-200 hover:text-rose-300'
+                      : 'bg-[#00A3FF] hover:bg-[#24B8FF] text-white'
                   }`}
                 >
                   {isFollowing ? (
@@ -443,12 +445,12 @@ export const FollowersFollowing: React.FC = () => {
 
       {/* Empty State */}
       {filteredList.length === 0 && (
-        <div className="py-16 text-center bg-[#0e163d]/30 rounded-2xl border border-white/5">
-          <Users className="w-10 h-10 text-slate-500 mx-auto mb-3" />
-          <p className="text-sm font-bold text-slate-300 uppercase tracking-wider">
+        <div className="py-16 text-center bg-zinc-900/50 rounded-2xl border-none">
+          <Users className="w-10 h-10 text-zinc-500 mx-auto mb-3" />
+          <p className="text-sm font-bold text-zinc-300 uppercase tracking-wider">
             No {activeTab} match your filter criteria
           </p>
-          <p className="text-xs text-slate-500 mt-1">
+          <p className="text-xs text-zinc-500 mt-1">
             Try resetting your search query or role filter.
           </p>
         </div>
@@ -460,22 +462,22 @@ export const FollowersFollowing: React.FC = () => {
         className="py-8 flex flex-col items-center justify-center gap-3 text-center"
       >
         {isLoadingMore && (
-          <div className="flex items-center gap-2 text-xs font-mono font-bold text-blue-400 bg-[#0e163d] px-4 py-2 rounded-full border border-blue-500/20 animate-pulse">
+          <div className="flex items-center gap-2 text-xs font-mono font-bold text-[#00A3FF] bg-zinc-900 px-4 py-2 rounded-full border-none animate-pulse">
             <Loader2 className="w-4 h-4 animate-spin" />
             <span>Loading more audio creators...</span>
           </div>
         )}
 
         {!hasMore && filteredList.length > 0 && (
-          <span className="text-xs text-slate-500 font-mono">
-            ✓ End of list ({filteredList.length} users loaded)
+          <span className="text-xs text-zinc-500 font-mono">
+            End of list ({filteredList.length} users loaded)
           </span>
         )}
 
         {hasMore && !isLoadingMore && (
           <button
             onClick={loadNextPage}
-            className="px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-xs font-bold text-slate-300 hover:text-white transition-all cursor-pointer border border-white/5"
+            className="min-h-[44px] px-4 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-xs font-bold text-zinc-300 hover:text-white transition-all cursor-pointer border-none"
           >
             Load More Users
           </button>

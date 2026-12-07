@@ -161,8 +161,8 @@ export const ArtistProfile: React.FC<ArtistProfileProps> = ({
 
   if (!currentArtist) {
     return (
-      <div className="w-full py-16 text-center bg-[#0a113a]/20 rounded-2xl p-8">
-        <p className="text-sm text-slate-400">No artist data found.</p>
+      <div className="w-full py-16 text-center bg-zinc-900/60 rounded-2xl p-8">
+        <p className="text-sm text-zinc-400">No artist data found.</p>
       </div>
     );
   }
@@ -176,12 +176,12 @@ export const ArtistProfile: React.FC<ArtistProfileProps> = ({
       className="space-y-8 text-left font-sans text-white"
     >
       {/* Selector Dropdown to showcase reuse & switcher capability */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-xl bg-[#0e163d]/50">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-xl bg-zinc-900/75">
         <div>
-          <span className="text-[9px] font-black text-blue-400 uppercase tracking-widest block">
+          <span className="text-[9px] font-black text-[#00A3FF] uppercase tracking-widest block">
             ARTIST PROFILE HUB
           </span>
-          <span className="text-xs text-slate-400 mt-0.5 block">
+          <span className="text-xs text-zinc-400 mt-0.5 block">
             Select an artist node to view their discography, biography, follower network and music NFTs.
           </span>
         </div>
@@ -189,7 +189,7 @@ export const ArtistProfile: React.FC<ArtistProfileProps> = ({
           <select 
             value={activeId}
             onChange={(e) => onArtistChange?.(e.target.value)}
-            className="bg-[#050A24] text-xs text-white rounded-lg px-3 py-1.5 focus:outline-none focus:ring-1 focus:ring-blue-500 cursor-pointer font-bold"
+            className="min-h-[40px] bg-zinc-950 text-xs text-white rounded-lg px-3 py-1.5 focus:outline-none focus:ring-1 focus:ring-[#00A3FF] cursor-pointer font-bold border-none"
           >
             {artists.map(a => (
               <option key={a.uid} value={a.uid}>{a.name}</option>
@@ -210,10 +210,10 @@ export const ArtistProfile: React.FC<ArtistProfileProps> = ({
       />
 
       {/* Main Profile Card */}
-      <div className="bg-[#121833]/30 rounded-2xl overflow-hidden">
+      <div className="bg-zinc-900/65 rounded-2xl overflow-hidden">
         
         {/* Banner Section */}
-        <div className="h-44 sm:h-52 w-full relative bg-gradient-to-r from-blue-900 via-[#0a113a] to-purple-900 overflow-hidden">
+        <div className="h-44 sm:h-52 w-full relative bg-gradient-to-r from-zinc-900 via-zinc-950 to-zinc-900 overflow-hidden">
           {currentArtist.bannerUrl || currentArtist.bannerImageUrl ? (
             <img 
               src={currentArtist.bannerUrl || currentArtist.bannerImageUrl} 
@@ -222,10 +222,10 @@ export const ArtistProfile: React.FC<ArtistProfileProps> = ({
               referrerPolicy="no-referrer"
             />
           ) : (
-            <div className="absolute inset-0 bg-gradient-to-r from-blue-600/20 to-purple-600/20" />
+            <div className="absolute inset-0 bg-gradient-to-r from-[#00A3FF]/15 to-zinc-800/30" />
           )}
           {/* Cover gradient mask */}
-          <div className="absolute inset-0 bg-gradient-to-t from-[#050A24] to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#09090b] to-transparent" />
         </div>
 
         {/* Profile Content Details */}
@@ -238,11 +238,11 @@ export const ArtistProfile: React.FC<ArtistProfileProps> = ({
                 <img 
                   src={currentArtist.avatarUrl} 
                   alt={currentArtist.name} 
-                  className="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl object-cover ring-4 ring-[#050A24] shadow-2xl bg-slate-900"
+                  className="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl object-cover shadow-2xl bg-zinc-900"
                   referrerPolicy="no-referrer"
                 />
                 {currentArtist.isLive && (
-                  <span className="absolute -top-2 -right-2 bg-red-500 text-white text-[8px] font-black uppercase tracking-widest px-2 py-0.5 rounded-md animate-pulse">
+                  <span className="absolute -top-2 -right-2 bg-red-500 text-white text-[8px] font-black uppercase tracking-widest px-2 py-0.5 rounded-md">
                     Live
                   </span>
                 )}
@@ -273,33 +273,30 @@ export const ArtistProfile: React.FC<ArtistProfileProps> = ({
 
             {/* Quick Metrics & Follow Action */}
             <div className="flex flex-wrap items-center justify-center md:justify-end gap-3 self-center md:self-end">
-              <div className="flex items-center gap-4 bg-black/30 px-4 py-2 rounded-xl">
+              <div className="flex items-center gap-5 bg-zinc-950/75 px-4 py-2 rounded-xl">
                 <div className="text-center">
-                  <span className="text-[9px] text-slate-400 uppercase font-black tracking-wider block">Followers</span>
-                  <span className="text-sm font-mono font-bold text-white">
+                  <span className="text-[9px] text-zinc-400 uppercase font-black tracking-wider block">Followers</span>
+                  <span className="text-sm font-mono font-bold text-white tabular-nums">
                     {((currentArtist.followers || 0) + (isFollowing ? 1 : 0)).toLocaleString()}
                   </span>
                 </div>
                 {currentArtist.monthlyListeners && (
-                  <>
-                    <div className="w-[1px] h-6 bg-white/10" />
-                    <div className="text-center">
-                      <span className="text-[9px] text-slate-400 uppercase font-black tracking-wider block">Monthly Listeners</span>
-                      <span className="text-sm font-mono font-bold text-white">
-                        {currentArtist.monthlyListeners?.toLocaleString() || '0'}
-                      </span>
-                    </div>
-                  </>
+                  <div className="text-center">
+                    <span className="text-[9px] text-zinc-400 uppercase font-black tracking-wider block">Monthly Listeners</span>
+                    <span className="text-sm font-mono font-bold text-white tabular-nums">
+                      {currentArtist.monthlyListeners?.toLocaleString() || '0'}
+                    </span>
+                  </div>
                 )}
               </div>
 
               {/* Follow Action Button */}
               <button 
                 onClick={toggleFollow}
-                className={`px-5 py-2.5 rounded-xl text-xs font-black uppercase tracking-widest transition-all flex items-center gap-2 cursor-pointer active:scale-95 text-white ${
+                className={`min-h-[44px] px-5 py-2.5 rounded-xl text-xs font-black uppercase tracking-widest transition-all flex items-center gap-2 cursor-pointer active:scale-95 text-white border-none ${
                   isFollowing 
-                    ? 'bg-emerald-500 hover:bg-emerald-600 shadow-lg shadow-emerald-500/10' 
-                    : 'bg-blue-600 hover:bg-blue-700 shadow-lg shadow-blue-600/10'
+                    ? 'bg-emerald-500 hover:bg-emerald-600' 
+                    : 'bg-[#00A3FF] hover:bg-[#24B8FF]'
                 }`}
               >
                 {isFollowing ? (
@@ -397,21 +394,21 @@ export const ArtistProfile: React.FC<ArtistProfileProps> = ({
           </div>
 
           <div className="flex items-center gap-2.5">
-            <div className="flex items-center gap-1.5 bg-[#0e163d]/80 rounded-xl px-2.5 py-1 text-slate-300 text-xs shadow-inner">
-              <ArrowUpDown className="w-3.5 h-3.5 text-cyan-400" />
-              <span className="text-[10px] font-bold text-slate-400 uppercase hidden sm:inline">Sort:</span>
+            <div className="flex items-center gap-1.5 bg-zinc-900/90 rounded-xl px-2.5 py-1 text-zinc-300 text-xs">
+              <ArrowUpDown className="w-3.5 h-3.5 text-[#00A3FF]" />
+              <span className="text-[10px] font-bold text-zinc-400 uppercase hidden sm:inline">Sort:</span>
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value as 'newest' | 'popularity' | 'price')}
                 className="bg-transparent text-xs font-bold text-white focus:outline-none cursor-pointer pr-1"
               >
-                <option value="newest" className="bg-[#0e163d] text-white">Newest</option>
-                <option value="popularity" className="bg-[#0e163d] text-white">Popularity</option>
-                <option value="price" className="bg-[#0e163d] text-white">Price</option>
+                <option value="newest" className="bg-zinc-900 text-white">Newest</option>
+                <option value="popularity" className="bg-zinc-900 text-white">Popularity</option>
+                <option value="price" className="bg-zinc-900 text-white">Price</option>
               </select>
             </div>
 
-            <span className="text-[10px] font-mono text-cyan-400 bg-cyan-500/10 px-2.5 py-1 rounded-full font-bold shrink-0">
+            <span className="text-[10px] font-mono text-[#00A3FF] bg-[#00A3FF]/10 px-2.5 py-1 rounded-full font-bold shrink-0">
               {sortedDiscographyTracks.length} Releases
             </span>
           </div>
@@ -426,19 +423,20 @@ export const ArtistProfile: React.FC<ArtistProfileProps> = ({
               <div
                 key={track.id}
                 onClick={() => handlePlayTrack(track)}
-                className={`group flex items-center justify-between p-3 rounded-xl bg-[#0e163d]/40 hover:bg-[#121c4e] transition-all cursor-pointer ${
-                  isCurrentPlaying ? 'bg-[#121c4e] ring-1 ring-cyan-500/40' : ''
+                className={`group flex items-center justify-between p-3 rounded-xl bg-zinc-900/60 hover:bg-zinc-800/80 transition-all cursor-pointer ${
+                  isCurrentPlaying ? 'bg-zinc-800/90' : ''
                 }`}
               >
                 <div className="flex items-center gap-3 min-w-0">
-                  <span className="text-xs font-mono font-bold text-slate-500 w-5 text-center shrink-0">
+                  <span className="text-xs font-mono font-bold text-zinc-500 w-5 text-center shrink-0">
                     {idx + 1}
                   </span>
 
-                  <div className="relative w-11 h-11 rounded-lg overflow-hidden shrink-0 bg-slate-900">
+                  <div className="relative w-11 h-11 rounded-lg overflow-hidden shrink-0 bg-zinc-950">
                     <img 
                       src={track.coverUrl} 
                       alt={track.title} 
+                      referrerPolicy="no-referrer"
                       className="w-full h-full object-cover" 
                     />
                     <div className={`absolute inset-0 bg-black/50 flex items-center justify-center transition-opacity ${
@@ -484,9 +482,9 @@ export const ArtistProfile: React.FC<ArtistProfileProps> = ({
           })}
 
           {discographyTracks.length === 0 && (
-            <div className="py-12 text-center bg-[#121833]/10 rounded-2xl">
-              <Music className="w-6 h-6 text-slate-500 mx-auto mb-2" />
-              <p className="text-xs font-bold text-slate-400 uppercase tracking-widest">
+            <div className="py-12 text-center bg-zinc-900/40 rounded-2xl">
+              <Music className="w-6 h-6 text-zinc-500 mx-auto mb-2" />
+              <p className="text-xs font-bold text-zinc-400 uppercase tracking-widest">
                 No discography releases uploaded yet
               </p>
             </div>
@@ -501,7 +499,7 @@ export const ArtistProfile: React.FC<ArtistProfileProps> = ({
             <Gem className="w-4 h-4 text-purple-400" />
             Listed Music NFTs
           </h3>
-          <p className="text-[10px] text-slate-400 uppercase font-bold tracking-wider mt-0.5">
+          <p className="text-[10px] text-zinc-400 uppercase font-bold tracking-wider mt-0.5">
             Decentralized audio collectibles and exclusive master rights listed on the GRAM Blockchain
           </p>
         </div>
@@ -522,14 +520,14 @@ export const ArtistProfile: React.FC<ArtistProfileProps> = ({
           ))}
 
           {artistNfts.length === 0 && (
-            <div className="col-span-full py-16 text-center bg-[#121833]/10 rounded-2xl">
-              <div className="w-12 h-12 bg-white/5 rounded-full flex items-center justify-center mx-auto mb-3">
-                <Music className="w-5 h-5 text-slate-500" />
+            <div className="col-span-full py-16 text-center bg-zinc-900/40 rounded-2xl">
+              <div className="w-12 h-12 bg-zinc-800/80 rounded-full flex items-center justify-center mx-auto mb-3">
+                <Music className="w-5 h-5 text-zinc-500" />
               </div>
-              <p className="text-xs font-bold text-slate-400 uppercase tracking-widest">
+              <p className="text-xs font-bold text-zinc-400 uppercase tracking-widest">
                 No active NFT listings found
               </p>
-              <p className="text-[9px] text-slate-500 mt-1">
+              <p className="text-[9px] text-zinc-500 mt-1">
                 This node hasn't listed any creative audio editions on the secondary market yet.
               </p>
             </div>

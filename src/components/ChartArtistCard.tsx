@@ -28,7 +28,7 @@ const ChartArtistCard: React.FC<ChartArtistCardProps> = ({ artist, rank }) => {
   return (
     <div
       onClick={() => navigate(`/artist/${artist.uid}`)}
-      className="flex items-center gap-2 p-2 rounded-sm hover:bg-muted/50 transition-all cursor-pointer group w-full"
+      className="flex items-center gap-2 p-2 rounded-sm border-0 hover:bg-muted/50 transition-all cursor-pointer group w-full"
     >
       {/* Rank */}
       <div className="w-6 text-center flex-shrink-0">
@@ -38,7 +38,7 @@ const ChartArtistCard: React.FC<ChartArtistCardProps> = ({ artist, rank }) => {
       </div>
 
       {/* Image */}
-      <div className="relative w-14 h-14 rounded-full overflow-hidden flex-shrink-0">
+      <div className="relative w-14 h-14 rounded-full overflow-hidden flex-shrink-0 border border-white/10 group-hover:border-white/20 transition-colors">
         <img
           src={artist.avatar || getPlaceholderImage(`artist-${artist.uid}`)}
           className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700 opacity-80 group-hover:opacity-100"

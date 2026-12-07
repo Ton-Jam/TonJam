@@ -291,7 +291,7 @@ const PostCard: React.FC<{ post: Post; onDelete?: (id: string) => void }> = ({ p
       >
         <Card 
           className={cn(
-            "w-full border-none bg-background hover:bg-white/[0.01] transition-all cursor-pointer group/post relative rounded-none border-b border-white/[0.05]",
+            "w-full border border-white/10 bg-background hover:bg-white/[0.01] transition-all cursor-pointer group/post relative rounded-xl",
             isActivity && "bg-blue-500/[0.02]"
           )}
           onClick={() => navigate(`/post/${post.id}`)}

@@ -382,13 +382,13 @@ export const TrackCard: React.FC<TrackCardProps> = ({
                 }
               }
             } : {})}
-            className={`group flex items-center gap-3 p-1.5 rounded-[2px] bg-transparent transition-colors cursor-pointer w-full outline-none select-none ${className}`}
+            className={`group flex items-center gap-3 px-2.5 py-2 rounded-[2px] bg-transparent border-0 transition-colors cursor-pointer w-full outline-none select-none ${className}`}
             onClick={handleCardClickInner}
             onKeyDown={(e) => handleKeyDown(e, () => handleCardClickInner(e as any))}
             role="button"
             tabIndex={0}
           >
-            <div className="relative w-11 h-11 rounded-[2px] overflow-hidden flex-shrink-0 bg-neutral-900">
+            <div className="relative w-11 h-11 rounded-[2px] overflow-hidden flex-shrink-0 bg-neutral-900 border border-white/10 group-hover:border-white/20 transition-colors">
               <LazyArtworkImage 
                 src={track.coverUrl || getPlaceholderImage(`track-${track.id}`)} 
                 fallbackSrc={getPlaceholderImage(`track-${track.id}`)}
@@ -449,7 +449,7 @@ export const TrackCard: React.FC<TrackCardProps> = ({
                 }
               }
             } : {})}
-            className={`flex items-center gap-3 p-1.5 rounded-[2px] group/row bg-transparent transition-colors cursor-pointer w-full select-none ${className}`}
+            className={`flex items-center gap-3 px-2.5 py-2 rounded-[2px] group/row bg-transparent border-0 transition-colors cursor-pointer w-full select-none ${className}`}
             onClick={handleCardClickInner}
             onKeyDown={(e) => handleKeyDown(e, () => handleCardClickInner(e as any))}
             role="button"
@@ -463,7 +463,7 @@ export const TrackCard: React.FC<TrackCardProps> = ({
             )}
 
             <div 
-              className="relative w-12 h-12 rounded-[2px] overflow-hidden flex-shrink-0 bg-neutral-900"
+              className="relative w-12 h-12 rounded-[2px] overflow-hidden flex-shrink-0 bg-neutral-900 border border-white/10 group-hover/row:border-white/20 transition-colors"
               onClick={(e) => { e.stopPropagation(); handlePlay(e); }}
             >
               <LazyArtworkImage 

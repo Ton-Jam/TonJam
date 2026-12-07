@@ -18,10 +18,10 @@ export function Chip({ className, active, style, ...props }: ChipProps) {
       style={tokenStyle}
       aria-pressed={active}
       className={cn(
-        "inline-flex items-center justify-center px-4 py-2 text-xs font-bold tracking-wider rounded-full transition-all cursor-pointer whitespace-nowrap select-none border-none",
+        "filter-btn filter-silver-border inline-flex items-center justify-center px-4 py-2 text-xs font-bold tracking-wider rounded-full transition-all cursor-pointer whitespace-nowrap select-none border",
         active
-          ? "bg-[#00A3FF] text-white shadow-none hover:bg-[#24B8FF]"
-          : "bg-[#0A1628] text-[#C2C7CD] hover:bg-[#0F1C32] hover:text-white",
+          ? "active bg-[#00A3FF] border-[#00A3FF] text-white shadow-none hover:bg-[#24B8FF]"
+          : "bg-transparent border-[rgba(192,192,192,0.22)] text-[#C2C7CD] hover:bg-white/[0.06] hover:border-white/45 hover:text-white",
         className
       )}
       {...props}

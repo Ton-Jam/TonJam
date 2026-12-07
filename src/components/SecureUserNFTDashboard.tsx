@@ -274,7 +274,7 @@ export const SecureUserNFTDashboard: React.FC = () => {
             <span className="text-[10px] font-mono uppercase text-zinc-400 font-bold">Estimated Floor Value</span>
             <DollarSign className="w-4 h-4 text-emerald-400" />
           </div>
-          <div className="text-2xl font-black text-white">{totalFloorValue.toFixed(2)} TON</div>
+          <div className="text-2xl font-black text-white">{totalFloorValue.toFixed(2)} GRAM</div>
           <p className="text-[11px] text-emerald-400 flex items-center gap-1">
             <TrendingUp className="w-3 h-3" /> Liquid Secondary Market
           </p>
@@ -286,7 +286,7 @@ export const SecureUserNFTDashboard: React.FC = () => {
             <span className="text-[10px] font-mono uppercase text-zinc-400 font-bold">Accumulated Balance</span>
             <BadgePercent className="w-4 h-4 text-purple-400" />
           </div>
-          <div className="text-2xl font-black text-white">{userProfile?.tonBalance || 0} TON</div>
+          <div className="text-2xl font-black text-white">{userProfile?.tonBalance || 0} GRAM</div>
           <p className="text-[11px] text-zinc-400">In-app wallet balance</p>
         </div>
 

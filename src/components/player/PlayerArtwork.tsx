@@ -74,15 +74,15 @@ export const PlayerArtwork: React.FC<PlayerArtworkProps> = React.memo(({
   }, [onDoubleTapLike]);
 
   return (
-    <div className="relative w-full shrink-0 flex flex-col items-center justify-center my-1.5 sm:my-2.5 select-none">
-      {/* Bold Full-Width Hero Artwork Frame (Borderless, Crisp Elevation) */}
+    <div className="relative w-full shrink-0 flex flex-col items-center justify-center my-1 select-none px-4 sm:px-6">
+      {/* Non-Edge-to-Edge Hero Artwork Frame */}
       <div
         onPointerDown={handlePointerDown}
         onPointerUp={clearLongPress}
         onPointerCancel={clearLongPress}
         onPointerLeave={clearLongPress}
         onClick={handleClick}
-        className="relative w-full max-w-[388px] sm:max-w-[420px] aspect-square rounded-[14px] overflow-hidden border-0 bg-[#0A182E] shadow-[0_20px_48px_rgba(0,0,0,0.58)] group cursor-pointer"
+        className="relative w-full aspect-square max-w-md max-h-[50dvh] rounded-2xl overflow-hidden border-0 bg-zinc-950 shadow-[0_20px_48px_rgba(0,0,0,0.58)] group cursor-pointer"
       >
         <img
           src={coverUrl}
@@ -90,7 +90,7 @@ export const PlayerArtwork: React.FC<PlayerArtworkProps> = React.memo(({
           loading="eager"
           decoding="async"
           referrerPolicy="no-referrer"
-          className={`w-full h-full object-cover rounded-[14px] contrast-[1.03] saturate-[1.05] transition-transform duration-200 ${
+          className={`w-full h-full object-cover rounded-2xl contrast-[1.06] saturate-[1.08] brightness-[1.02] transition-transform duration-200 ${
             isZoomed ? "scale-105" : "scale-100"
           }`}
           onError={(e) => {

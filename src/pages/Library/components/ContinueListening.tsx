@@ -55,7 +55,7 @@ export const ContinueListening: React.FC<ContinueListeningProps> = ({ tracks, on
                   : 'bg-[#111C30]/75 hover:bg-[#132B49]'
               }`}
             >
-              <div className="relative w-14 h-14 shrink-0 rounded-[8px] overflow-hidden bg-[var(--tj-color-bg-secondary,#0B1424)]">
+              <div className="relative w-14 h-14 shrink-0 rounded-[8px] overflow-hidden bg-[var(--tj-color-bg-secondary,#0B1424)] border border-white/10 group-hover:border-white/20 transition-colors">
                 <img
                   src={track.coverUrl}
                   alt={track.title}

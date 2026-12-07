@@ -74,7 +74,7 @@ export const NFTCard: React.FC<{
       whileHover={{ scale: 1.02 }}
       whileTap={{ scale: 0.98 }}
       style={{ width: cardTokens.nftTrack.width, minHeight: cardTokens.nftTrack.cardHeight, padding: cardTokens.nftTrack.padding, borderRadius: cardTokens.global.borderRadius }}
-      className={`flex flex-col bg-[#0A113A] hover:bg-[#101A3B] transition-colors cursor-pointer shrink-0 snap-start select-none group relative ${className}`}
+      className={`flex flex-col bg-[#0A113A] hover:bg-[#101A3B] border border-white/10 hover:border-white/20 transition-colors cursor-pointer shrink-0 snap-start select-none group relative ${className}`}
     >
       <div className="relative w-full aspect-square rounded-lg overflow-hidden mb-3 bg-slate-950">
         {imgFailed ? (
@@ -128,8 +128,8 @@ export const MarketplaceCard: React.FC<{
   className?: string;
 }> = ({ nft, onBuy, onOffer, className = '' }) => {
   return (
-    <div className={`p-4 rounded-[10px] bg-[#0A113A] select-none ${className}`}>
-      <NFTCard nft={nft} onMint={onBuy} className="bg-transparent p-0 hover:bg-transparent" />
+    <div className={`p-4 rounded-[10px] bg-[#0A113A] border border-white/10 select-none ${className}`}>
+      <NFTCard nft={nft} onMint={onBuy} className="bg-transparent border-0 p-0 hover:bg-transparent" />
       <div className="mt-3 flex gap-1.5 w-full">
         <button onClick={() => onBuy?.(nft)} className="flex-1 py-1.5 bg-gradient-to-r from-emerald-600 to-green-600 hover:from-emerald-500 hover:to-green-500 text-white font-black text-[10px] uppercase tracking-wider rounded-[6px] transition-all">
           Buy Now
@@ -151,7 +151,7 @@ export const FeaturedNFTCard: React.FC<{
   return (
     <motion.div
       whileHover={{ y: -4 }}
-      className={`relative rounded-[10px] overflow-hidden bg-[#0A113A] aspect-[16/10] w-full select-none ${className}`}
+      className={`relative rounded-[10px] overflow-hidden bg-[#0A113A] border border-white/10 aspect-[16/10] w-full select-none ${className}`}
     >
       <img src={nft.imageUrl} alt={nft.title} className="w-full h-full object-cover opacity-60" />
       <div className="absolute inset-0 bg-gradient-to-t from-[#050A24] via-[#050A24]/30 to-transparent p-5 flex flex-col justify-end" />
@@ -185,7 +185,7 @@ export const TrendingNFTCard: React.FC<{
   return (
     <motion.div
       whileHover={{ scale: 1.01, backgroundColor: '#101A3B' }}
-      className={`flex items-center p-3 rounded-[10px] bg-[#0A113A] cursor-pointer select-none gap-3 ${className}`}
+      className={`flex items-center p-3 rounded-[10px] bg-[#0A113A] border border-white/10 hover:border-white/20 cursor-pointer select-none gap-3 ${className}`}
     >
       <span className="font-mono text-base font-black text-white/40 w-6 text-center">{rank}</span>
       <div className="w-12 h-12 rounded-lg overflow-hidden shrink-0 bg-slate-950">
@@ -233,7 +233,7 @@ export const AuctionCard: React.FC<{
   }, [nft.auctionEndsAt]);
 
   return (
-    <div className={`p-4 rounded-[10px] bg-[#0A113A] select-none ${className}`}>
+    <div className={`p-4 rounded-[10px] bg-[#0A113A] border border-white/10 select-none ${className}`}>
       <div className="relative aspect-square w-full rounded-lg overflow-hidden mb-3 bg-slate-950">
         <img src={nft.imageUrl} alt={nft.title} className="w-full h-full object-cover" />
         <span className="absolute top-2 left-2 bg-red-600 text-white text-[8px] font-black px-1.5 py-0.5 rounded-[4px] uppercase tracking-wider flex items-center gap-1 shadow-md">
@@ -268,7 +268,7 @@ export const FloorPriceCard: React.FC<{
 }> = ({ title, floorPrice, change24h, volume24h, className = '' }) => {
   const isUp = change24h >= 0;
   return (
-    <div className={`p-4 rounded-[10px] bg-[#0A113A] select-none flex flex-col justify-between h-28 ${className}`}>
+    <div className={`p-4 rounded-[10px] bg-[#0A113A] border border-white/10 select-none flex flex-col justify-between h-28 ${className}`}>
       <div className="flex justify-between items-start">
         <span className="text-[10px] uppercase font-black tracking-widest text-[#9AA0AE]">{title}</span>
         <span className={`text-[10px] font-mono font-black px-2 py-0.5 rounded-full ${isUp ? 'text-emerald-400 bg-emerald-500/10' : 'text-red-400 bg-red-500/10'}`}>
@@ -290,7 +290,7 @@ export const BidCard: React.FC<{
   className?: string;
 }> = ({ nft, onAccept, className = '' }) => {
   return (
-    <div className={`p-3 rounded-[10px] bg-[#0A113A] select-none flex items-center justify-between gap-3 ${className}`}>
+    <div className={`p-3 rounded-[10px] bg-[#0A113A] border border-white/10 select-none flex items-center justify-between gap-3 ${className}`}>
       <div className="flex items-center gap-3 min-w-0">
         <div className="w-10 h-10 rounded-lg overflow-hidden shrink-0 bg-slate-950">
           <img src={nft.imageUrl} alt={nft.title} className="w-full h-full object-cover" />
@@ -327,7 +327,7 @@ export const CollectionCard: React.FC<{
 
   if (isLoading || !collection) {
     return (
-      <div className={`flex flex-col p-3 rounded-[10px] bg-[#0A113A]/60 animate-pulse w-[190px] shrink-0 ${className}`}>
+      <div className={`flex flex-col p-3 rounded-[10px] bg-[#0A113A]/60 border border-white/10 animate-pulse w-[190px] shrink-0 ${className}`}>
         <div className="w-full h-[120px] bg-white/10 rounded-lg mb-3" />
         <div className="h-4 bg-white/10 rounded w-2/3" />
       </div>
@@ -348,7 +348,7 @@ export const CollectionCard: React.FC<{
     <motion.div
       whileHover={{ scale: 1.02 }}
       onClick={handleClick}
-      className={`flex flex-col p-3 rounded-[10px] bg-[#0A113A] hover:bg-[#101A3B] transition-all cursor-pointer w-[190px] shrink-0 select-none ${className}`}
+      className={`flex flex-col p-3 rounded-[10px] bg-[#0A113A] hover:bg-[#101A3B] border border-white/10 hover:border-white/20 transition-all cursor-pointer w-[190px] shrink-0 select-none ${className}`}
     >
       {/* 3 Grid Images layout representing a collection pack */}
       <div className="relative w-full h-[120px] rounded-lg overflow-hidden mb-3 bg-slate-950 flex gap-1">
@@ -400,7 +400,7 @@ export const MintCard: React.FC<{
   const percent = Math.min(100, Math.round((minted / total) * 100));
 
   return (
-    <div className={`p-4 rounded-[10px] bg-[#0A113A] select-none relative ${className}`}>
+    <div className={`p-4 rounded-[10px] bg-[#0A113A] border border-white/10 select-none relative ${className}`}>
       <div className="flex items-start gap-4">
         <div className="w-16 h-16 rounded-lg overflow-hidden shrink-0 bg-slate-950">
           <img src={nft.imageUrl} alt={nft.title} className="w-full h-full object-cover" />
@@ -444,7 +444,7 @@ export const MarketplaceAnalyticsCard: React.FC<{
   className?: string;
 }> = ({ totalVolume, totalSales, activeListings, ownersRatio, className = '' }) => {
   return (
-    <div className={`p-4 rounded-[10px] bg-[#0A113A] select-none text-white ${className}`}>
+    <div className={`p-4 rounded-[10px] bg-[#0A113A] border border-white/10 select-none text-white ${className}`}>
       <div className="flex items-center gap-2 mb-3.5">
         <TrendingUp className="w-4 h-4 text-blue-400" />
         <span className="text-xs font-black uppercase tracking-widest text-[#9AA0AE]">Market Metrics</span>

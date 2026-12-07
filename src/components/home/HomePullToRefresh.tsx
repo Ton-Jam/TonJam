@@ -62,11 +62,6 @@ export const HomePullToRefresh: React.FC<HomePullToRefreshProps> = ({
       isPullingRef.current = true;
       setIsDragging(true);
 
-      // Prevent native browser overscroll navigation when actively pulling down
-      if (e && e.cancelable) {
-        e.preventDefault();
-      }
-
       // Logarithmic rubber-band damping curve for authentic native elasticity
       const damping = Math.min(MAX_PULL, deltaY * 0.4);
       setPullDistance(damping);
@@ -145,7 +140,7 @@ export const HomePullToRefresh: React.FC<HomePullToRefreshProps> = ({
     };
 
     el.addEventListener('touchstart', onTouchStart, { passive: true });
-    el.addEventListener('touchmove', onTouchMove, { passive: false });
+    el.addEventListener('touchmove', onTouchMove, { passive: true });
     el.addEventListener('touchend', onTouchEnd, { passive: true });
     el.addEventListener('touchcancel', onTouchEnd, { passive: true });
 
@@ -211,7 +206,7 @@ export const HomePullToRefresh: React.FC<HomePullToRefreshProps> = ({
       {/* Main Home Content Container with rubber-band downward elasticity */}
       <div
         style={{
-          transform: `translateY(${pullDistance}px)`,
+          transform: pullDistance > 0 ? `translateY(${pullDistance}px)` : undefined,
           transition: isDragging
             ? 'none'
             : 'transform 0.35s cubic-bezier(0.2, 0.9, 0.3, 1)',

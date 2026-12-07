@@ -41,7 +41,7 @@ export const ArtistCard: React.FC<{
 
   if (isLoading || !artist) {
     return (
-      <div className={`flex flex-col p-4 rounded-[10px] bg-[#0A113A]/60 animate-pulse w-[170px] shrink-0 text-center ${className}`}>
+      <div className={`flex flex-col p-4 rounded-[10px] bg-[#0A113A]/60 border-0 animate-pulse w-[170px] shrink-0 text-center ${className}`}>
         <div className="w-16 h-16 rounded-full bg-white/10 mx-auto mb-3" />
         <div className="h-4 bg-white/10 rounded w-2/3 mx-auto mb-2" />
         <div className="h-3 bg-white/10 rounded w-1/2 mx-auto" />
@@ -64,9 +64,9 @@ export const ArtistCard: React.FC<{
     <motion.div
       whileHover={{ scale: 1.02 }}
       whileTap={{ scale: 0.98 }}
-      className={`flex flex-col p-4 rounded-[10px] bg-[#0A113A] hover:bg-[#101A3B] transition-colors cursor-pointer w-[170px] shrink-0 snap-start select-none relative text-center ${className}`}
+      className={`group flex flex-col p-4 rounded-[10px] bg-[#0A113A] hover:bg-[#101A3B] border-0 transition-colors cursor-pointer w-[170px] shrink-0 snap-start select-none relative text-center ${className}`}
     >
-      <div className="relative w-16 h-16 mx-auto mb-3 bg-slate-950 rounded-full overflow-hidden shrink-0">
+      <div className="relative w-16 h-16 mx-auto mb-3 bg-slate-950 rounded-full overflow-hidden border border-white/10 group-hover:border-white/20 transition-colors shrink-0">
         {imgFailed ? (
           <ArtistPlaceholder size={24} />
         ) : (
@@ -135,13 +135,13 @@ export const FeaturedArtistCard: React.FC<{
   };
 
   return (
-    <div className={`relative rounded-[10px] overflow-hidden bg-[#0A113A] aspect-[16/10] w-full select-none ${className}`}>
+    <div className={`relative rounded-[10px] overflow-hidden bg-[#0A113A] border-0 aspect-[16/10] w-full select-none ${className}`}>
       {artist.bannerUrl && <img src={artist.bannerUrl} alt={artist.name} className="w-full h-full object-cover opacity-50" />}
       <div className="absolute inset-0 bg-gradient-to-t from-[#050A24] via-[#050A24]/40 to-transparent p-5 flex flex-col justify-end" />
       
       <div className="absolute bottom-5 left-5 right-5 flex flex-col sm:flex-row sm:items-end justify-between gap-4 z-10">
         <div className="flex items-center gap-4 min-w-0">
-          <div className="w-16 h-16 rounded-full overflow-hidden shrink-0 bg-slate-950">
+          <div className="w-16 h-16 rounded-full overflow-hidden shrink-0 bg-slate-950 border border-white/10">
             <img src={artist.avatarUrl} alt={artist.name} className="w-full h-full object-cover" />
           </div>
           <div className="min-w-0">
@@ -184,9 +184,9 @@ export const VerifiedArtistCard: React.FC<{
   className?: string;
 }> = ({ artist, className = '' }) => {
   return (
-    <div className={`p-4 rounded-[10px] bg-[#0A113A] select-none text-white flex items-center justify-between gap-4 ${className}`}>
+    <div className={`p-4 rounded-[10px] bg-[#0A113A] border-0 select-none text-white flex items-center justify-between gap-4 ${className}`}>
       <div className="flex items-center gap-3 min-w-0">
-        <div className="w-12 h-12 rounded-full overflow-hidden shrink-0 bg-slate-950">
+        <div className="w-12 h-12 rounded-full overflow-hidden shrink-0 bg-slate-950 border border-white/10">
           <img src={artist.avatarUrl} alt={artist.name} className="w-full h-full object-cover" />
         </div>
         <div className="min-w-0">
@@ -212,9 +212,9 @@ export const TopArtistCard: React.FC<{
   className?: string;
 }> = ({ artist, rank, className = '' }) => {
   return (
-    <div className={`flex items-center p-3 rounded-[10px] bg-[#0A113A] gap-3 select-none ${className}`}>
+    <div className={`flex items-center p-3 rounded-[10px] bg-[#0A113A] border-0 gap-3 select-none ${className}`}>
       <span className="font-mono text-base font-black text-white/30 w-6 text-center">{rank}</span>
-      <div className="w-11 h-11 rounded-full overflow-hidden shrink-0 bg-slate-950">
+      <div className="w-11 h-11 rounded-full overflow-hidden shrink-0 bg-slate-950 border border-white/10">
         <img src={artist.avatarUrl} alt={artist.name} className="w-full h-full object-cover" />
       </div>
       <div className="min-w-0 flex-1">
@@ -253,12 +253,12 @@ export const SuggestedArtistCard: React.FC<{
   };
 
   return (
-    <div className={`p-3 bg-[#0A113A] rounded-[10px] flex flex-col justify-between select-none w-44 shrink-0 snap-start ${className}`}>
+    <div className={`p-3 bg-[#0A113A] border-0 rounded-[10px] flex flex-col justify-between select-none w-44 shrink-0 snap-start ${className}`}>
       <div>
         <span className="text-[8px] font-black text-blue-400 bg-blue-500/10 px-2 py-0.5 rounded-full inline-block truncate w-full mb-3">
           💡 {reason}
         </span>
-        <div className="w-14 h-14 rounded-full overflow-hidden bg-slate-950 mx-auto mb-2">
+        <div className="w-14 h-14 rounded-full overflow-hidden bg-slate-950 border border-white/10 mx-auto mb-2">
           <img src={artist.avatarUrl} alt={artist.name} className="w-full h-full object-cover" />
         </div>
         <div className="text-center min-w-0">
@@ -290,7 +290,7 @@ export const ArtistStatsCard: React.FC<{
   className?: string;
 }> = ({ artist, className = '' }) => {
   return (
-    <div className={`p-4 rounded-[10px] bg-[#0A113A] select-none text-white ${className}`}>
+    <div className={`p-4 rounded-[10px] bg-[#0A113A] border-0 select-none text-white ${className}`}>
       <div className="flex items-center gap-2 mb-3.5">
         <BarChart3 className="w-4 h-4 text-blue-400" />
         <span className="text-xs font-black uppercase tracking-widest text-[#9AA0AE]">Artist Performance</span>

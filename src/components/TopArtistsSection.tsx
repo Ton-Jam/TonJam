@@ -353,7 +353,7 @@ export const TopArtistsSection: React.FC<TopArtistsSectionProps> = ({
                 key={`scroll-artist-${creator.id}`}
                 whileHover={{ y: -2 }}
                 onClick={() => navigate(`/artist/${creator.uid}`)}
-                className="w-[200px] sm:w-[220px] shrink-0 bg-[#0A0A0A] rounded-[5px] p-3 transition-colors flex flex-col justify-between space-y-2.5 cursor-pointer group relative overflow-hidden border border-white/12 hover:border-white/20"
+                className="w-[200px] sm:w-[220px] shrink-0 bg-[#0A0A0A] rounded-[5px] p-3 transition-colors flex flex-col justify-between space-y-2.5 cursor-pointer group relative overflow-hidden border-0"
               >
                 <div className="flex items-center justify-between z-10">
                   <div className={`px-1.5 py-0.5 rounded-[5px] text-[8px] uppercase tracking-wider flex items-center gap-1 ${rankBg}`}>
@@ -446,7 +446,7 @@ export const TopArtistsSection: React.FC<TopArtistsSectionProps> = ({
                 key={`grid-artist-${creator.id}`}
                 whileHover={{ y: -2 }}
                 onClick={() => navigate(`/artist/${creator.uid}`)}
-                className="bg-[#0A0A0A] hover:bg-[#101010] rounded-[5px] p-3 flex flex-col items-center text-center justify-between space-y-2.5 transition-colors border border-white/12 hover:border-white/20 group cursor-pointer"
+                className="bg-[#0A0A0A] hover:bg-[#101010] rounded-[5px] p-3 flex flex-col items-center text-center justify-between space-y-2.5 transition-colors border-0 group cursor-pointer"
               >
                 <div className="relative">
                   <img

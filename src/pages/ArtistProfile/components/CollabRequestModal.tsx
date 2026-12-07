@@ -59,9 +59,9 @@ export const CollabRequestModal: React.FC<CollabRequestModalProps> = ({ isOpen, 
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-[425px] bg-neutral-900 border-neutral-800 text-white">
+      <DialogContent className="sm:max-w-[425px] bg-zinc-900 border-none text-white">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 font-black uppercase tracking-widest text-cyan-400">
+          <DialogTitle className="flex items-center gap-2 font-black uppercase tracking-widest text-[#00A3FF]">
             <Handshake className="w-5 h-5" />
             Propose Collaboration
           </DialogTitle>
@@ -69,31 +69,31 @@ export const CollabRequestModal: React.FC<CollabRequestModalProps> = ({ isOpen, 
         <form onSubmit={handleSubmit} className="space-y-6 pt-4">
           <div className="space-y-4">
             <div className="space-y-2">
-              <label className="text-[10px] font-bold uppercase tracking-widest text-neutral-400">Project / Track Title</label>
+              <label className="text-[10px] font-bold uppercase tracking-widest text-zinc-400">Project / Track Title</label>
               <Input
                 value={trackTitle}
                 onChange={(e) => setTrackTitle(e.target.value)}
                 placeholder="e.g. Neon Nights (Remix)"
-                className="bg-neutral-800 border-neutral-700 text-white"
+                className="bg-zinc-950/80 border-none text-white min-h-[44px]"
                 required
               />
             </div>
             
             <div className="space-y-2">
-              <label className="text-[10px] font-bold uppercase tracking-widest text-neutral-400">Proposal & Vision</label>
+              <label className="text-[10px] font-bold uppercase tracking-widest text-zinc-400">Proposal & Vision</label>
               <Textarea
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder="Describe the track, your vision, and why you want to collaborate..."
-                className="bg-neutral-800 border-neutral-700 text-white h-24 resize-none"
+                className="bg-zinc-950/80 border-none text-white h-24 resize-none"
                 required
               />
             </div>
 
             <div className="space-y-2">
-              <label className="flex items-center justify-between text-[10px] font-bold uppercase tracking-widest text-neutral-400">
+              <label className="flex items-center justify-between text-[10px] font-bold uppercase tracking-widest text-zinc-400">
                 <span>Proposed Revenue Split</span>
-                <span className="text-cyan-400">{proposedSplit}% for You / {100 - proposedSplit}% for {targetArtist.name}</span>
+                <span className="text-[#00A3FF] tabular-nums">{proposedSplit}% for You / {100 - proposedSplit}% for {targetArtist.name}</span>
               </label>
               <input
                 type="range"
@@ -102,19 +102,19 @@ export const CollabRequestModal: React.FC<CollabRequestModalProps> = ({ isOpen, 
                 step="5"
                 value={proposedSplit}
                 onChange={(e) => setProposedSplit(Number(e.target.value))}
-                className="w-full accent-cyan-500"
+                className="w-full accent-[#00A3FF]"
               />
-              <p className="text-[10px] text-neutral-500">
+              <p className="text-[10px] text-zinc-500">
                 This will define the automated NFT revenue split if the track is minted.
               </p>
             </div>
           </div>
 
           <DialogFooter>
-            <Button type="button" variant="ghost" onClick={onClose} className="hover:bg-neutral-800 text-neutral-400">
+            <Button type="button" variant="ghost" onClick={onClose} className="min-h-[44px] bg-zinc-800 hover:bg-zinc-700 text-zinc-300 border-none cursor-pointer">
               Cancel
             </Button>
-            <Button type="submit" className="bg-cyan-500 hover:bg-cyan-400 text-black font-bold">
+            <Button type="submit" className="min-h-[44px] bg-[#00A3FF] hover:bg-[#24B8FF] text-white font-bold border-none cursor-pointer">
               Send Request <Zap className="w-4 h-4 ml-2" />
             </Button>
           </DialogFooter>

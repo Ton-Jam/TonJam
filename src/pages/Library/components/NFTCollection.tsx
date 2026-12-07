@@ -199,7 +199,7 @@ export const NFTCollection: React.FC<NFTCollectionProps> = ({ nfts, totalFloorVa
                     {/* Cover art image */}
                     <motion.div
                       layoutId={`nft-cover-${nft.id}`}
-                      className="relative aspect-video w-full rounded-[var(--tj-radius-md,8px)] overflow-hidden mb-3.5 bg-[var(--tj-color-bg-secondary,#0B1424)]"
+                      className="relative aspect-video w-full rounded-[var(--tj-radius-md,8px)] overflow-hidden mb-3.5 bg-[var(--tj-color-bg-secondary,#0B1424)] border border-white/10 group-hover:border-white/20 transition-colors"
                     >
                       <img src={nft.coverUrl} alt={nft.title} className="w-full h-full object-cover" referrerPolicy="no-referrer" />
 
@@ -326,7 +326,7 @@ export const NFTCollection: React.FC<NFTCollectionProps> = ({ nfts, totalFloorVa
                     <div className="flex items-center gap-3 min-w-0">
                       <motion.div
                         layoutId={`nft-cover-${nft.id}`}
-                        className="relative w-16 h-12 rounded-[var(--tj-radius-md,8px)] overflow-hidden bg-[var(--tj-color-bg-secondary,#0B1424)] shrink-0 group/cover"
+                        className="relative w-16 h-12 rounded-[var(--tj-radius-md,8px)] overflow-hidden bg-[var(--tj-color-bg-secondary,#0B1424)] border border-white/10 group-hover:border-white/20 transition-colors shrink-0 group/cover"
                       >
                         <img src={nft.coverUrl} alt={nft.title} className="w-full h-full object-cover" referrerPolicy="no-referrer" />
 

@@ -10,6 +10,7 @@ export type PageHeaderProps = {
   rightContent?: React.ReactNode;
   transparent?: boolean;
   sticky?: boolean;
+  hideOnScroll?: boolean;
   className?: string;
 };
 
@@ -19,7 +20,6 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
   onBack,
   rightContent,
   transparent = true,
-  sticky = true,
   className,
 }) => {
   const navigate = useNavigate();
@@ -41,8 +41,7 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
         WebkitBackdropFilter: 'none',
       }}
       className={cn(
-        'w-full h-14 sm:h-16 px-4 sm:px-6 flex items-center justify-between z-30 transition-all select-none border-none shadow-none bg-transparent backdrop-blur-none backdrop-filter-none',
-        sticky ? 'sticky top-0' : 'relative',
+        'relative w-full h-14 sm:h-16 px-4 sm:px-6 flex items-center justify-between z-30 translate-y-0 select-none border-none shadow-none bg-transparent backdrop-blur-none backdrop-filter-none',
         className
       )}
     >

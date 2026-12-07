@@ -140,7 +140,7 @@ export const SearchResults: React.FC<SearchResultsProps> = ({
               }}
               className="relative py-2 px-0 rounded-[2px] bg-transparent border-0 shadow-none cursor-pointer group flex items-center gap-4 select-none"
             >
-              <div className="relative w-24 h-24 sm:w-28 sm:h-28 rounded-[2px] overflow-hidden shrink-0 bg-[#0B1424]/40">
+              <div className="relative w-24 h-24 sm:w-28 sm:h-28 rounded-[2px] overflow-hidden shrink-0 bg-[#0B1424]/40 border border-white/10 group-hover:border-white/20 transition-colors">
                 <img
                   src={
                     isTopResultTrack
@@ -198,7 +198,7 @@ export const SearchResults: React.FC<SearchResultsProps> = ({
                         {idx + 1}
                       </span>
                       
-                      <div className="relative w-11 h-11 rounded-[2px] overflow-hidden shrink-0 bg-zinc-900">
+                      <div className="relative w-11 h-11 rounded-[2px] overflow-hidden shrink-0 bg-zinc-900 border border-white/10 group-hover:border-white/20 transition-colors">
                         <img
                           src={track.coverUrl || getPlaceholderImage(track.title)}
                           alt={track.title}
@@ -281,7 +281,7 @@ export const SearchResults: React.FC<SearchResultsProps> = ({
                 }}
                 className="bg-transparent border-0 p-0 shadow-none text-center flex flex-col items-center space-y-2 cursor-pointer group select-none"
               >
-                <div className="relative h-24 w-24 sm:h-28 sm:w-28 rounded-full overflow-hidden bg-zinc-900">
+                <div className="relative h-24 w-24 sm:h-28 sm:w-28 rounded-full overflow-hidden bg-zinc-900 border border-white/10 group-hover:border-white/20 transition-colors">
                   <img
                     src={artist.avatarUrl || getPlaceholderImage(artist.name)}
                     alt={artist.name}

@@ -40,12 +40,12 @@ const FeaturedArtistCardContent: React.FC<FeaturedArtistCardProps> = ({ artistId
   return (
     <div
       onClick={() => navigate(`/artist/${artist.uid}`)}
-      className={`bg-transparent border-0 p-0 shadow-none cursor-pointer transition-colors flex flex-col justify-between space-y-4 select-none ${className}`}
+      className={`group bg-transparent border-0 p-3.5 rounded-[10px] shadow-none cursor-pointer transition-colors flex flex-col justify-between space-y-4 select-none ${className}`}
     >
       {/* Top Header: Avatar & Info */}
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-3.5 min-w-0">
-          <div className="relative h-14 w-14 sm:h-16 sm:w-16 rounded-full overflow-hidden bg-zinc-900 shrink-0">
+          <div className="relative h-14 w-14 sm:h-16 sm:w-16 rounded-full overflow-hidden bg-zinc-900 border border-white/10 group-hover:border-white/20 transition-colors shrink-0">
             <img 
               src={artist.avatarUrl || getPlaceholderImage(artist.name)} 
               alt={artist.name} 

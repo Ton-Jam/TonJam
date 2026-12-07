@@ -159,21 +159,21 @@ export const MusicNftGallery: React.FC<MusicNftGalleryProps> = ({
       </div>
 
       {/* 1. Header Toolbar with Filter, Search, and Action Buttons (No border lines) */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-5 rounded-3xl bg-[#090F26] shadow-xl shadow-black/30 backdrop-blur-xl">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-5 rounded-3xl bg-zinc-900/90 shadow-xl shadow-black/30 backdrop-blur-xl">
         <div className="space-y-1">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-cyan-500/15 flex items-center justify-center text-cyan-400">
+            <div className="w-8 h-8 rounded-xl bg-[#00A3FF]/15 flex items-center justify-center text-[#00A3FF]">
               <Gem className="w-4 h-4" />
             </div>
             <h3 className="text-base sm:text-lg font-black uppercase tracking-tight text-white flex items-center gap-2">
               Music NFT Gallery
-              <span className="text-xs font-mono font-bold text-cyan-400 px-2 py-0.5 rounded-full bg-cyan-500/10">
+              <span className="text-xs font-mono font-bold text-[#00A3FF] px-2 py-0.5 rounded-full bg-[#00A3FF]/15">
                 {filteredNFTs.length}
               </span>
             </h3>
           </div>
-          <p className="text-xs text-slate-400 flex items-center gap-1.5 pt-0.5">
-            <Volume2 className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
+          <p className="text-xs text-zinc-400 flex items-center gap-1.5 pt-0.5">
+            <Volume2 className="w-3.5 h-3.5 text-[#00A3FF] shrink-0" />
             <span>Hover over any album art for quick D3 waveform preview and scrub</span>
           </p>
         </div>
@@ -230,19 +230,19 @@ export const MusicNftGallery: React.FC<MusicNftGalleryProps> = ({
           <select
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value as any)}
-            className="px-3 py-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.08] text-xs text-slate-300 focus:outline-none transition-all cursor-pointer shadow-inner"
+            className="px-3 py-2 min-h-[40px] rounded-xl bg-white/[0.05] hover:bg-white/[0.08] text-xs text-zinc-300 focus:outline-none transition-all cursor-pointer shadow-inner border-0"
           >
-            <option value="newest" className="bg-[#090F26] text-white">Latest Added</option>
-            <option value="price-desc" className="bg-[#090F26] text-white">Price: High to Low</option>
-            <option value="price-asc" className="bg-[#090F26] text-white">Price: Low to High</option>
-            <option value="title" className="bg-[#090F26] text-white">Title (A-Z)</option>
+            <option value="newest" className="bg-zinc-900 text-white">Latest Added</option>
+            <option value="price-desc" className="bg-zinc-900 text-white">Price: High to Low</option>
+            <option value="price-asc" className="bg-zinc-900 text-white">Price: Low to High</option>
+            <option value="title" className="bg-zinc-900 text-white">Title (A-Z)</option>
           </select>
 
           {/* Play All Button */}
           {filteredNFTs.length > 0 && (
             <button
               onClick={handlePlayAll}
-              className="px-4 py-2 rounded-xl bg-[#00A3FF] hover:bg-[#24B8FF] active:scale-95 text-white font-extrabold text-xs uppercase tracking-wider flex items-center gap-1.5 shadow-none transition-all cursor-pointer"
+              className="min-h-[40px] px-4 py-2 rounded-xl bg-[#00A3FF] hover:bg-[#24B8FF] active:scale-95 text-white font-extrabold text-xs uppercase tracking-wider flex items-center gap-1.5 shadow-none transition-all cursor-pointer"
             >
               <Play className="w-3.5 h-3.5 fill-current" />
               <span>Play All</span>
@@ -270,15 +270,15 @@ export const MusicNftGallery: React.FC<MusicNftGalleryProps> = ({
         </div>
       ) : (
         /* Empty State */
-        <div className="p-12 rounded-3xl bg-[#090F26] text-center flex flex-col items-center justify-center space-y-4 shadow-xl shadow-black/30">
-          <div className="w-16 h-16 rounded-2xl bg-cyan-500/10 flex items-center justify-center text-cyan-400">
+        <div className="p-12 rounded-3xl bg-zinc-900/90 text-center flex flex-col items-center justify-center space-y-4 shadow-xl shadow-black/30">
+          <div className="w-16 h-16 rounded-2xl bg-[#00A3FF]/15 flex items-center justify-center text-[#00A3FF]">
             <Disc className="w-8 h-8" />
           </div>
           <div className="space-y-1 max-w-md">
             <h4 className="text-base font-black text-white uppercase tracking-wider">
               {searchQuery ? 'No Matching Music NFTs' : 'No Purchased Music NFTs Yet'}
             </h4>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-zinc-400">
               {searchQuery
                 ? 'Try adjusting your search terms or filter tags to discover other collectible tracks.'
                 : `${userName} hasn't collected any music NFTs on TON yet. Explore new drops to build your on-chain discography.`}
@@ -286,7 +286,7 @@ export const MusicNftGallery: React.FC<MusicNftGalleryProps> = ({
           </div>
           <button
             onClick={() => navigate('/marketplace')}
-            className="px-6 py-2.5 rounded-full bg-[#0052FF] hover:bg-[#1a66ff] active:scale-95 text-white font-bold text-xs uppercase tracking-wider transition-all shadow-lg shadow-blue-500/25 cursor-pointer"
+            className="min-h-[44px] px-6 py-2.5 rounded-full bg-[#00A3FF] hover:bg-[#24B8FF] active:scale-95 text-white font-bold text-xs uppercase tracking-wider transition-all cursor-pointer"
           >
             Explore Music Marketplace
           </button>

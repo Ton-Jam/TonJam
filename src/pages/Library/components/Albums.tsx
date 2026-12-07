@@ -82,7 +82,7 @@ export const Albums: React.FC<AlbumsProps> = ({ albums, layout = 'list' }) => {
                   <>
                     <motion.div
                       layoutId={`album-cover-${album.id}`}
-                      className="relative aspect-square w-full rounded-[8px] overflow-hidden mb-3 bg-[var(--tj-color-bg-secondary,#0B1424)]"
+                      className="relative aspect-square w-full rounded-[8px] overflow-hidden mb-3 bg-[var(--tj-color-bg-secondary,#0B1424)] border border-white/10 group-hover:border-white/20 transition-colors"
                     >
                       <img src={album.coverUrl} alt={album.title} className="w-full h-full object-cover" referrerPolicy="no-referrer" />
                       {album.isDownloaded && (
@@ -114,7 +114,7 @@ export const Albums: React.FC<AlbumsProps> = ({ albums, layout = 'list' }) => {
                     <div className="flex items-center gap-3.5 min-w-0">
                       <motion.div
                         layoutId={`album-cover-${album.id}`}
-                        className="relative w-14 h-14 rounded-[6px] overflow-hidden bg-[var(--tj-color-bg-secondary,#0B1424)] shrink-0"
+                        className="relative w-14 h-14 rounded-[6px] overflow-hidden bg-[var(--tj-color-bg-secondary,#0B1424)] border border-white/10 group-hover:border-white/20 transition-colors shrink-0"
                       >
                         <img src={album.coverUrl} alt={album.title} className="w-full h-full object-cover" referrerPolicy="no-referrer" />
                         {album.isDownloaded && (

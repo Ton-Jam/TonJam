@@ -176,12 +176,13 @@ describe('TonJam Full Player Figma Implementation', () => {
     fireEvent.click(screen.getByRole('button', { name: /Minimize player/i }));
     expect(mockSetFullPlayerOpen).toHaveBeenCalledWith(false);
 
-    // Artwork: square 16px corner radius + silver border + real cover image + waveform while playing
+    // Artwork: non-edge-to-edge rounded square artwork without border lines + live waveform while playing
     const artworkImg = screen.getByAltText('Midnight TON Wave') as HTMLImageElement;
     expect(artworkImg.src).toContain('https://example.com/midnight-cover.jpg');
-    expect(artworkImg.className).toContain('rounded-[16px]');
+    expect(artworkImg.className).toContain('rounded-2xl');
     expect(container.innerHTML).toContain('aspect-square');
-    expect(container.innerHTML).toContain('border-[rgba(192,192,192,0.22)]');
+    expect(container.innerHTML).toContain('border-0');
+    expect(container.innerHTML).not.toContain('border-[rgba(192,192,192,0.22)]');
     expect(screen.getByTestId('artwork-live-waveform')).toBeDefined();
 
     // No audio elements created inside Full Player UI (single engine stays in AudioContext)
@@ -262,11 +263,13 @@ describe('TonJam Full Player Figma Implementation', () => {
       </>
     );
 
-    const fixedStage = screen.getByTestId('full-player-fixed-stage');
     const scrollRegion = screen.getByTestId('full-player-scroll-region');
+    const artworkImgs = screen.getAllByAltText('Midnight TON Wave');
 
-    // Safe area & mobile scroll hygiene
-    expect(fixedStage.className).toContain('env(safe-area-inset-top');
+    // Safe area & mobile scroll hygiene (header and cover art scroll smoothly inside scrollRegion)
+    expect(scrollRegion.contains(screen.getByText('NOW PLAYING'))).toBe(true);
+    expect(artworkImgs.some((img) => scrollRegion.contains(img))).toBe(true);
+    expect(container.innerHTML).toContain('env(safe-area-inset-top');
     expect(scrollRegion.className).toContain('overflow-x-hidden');
     expect(scrollRegion.className).toContain('no-scrollbar');
     expect(container.innerHTML).toContain('env(safe-area-inset-bottom');

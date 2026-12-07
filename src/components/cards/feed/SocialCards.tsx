@@ -74,7 +74,7 @@ export const FeedCard: React.FC<{
 
   if (isLoading || !post) {
     return (
-      <div className={`p-4 rounded-[10px] bg-[#0A113A]/60 animate-pulse w-full max-w-[480px] ${className}`}>
+      <div className={`p-4 rounded-[10px] bg-[#0A113A]/60 border border-white/10 animate-pulse w-full max-w-[480px] ${className}`}>
         <div className="flex items-center gap-3 mb-3">
           <div className="w-10 h-10 rounded-full bg-white/10 shrink-0" />
           <div className="flex-1 space-y-1.5">
@@ -98,7 +98,7 @@ export const FeedCard: React.FC<{
   };
 
   return (
-    <div className={`p-4 rounded-[10px] bg-[#0A113A] select-none text-white w-full max-w-[480px] ${className}`}>
+    <div className={`p-4 rounded-[10px] bg-[#0A113A] border border-white/10 select-none text-white w-full max-w-[480px] ${className}`}>
       {/* Header */}
       <div className="flex items-center justify-between gap-3 mb-3">
         <div className="flex items-center gap-3 min-w-0">
@@ -157,7 +157,7 @@ export const CommentCard: React.FC<{
   const [likesCount, setLikesCount] = useState(comment.likesCount);
 
   return (
-    <div className={`p-3 rounded-[10px] bg-[#0A113A]/50 select-none text-white w-full ${className}`}>
+    <div className={`p-3 rounded-[10px] bg-[#0A113A]/50 border border-white/10 select-none text-white w-full ${className}`}>
       <div className="flex items-start gap-2.5">
         <div className="w-8 h-8 rounded-full overflow-hidden shrink-0 bg-slate-950 mt-0.5">
           <img src={comment.authorAvatar} alt={comment.authorName} className="w-full h-full object-cover" />
@@ -203,7 +203,7 @@ export const CommunityCard: React.FC<{
 }> = ({ name, membersCount, category, onlineCount = 0, avatarUrl, onJoin, className = '' }) => {
   const [joined, setJoined] = useState(false);
   return (
-    <div className={`p-4 rounded-[10px] bg-[#0A113A] select-none text-white w-full max-w-[260px] shrink-0 snap-start flex flex-col justify-between ${className}`}>
+    <div className={`p-4 rounded-[10px] bg-[#0A113A] border border-white/10 select-none text-white w-full max-w-[260px] shrink-0 snap-start flex flex-col justify-between ${className}`}>
       <div>
         <div className="flex items-center justify-between mb-3.5">
           <span className="text-[8px] font-black uppercase text-blue-400 bg-blue-500/10 px-2 py-0.5 rounded-full">{category}</span>
@@ -245,7 +245,7 @@ export const SpaceCard: React.FC<{
   const avatars = space.avatars || [];
 
   return (
-    <div className={`p-4 rounded-[10px] bg-[#0A113A] select-none text-white w-full max-w-[260px] shrink-0 snap-start flex flex-col justify-between h-44 ${className}`}>
+    <div className={`p-4 rounded-[10px] bg-[#0A113A] border border-white/10 select-none text-white w-full max-w-[260px] shrink-0 snap-start flex flex-col justify-between h-44 ${className}`}>
       <div>
         <div className="flex items-center justify-between mb-3">
           <span className="flex items-center gap-1 text-[9px] font-black text-amber-500 uppercase">
@@ -287,7 +287,7 @@ export const LiveSpaceCard: React.FC<{
   return (
     <motion.div
       whileHover={{ y: -3 }}
-      className={`p-4 rounded-[10px] bg-gradient-to-tr from-[#1E1B4B] to-[#0A113A] select-none text-white w-full max-w-[260px] shrink-0 snap-start flex flex-col justify-between h-44 relative overflow-hidden ${className}`}
+      className={`p-4 rounded-[10px] bg-gradient-to-tr from-[#1E1B4B] to-[#0A113A] border border-white/10 select-none text-white w-full max-w-[260px] shrink-0 snap-start flex flex-col justify-between h-44 relative overflow-hidden ${className}`}
     >
       <div className="absolute top-0 right-0 p-4 opacity-10">
         <Radio className="w-24 h-24 text-red-500" />
@@ -329,7 +329,7 @@ export const AnnouncementCard: React.FC<{
   className?: string;
 }> = ({ title, description, ctaText = 'LEARN MORE', onCTA, className = '' }) => {
   return (
-    <div className={`p-4 rounded-[10px] bg-gradient-to-r from-purple-900 to-blue-900 text-white select-none ${className}`}>
+    <div className={`p-4 rounded-[10px] bg-gradient-to-r from-purple-900 to-blue-900 border border-white/10 text-white select-none ${className}`}>
       <div className="flex items-center gap-1.5 mb-2">
         <Flame className="w-4 h-4 text-amber-400 fill-current" />
         <span className="text-[9px] font-black uppercase tracking-widest text-amber-300">PLATFORM NEWS</span>
@@ -351,7 +351,7 @@ export const EventCard: React.FC<{
   className?: string;
 }> = ({ event, onGetTickets, className = '' }) => {
   return (
-    <div className={`p-4 rounded-[10px] bg-[#0A113A] select-none text-white flex items-center justify-between gap-4 ${className}`}>
+    <div className={`p-4 rounded-[10px] bg-[#0A113A] border border-white/10 select-none text-white flex items-center justify-between gap-4 ${className}`}>
       <div className="flex items-center gap-4 min-w-0">
         <div className="w-14 h-14 bg-blue-900 text-white flex flex-col items-center justify-center rounded-lg font-black shrink-0 shadow-inner">
           <span className="text-[9px] uppercase text-blue-300 tracking-wider">DATE</span>

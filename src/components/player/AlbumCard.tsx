@@ -40,32 +40,32 @@ export const AlbumCard: React.FC<AlbumCardProps> = React.memo(({ track, onCloseP
   };
 
   return (
-    <div className="w-full bg-[#0A113A] rounded-[var(--tj-radius-md,10px)] p-4 text-[#F2F4F8] select-none flex items-center justify-between gap-4 border-none">
+    <div className="w-full bg-zinc-950/90 backdrop-blur-xl rounded-none px-4 sm:px-6 py-4 text-white select-none flex items-center justify-between gap-4 border border-white/10">
       <div className="flex items-center gap-3.5 min-w-0">
         <img
           src={coverUrl}
           alt={albumTitle}
           referrerPolicy="no-referrer"
-          className="w-14 h-14 rounded-[var(--tj-radius-sm,8px)] object-cover flex-shrink-0"
+          className="w-14 h-14 rounded-lg object-cover flex-shrink-0"
           onError={(e) => {
             (e.target as HTMLImageElement).src = getPlaceholderImage("cover");
           }}
         />
 
         <div className="flex flex-col min-w-0">
-          <span className="text-[10px] uppercase tracking-wider font-bold text-[var(--tj-color-brand-primary,#00B4D8)]">
+          <span className="text-[10px] uppercase tracking-wider font-semibold text-[#00A3FF]">
             {track.album ? "Album" : "Single Release"}
           </span>
-          <h4 className="text-sm font-bold text-[#F2F4F8] truncate">{albumTitle}</h4>
-          <div className="flex items-center gap-3 text-[11px] text-[#9AA0AE] mt-0.5">
+          <h4 className="text-sm font-semibold text-white truncate">{albumTitle}</h4>
+          <div className="flex items-center gap-3 text-[11px] text-zinc-400 mt-0.5">
             {releaseDate && (
               <span className="flex items-center gap-1">
-                <Calendar className="w-3 h-3 text-[#9AA0AE]" />
+                <Calendar className="w-3 h-3 text-zinc-400" />
                 {releaseDate}
               </span>
             )}
             <span className="flex items-center gap-1">
-              <Music className="w-3 h-3 text-[#9AA0AE]" />
+              <Music className="w-3 h-3 text-zinc-400" />
               {albumTracksCount} {albumTracksCount === 1 ? "Track" : "Tracks"}
             </span>
           </div>
@@ -75,10 +75,10 @@ export const AlbumCard: React.FC<AlbumCardProps> = React.memo(({ track, onCloseP
       <button
         type="button"
         onClick={handleGoToAlbum}
-        className="flex items-center gap-1.5 px-3.5 py-2 bg-[#050A24] hover:bg-[#111E4D] text-[#F2F4F8] rounded-[var(--tj-radius-sm,8px)] text-xs font-bold transition-all active:scale-95 flex-shrink-0 border-none cursor-pointer"
+        className="min-h-[40px] flex items-center gap-1.5 px-4 py-2 bg-zinc-900 hover:bg-zinc-800 text-white rounded-full text-xs font-semibold transition-all active:scale-95 flex-shrink-0 border-none cursor-pointer"
       >
         <span>Go To Album</span>
-        <ArrowRight className="w-3.5 h-3.5 text-[var(--tj-color-brand-primary,#00B4D8)]" />
+        <ArrowRight className="w-3.5 h-3.5 text-[#00A3FF]" />
       </button>
     </div>
   );

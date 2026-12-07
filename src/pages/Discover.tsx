@@ -340,7 +340,7 @@ export const Discover: React.FC = () => {
   }, [artists]);
 
   return (
-    <div className="min-h-screen bg-transparent text-white pb-32 relative select-none w-full max-w-full overflow-x-hidden">
+    <div className="min-h-screen bg-transparent text-white pb-32 relative select-none w-full max-w-full overflow-x-clip">
       <PageHeader title="Discover Music" showBack={false} />
       
       {/* Search Content Input Area */}
@@ -512,8 +512,8 @@ export const Discover: React.FC = () => {
                   aria-pressed={isActive}
                   className={`filter-btn filter-silver-border border-silver-2 border shadow-none px-3.5 sm:px-4 py-1.5 rounded-full text-xs font-semibold shrink-0 transition-colors select-none cursor-pointer ${
                     isActive
-                      ? 'active bg-[#00A3FF] border-[rgba(192,192,192,0.35)] text-white'
-                      : 'bg-[var(--tj-color-chip-background,#102943)] border-[rgba(192,192,192,0.22)] text-[var(--tj-color-text-secondary,#C2C7CD)] hover:text-white hover:bg-[var(--tj-color-surface-hover,#132B49)] hover:border-[rgba(192,192,192,0.35)]'
+                      ? 'active bg-[#00A3FF] border-[#00A3FF] text-white'
+                      : 'bg-transparent border-[rgba(192,192,192,0.22)] text-[var(--tj-color-text-secondary,#C2C7CD)] hover:text-white hover:bg-white/[0.06] hover:border-white/45'
                   }`}
                 >
                   {pill.label}
@@ -535,8 +535,8 @@ export const Discover: React.FC = () => {
                     aria-pressed={isSelected}
                     className={`filter-btn filter-silver-border border-silver-2 border shadow-none px-3 py-1 rounded-full text-[11px] font-medium shrink-0 transition-colors select-none cursor-pointer ${
                       isSelected
-                        ? 'active bg-[#00A3FF] border-[rgba(192,192,192,0.35)] text-white'
-                        : 'bg-[var(--tj-color-chip-background,#102943)] border-[rgba(192,192,192,0.22)] text-[var(--tj-color-text-secondary,#C2C7CD)] hover:text-white hover:bg-[var(--tj-color-surface-hover,#132B49)] hover:border-[rgba(192,192,192,0.35)]'
+                        ? 'active bg-[#00A3FF] border-[#00A3FF] text-white'
+                        : 'bg-transparent border-[rgba(192,192,192,0.22)] text-[var(--tj-color-text-secondary,#C2C7CD)] hover:text-white hover:bg-white/[0.06] hover:border-white/45'
                     }`}
                   >
                     {vibe.label}

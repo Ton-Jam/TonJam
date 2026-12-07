@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ToastProvider } from './ToastProvider';
 import { ModalProvider } from './ModalProvider';
@@ -38,26 +38,31 @@ export const AppLayout: React.FC<AppLayoutProps> = ({
 }) => {
   const [isQueueOpen, setIsQueueOpen] = useState(false);
   const [isNavHidden, setIsNavHidden] = useState(false);
-  const [lastScrollY, setLastScrollY] = useState(0);
+  const lastScrollYRef = useRef(0);
   const navigate = useNavigate();
 
   useEffect(() => {
     const handleScroll = () => {
       const currentScrollY = window.scrollY;
-      if (currentScrollY > lastScrollY && currentScrollY > 40) {
+      const delta = currentScrollY - lastScrollYRef.current;
+      if (currentScrollY <= 20) {
+        setIsNavHidden(false);
+      } else if (delta >= 6 && currentScrollY > 40) {
         setIsNavHidden(true);
-      } else if (currentScrollY < lastScrollY || currentScrollY <= 20) {
+      } else if (delta <= -6) {
         setIsNavHidden(false);
       }
-      setLastScrollY(currentScrollY);
+      if (Math.abs(delta) >= 6 || currentScrollY <= 20) {
+        lastScrollYRef.current = currentScrollY;
+      }
     };
 
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
-  }, [lastScrollY]);
+  }, []);
 
   return (
-    <div className="min-h-screen w-full bg-transparent text-slate-100 flex flex-col relative overflow-hidden font-sans">
+    <div className="min-h-screen w-full bg-transparent text-slate-100 flex flex-col relative overflow-x-clip font-sans">
           {/* Ambient Background Glow Particles */}
           <div className="fixed inset-0 pointer-events-none overflow-hidden z-0">
             <div className="absolute top-[-10%] left-[-10%] w-[60%] h-[40%] bg-blue-900/3 rounded-full blur-[140px]" />

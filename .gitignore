@@ -14,6 +14,18 @@ dist-ssr
 
 public/uploads
 
+# Build & cache outputs
+dev-dist
+build
+*.tsbuildinfo
+
+# Expo temporary & generated native files
+.expo/
+.expo-shared/
+web-build/
+.metro-health-check*
+expo-env.d.ts
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
@@ -25,4 +37,14 @@ public/uploads
 *.sln
 *.sw?
 
+# Environment & signing secrets
 .env
+.env.*
+!.env.example
+*.jks
+*.p8
+*.p12
+*.key
+*.pem
+*.mobileprovision
+*service-account*.json

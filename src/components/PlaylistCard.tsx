@@ -126,11 +126,11 @@ export const PlaylistCard: React.FC<PlaylistCardProps> = ({
           whileHover={{ x: 2 }}
           whileTap={{ scale: 0.98 }}
           onClick={handleCardClick} 
-          className={`group flex items-center gap-3 py-1.5 px-1 rounded-[2px] bg-transparent transition-all cursor-pointer w-full select-none ${className}`}
+          className={`group flex items-center gap-3 py-2 px-2.5 rounded-[2px] bg-transparent border-0 transition-all cursor-pointer w-full select-none ${className}`}
           role="button"
           tabIndex={0}
         >
-          <div className="relative w-11 h-11 rounded-[5px] overflow-hidden flex-shrink-0 bg-neutral-900 border-none">
+          <div className="relative w-11 h-11 rounded-[5px] overflow-hidden flex-shrink-0 bg-neutral-900 border border-white/10 group-hover:border-white/20 transition-colors">
             {renderCover()}
             <button 
               type="button"

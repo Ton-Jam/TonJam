@@ -46,30 +46,30 @@ export const SmartRadioPanel: React.FC<SmartRadioPanelProps> = React.memo(() => 
   };
 
   return (
-    <div className="bg-[#0A113A] backdrop-blur-none rounded-[var(--tj-radius-md,10px)] p-4 text-[#F2F4F8] space-y-4 border-none">
-      <div className="flex items-center justify-between pb-3">
+    <div className="w-full bg-zinc-950/90 backdrop-blur-xl rounded-none px-4 sm:px-6 py-4 text-white space-y-4 border-none">
+      <div className="flex items-center justify-between pb-1">
         <div className="flex items-center gap-2.5">
-          <div className={`p-2 rounded-[var(--tj-radius-sm,8px)] transition-all ${isSmartRadio ? "bg-[#5B6BFF] text-white shadow-[0_0_15px_rgba(91,107,255,0.5)]" : "bg-[#16244F] text-[#9AA0AE]"}`}>
-            <Radio className={`w-5 h-5 ${isSmartRadio ? "animate-pulse" : ""}`} />
+          <div className={`p-2 rounded-xl transition-all ${isSmartRadio ? "bg-[#00A3FF] text-white" : "bg-zinc-900 text-zinc-400"}`}>
+            <Radio className="w-5 h-5" />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h3 className="text-sm font-bold text-white">Smart Radio Engine</h3>
-              <span className={`text-[10px] font-extrabold px-2 py-0.5 rounded-[var(--tj-radius-pill,999px)] ${isSmartRadio ? "bg-emerald-500/20 text-emerald-400" : "bg-gray-500/20 text-gray-400"}`}>
+              <h3 className="text-sm font-semibold text-white">Smart Radio Engine</h3>
+              <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${isSmartRadio ? "bg-emerald-500/20 text-emerald-400" : "bg-zinc-800 text-zinc-400"}`}>
                 {isSmartRadio ? "AUTOPLAY ON" : "OFF"}
               </span>
             </div>
-            <p className="text-[11px] text-[#9AA0AE]">Automatically queues similar tracks using preferences & metadata</p>
+            <p className="text-[11px] text-zinc-400">Automatically queues similar tracks using preferences & metadata</p>
           </div>
         </div>
 
         <button
           type="button"
           onClick={toggleSmartRadio}
-          className={`px-3 py-1.5 rounded-[var(--tj-radius-sm,8px)] text-xs font-bold transition-all border-none cursor-pointer ${
+          className={`min-h-[38px] px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors border-none cursor-pointer ${
             isSmartRadio
-              ? "bg-[#5B6BFF] text-white shadow-md hover:bg-[#4C5CEE]"
-              : "bg-[#16244F] text-[#9AA0AE] hover:text-white"
+              ? "bg-[#00A3FF] text-white hover:bg-[#24B8FF]"
+              : "bg-zinc-900 text-zinc-300 hover:text-white hover:bg-zinc-800"
           }`}
         >
           {isSmartRadio ? "Disable" : "Enable"}
@@ -77,21 +77,24 @@ export const SmartRadioPanel: React.FC<SmartRadioPanelProps> = React.memo(() => 
       </div>
 
       {seedTrack && (
-        <div className="bg-[#050B28] rounded-[var(--tj-radius-sm,8px)] p-3 flex items-center justify-between gap-3">
+        <div className="bg-zinc-900/85 rounded-xl p-3 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <img
               src={seedTrack.coverUrl || getPlaceholderImage("track")}
               alt={seedTrack.title}
               referrerPolicy="no-referrer"
-              className="w-11 h-11 rounded-[var(--tj-radius-sm,8px)] object-cover shrink-0"
+              className="w-11 h-11 rounded-lg object-cover shrink-0"
+              onError={(e) => {
+                (e.target as HTMLImageElement).src = getPlaceholderImage("cover");
+              }}
             />
             <div className="min-w-0">
-              <div className="text-[10px] text-[#5B6BFF] font-bold uppercase tracking-wider flex items-center gap-1">
+              <div className="text-[10px] text-[#00A3FF] font-semibold uppercase tracking-wider flex items-center gap-1">
                 <Sparkles className="w-3 h-3" /> Radio Seed
               </div>
-              <div className="text-xs font-bold text-white truncate">{seedTrack.title}</div>
-              <div className="text-[11px] text-[#9AA0AE] truncate">
-                {seedTrack.artist} {seedTrack.genre ? `• ${seedTrack.genre}` : ''} {seedTrack.bpm ? `• ${seedTrack.bpm} BPM` : ''}
+              <div className="text-xs font-semibold text-white truncate">{seedTrack.title}</div>
+              <div className="text-[11px] text-zinc-400 truncate">
+                {seedTrack.artist} {seedTrack.genre ? `· ${seedTrack.genre}` : ''} {seedTrack.bpm ? `· ${seedTrack.bpm} BPM` : ''}
               </div>
             </div>
           </div>
@@ -99,7 +102,7 @@ export const SmartRadioPanel: React.FC<SmartRadioPanelProps> = React.memo(() => 
           <button
             type="button"
             onClick={handleStartRadio}
-            className="shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-[var(--tj-radius-sm,8px)] text-xs font-bold bg-[#5B6BFF] text-white hover:bg-[#4C5CEE] transition-all shadow-sm border-none cursor-pointer"
+            className="shrink-0 min-h-[38px] flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#00A3FF] text-white hover:bg-[#24B8FF] transition-colors border-none cursor-pointer"
           >
             <Play className="w-3.5 h-3.5 fill-current" />
             Start Radio
@@ -108,21 +111,21 @@ export const SmartRadioPanel: React.FC<SmartRadioPanelProps> = React.memo(() => 
       )}
 
       <div className="grid grid-cols-3 gap-2">
-        <div className="bg-[#050B28] p-2 rounded-[var(--tj-radius-sm,8px)] text-center">
-          <div className="text-[10px] text-[#9AA0AE]">Preferred Genres</div>
-          <div className="text-xs font-bold text-indigo-400 truncate mt-0.5">
+        <div className="bg-zinc-900/85 p-2.5 rounded-xl text-center">
+          <div className="text-[10px] text-zinc-400">Preferred Genres</div>
+          <div className="text-xs font-semibold text-[#00A3FF] truncate mt-0.5">
             {userProfile?.favoriteGenres?.[0] || seedTrack?.genre || "All Genres"}
           </div>
         </div>
-        <div className="bg-[#050B28] p-2 rounded-[var(--tj-radius-sm,8px)] text-center">
-          <div className="text-[10px] text-[#9AA0AE]">Liked Tracks</div>
-          <div className="text-xs font-bold text-rose-400 mt-0.5">
+        <div className="bg-zinc-900/85 p-2.5 rounded-xl text-center">
+          <div className="text-[10px] text-zinc-400">Liked Tracks</div>
+          <div className="text-xs font-semibold text-rose-400 mt-0.5 tabular-nums">
             {likedTrackIds.length} Saved
           </div>
         </div>
-        <div className="bg-[#050B28] p-2 rounded-[var(--tj-radius-sm,8px)] text-center">
-          <div className="text-[10px] text-[#9AA0AE]">Recent History</div>
-          <div className="text-xs font-bold text-cyan-400 mt-0.5">
+        <div className="bg-zinc-900/85 p-2.5 rounded-xl text-center">
+          <div className="text-[10px] text-zinc-400">Recent History</div>
+          <div className="text-xs font-semibold text-cyan-400 mt-0.5 tabular-nums">
             {recentlyPlayed.length} Tracks
           </div>
         </div>
@@ -130,7 +133,7 @@ export const SmartRadioPanel: React.FC<SmartRadioPanelProps> = React.memo(() => 
 
       <div className="space-y-2">
         <div className="flex items-center justify-between">
-          <div className="text-xs font-bold text-[#F2F4F8] flex items-center gap-1.5">
+          <div className="text-xs font-semibold text-white flex items-center gap-1.5">
             <Zap className="w-3.5 h-3.5 text-amber-400" />
             Upcoming Smart Queue ({recommendedTracks.length})
           </div>
@@ -138,7 +141,7 @@ export const SmartRadioPanel: React.FC<SmartRadioPanelProps> = React.memo(() => 
             <button
               type="button"
               onClick={handleAddAll}
-              className="text-[11px] font-bold text-[#5B6BFF] hover:text-white transition-colors flex items-center gap-1 bg-transparent border-none cursor-pointer"
+              className="text-[11px] font-semibold text-[#00A3FF] hover:text-white transition-colors flex items-center gap-1 bg-transparent border-none cursor-pointer"
             >
               <Plus className="w-3 h-3" /> Add All
             </button>
@@ -146,7 +149,7 @@ export const SmartRadioPanel: React.FC<SmartRadioPanelProps> = React.memo(() => 
         </div>
 
         {recommendedTracks.length === 0 ? (
-          <div className="text-center py-6 text-xs text-[#9AA0AE]">
+          <div className="text-center py-6 text-xs text-zinc-400">
             No similar tracks found for this seed.
           </div>
         ) : (
@@ -154,24 +157,27 @@ export const SmartRadioPanel: React.FC<SmartRadioPanelProps> = React.memo(() => 
             {recommendedTracks.map((track, idx) => (
               <div
                 key={track.id || idx}
-                className="group bg-[#050B28]/60 hover:bg-[#050B28] p-2 rounded-[var(--tj-radius-sm,8px)] flex items-center justify-between transition-all"
+                className="group bg-zinc-900/75 hover:bg-zinc-800/85 p-2.5 rounded-xl flex items-center justify-between transition-colors"
               >
                 <div className="flex items-center gap-2.5 min-w-0">
                   <img
                     src={track.coverUrl || getPlaceholderImage("track")}
                     alt={track.title}
                     referrerPolicy="no-referrer"
-                    className="w-9 h-9 rounded-[var(--tj-radius-compact,5px)] object-cover shrink-0"
+                    className="w-10 h-10 rounded-lg object-cover shrink-0"
+                    onError={(e) => {
+                      (e.target as HTMLImageElement).src = getPlaceholderImage("cover");
+                    }}
                   />
                   <div className="min-w-0">
-                    <div className="text-xs font-bold text-white truncate group-hover:text-[#5B6BFF] transition-colors">
+                    <div className="text-xs font-semibold text-white truncate group-hover:text-[#00A3FF] transition-colors">
                       {track.title}
                     </div>
-                    <div className="text-[10px] text-[#9AA0AE] truncate flex items-center gap-1">
+                    <div className="text-[10px] text-zinc-400 truncate flex items-center gap-1">
                       <span>{track.artist}</span>
                       {track.recommendationReason && (
                         <>
-                          <span>•</span>
+                          <span>·</span>
                           <span className="text-emerald-400">{track.recommendationReason}</span>
                         </>
                       )}
@@ -183,7 +189,7 @@ export const SmartRadioPanel: React.FC<SmartRadioPanelProps> = React.memo(() => 
                   <button
                     type="button"
                     onClick={() => playTrack(track)}
-                    className="p-1.5 text-[#9AA0AE] hover:text-white hover:bg-[#16244F] rounded-lg transition-colors border-none cursor-pointer"
+                    className="min-w-[36px] min-h-[36px] flex items-center justify-center text-zinc-400 hover:text-white hover:bg-zinc-800 rounded-full transition-colors border-none cursor-pointer"
                     title="Play Now"
                     aria-label={`Play ${track.title}`}
                   >
@@ -192,7 +198,7 @@ export const SmartRadioPanel: React.FC<SmartRadioPanelProps> = React.memo(() => 
                   <button
                     type="button"
                     onClick={() => addToQueue(track)}
-                    className="p-1.5 text-[#9AA0AE] hover:text-[#5B6BFF] hover:bg-[#16244F] rounded-lg transition-colors border-none cursor-pointer"
+                    className="min-w-[36px] min-h-[36px] flex items-center justify-center text-zinc-400 hover:text-[#00A3FF] hover:bg-zinc-800 rounded-full transition-colors border-none cursor-pointer"
                     title="Add to Queue"
                     aria-label={`Add ${track.title} to queue`}
                   >

@@ -130,7 +130,7 @@ export const AudioOutputCard: React.FC = React.memo(() => {
   return (
     <div
       data-testid="audio-output-card"
-      className="w-full rounded-2xl bg-white/[0.07] border-none overflow-hidden select-none"
+      className="w-full rounded-none bg-zinc-900/75 border border-white/10 overflow-hidden select-none"
     >
       <button
         type="button"

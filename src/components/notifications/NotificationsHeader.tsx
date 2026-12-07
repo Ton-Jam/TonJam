@@ -25,7 +25,7 @@ export const NotificationsHeader: React.FC<NotificationsHeaderProps> = ({
         backdropFilter: 'none',
         WebkitBackdropFilter: 'none',
       }}
-      className="w-full flex items-center justify-between px-4 py-3 bg-transparent backdrop-blur-none backdrop-filter-none border-none shadow-none select-none sticky top-0 z-30"
+      className="w-full flex items-center justify-between px-4 py-3 bg-transparent backdrop-blur-none backdrop-filter-none border-none shadow-none select-none relative z-30"
     >
       <div className="flex items-center gap-3">
         {showBack && (

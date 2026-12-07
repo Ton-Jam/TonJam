@@ -150,7 +150,8 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
     setOptionsTrack,
     createPost,
     headerTitle,
-    setFullPlayerOpen
+    setFullPlayerOpen,
+    addNotification
   } = useAudio();
 
   const safeSearchQuery = typeof searchQuery === 'string' ? searchQuery : '';
@@ -180,14 +181,34 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
       setIsTippingModalOpen(e.detail.open);
     };
     const handleOpenDrawer = () => setIsMobileSidebarOpen(true);
+    const handleAuctionEndingSoon = (e: Event) => {
+      const detail = (e as CustomEvent)?.detail;
+      if (addNotification && detail?.title) {
+        addNotification(`Auction ending soon: "${detail.title}" has under 60s left.`, 'info');
+      }
+    };
+    const handleAuctionSettled = (e: Event) => {
+      const detail = (e as CustomEvent)?.detail;
+      if (addNotification && detail?.title) {
+        const msg =
+          detail.outcome === 'settled'
+            ? `Auction settled for "${detail.title}" on TON Testnet.`
+            : `Auction ended for "${detail.title}" with no bids.`;
+        addNotification(msg, 'success');
+      }
+    };
 
     window.addEventListener('tippingModalState', handleTippingState as EventListener);
     window.addEventListener('openTonJamDrawer', handleOpenDrawer);
+    window.addEventListener('tonjam:auction-ending-soon', handleAuctionEndingSoon);
+    window.addEventListener('tonjam:auction-settled', handleAuctionSettled);
     return () => {
       window.removeEventListener('tippingModalState', handleTippingState as EventListener);
       window.removeEventListener('openTonJamDrawer', handleOpenDrawer);
+      window.removeEventListener('tonjam:auction-ending-soon', handleAuctionEndingSoon);
+      window.removeEventListener('tonjam:auction-settled', handleAuctionSettled);
     };
-  }, []);
+  }, [addNotification]);
 
   // Edge swipe gesture to slide open side drawer on mobile
   useEffect(() => {
@@ -270,7 +291,6 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
   
   const [isHeaderHidden, setIsHeaderHidden] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
-  const [isCompact, setIsCompact] = useState(false);
   
   useEffect(() => {
     setIsHeaderHidden(false);
@@ -379,8 +399,6 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
     isDomModalOpen;
 
   const lastScrollYRef = useRef(0);
-  const [isFabActive, setIsFabActive] = useState(true);
-  const isFabActiveRef = useRef(true);
   const [activeFilterSubMenu, setActiveFilterSubMenu] = useState<string | null>(null);
   const [recentSearches, setRecentSearches] = useState<string[]>(() => {
     const saved = localStorage.getItem('tonjam_search_history') || localStorage.getItem('recentSearches');
@@ -446,56 +464,35 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
   }, [isFullPlayerOpen]);
 
   useEffect(() => {
-    let fabTimeout: NodeJS.Timeout;
-    
-    // Scroll handling to roll up header and hide bottom navigation on scroll down
+    // Scroll handling to roll up header and hide bottom navigation on scroll down without redundant re-renders
     const handleScroll = () => {
       const currentScrollY = window.scrollY;
       const prevScrollY = lastScrollYRef.current;
-      
+      const delta = currentScrollY - prevScrollY;
+
       setIsScrolled(currentScrollY > 15);
 
-      if (currentScrollY > prevScrollY && currentScrollY > 40) {
+      if (currentScrollY <= 20) {
+        setIsHeaderHidden(false);
+        setIsMobileNavHidden(false);
+      } else if (delta >= 6 && currentScrollY > 40) {
         setIsHeaderHidden(true); // Roll up header on scroll down
         setIsMobileNavHidden(true); // Hide bottom nav on scroll down
-      } else if (currentScrollY < prevScrollY || currentScrollY <= 20) {
-        setIsHeaderHidden(false); // Roll down header on scroll up or top
-        setIsMobileNavHidden(false); // Reveal bottom nav on scroll up or top
+      } else if (delta <= -6) {
+        setIsHeaderHidden(false); // Roll down header on scroll up
+        setIsMobileNavHidden(false); // Reveal bottom nav on scroll up
       }
-      
-      if (isArtistProfile) {
-        setIsCompact(currentScrollY > 200);
-      } else {
-        setIsCompact(false);
+
+      if (Math.abs(delta) >= 6 || currentScrollY <= 20) {
+        lastScrollYRef.current = currentScrollY;
       }
-      
-      lastScrollYRef.current = currentScrollY;
-      
-      if (!isFabActiveRef.current) {
-        isFabActiveRef.current = true;
-        setIsFabActive(true);
-      }
-      
-      clearTimeout(fabTimeout);
-      fabTimeout = setTimeout(() => {
-        isFabActiveRef.current = false;
-        setIsFabActive(false);
-      }, 2000);
     };
 
     window.addEventListener('scroll', handleScroll, { passive: true });
-    
-    // Initial timeout
-    fabTimeout = setTimeout(() => {
-      isFabActiveRef.current = false;
-      setIsFabActive(false);
-    }, 3000);
-    
     return () => {
       window.removeEventListener('scroll', handleScroll);
-      clearTimeout(fabTimeout);
     };
-  }, [isArtistProfile]);
+  }, []);
 
   const optionsNFT = useMemo(() => {
     if (!optionsTrack || !optionsTrack.isNFT) return null;
@@ -550,7 +547,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
           {children}
         </main>
       ) : (
-        <div className="flex min-h-[100dvh] w-full bg-transparent text-foreground transition-colors duration-300 relative overflow-x-hidden">
+        <div className="flex min-h-[100dvh] w-full bg-transparent text-foreground relative overflow-x-clip">
           {/* Ambient Background Effects — Deep Charcoal with Restrained Electric Blue Glow */}
       <div 
         className="fixed inset-0 z-0 pointer-events-none overflow-hidden" 
@@ -562,133 +559,6 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
       <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:bg-primary focus:text-primary-foreground focus:px-2 focus:py-2 focus:rounded-md focus:font-bold">
         Skip to content
       </a>
-
-      {/* Header - Translucent Frosted Charcoal Glass with Electric Blue Neon Bottom Hairline */}
-      {isHome && !isAuthModalOpen && !isTippingModalOpen && !isDJKrupy && !isLoginPage && (
-        <motion.header 
-          className={cn(
-            "fixed top-0 left-0 right-0 z-40 h-14 sm:h-16 px-4 sm:px-6 flex items-center justify-between transition-all duration-300 ease-out tj-glass-panel",
-            "lg:left-64",
-            isScrolled ? "shadow-[0_10px_30px_rgba(0,0,0,0.55)]" : "shadow-none",
-            isHeaderHidden ? "-translate-y-full" : "translate-y-0"
-          )}
-          style={{
-            background: isScrolled
-              ? "linear-gradient(180deg, rgba(16, 19, 27, 0.86) 0%, rgba(11, 13, 18, 0.78) 100%)"
-              : "linear-gradient(180deg, rgba(18, 22, 32, 0.72) 0%, rgba(11, 13, 18, 0.60) 100%)",
-            backdropFilter: "blur(20px) saturate(165%)",
-            WebkitBackdropFilter: "blur(20px) saturate(165%)",
-            borderBottom: "none",
-          }}
-        >
-          {/* LEFT: TonJam Brand */}
-          <div className="flex items-center gap-1 sm:gap-2">
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <button 
-                  type="button"
-                  onClick={() => navigate('/')}
-                  className="flex items-center gap-2 p-1 px-1.5 rounded-full hover:bg-white/5 active:scale-95 transition-all flex-shrink-0 cursor-pointer border-none outline-none group"
-                  aria-label="TonJam Home"
-                >
-                  <span className="font-black text-base sm:text-lg tracking-tight text-white select-none">
-                    TonJam
-                  </span>
-                </button>
-              </TooltipTrigger>
-              <TooltipContent side="bottom">TonJam Home</TooltipContent>
-            </Tooltip>
-          </div>
-
-          {/* RIGHT: [ $TJ ] [ 🔔 ] [ Profile Avatar -> Opens Drawer ] */}
-          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-            {/* $TJ Coin / Earn Control */}
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <motion.button
-                  type="button"
-                  onClick={() => navigate('/tasks')}
-                  animate={isTjPulsing ? {
-                    scale: [1, 1.08, 0.96, 1.04, 1],
-                    backgroundColor: [
-                      'rgba(24, 28, 38, 0.72)',
-                      'rgba(0, 163, 255, 0.25)',
-                      'rgba(0, 163, 255, 0.15)',
-                      'rgba(24, 28, 38, 0.72)'
-                    ]
-                  } : {}}
-                  transition={{ duration: 0.8, ease: "easeInOut" }}
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
-                  className="tj-glass-pill min-h-[38px] sm:min-h-[40px] px-2.5 sm:px-3 py-1.5 flex items-center gap-1.5 rounded-full text-xs font-bold text-white cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#00D4FF] select-none shrink-0"
-                  aria-label="Open Earn TJ daily tasks"
-                >
-                  <motion.img
-                    src={TJ_COIN_ICON}
-                    alt="$TJ"
-                    animate={isTjPulsing ? { rotate: [0, -15, 15, -8, 0], scale: [1, 1.25, 1] } : {}}
-                    transition={{ duration: 0.8, ease: "easeInOut" }}
-                    className="w-5 h-5 sm:w-6 sm:h-6 object-contain shrink-0 filter drop-shadow-[0_2px_4px_rgba(0,0,0,0.6)]"
-                  />
-                  <span className={cn(
-                    "font-mono font-bold tracking-tight text-xs sm:text-sm transition-colors duration-300",
-                    isTjPulsing ? "text-cyan-200" : "text-[#38BDF8]"
-                  )}>
-                    {displayTj}
-                  </span>
-                </motion.button>
-              </TooltipTrigger>
-              <TooltipContent side="bottom">Open Earn TJ daily tasks</TooltipContent>
-            </Tooltip>
-
-            {/* PWA Install Button */}
-            <PWAInstallButton className="hidden md:flex" />
-
-            {/* Notifications */}
-            <NotificationBell />
-
-            {/* Profile Avatar Button -> Opens Side Drawer */}
-            {user ? (
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <button 
-                    type="button"
-                    onClick={() => setIsMobileSidebarOpen(true)}
-                    className="min-w-[40px] min-h-[40px] flex items-center justify-center p-0.5 rounded-full transition-all hover:scale-105 active:scale-95 outline-none border-none shrink-0 cursor-pointer"
-                    aria-label="Open Navigation Drawer"
-                  >
-                    <Avatar className="w-8 h-8 rounded-full flex-shrink-0 bg-neutral-900 ring-2 ring-white/10 hover:ring-[#00B4D8]/60 transition-all">
-                      <AvatarImage 
-                        src={userProfile?.avatar || user.photoURL || ''} 
-                        alt={user.displayName || 'Profile'} 
-                        className="object-cover rounded-full" 
-                      />
-                      <AvatarFallback className="bg-[#0088CC]/20 text-[#00B4D8] rounded-full text-[10px] font-black">
-                        {user.displayName ? user.displayName.slice(0, 2).toUpperCase() : (userProfile?.username ? userProfile.username.slice(0, 2).toUpperCase() : 'TJ')}
-                      </AvatarFallback>
-                    </Avatar>
-                  </button>
-                </TooltipTrigger>
-                <TooltipContent side="bottom">Open Navigation Drawer</TooltipContent>
-              </Tooltip>
-            ) : (
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <button 
-                    type="button"
-                    onClick={() => setIsMobileSidebarOpen(true)}
-                    className="w-10 h-10 min-w-[40px] min-h-[40px] rounded-full flex items-center justify-center bg-white/5 hover:bg-white/10 active:scale-95 text-zinc-300 hover:text-white transition-all border-none outline-none cursor-pointer shrink-0"
-                    aria-label="Open Navigation Drawer"
-                  >
-                    <UserIcon className="h-4 w-4" strokeWidth={2.2} />
-                  </button>
-                </TooltipTrigger>
-                <TooltipContent side="bottom">Open Navigation Drawer</TooltipContent>
-              </Tooltip>
-            )}
-          </div>
-        </motion.header>
-      )}
 
       {/* Sidebar - Desktop Translucent Frosted Charcoal Glass */}
       {!isPostDetail && (
@@ -710,7 +580,126 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
 
       {/* Main Content Area */}
       <ErrorBoundary>
-        <main id="main-content" className={`transition-all w-full flex-1 ${isHome ? 'pt-14 sm:pt-16' : 'pt-0'} ${isPostDetail ? '' : 'lg:w-[calc(100%-16rem)] lg:ml-64'} relative z-10 ${isSearch ? 'overflow-visible' : 'overflow-x-clip'} ${isDJKrupy ? '' : 'pb-40'} min-h-screen`}>
+        <main id="main-content" className={`w-full flex-1 pt-0 ${isPostDetail ? '' : 'lg:w-[calc(100%-16rem)] lg:ml-64'} relative z-10 ${isSearch ? 'overflow-visible' : 'overflow-x-clip'} ${isDJKrupy ? '' : 'pb-40'} min-h-screen`}>
+          {/* Static (Scroll-away) Global Header */}
+          {isHome && !isAuthModalOpen && !isTippingModalOpen && !isDJKrupy && !isLoginPage && (
+            <motion.header
+              className="relative w-full z-30 h-14 sm:h-16 px-4 sm:px-6 flex items-center justify-between bg-transparent backdrop-blur-none backdrop-filter-none border-0 shadow-none"
+              style={{
+                background: "var(--tj-header-bg, transparent)",
+                backdropFilter: "none",
+                WebkitBackdropFilter: "none",
+                borderBottom: "none",
+              }}
+            >
+              {/* LEFT: TonJam Brand */}
+              <div className="flex items-center gap-1 sm:gap-2">
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <button 
+                      type="button"
+                      onClick={() => navigate('/')}
+                      className="flex items-center gap-2 p-1 px-1.5 rounded-full hover:bg-white/5 active:scale-95 transition-all flex-shrink-0 cursor-pointer border-none outline-none group"
+                      aria-label="TonJam Home"
+                    >
+                      <span className="font-black text-base sm:text-lg tracking-tight text-white select-none">
+                        TonJam
+                      </span>
+                    </button>
+                  </TooltipTrigger>
+                  <TooltipContent side="bottom">TonJam Home</TooltipContent>
+                </Tooltip>
+              </div>
+
+              {/* RIGHT: [ $TJ ] [ 🔔 ] [ Profile Avatar -> Opens Drawer ] */}
+              <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+                {/* $TJ Coin / Earn Control */}
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <motion.button
+                      type="button"
+                      onClick={() => navigate('/tasks')}
+                      animate={isTjPulsing ? {
+                        scale: [1, 1.08, 0.96, 1.04, 1],
+                        backgroundColor: [
+                          'rgba(24, 28, 38, 0.72)',
+                          'rgba(0, 163, 255, 0.25)',
+                          'rgba(0, 163, 255, 0.15)',
+                          'rgba(24, 28, 38, 0.72)'
+                        ]
+                      } : {}}
+                      transition={{ duration: 0.8, ease: "easeInOut" }}
+                      whileHover={{ scale: 1.05 }}
+                      whileTap={{ scale: 0.95 }}
+                      className="tj-glass-pill min-h-[38px] sm:min-h-[40px] px-2.5 sm:px-3 py-1.5 flex items-center gap-1.5 rounded-full text-xs font-bold text-white cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#00D4FF] select-none shrink-0"
+                      aria-label="Open Earn TJ daily tasks"
+                    >
+                      <motion.img
+                        src={TJ_COIN_ICON}
+                        alt="$TJ"
+                        animate={isTjPulsing ? { rotate: [0, -15, 15, -8, 0], scale: [1, 1.25, 1] } : {}}
+                        transition={{ duration: 0.8, ease: "easeInOut" }}
+                        className="w-5 h-5 sm:w-6 sm:h-6 object-contain shrink-0 filter drop-shadow-[0_2px_4px_rgba(0,0,0,0.6)]"
+                      />
+                      <span className={cn(
+                        "font-mono font-bold tracking-tight text-xs sm:text-sm transition-colors duration-300",
+                        isTjPulsing ? "text-cyan-200" : "text-[#38BDF8]"
+                      )}>
+                        {displayTj}
+                      </span>
+                    </motion.button>
+                  </TooltipTrigger>
+                  <TooltipContent side="bottom">Open Earn TJ daily tasks</TooltipContent>
+                </Tooltip>
+
+                {/* PWA Install Button */}
+                <PWAInstallButton className="hidden md:flex" />
+
+                {/* Notifications */}
+                <NotificationBell />
+
+                {/* Profile Avatar Button -> Opens Side Drawer */}
+                {user ? (
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <button 
+                        type="button"
+                        onClick={() => setIsMobileSidebarOpen(true)}
+                        className="min-w-[40px] min-h-[40px] flex items-center justify-center p-0.5 rounded-full transition-all hover:scale-105 active:scale-95 outline-none border-none shrink-0 cursor-pointer"
+                        aria-label="Open Navigation Drawer"
+                      >
+                        <Avatar className="w-8 h-8 rounded-full flex-shrink-0 bg-neutral-900 ring-2 ring-white/10 hover:ring-[#00B4D8]/60 transition-all">
+                          <AvatarImage 
+                            src={userProfile?.avatar || user.photoURL || ''} 
+                            alt={user.displayName || 'Profile'} 
+                            className="object-cover rounded-full" 
+                          />
+                          <AvatarFallback className="bg-[#0088CC]/20 text-[#00B4D8] rounded-full text-[10px] font-black">
+                            {user.displayName ? user.displayName.slice(0, 2).toUpperCase() : (userProfile?.username ? userProfile.username.slice(0, 2).toUpperCase() : 'TJ')}
+                          </AvatarFallback>
+                        </Avatar>
+                      </button>
+                    </TooltipTrigger>
+                    <TooltipContent side="bottom">Open Navigation Drawer</TooltipContent>
+                  </Tooltip>
+                ) : (
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <button 
+                        type="button"
+                        onClick={() => setIsMobileSidebarOpen(true)}
+                        className="w-10 h-10 min-w-[40px] min-h-[40px] rounded-full flex items-center justify-center bg-white/5 hover:bg-white/10 active:scale-95 text-zinc-300 hover:text-white transition-all border-none outline-none cursor-pointer shrink-0"
+                        aria-label="Open Navigation Drawer"
+                      >
+                        <UserIcon className="h-4 w-4" strokeWidth={2.2} />
+                      </button>
+                    </TooltipTrigger>
+                    <TooltipContent side="bottom">Open Navigation Drawer</TooltipContent>
+                  </Tooltip>
+                )}
+              </div>
+            </motion.header>
+          )}
           <div className={`w-full max-w-full ${isSearch ? 'overflow-visible' : 'overflow-x-clip'}`}>
             {children}
           </div>

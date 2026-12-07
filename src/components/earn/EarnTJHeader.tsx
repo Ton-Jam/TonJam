@@ -18,7 +18,7 @@ export const EarnTJHeader: React.FC<EarnTJHeaderProps> = ({ onInfoClick }) => {
         backdropFilter: 'none',
         WebkitBackdropFilter: 'none',
       }}
-      className="sticky top-0 z-30 w-full bg-transparent backdrop-blur-none backdrop-filter-none border-none shadow-none px-4 py-3 flex items-center justify-between gap-3 shrink-0"
+      className="relative z-30 w-full bg-transparent backdrop-blur-none backdrop-filter-none border-none shadow-none px-4 py-3 flex items-center justify-between gap-3 shrink-0"
     >
       {/* LEFT: BACK BUTTON & TITLE */}
       <div className="flex items-center gap-3 min-w-0">

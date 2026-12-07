@@ -190,8 +190,8 @@ export const UserProfileDashboard: React.FC = () => {
             </div>
             <div className="space-y-1.5">
               <div className="flex justify-between items-center">
-                <span className="text-xs font-bold text-slate-300">TON Balance</span>
-                <span className="text-sm font-mono font-black text-white">{(userProfile?.tonBalance ?? 0).toFixed(2)} TON</span>
+                <span className="text-xs font-bold text-slate-300">GRAM Balance</span>
+                <span className="text-sm font-mono font-black text-white">{(userProfile?.tonBalance ?? 0).toFixed(2)} GRAM</span>
               </div>
               <div className="flex justify-between items-center">
                 <span className="text-xs font-bold text-slate-300">JAM Fuel</span>
@@ -376,7 +376,7 @@ export const UserProfileDashboard: React.FC = () => {
                           Edition {nft.edition || '1/1'}
                         </span>
                         <span className="text-[8px] font-mono text-slate-500 font-bold uppercase tracking-wider shrink-0">
-                          {nft.price ? `${nft.price} TON` : 'Gated'}
+                          {nft.price ? `${nft.price} GRAM` : 'Gated'}
                         </span>
                       </div>
                       <h5 className="text-xs font-black truncate text-slate-100 group-hover:text-blue-400 transition-colors">

@@ -23,7 +23,7 @@ export const ArtistSummaryCard: React.FC<ArtistSummaryCardProps> = ({ artist }) 
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
-      <Card className="bg-[#18181b]/40 border-zinc-500/20">
+      <Card className="bg-[#18181b]/40 border-0">
         <CardContent className="p-6 flex items-center gap-4">
           <div className="p-3 bg-purple-500/10 rounded-full">
             <Gem className="w-6 h-6 text-purple-400" />
@@ -35,7 +35,7 @@ export const ArtistSummaryCard: React.FC<ArtistSummaryCardProps> = ({ artist }) 
         </CardContent>
       </Card>
       
-      <Card className="bg-[#18181b]/40 border-zinc-500/20">
+      <Card className="bg-[#18181b]/40 border-0">
         <CardContent className="p-6 flex items-center gap-4">
           <div className="p-3 bg-blue-500/10 rounded-full">
             <Gavel className="w-6 h-6 text-blue-400" />
@@ -47,7 +47,7 @@ export const ArtistSummaryCard: React.FC<ArtistSummaryCardProps> = ({ artist }) 
         </CardContent>
       </Card>
 
-      <Card className="bg-[#18181b]/40 border-zinc-500/20 p-4">
+      <Card className="bg-[#18181b]/40 border-0 p-4">
         <div className="flex items-center justify-between mb-2 px-2">
             <div className="flex items-center gap-2">
                 <TrendingUp className="w-4 h-4 text-emerald-400" />

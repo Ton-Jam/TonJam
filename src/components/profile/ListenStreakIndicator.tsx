@@ -140,57 +140,54 @@ export const ListenStreakIndicator: React.FC<ListenStreakIndicatorProps> = ({
   return (
     <div className={cn("space-y-6", className)}>
       {/* Hero Streak Card */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#0e163d] via-[#121c4e] to-[#0a102d] border border-orange-500/20 p-5 sm:p-6 shadow-2xl shadow-orange-500/5">
+      <div className="relative overflow-hidden rounded-3xl bg-zinc-900/85 border-none p-5 sm:p-6">
         
         {/* Background Ambient Glow */}
-        <div className="absolute -top-24 -right-24 w-72 h-72 bg-gradient-to-br from-amber-500/20 via-orange-500/10 to-transparent rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute -bottom-24 -left-24 w-72 h-72 bg-gradient-to-tr from-rose-500/20 via-orange-500/10 to-transparent rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute -top-24 -right-24 w-72 h-72 bg-gradient-to-br from-amber-500/15 via-orange-500/10 to-transparent rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute -bottom-24 -left-24 w-72 h-72 bg-gradient-to-tr from-[#00A3FF]/10 via-zinc-800/20 to-transparent rounded-full blur-3xl pointer-events-none" />
 
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
           
           {/* Main Streak Counter */}
           <div className="flex items-center gap-4 sm:gap-6">
             <div className="relative group shrink-0">
-              <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-br from-amber-500 via-orange-500 to-rose-600 p-0.5 shadow-lg shadow-orange-500/30">
-                <div className="w-full h-full bg-[#0a102d] rounded-[14px] flex flex-col items-center justify-center relative overflow-hidden">
+              <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-br from-amber-500 via-orange-500 to-rose-600 p-0.5 shadow-lg shadow-orange-500/20">
+                <div className="w-full h-full bg-zinc-950 rounded-[14px] flex flex-col items-center justify-center relative overflow-hidden">
                   <motion.div
                     animate={{ scale: [1, 1.12, 1], rotate: [0, -3, 3, 0] }}
                     transition={{ repeat: Infinity, duration: 2, ease: "easeInOut" }}
                   >
-                    <Flame className="w-8 h-8 sm:w-10 sm:h-10 text-orange-400 drop-shadow-[0_0_12px_rgba(249,115,22,0.8)]" />
+                    <Flame className="w-8 h-8 sm:w-10 sm:h-10 text-orange-400" />
                   </motion.div>
                   <span className="text-[9px] font-semibold uppercase text-amber-300 tracking-wider mt-0.5">
                     Active
                   </span>
                 </div>
               </div>
-
-              {/* Pulse Ring */}
-              <div className="absolute -inset-1 rounded-2xl bg-orange-500/20 blur-sm -z-10 animate-pulse" />
             </div>
 
             <div className="space-y-1">
               <div className="flex items-center gap-2">
-                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-widest bg-orange-500/20 text-orange-300 border border-orange-500/30 flex items-center gap-1">
+                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-widest bg-orange-500/20 text-orange-300 flex items-center gap-1">
                   <Sparkles className="w-3 h-3 text-amber-400" />
                   Listen Streak
                 </span>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-amber-400/10 text-amber-300 border border-amber-400/20">
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-amber-400/15 text-amber-300">
                   {currentMultiplier} Multiplier
                 </span>
               </div>
 
               <div className="flex items-baseline gap-2">
-                <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-white font-mono">
+                <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-white font-mono tabular-nums">
                   {streakData.currentStreak}
                 </h2>
-                <span className="text-sm font-semibold text-slate-300 uppercase tracking-widest">
+                <span className="text-sm font-semibold text-zinc-300 uppercase tracking-widest">
                   {streakData.currentStreak === 1 ? 'Day' : 'Days'} Consecutive
                 </span>
               </div>
 
-              <p className="text-xs text-slate-400">
-                Longest Streak: <span className="text-amber-300 font-bold font-mono">{streakData.longestStreak} Days</span> • Total: <span className="text-slate-200 font-bold font-mono">{streakData.totalDaysListened} Days</span>
+              <p className="text-xs text-zinc-400">
+                Longest Streak: <span className="text-amber-300 font-bold font-mono">{streakData.longestStreak} Days</span> • Total: <span className="text-zinc-200 font-bold font-mono">{streakData.totalDaysListened} Days</span>
               </p>
             </div>
           </div>
@@ -202,10 +199,10 @@ export const ListenStreakIndicator: React.FC<ListenStreakIndicatorProps> = ({
                 onClick={handleSimulateListen}
                 disabled={listenedToday}
                 className={cn(
-                  "px-4 py-2.5 rounded-xl font-bold text-xs flex items-center gap-2 transition-all shadow-md active:scale-95",
+                  "min-h-[44px] px-4 py-2.5 rounded-xl font-bold text-xs flex items-center gap-2 transition-all active:scale-95 border-none cursor-pointer",
                   listenedToday
-                    ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 cursor-default"
-                    : "bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-black shadow-orange-500/20"
+                    ? "bg-emerald-500/20 text-emerald-300 cursor-default"
+                    : "bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-zinc-950 font-black"
                 )}
               >
                 {listenedToday ? (
@@ -215,28 +212,28 @@ export const ListenStreakIndicator: React.FC<ListenStreakIndicatorProps> = ({
                   </>
                 ) : (
                   <>
-                    <Flame className="w-4 h-4 text-slate-950 fill-slate-950" />
+                    <Flame className="w-4 h-4 text-zinc-950 fill-zinc-950" />
                     Listen Today (+1 Day)
                   </>
                 )}
               </button>
             )}
 
-            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 text-[11px] text-slate-300">
-              <ShieldCheck className="w-3.5 h-3.5 text-cyan-400" />
+            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-zinc-950/60 text-[11px] text-zinc-300">
+              <ShieldCheck className="w-3.5 h-3.5 text-[#00A3FF]" />
               <span>Streak Freeze Shield Enabled</span>
             </div>
           </div>
         </div>
 
         {/* Weekly Day Tracker */}
-        <div className="mt-6 pt-5 border-t border-white/10">
+        <div className="mt-6 pt-5">
           <div className="flex items-center justify-between mb-3">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+            <span className="text-xs font-bold uppercase tracking-wider text-zinc-400 flex items-center gap-1.5">
               <Zap className="w-3.5 h-3.5 text-amber-400" />
               This Week's Activity
             </span>
-            <span className="text-[11px] font-mono text-slate-400">
+            <span className="text-[11px] font-mono text-zinc-400">
               {listenedToday ? 'Active Today' : 'Listen to keep streak'}
             </span>
           </div>
@@ -246,14 +243,14 @@ export const ListenStreakIndicator: React.FC<ListenStreakIndicatorProps> = ({
               <div
                 key={`weekday-${i}`}
                 className={cn(
-                  "flex flex-col items-center justify-center p-2 rounded-xl transition-all border text-center relative",
+                  "flex flex-col items-center justify-center p-2 rounded-xl transition-all text-center relative border-none",
                   wd.isCompleted
-                    ? "bg-gradient-to-b from-orange-500/20 to-amber-500/10 border-orange-500/40 text-amber-300"
+                    ? "bg-gradient-to-b from-orange-500/25 to-amber-500/10 text-amber-300"
                     : wd.isToday
-                    ? "bg-white/10 border-amber-400/50 text-white animate-pulse"
+                    ? "bg-zinc-800/90 text-white"
                     : wd.isPastOrToday
-                    ? "bg-white/5 border-white/10 text-slate-500"
-                    : "bg-white/[0.02] border-white/5 text-slate-600"
+                    ? "bg-zinc-950/60 text-zinc-500"
+                    : "bg-zinc-950/35 text-zinc-600"
                 )}
               >
                 <span className="text-[10px] font-bold uppercase tracking-wider mb-1">
@@ -264,7 +261,7 @@ export const ListenStreakIndicator: React.FC<ListenStreakIndicatorProps> = ({
                   {wd.isCompleted ? (
                     <Flame className="w-4 h-4 sm:w-5 sm:h-5 text-orange-400 drop-shadow-sm" />
                   ) : (
-                    <span className="text-xs font-mono font-bold">{wd.dateNumber}</span>
+                    <span className="text-xs font-mono font-bold tabular-nums">{wd.dateNumber}</span>
                   )}
                 </div>
               </div>
@@ -273,8 +270,8 @@ export const ListenStreakIndicator: React.FC<ListenStreakIndicatorProps> = ({
         </div>
 
         {/* Next Badge Progress Bar */}
-        <div className="mt-5 pt-4 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex items-center gap-2 text-xs text-slate-300">
+        <div className="mt-5 pt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-center gap-2 text-xs text-zinc-300">
             <Trophy className="w-4 h-4 text-amber-400 shrink-0" />
             <span>
               Next Badge: <strong className="text-amber-300">{nextBadge.name}</strong> ({nextBadge.streakRequired} Days)
@@ -282,7 +279,7 @@ export const ListenStreakIndicator: React.FC<ListenStreakIndicatorProps> = ({
           </div>
 
           <div className="flex items-center gap-3 w-full sm:w-64">
-            <div className="flex-1 h-2 bg-white/10 rounded-full overflow-hidden p-0.5 border border-white/5">
+            <div className="flex-1 h-2 bg-zinc-950 rounded-full overflow-hidden p-0.5">
               <motion.div
                 initial={{ width: 0 }}
                 animate={{ width: `${nextBadgeProgress}%` }}
@@ -290,7 +287,7 @@ export const ListenStreakIndicator: React.FC<ListenStreakIndicatorProps> = ({
                 className="h-full bg-gradient-to-r from-amber-500 to-orange-500 rounded-full"
               />
             </div>
-            <span className="text-xs font-mono font-bold text-slate-400 shrink-0">
+            <span className="text-xs font-mono font-bold text-zinc-400 shrink-0 tabular-nums">
               {streakData.currentStreak}/{nextBadge.streakRequired}
             </span>
           </div>
@@ -307,7 +304,7 @@ export const ListenStreakIndicator: React.FC<ListenStreakIndicatorProps> = ({
             </h3>
           </div>
 
-          <span className="text-xs font-mono font-bold text-amber-400 bg-amber-400/10 px-2.5 py-1 rounded-lg border border-amber-400/20">
+          <span className="text-xs font-mono font-bold text-amber-400 bg-amber-400/15 px-2.5 py-1 rounded-lg">
             {streakData.claimedBadgeIds.length}/{STREAK_BADGES.length} Claimed
           </span>
         </div>
@@ -324,47 +321,48 @@ export const ListenStreakIndicator: React.FC<ListenStreakIndicatorProps> = ({
                 transition={{ duration: 0.2 }}
                 onClick={() => setSelectedBadge(badge)}
                 className={cn(
-                  "group relative bg-[#0d1538] rounded-2xl p-4 border transition-all cursor-pointer flex flex-col justify-between overflow-hidden shadow-lg",
+                  "group relative bg-zinc-900/80 rounded-2xl p-4 border-none transition-all cursor-pointer flex flex-col justify-between overflow-hidden",
                   isClaimed
-                    ? `border-amber-500/40 hover:border-amber-400 shadow-amber-500/10`
+                    ? "bg-zinc-900"
                     : isUnlocked
-                    ? `border-emerald-500/50 hover:border-emerald-400 shadow-emerald-500/20 animate-pulse`
-                    : `border-white/10 hover:border-white/20 opacity-75 hover:opacity-100`
+                    ? "bg-zinc-800/85"
+                    : "opacity-80 hover:opacity-100"
                 )}
               >
                 {/* Rarity & Status Tag */}
                 <div className="flex items-center justify-between mb-3">
                   <span className={cn(
-                    "text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md border",
-                    badge.tier === 'bronze' && "bg-amber-950/60 text-amber-300 border-amber-600/40",
-                    badge.tier === 'silver' && "bg-cyan-950/60 text-cyan-300 border-cyan-500/40",
-                    badge.tier === 'gold' && "bg-yellow-950/60 text-yellow-300 border-yellow-500/40",
-                    badge.tier === 'platinum' && "bg-purple-950/60 text-purple-300 border-purple-500/40",
-                    badge.tier === 'mythic' && "bg-rose-950/60 text-rose-300 border-rose-500/40"
+                    "text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md",
+                    badge.tier === 'bronze' && "bg-amber-950/70 text-amber-300",
+                    badge.tier === 'silver' && "bg-[#00A3FF]/15 text-[#00A3FF]",
+                    badge.tier === 'gold' && "bg-yellow-950/70 text-yellow-300",
+                    badge.tier === 'platinum' && "bg-purple-950/70 text-purple-300",
+                    badge.tier === 'mythic' && "bg-rose-950/70 text-rose-300"
                   )}>
                     {badge.rarity}
                   </span>
 
                   {isClaimed ? (
-                    <span className="flex items-center gap-1 text-[10px] font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">
+                    <span className="flex items-center gap-1 text-[10px] font-bold text-emerald-400 bg-emerald-500/15 px-2 py-0.5 rounded-full">
                       <CheckCircle2 className="w-3 h-3" /> Claimed
                     </span>
                   ) : isUnlocked ? (
-                    <span className="flex items-center gap-1 text-[10px] font-bold text-amber-300 bg-amber-500/20 px-2 py-0.5 rounded-full border border-amber-400/30">
-                      Unlocked!
+                    <span className="flex items-center gap-1 text-[10px] font-bold text-amber-300 bg-amber-500/20 px-2 py-0.5 rounded-full">
+                      Unlocked
                     </span>
                   ) : (
-                    <span className="flex items-center gap-1 text-[10px] font-bold text-slate-400 bg-white/5 px-2 py-0.5 rounded-full border border-white/10">
+                    <span className="flex items-center gap-1 text-[10px] font-bold text-zinc-400 bg-zinc-800 px-2 py-0.5 rounded-full">
                       <Lock className="w-3 h-3" /> {badge.streakRequired} Days
                     </span>
                   )}
                 </div>
 
                 {/* Badge Image */}
-                <div className="relative aspect-square rounded-xl overflow-hidden mb-3 bg-black/40 border border-white/10 group-hover:scale-105 transition-transform duration-300">
+                <div className="relative aspect-square rounded-xl overflow-hidden mb-3 bg-zinc-950 group-hover:scale-105 transition-transform duration-300">
                   <img
                     src={badge.badgeImageUrl}
                     alt={badge.name}
+                    referrerPolicy="no-referrer"
                     className={cn(
                       "w-full h-full object-cover transition-all duration-300",
                       !isUnlocked && "grayscale opacity-50"
@@ -383,7 +381,7 @@ export const ListenStreakIndicator: React.FC<ListenStreakIndicatorProps> = ({
                   <h4 className="text-sm font-bold text-white group-hover:text-amber-300 transition-colors">
                     {badge.name}
                   </h4>
-                  <p className="text-[11px] text-slate-400 line-clamp-2 leading-tight">
+                  <p className="text-[11px] text-zinc-400 line-clamp-2 leading-tight">
                     {badge.perk}
                   </p>
                 </div>
@@ -393,7 +391,7 @@ export const ListenStreakIndicator: React.FC<ListenStreakIndicatorProps> = ({
                   <button
                     onClick={(e) => handleClaimBadge(badge, e)}
                     disabled={isClaiming === badge.id}
-                    className="w-full py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-black text-xs flex items-center justify-center gap-1.5 shadow-md shadow-emerald-500/20 active:scale-95 transition-all"
+                    className="w-full min-h-[40px] py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-zinc-950 font-black text-xs flex items-center justify-center gap-1.5 active:scale-95 transition-all cursor-pointer border-none"
                   >
                     {isClaiming === badge.id ? (
                       <RotateCcw className="w-3.5 h-3.5 animate-spin" />
@@ -403,7 +401,7 @@ export const ListenStreakIndicator: React.FC<ListenStreakIndicatorProps> = ({
                     Claim NFT Badge
                   </button>
                 ) : (
-                  <div className="w-full py-1.5 rounded-xl bg-white/5 border border-white/10 text-slate-400 text-[11px] font-bold text-center flex items-center justify-center gap-1">
+                  <div className="w-full py-1.5 rounded-xl bg-zinc-950/60 text-zinc-400 text-[11px] font-bold text-center flex items-center justify-center gap-1">
                     {isClaimed ? (
                       <>
                         <CheckCircle2 className="w-3 h-3 text-emerald-400" />
@@ -430,26 +428,28 @@ export const ListenStreakIndicator: React.FC<ListenStreakIndicatorProps> = ({
               initial={{ opacity: 0, scale: 0.95, y: 10 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 10 }}
-              className="relative w-full max-w-md bg-[#0c1338] border border-amber-500/30 rounded-3xl p-6 shadow-2xl overflow-hidden"
+              className="relative w-full max-w-md bg-zinc-900 border-none rounded-3xl p-6 shadow-2xl overflow-hidden"
             >
               {/* Close Button */}
               <button
                 onClick={() => setSelectedBadge(null)}
-                className="absolute top-4 right-4 p-2 rounded-full bg-white/10 hover:bg-white/20 text-slate-300 transition-colors z-20"
+                aria-label="Close badge details"
+                className="min-w-[40px] min-h-[40px] flex items-center justify-center absolute top-4 right-4 p-2 rounded-full bg-zinc-800 hover:bg-zinc-700 text-zinc-300 transition-colors z-20 cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
 
               <div className="text-center space-y-4">
                 {/* Badge Image Large */}
-                <div className="relative w-48 h-48 mx-auto rounded-[var(--tj-radius-lg,10px)] overflow-hidden border border-amber-500/40 shadow-lg group">
+                <div className="relative w-48 h-48 mx-auto rounded-[var(--tj-radius-lg,10px)] overflow-hidden bg-zinc-950 shadow-lg group">
                   <img
                     src={selectedBadge.badgeImageUrl}
                     alt={selectedBadge.name}
+                    referrerPolicy="no-referrer"
                     className="w-full h-full object-cover"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
-                  <div className="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-amber-500 text-slate-950">
+                  <div className="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-amber-500 text-zinc-950">
                     {selectedBadge.rarity} NFT
                   </div>
                 </div>
@@ -463,11 +463,11 @@ export const ListenStreakIndicator: React.FC<ListenStreakIndicatorProps> = ({
                   </p>
                 </div>
 
-                <p className="text-xs text-slate-300 leading-relaxed bg-white/5 p-3 rounded-xl border border-white/10">
+                <p className="text-xs text-zinc-300 leading-relaxed bg-zinc-950/75 p-3 rounded-xl">
                   {selectedBadge.description}
                 </p>
 
-                <div className="bg-amber-500/10 border border-amber-500/20 p-3 rounded-xl text-left space-y-1">
+                <div className="bg-amber-500/15 p-3 rounded-xl text-left space-y-1">
                   <span className="text-[10px] font-black uppercase tracking-wider text-amber-300 flex items-center gap-1">
                     <Sparkles className="w-3 h-3" /> Holder Benefit & Perk
                   </span>
@@ -484,7 +484,7 @@ export const ListenStreakIndicator: React.FC<ListenStreakIndicatorProps> = ({
                         handleClaimBadge(selectedBadge);
                         setSelectedBadge(null);
                       }}
-                      className="flex-1 py-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 font-black text-sm flex items-center justify-center gap-2 shadow-lg shadow-orange-500/20 hover:brightness-110 active:scale-95 transition-all"
+                      className="flex-1 min-h-[44px] py-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-zinc-950 font-black text-sm flex items-center justify-center gap-2 hover:brightness-110 active:scale-95 transition-all cursor-pointer"
                     >
                       <Award className="w-4 h-4" />
                       Claim & Mint NFT Badge
@@ -492,7 +492,7 @@ export const ListenStreakIndicator: React.FC<ListenStreakIndicatorProps> = ({
                   ) : (
                     <button
                       onClick={() => setSelectedBadge(null)}
-                      className="w-full py-3 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-xs transition-colors"
+                      className="w-full min-h-[44px] py-3 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-white font-bold text-xs transition-colors cursor-pointer"
                     >
                       Close Inspector
                     </button>

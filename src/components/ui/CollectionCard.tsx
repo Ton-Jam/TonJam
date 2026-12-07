@@ -39,14 +39,14 @@ export function CollectionCard({
   return (
     <div
       onClick={handleClick}
-      className="group relative overflow-hidden cursor-pointer transition-all duration-300 hover:scale-[1.01] shadow-lg shadow-black/30 border-none"
+      className="group relative overflow-hidden cursor-pointer transition-all duration-300 hover:scale-[1.01] shadow-lg shadow-black/30 border-0"
       style={{
         backgroundColor: colors.dark.surface,
         borderRadius: "10px",
         fontFamily: typography.fontFamily.primary,
       }}
     >
-      <div className="aspect-square w-full overflow-hidden relative rounded-t-[10px]">
+      <div className="aspect-square w-full overflow-hidden relative rounded-[10px] border border-white/10 group-hover:border-white/20 transition-colors">
         <img
           src={image}
           alt={name}

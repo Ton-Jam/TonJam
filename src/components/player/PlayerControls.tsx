@@ -315,7 +315,7 @@ export const PlayerControls: React.FC<PlayerControlsProps> = React.memo(({
       {/* Optional Auxiliary Bar when rendered standalone */}
       {showAuxiliaryBar && (
         <div className="relative w-full">
-          <div className="w-full flex items-center gap-2 overflow-x-auto no-scrollbar snap-x touch-pan-x px-1 py-1 text-xs text-[#8FA3BF]">
+          <div className="w-full flex items-center gap-2 overflow-x-auto no-scrollbar snap-x touch-pan-x px-1 py-1 text-xs text-zinc-400">
             <button
               type="button"
               onClick={() => {
@@ -323,14 +323,14 @@ export const PlayerControls: React.FC<PlayerControlsProps> = React.memo(({
                 toggleSmartRadio();
               }}
               aria-pressed={isSmartRadio}
-              className={`shrink-0 snap-start flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-semibold transition-all cursor-pointer border border-[rgba(192,192,192,0.22)] ${
+              className={`shrink-0 snap-start min-h-[38px] flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[11px] font-semibold transition-all cursor-pointer border-none ${
                 isSmartRadio
-                  ? "text-[#FFFFFF] bg-[#229ED9]"
-                  : "text-[#C2C7CD] hover:text-[#FFFFFF] bg-[#0B1C34]"
+                  ? "text-[#FFFFFF] bg-[#00A3FF]"
+                  : "text-zinc-300 hover:text-[#FFFFFF] bg-zinc-900/85"
               }`}
               title="Toggle Smart Radio Autoplay"
             >
-              <Radio className={`w-3.5 h-3.5 ${isSmartRadio ? "animate-pulse text-white" : "text-[#229ED9]"}`} />
+              <Radio className={`w-3.5 h-3.5 ${isSmartRadio ? "text-white" : "text-[#00A3FF]"}`} />
               <span>Radio</span>
             </button>
 
@@ -343,10 +343,10 @@ export const PlayerControls: React.FC<PlayerControlsProps> = React.memo(({
               }}
               aria-expanded={showSpeedMenu}
               aria-label="Playback speed"
-              className={`shrink-0 snap-start flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-semibold transition-all cursor-pointer border border-[rgba(192,192,192,0.22)] ${
+              className={`shrink-0 snap-start min-h-[38px] flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[11px] font-semibold transition-all cursor-pointer border-none ${
                 speed !== 1.0
-                  ? "text-[#FFFFFF] bg-[#229ED9]"
-                  : "text-[#C2C7CD] hover:text-[#FFFFFF] bg-[#0B1C34]"
+                  ? "text-[#FFFFFF] bg-[#00A3FF]"
+                  : "text-zinc-300 hover:text-[#FFFFFF] bg-zinc-900/85"
               }`}
             >
               <Gauge className="w-3.5 h-3.5" />
@@ -362,10 +362,10 @@ export const PlayerControls: React.FC<PlayerControlsProps> = React.memo(({
               }}
               aria-expanded={showSleepMenu}
               aria-label="Sleep timer"
-              className={`shrink-0 snap-start flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-semibold transition-all cursor-pointer border border-[rgba(192,192,192,0.22)] ${
+              className={`shrink-0 snap-start min-h-[38px] flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[11px] font-semibold transition-all cursor-pointer border-none ${
                 sleepMinutes !== null
-                  ? "text-[#FFFFFF] bg-[#229ED9]"
-                  : "text-[#C2C7CD] hover:text-[#FFFFFF] bg-[#0B1C34]"
+                  ? "text-[#FFFFFF] bg-[#00A3FF]"
+                  : "text-zinc-300 hover:text-[#FFFFFF] bg-zinc-900/85"
               }`}
             >
               <Clock className="w-3.5 h-3.5 text-[#F4BD50]" />
@@ -381,24 +381,24 @@ export const PlayerControls: React.FC<PlayerControlsProps> = React.memo(({
               }}
               aria-expanded={showDeviceMenu}
               aria-label="Audio output device"
-              className="shrink-0 snap-start px-3 py-1.5 rounded-full text-[#C2C7CD] hover:text-[#FFFFFF] bg-[#0B1C34] border border-[rgba(192,192,192,0.22)] transition-all flex items-center gap-1.5 text-[11px] font-semibold cursor-pointer"
+              className="shrink-0 snap-start min-h-[38px] px-3.5 py-1.5 rounded-full text-zinc-300 hover:text-[#FFFFFF] bg-zinc-900/85 border-none transition-all flex items-center gap-1.5 text-[11px] font-semibold cursor-pointer"
               title="Audio Output Device"
             >
-              <Laptop className="w-3.5 h-3.5 text-[#229ED9]" />
+              <Laptop className="w-3.5 h-3.5 text-[#00A3FF]" />
               <span className="truncate max-w-[90px]">{activeDeviceLabel}</span>
             </button>
 
-            <div className="shrink-0 snap-start flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#0B1C34] border border-[rgba(192,192,192,0.22)]">
+            <div className="shrink-0 snap-start min-h-[38px] flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-zinc-900/85 border-none">
               <button
                 type="button"
                 onClick={toggleMute}
                 aria-label={isMuted || volume === 0 ? "Unmute" : "Mute"}
-                className="text-[#8C8C8C] hover:text-[#FFFFFF] transition-colors border-none bg-transparent cursor-pointer p-0 flex items-center"
+                className="text-zinc-400 hover:text-[#FFFFFF] transition-colors border-none bg-transparent cursor-pointer p-0 flex items-center"
               >
                 {isMuted || volume === 0 ? (
                   <VolumeX className="w-3.5 h-3.5 text-[#F16D78]" />
                 ) : (
-                  <Volume2 className="w-3.5 h-3.5 text-[#229ED9]" />
+                  <Volume2 className="w-3.5 h-3.5 text-[#00A3FF]" />
                 )}
               </button>
               <input
@@ -409,21 +409,21 @@ export const PlayerControls: React.FC<PlayerControlsProps> = React.memo(({
                 step="0.01"
                 value={isMuted ? 0 : volume}
                 onChange={(e) => setVolume(parseFloat(e.target.value))}
-                className="w-16 h-1 bg-[#22374D] accent-[#229ED9] rounded-lg cursor-pointer"
+                className="w-16 h-1 bg-zinc-700 accent-[#00A3FF] rounded-lg cursor-pointer"
               />
             </div>
           </div>
 
           {showSpeedMenu && (
-            <div className="absolute left-2 bottom-11 w-36 bg-[#0B1C34] border border-[rgba(192,192,192,0.22)] rounded-[12px] p-1.5 z-50 flex flex-col gap-1">
-              <span className="text-[10px] font-semibold text-[#8FA3BF] px-2 py-1 uppercase">Speed</span>
+            <div className="absolute left-2 bottom-11 w-36 bg-zinc-900 border-none rounded-xl p-1.5 z-50 flex flex-col gap-1 shadow-xl">
+              <span className="text-[10px] font-semibold text-zinc-400 px-2 py-1 uppercase">Speed</span>
               {availableSpeeds.map((s) => (
                 <button
                   key={s}
                   type="button"
                   onClick={() => handleSpeedSelect(s)}
-                  className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-[8px] text-xs font-medium text-left cursor-pointer border-none ${
-                    speed === s ? "bg-[#229ED9] text-white" : "bg-transparent hover:bg-white/[0.08] text-[#FFFFFF]"
+                  className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-medium text-left cursor-pointer border-none ${
+                    speed === s ? "bg-[#00A3FF] text-white" : "bg-transparent hover:bg-zinc-800 text-[#FFFFFF]"
                   }`}
                 >
                   <span>{s}x {s === 1.0 ? "(Normal)" : ""}</span>
@@ -434,8 +434,8 @@ export const PlayerControls: React.FC<PlayerControlsProps> = React.memo(({
           )}
 
           {showSleepMenu && (
-            <div className="absolute left-16 bottom-11 w-36 bg-[#0B1C34] border border-[rgba(192,192,192,0.22)] rounded-[12px] p-1.5 z-50 flex flex-col gap-1">
-              <span className="text-[10px] font-semibold text-[#8FA3BF] px-2 py-1 uppercase">Sleep Timer</span>
+            <div className="absolute left-16 bottom-11 w-36 bg-zinc-900 border-none rounded-xl p-1.5 z-50 flex flex-col gap-1 shadow-xl">
+              <span className="text-[10px] font-semibold text-zinc-400 px-2 py-1 uppercase">Sleep Timer</span>
               {[
                 { label: "Off", value: null },
                 { label: "5 minutes", value: 5 },
@@ -448,8 +448,8 @@ export const PlayerControls: React.FC<PlayerControlsProps> = React.memo(({
                   key={opt.label}
                   type="button"
                   onClick={() => handleSleepSelect(opt.value)}
-                  className={`w-full flex items-center justify-between px-2 py-1 rounded-[8px] text-xs font-medium text-left cursor-pointer border-none ${
-                    sleepMinutes === opt.value ? "bg-[#229ED9] text-white" : "bg-transparent hover:bg-white/[0.08] text-[#FFFFFF]"
+                  className={`w-full flex items-center justify-between px-2 py-1.5 rounded-lg text-xs font-medium text-left cursor-pointer border-none ${
+                    sleepMinutes === opt.value ? "bg-[#00A3FF] text-white" : "bg-transparent hover:bg-zinc-800 text-[#FFFFFF]"
                   }`}
                 >
                   <span>{opt.label}</span>
@@ -460,15 +460,15 @@ export const PlayerControls: React.FC<PlayerControlsProps> = React.memo(({
           )}
 
           {showDeviceMenu && (
-            <div className="absolute right-2 bottom-11 w-52 bg-[#0B1C34] border border-[rgba(192,192,192,0.22)] rounded-[12px] p-1.5 z-50 flex flex-col gap-1">
-              <span className="text-[10px] font-semibold text-[#8FA3BF] px-2 py-1 uppercase">Audio Device</span>
+            <div className="absolute right-2 bottom-11 w-52 bg-zinc-900 border-none rounded-xl p-1.5 z-50 flex flex-col gap-1 shadow-xl">
+              <span className="text-[10px] font-semibold text-zinc-400 px-2 py-1 uppercase">Audio Device</span>
               {outputDevices.map((dev) => (
                 <button
                   key={dev.id}
                   type="button"
                   onClick={() => handleDeviceSelect(dev)}
-                  className={`w-full flex items-center justify-between px-2 py-1.5 rounded-[8px] text-[11px] font-medium text-left cursor-pointer border-none ${
-                    activeDeviceId === dev.id ? "bg-[#229ED9] text-white" : "bg-transparent hover:bg-white/[0.08] text-[#FFFFFF]"
+                  className={`w-full flex items-center justify-between px-2 py-1.5 rounded-lg text-[11px] font-medium text-left cursor-pointer border-none ${
+                    activeDeviceId === dev.id ? "bg-[#00A3FF] text-white" : "bg-transparent hover:bg-zinc-800 text-[#FFFFFF]"
                   }`}
                 >
                   <span className="truncate">{dev.label}</span>

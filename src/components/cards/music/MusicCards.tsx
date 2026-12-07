@@ -78,7 +78,7 @@ export const TrackCard: React.FC<{
 
   if (isLoading || !track) {
     return (
-      <div className={`relative overflow-hidden flex items-center p-3 rounded-[10px] bg-[#0A113A]/60 w-full ${className}`}>
+      <div className={`relative overflow-hidden flex items-center p-3 rounded-[10px] bg-[#0A113A]/60 border-0 w-full ${className}`}>
         <div className="absolute inset-0 animate-shimmer pointer-events-none" />
         <div className="relative flex items-center w-full">
           <div className="w-12 h-12 bg-white/10 rounded-lg shrink-0" />
@@ -100,9 +100,9 @@ export const TrackCard: React.FC<{
       whileHover={{ scale: 1.01, backgroundColor: '#101A3B' }}
       whileTap={{ scale: 0.98 }}
       onClick={() => onPlay?.(track)}
-      className={`flex items-center p-3 rounded-[10px] bg-[#0A113A] transition-colors cursor-pointer w-full group relative select-none ${className}`}
+      className={`flex items-center p-3 rounded-[10px] bg-[#0A113A] border-0 transition-colors cursor-pointer w-full group relative select-none ${className}`}
     >
-      <div className="relative w-12 h-12 rounded-lg overflow-hidden shrink-0 bg-slate-950">
+      <div className="relative w-12 h-12 rounded-lg overflow-hidden shrink-0 bg-slate-950 border border-white/10 group-hover:border-white/20 transition-colors">
         {imgFailed ? (
           <TrackPlaceholder size={20} />
         ) : (
@@ -192,7 +192,7 @@ export const CompactTrackCard: React.FC<{
 
   if (isLoading || !track) {
     return (
-      <div className={`relative overflow-hidden w-[170px] shrink-0 p-3 rounded-[10px] bg-[#0A113A]/60 ${className}`}>
+      <div className={`relative overflow-hidden w-[170px] shrink-0 p-3 rounded-[10px] bg-[#0A113A]/60 border-0 ${className}`}>
         <div className="absolute inset-0 animate-shimmer pointer-events-none" />
         <div className="relative">
           <div className="w-full aspect-square bg-white/10 rounded-lg mb-2" />
@@ -211,9 +211,9 @@ export const CompactTrackCard: React.FC<{
       whileHover={{ scale: 1.02 }}
       whileTap={{ scale: 0.98 }}
       onClick={() => onPlay?.(track)}
-      className={`w-[170px] shrink-0 p-3 rounded-[10px] bg-[#0A113A] hover:bg-[#101A3B] transition-colors cursor-pointer select-none group relative ${className}`}
+      className={`w-[170px] shrink-0 p-3 rounded-[10px] bg-[#0A113A] hover:bg-[#101A3B] border-0 transition-colors cursor-pointer select-none group relative ${className}`}
     >
-      <div className="relative aspect-square w-full rounded-lg overflow-hidden mb-2 bg-slate-950">
+      <div className="relative aspect-square w-full rounded-lg overflow-hidden mb-2 bg-slate-950 border border-white/10 group-hover:border-white/20 transition-colors">
         {imgFailed ? (
           <TrackPlaceholder size={24} />
         ) : (
@@ -280,7 +280,7 @@ export const NowPlayingCard: React.FC<{
 
   if (isLoading || !track) {
     return (
-      <div className={`relative overflow-hidden p-5 rounded-[10px] bg-gradient-to-b from-[#0E1B4B] to-[#0A113A] w-full max-w-[360px] aspect-[3/4] ${className}`}>
+      <div className={`relative overflow-hidden p-5 rounded-[10px] bg-gradient-to-b from-[#0E1B4B] to-[#0A113A] border-0 w-full max-w-[360px] aspect-[3/4] ${className}`}>
         <div className="absolute inset-0 animate-shimmer pointer-events-none" />
         <div className="relative">
           <div className="w-full aspect-square bg-white/10 rounded-xl mb-4" />
@@ -295,10 +295,10 @@ export const NowPlayingCard: React.FC<{
     <motion.div
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
-      className={`p-5 rounded-[10px] bg-gradient-to-b from-[#0F1D5A] to-[#050A24] text-white w-full max-w-[360px] select-none shadow-2xl relative ${className}`}
+      className={`p-5 rounded-[10px] bg-gradient-to-b from-[#0F1D5A] to-[#050A24] border-0 text-white w-full max-w-[360px] select-none shadow-2xl relative ${className}`}
     >
       {/* Artwork */}
-      <div className="relative w-full aspect-square rounded-xl overflow-hidden mb-5 bg-slate-950 shadow-lg">
+      <div className="relative w-full aspect-square rounded-xl overflow-hidden mb-5 bg-slate-950 border border-white/10 shadow-lg">
         {imgFailed ? (
           <AlbumPlaceholder size={48} />
         ) : (
@@ -383,7 +383,7 @@ export const QueueCard: React.FC<{
   return (
     <motion.div
       whileHover={{ scale: 1.01, backgroundColor: '#101A3B' }}
-      className={`flex items-center p-2 rounded-[10px] bg-[#0A113A]/50 hover:bg-[#0A113A] select-none ${className}`}
+      className={`flex items-center p-2 rounded-[10px] bg-[#0A113A]/50 hover:bg-[#0A113A] border-0 select-none ${className}`}
     >
       <span className="w-6 font-mono text-[12px] text-center text-[#9AA0AE] font-bold shrink-0">
         {isPlaying ? (
@@ -392,7 +392,7 @@ export const QueueCard: React.FC<{
           index + 1
         )}
       </span>
-      <div className="relative w-10 h-10 rounded-md overflow-hidden shrink-0 bg-slate-950 ml-1 cursor-pointer" onClick={onPlay}>
+      <div className="relative w-10 h-10 rounded-md overflow-hidden shrink-0 bg-slate-950 border border-white/10 ml-1 cursor-pointer" onClick={onPlay}>
         <img src={track.coverUrl} alt={track.title} className="w-full h-full object-cover" />
       </div>
       <div className="ml-3 flex-1 min-w-0" onClick={onPlay}>
@@ -417,13 +417,13 @@ export const RecommendedTrackCard: React.FC<{
   className?: string;
 }> = ({ track, onPlay, onLike, className = '' }) => {
   return (
-    <div className={`p-3 bg-[#0A113A] rounded-[10px] space-y-2 select-none relative ${className}`}>
+    <div className={`p-3 bg-[#0A113A] border-0 rounded-[10px] space-y-2 select-none relative ${className}`}>
       {track.recommendationReason && (
         <span className="text-[9px] font-black text-blue-400 bg-blue-500/10 px-2 py-0.5 rounded-full inline-block">
           💡 {track.recommendationReason}
         </span>
       )}
-      <TrackCard track={track} onPlay={onPlay} onLike={onLike} className="bg-transparent p-0 hover:bg-transparent" />
+      <TrackCard track={track} onPlay={onPlay} onLike={onLike} className="bg-transparent border-0 p-0 hover:bg-transparent" />
     </div>
   );
 };
@@ -458,8 +458,8 @@ export const RecentlyPlayedCard: React.FC<{
   className?: string;
 }> = ({ track, onPlay, className = '' }) => {
   return (
-    <div className={`flex flex-col gap-1 w-full p-2 bg-[#0A113A]/30 rounded-[10px] ${className}`}>
-      <TrackCard track={track} onPlay={onPlay} className="bg-transparent p-1 hover:bg-transparent" />
+    <div className={`flex flex-col gap-1 w-full p-2 bg-[#0A113A]/30 border-0 rounded-[10px] ${className}`}>
+      <TrackCard track={track} onPlay={onPlay} className="bg-transparent border-0 p-1 hover:bg-transparent" />
       {track.playedAt && (
         <div className="flex items-center gap-1 text-[9px] text-[#9AA0AE] font-mono pl-14">
           <Clock className="w-3 h-3" />
@@ -478,8 +478,8 @@ export const MusicHistoryCard: React.FC<{
 }> = ({ track, onPlay, className = '' }) => {
   const percent = track.listenPercentage || 100;
   return (
-    <div className={`flex flex-col gap-1.5 p-3 rounded-[10px] bg-[#0A113A] ${className}`}>
-      <TrackCard track={track} onPlay={onPlay} className="bg-transparent p-0 hover:bg-transparent" />
+    <div className={`flex flex-col gap-1.5 p-3 rounded-[10px] bg-[#0A113A] border-0 ${className}`}>
+      <TrackCard track={track} onPlay={onPlay} className="bg-transparent border-0 p-0 hover:bg-transparent" />
       <div className="pl-14 flex flex-col gap-1">
         <div className="flex justify-between items-center text-[10px] text-[#9AA0AE] font-mono">
           <span className="flex items-center gap-1">
@@ -510,7 +510,7 @@ export const AlbumCard: React.FC<{
 
   if (isLoading || !album) {
     return (
-      <div className={`relative overflow-hidden flex flex-col p-3 rounded-[10px] bg-[#0A113A]/60 w-[170px] shrink-0 ${className}`}>
+      <div className={`relative overflow-hidden flex flex-col p-3 rounded-[10px] bg-[#0A113A]/60 border-0 w-[170px] shrink-0 ${className}`}>
         <div className="absolute inset-0 animate-shimmer pointer-events-none" />
         <div className="relative w-full">
           <div className="w-full aspect-square bg-white/10 rounded-lg mb-3" />
@@ -529,9 +529,9 @@ export const AlbumCard: React.FC<{
       whileHover={{ scale: 1.02 }}
       whileTap={{ scale: 0.98 }}
       onClick={() => onClick?.(album)}
-      className={`flex flex-col p-3 rounded-[10px] bg-[#0A113A] hover:bg-[#101A3B] transition-colors cursor-pointer w-[170px] shrink-0 snap-start select-none group relative ${className}`}
+      className={`flex flex-col p-3 rounded-[10px] bg-[#0A113A] hover:bg-[#101A3B] border-0 transition-colors cursor-pointer w-[170px] shrink-0 snap-start select-none group relative ${className}`}
     >
-      <div className="relative aspect-square w-full rounded-lg overflow-hidden mb-3 bg-slate-950">
+      <div className="relative aspect-square w-full rounded-lg overflow-hidden mb-3 bg-slate-950 border border-white/10 group-hover:border-white/20 transition-colors">
         {imgFailed ? (
           <AlbumPlaceholder size={32} />
         ) : (
@@ -592,7 +592,7 @@ export const PlaylistCard: React.FC<{
 
   if (isLoading || !playlist) {
     return (
-      <div className={`relative overflow-hidden flex flex-col p-3 rounded-[10px] bg-[#0A113A]/60 w-[170px] shrink-0 ${className}`}>
+      <div className={`relative overflow-hidden flex flex-col p-3 rounded-[10px] bg-[#0A113A]/60 border-0 w-[170px] shrink-0 ${className}`}>
         <div className="absolute inset-0 animate-shimmer pointer-events-none" />
         <div className="relative w-full">
           <div className="w-full aspect-square bg-white/10 rounded-lg mb-3" />
@@ -611,9 +611,9 @@ export const PlaylistCard: React.FC<{
       whileHover={{ scale: 1.02 }}
       whileTap={{ scale: 0.98 }}
       onClick={() => onClick?.(playlist)}
-      className={`flex flex-col p-3 rounded-[10px] bg-[#0A113A] hover:bg-[#101A3B] transition-colors cursor-pointer w-[170px] shrink-0 snap-start select-none group relative ${className}`}
+      className={`flex flex-col p-3 rounded-[10px] bg-[#0A113A] hover:bg-[#101A3B] border-0 transition-colors cursor-pointer w-[170px] shrink-0 snap-start select-none group relative ${className}`}
     >
-      <div className="relative aspect-square w-full rounded-lg overflow-hidden mb-3 bg-slate-950">
+      <div className="relative aspect-square w-full rounded-lg overflow-hidden mb-3 bg-slate-950 border border-white/10 group-hover:border-white/20 transition-colors">
         {imgFailed ? (
           <PlaylistPlaceholder size={28} />
         ) : (
@@ -666,10 +666,10 @@ export const FavoritePlaylistCard: React.FC<{
     <motion.div
       whileHover={{ scale: 1.02 }}
       whileTap={{ scale: 0.98 }}
-      className={`p-4 rounded-[10px] bg-gradient-to-r from-blue-900 to-indigo-950 text-white flex items-center justify-between select-none cursor-pointer ${className}`}
+      className={`p-4 rounded-[10px] bg-gradient-to-r from-blue-900 to-indigo-950 border-0 text-white flex items-center justify-between select-none cursor-pointer ${className}`}
     >
       <div className="flex items-center gap-3 min-w-0">
-        <div className="w-14 h-14 rounded-lg overflow-hidden shrink-0 bg-slate-950 shadow-md">
+        <div className="w-14 h-14 rounded-lg overflow-hidden shrink-0 bg-slate-950 border border-white/10 shadow-md">
           <img src={playlist.coverUrl} alt={playlist.title} className="w-full h-full object-cover" />
         </div>
         <div className="min-w-0">

@@ -18,7 +18,7 @@ export const BecomeArtistCard: React.FC<BecomeArtistCardProps> = ({
   ];
 
   return (
-    <div className="bg-gradient-to-r from-blue-950/40 via-indigo-950/40 to-slate-900/40 rounded-2xl p-5 text-white flex flex-col justify-between shadow-sm">
+    <div className="bg-gradient-to-r from-blue-950/40 via-indigo-950/40 to-slate-900/40 border border-white/10 rounded-2xl p-5 text-white flex flex-col justify-between shadow-sm">
       <div>
         <div className="flex items-center gap-2 mb-3">
           <div className="p-1.5 bg-[#0052FF]/10 text-[#0052FF] rounded-lg">

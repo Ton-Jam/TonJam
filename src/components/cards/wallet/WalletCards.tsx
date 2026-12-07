@@ -11,7 +11,7 @@ export interface TransactionData {
   id: string;
   type: 'send' | 'receive' | 'mint' | 'buy';
   status: 'completed' | 'pending' | 'failed';
-  amount: string; // e.g. "+12.5 TON"
+  amount: string; // e.g. "+12.5 GRAM"
   usdAmount: string; // e.g. "+$45.00"
   address: string; // truncated address
   timestamp: string;
@@ -48,11 +48,11 @@ export const WalletBalanceCard: React.FC<{
   const truncatedAddress = address.length > 12 ? `${address.slice(0, 6)}...${address.slice(-6)}` : address;
 
   return (
-    <div className={`p-5 rounded-[10px] bg-[#0A113A] select-none text-white w-full max-w-[340px] ${className}`}>
+    <div className={`p-5 rounded-[10px] bg-[#0A113A] border border-white/10 select-none text-white w-full max-w-[340px] ${className}`}>
       <div className="flex justify-between items-center mb-5">
         <div className="flex items-center gap-2">
           <Wallet className="w-4 h-4 text-blue-400" />
-          <span className="text-xs font-black uppercase tracking-widest text-[#9AA0AE]">TON Active Wallet</span>
+          <span className="text-xs font-black uppercase tracking-widest text-[#9AA0AE]">GRAM Active Wallet</span>
         </div>
         <button
           onClick={handleCopy}
@@ -65,13 +65,13 @@ export const WalletBalanceCard: React.FC<{
 
       <div className="space-y-1">
         <span className="text-[10px] uppercase font-bold text-[#9AA0AE] tracking-wider block">My Balance</span>
-        <h2 className="text-2xl font-black font-mono leading-none">{tonBalance} TON</h2>
+        <h2 className="text-2xl font-black font-mono leading-none">{tonBalance} GRAM</h2>
         <span className="text-sm font-mono text-[#9AA0AE] block">{usdBalance} USD</span>
       </div>
 
       <div className="mt-5 flex gap-2 w-full">
         <button onClick={onSend} className="flex-1 py-2 bg-blue-600 hover:bg-blue-500 text-white font-black text-xs uppercase tracking-wider rounded-[6px] transition-all flex items-center justify-center gap-1.5">
-          <Send className="w-3.5 h-3.5" /> Send TON
+          <Send className="w-3.5 h-3.5" /> Send GRAM
         </button>
         <button onClick={onReceive} className="flex-1 py-2 bg-white/5 hover:bg-white/10 text-white font-black text-xs uppercase tracking-wider rounded-[6px] transition-all flex items-center justify-center gap-1.5">
           <ArrowDownLeft className="w-3.5 h-3.5" /> Receive
@@ -90,7 +90,7 @@ export const PortfolioCard: React.FC<{
 }> = ({ netWorthUsd, change24h, tokens, className = '' }) => {
   const isUp = change24h >= 0;
   return (
-    <div className={`p-4 rounded-[10px] bg-[#0A113A] select-none text-white w-full max-w-[340px] ${className}`}>
+    <div className={`p-4 rounded-[10px] bg-[#0A113A] border border-white/10 select-none text-white w-full max-w-[340px] ${className}`}>
       <div className="flex justify-between items-start mb-4">
         <div>
           <span className="text-[10px] uppercase font-black tracking-widest text-[#9AA0AE]">Net Worth</span>
@@ -138,7 +138,7 @@ export const TokenCard: React.FC<{
 }> = ({ token, onTrade, className = '' }) => {
   const isUp = token.change24h >= 0;
   return (
-    <div className={`p-4 rounded-[10px] bg-[#0A113A] select-none text-white w-full max-w-[160px] shrink-0 snap-start flex flex-col justify-between h-40 ${className}`}>
+    <div className={`p-4 rounded-[10px] bg-[#0A113A] border border-white/10 select-none text-white w-full max-w-[160px] shrink-0 snap-start flex flex-col justify-between h-40 ${className}`}>
       <div>
         <div className="flex items-center justify-between gap-1 mb-2.5">
           <div className="w-7 h-7 rounded-full bg-blue-500/10 text-blue-400 font-bold flex items-center justify-center text-xs">
@@ -178,7 +178,7 @@ export const TransactionCard: React.FC<{
   };
 
   return (
-    <div className={`p-3 rounded-[10px] bg-[#0A113A] select-none text-white flex items-center justify-between gap-3 ${className}`}>
+    <div className={`p-3 rounded-[10px] bg-[#0A113A] border border-white/10 select-none text-white flex items-center justify-between gap-3 ${className}`}>
       <div className="flex items-center gap-3 min-w-0">
         <div className={`p-2.5 rounded-lg shrink-0 ${isSend ? 'bg-red-500/10 text-red-400' : isMint ? 'bg-purple-500/10 text-purple-400' : 'bg-emerald-500/10 text-emerald-400'}`}>
           {isSend ? (
@@ -213,7 +213,7 @@ export const ActivityCard: React.FC<{
   className?: string;
 }> = ({ title, description, timeString, gasFeePaid, className = '' }) => {
   return (
-    <div className={`p-3 rounded-[10px] bg-[#0A113A] select-none text-white flex items-center justify-between gap-3 ${className}`}>
+    <div className={`p-3 rounded-[10px] bg-[#0A113A] border border-white/10 select-none text-white flex items-center justify-between gap-3 ${className}`}>
       <div className="min-w-0">
         <h4 className="text-[12px] font-bold leading-snug">{title}</h4>
         <p className="text-[10px] text-[#9AA0AE] mt-0.5 leading-snug">{description}</p>
@@ -238,7 +238,7 @@ export const RewardCard: React.FC<{
 }> = ({ title, availableAmount, onClaim, className = '' }) => {
   const [claimed, setClaimed] = useState(false);
   return (
-    <div className={`p-4 rounded-[10px] bg-[#0A113A] select-none text-white w-full max-w-[340px] flex items-center justify-between ${className}`}>
+    <div className={`p-4 rounded-[10px] bg-[#0A113A] border border-white/10 select-none text-white w-full max-w-[340px] flex items-center justify-between ${className}`}>
       <div className="min-w-0 pr-2">
         <div className="flex items-center gap-1">
           <Award className="w-4 h-4 text-emerald-400" />

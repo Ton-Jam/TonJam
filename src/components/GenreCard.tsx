@@ -35,7 +35,7 @@ const GenreCard: React.FC<GenreCardProps> = ({ genre, onClick, isSelected }) => 
       
       <button 
         onClick={handleClick}
-        className={`relative w-full h-24 rounded-[4px] overflow-hidden transition-all hover:scale-[1.02] active:scale-95 ${isSelected ? 'ring-1 ring-white/50' : ''}`}
+        className={`relative w-full h-24 rounded-[4px] overflow-hidden border border-white/10 transition-all hover:scale-[1.02] active:scale-95 ${isSelected ? 'ring-1 ring-white/50' : ''}`}
       >
         <div className={`absolute inset-0 bg-gradient-to-br ${genre.color} opacity-70 group-hover:opacity-100 transition-opacity`}></div>
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 z-10">

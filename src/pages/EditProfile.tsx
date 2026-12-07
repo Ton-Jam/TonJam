@@ -20,19 +20,17 @@ const EditProfile: React.FC = () => {
   const { userProfile, refreshProfile } = useAuth();
   const navigate = useNavigate();
   const { addNotification } = useAudio();
-  
-  if (!userProfile) return <LoadingScreen />;
 
-  const [name, setName] = useState(userProfile.name || '');
-  const [username, setUsername] = useState(userProfile.username || '');
-  const [bio, setBio] = useState(userProfile.bio || '');
-  const [avatarUrl, setAvatarUrl] = useState(userProfile.avatar || '');
-  const [bannerUrl, setBannerUrl] = useState(userProfile.bannerUrl || '');
-  const [socials, setSocials] = useState(userProfile.socials || {});
-  
+  const [name, setName] = useState(userProfile?.name || '');
+  const [username, setUsername] = useState(userProfile?.username || '');
+  const [bio, setBio] = useState(userProfile?.bio || '');
+  const [avatarUrl, setAvatarUrl] = useState(userProfile?.avatar || '');
+  const [bannerUrl, setBannerUrl] = useState(userProfile?.bannerUrl || '');
+  const [socials, setSocials] = useState(userProfile?.socials || {});
+
   const [isUploading, setIsUploading] = useState(false);
   const [isUploadingBanner, setIsUploadingBanner] = useState(false);
-  
+
   const fileInputRef = useRef<HTMLInputElement>(null);
   const bannerInputRef = useRef<HTMLInputElement>(null);
 
@@ -43,12 +41,25 @@ const EditProfile: React.FC = () => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   React.useEffect(() => {
+    if (userProfile) {
+      setName((prev) => prev || userProfile.name || '');
+      setUsername((prev) => prev || userProfile.username || '');
+      setBio((prev) => prev || userProfile.bio || '');
+      setAvatarUrl((prev) => prev || userProfile.avatar || '');
+      setBannerUrl((prev) => prev || userProfile.bannerUrl || '');
+      setSocials((prev) => (Object.keys(prev).length > 0 ? prev : userProfile.socials || {}));
+    }
+  }, [userProfile]);
+
+  React.useEffect(() => {
     return () => {
       if (cameraStream) {
         cameraStream.getTracks().forEach(track => track.stop());
       }
     };
   }, [cameraStream]);
+
+  if (!userProfile) return <LoadingScreen />;
 
   const startCamera = async () => {
     setCameraError(null);
@@ -216,28 +227,33 @@ const EditProfile: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background text-foreground pb-12">
+    <div className="min-h-screen bg-[#09090b] text-white pb-24">
       <PageHeader title="Edit Profile" showBack={true} />
-      <div className="w-full max-w-full px-2 pt-2 space-y-6">
+      <div className="w-full max-w-full px-3 sm:px-6 pt-2 space-y-6">
 
-        <form onSubmit={handleSave} className="space-y-6 bg-card/60 backdrop-blur-md p-4 sm:p-6 rounded-2xl border border-white/5">
+        <form onSubmit={handleSave} className="space-y-6 bg-zinc-900/75 backdrop-blur-xl p-4 sm:p-6 rounded-2xl border-none">
           
           {/* Immersive Banner + Overlapping Avatar Upload Widget */}
-          <div className="relative w-full rounded-2xl overflow-hidden bg-muted/20">
+          <div className="relative w-full rounded-2xl overflow-hidden bg-zinc-950/80">
             {/* Banner Preview Area */}
-            <div className="relative h-28 sm:h-36 w-full overflow-hidden bg-blue-950">
+            <div className="relative h-28 sm:h-36 w-full overflow-hidden bg-zinc-900">
               <img 
                 src={bannerUrl || getPlaceholderImage(`banner-${userProfile.uid}`, 1200, 400)} 
                 alt="Profile Banner" 
-                className="w-full h-full object-cover opacity-75"
+                referrerPolicy="no-referrer"
+                onError={(e) => {
+                  (e.target as HTMLImageElement).src = getPlaceholderImage(`banner-${userProfile.uid}`, 1200, 400);
+                }}
+                className="w-full h-full object-cover opacity-80"
               />
-              <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-transparent to-black/60" />
+              <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-transparent to-zinc-950/75" />
               <button
                 type="button"
                 onClick={() => bannerInputRef.current?.click()}
                 disabled={isUploadingBanner}
-                className="absolute top-3 right-3 p-2 bg-black/40 backdrop-blur-md rounded-full text-white hover:bg-black/60 transition-all z-20 cursor-pointer"
+                className="min-w-[44px] min-h-[44px] absolute top-3 right-3 flex items-center justify-center bg-zinc-950/70 backdrop-blur-md rounded-full text-white hover:bg-zinc-800/90 transition-all z-20 cursor-pointer border-none"
                 title="Change Banner"
+                aria-label="Change Banner"
               >
                 {isUploadingBanner ? <Loader2 className="h-4 w-4 animate-spin" /> : <Camera className="h-4 w-4" />}
               </button>
@@ -246,17 +262,22 @@ const EditProfile: React.FC = () => {
 
             {/* Avatar overlapping banner bottom-left */}
             <div className="px-4 pb-4 -mt-10 sm:-mt-12 flex items-end gap-3 sm:gap-4 relative z-30">
-              <div className="relative group w-16 h-16 sm:w-20 sm:h-20 rounded-full overflow-hidden border-[3px] border-card bg-muted shadow-lg">
+              <div className="relative group w-16 h-16 sm:w-20 sm:h-20 rounded-full overflow-hidden bg-zinc-900 shadow-lg border-none">
                 <img 
                   src={avatarUrl || getPlaceholderImage(`user-${userProfile.uid}`, 200, 200)} 
                   alt="Avatar" 
+                  referrerPolicy="no-referrer"
+                  onError={(e) => {
+                    (e.target as HTMLImageElement).src = getPlaceholderImage(`user-${userProfile.uid}`, 200, 200);
+                  }}
                   className="w-full h-full object-cover" 
                 />
                 <button 
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
                   disabled={isUploading}
-                  className="absolute inset-0 flex items-center justify-center bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity rounded-full cursor-pointer"
+                  aria-label="Upload Avatar"
+                  className="absolute inset-0 flex items-center justify-center bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity rounded-full cursor-pointer border-none"
                 >
                   {isUploading ? <Loader2 className="h-4 w-4 text-white animate-spin" /> : <Camera className="text-white h-4 w-4" />}
                 </button>
@@ -264,17 +285,17 @@ const EditProfile: React.FC = () => {
               </div>
               
               <div className="mb-1 sm:mb-2 text-left flex flex-col gap-1.5">
-                <h4 className="text-[9px] font-black uppercase tracking-widest text-white">Visual Identity</h4>
-                <div className="flex flex-wrap gap-1.5 mt-0.5">
+                <h4 className="text-[10px] font-black uppercase tracking-widest text-white">Visual Identity</h4>
+                <div className="flex flex-wrap gap-2 mt-0.5">
                   <Button
                     type="button"
                     variant="ghost"
                     size="sm"
                     onClick={() => fileInputRef.current?.click()}
                     disabled={isUploading}
-                    className="h-6 px-2 text-[8px] font-black uppercase tracking-widest bg-white/5 hover:bg-white/10 text-white rounded-md flex items-center gap-1 border-none shadow-none"
+                    className="min-h-[36px] px-3 text-[10px] font-bold uppercase tracking-wider bg-zinc-800/80 hover:bg-zinc-700 text-white rounded-lg flex items-center gap-1.5 border-none shadow-none cursor-pointer"
                   >
-                    <Upload className="h-2.5 w-2.5 text-white/70" /> Upload File
+                    <Upload className="h-3 w-3 text-[#00A3FF]" /> Upload File
                   </Button>
                   <Button
                     type="button"
@@ -282,9 +303,9 @@ const EditProfile: React.FC = () => {
                     size="sm"
                     onClick={startCamera}
                     disabled={isUploading}
-                    className="h-6 px-2 text-[8px] font-black uppercase tracking-widest bg-white/5 hover:bg-white/10 text-white rounded-md flex items-center gap-1 border-none shadow-none"
+                    className="min-h-[36px] px-3 text-[10px] font-bold uppercase tracking-wider bg-zinc-800/80 hover:bg-zinc-700 text-white rounded-lg flex items-center gap-1.5 border-none shadow-none cursor-pointer"
                   >
-                    <Camera className="h-2.5 w-2.5 text-white/70" /> Take Photo
+                    <Camera className="h-3 w-3 text-[#00A3FF]" /> Take Photo
                   </Button>
                 </div>
               </div>
@@ -294,78 +315,78 @@ const EditProfile: React.FC = () => {
           {/* Form Fields */}
           <div className="space-y-4">
             <div className="space-y-1.5">
-              <Label className="text-[9px] font-black uppercase tracking-widest text-white/50">Display Name</Label>
+              <Label className="text-[10px] font-black uppercase tracking-widest text-zinc-400">Display Name</Label>
               <Input 
                 type="text" 
                 value={name} 
                 onChange={(e) => setName(e.target.value)} 
                 required
-                className="bg-black/30 border border-white/5 rounded-xl px-4 py-2 text-xs font-bold focus:border-blue-500/50" 
+                className="bg-zinc-950/75 border-none rounded-xl px-4 py-2.5 min-h-[44px] text-xs font-bold text-white focus-visible:ring-1 focus-visible:ring-[#00A3FF]" 
                 placeholder="Your display name"
               />
             </div>
 
             <div className="space-y-1.5">
-              <Label className="text-[9px] font-black uppercase tracking-widest text-white/50">Username</Label>
+              <Label className="text-[10px] font-black uppercase tracking-widest text-zinc-400">Username</Label>
               <Input 
                 type="text" 
                 value={username} 
                 onChange={(e) => setUsername(e.target.value)} 
                 required
-                className="bg-black/30 border border-white/5 rounded-xl px-4 py-2 text-xs font-bold focus:border-blue-500/50" 
+                className="bg-zinc-950/75 border-none rounded-xl px-4 py-2.5 min-h-[44px] text-xs font-bold text-white focus-visible:ring-1 focus-visible:ring-[#00A3FF]" 
                 placeholder="@username"
               />
             </div>
 
             <div className="space-y-1.5">
-              <Label className="text-[9px] font-black uppercase tracking-widest text-white/50">Biography</Label>
+              <Label className="text-[10px] font-black uppercase tracking-widest text-zinc-400">Biography</Label>
               <Textarea 
                 value={bio} 
                 onChange={(e) => setBio(e.target.value)} 
                 rows={3} 
-                className="bg-black/30 border border-white/5 rounded-xl px-4 py-2.5 text-xs font-medium resize-none focus:border-blue-500/50" 
+                className="bg-zinc-950/75 border-none rounded-xl px-4 py-2.5 text-xs font-medium text-white resize-none focus-visible:ring-1 focus-visible:ring-[#00A3FF]" 
                 placeholder="Tell the community about your frequencies..."
               />
             </div>
             
             {/* Social media connections */}
             <div className="pt-3">
-              <Label className="block text-[9px] font-black uppercase tracking-widest text-white/30 mb-2.5">Connection Channels</Label>
+              <Label className="block text-[10px] font-black uppercase tracking-widest text-zinc-400 mb-2.5">Connection Channels</Label>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="relative">
-                  <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[9px] font-black uppercase tracking-widest text-white/30">X</span>
+                  <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[9px] font-black uppercase tracking-widest text-zinc-500">X</span>
                   <Input 
                     placeholder="X / Twitter Handle" 
                     value={socials.x || ''} 
                     onChange={(e) => setSocials({...socials, x: e.target.value})} 
-                    className="bg-black/30 border border-white/5 rounded-xl pl-8 text-xs font-semibold focus:border-blue-500/50" 
+                    className="bg-zinc-950/75 border-none rounded-xl pl-8 min-h-[44px] text-xs font-semibold text-white focus-visible:ring-1 focus-visible:ring-[#00A3FF]" 
                   />
                 </div>
                 <div className="relative">
-                  <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[9px] font-black uppercase tracking-widest text-white/30 font-display">IG</span>
+                  <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[9px] font-black uppercase tracking-widest text-zinc-500 font-display">IG</span>
                   <Input 
                     placeholder="Instagram Username" 
                     value={socials.instagram || ''} 
                     onChange={(e) => setSocials({...socials, instagram: e.target.value})} 
-                    className="bg-black/30 border border-white/5 rounded-xl pl-10 text-xs font-semibold focus:border-blue-500/50" 
+                    className="bg-zinc-950/75 border-none rounded-xl pl-10 min-h-[44px] text-xs font-semibold text-white focus-visible:ring-1 focus-visible:ring-[#00A3FF]" 
                   />
                 </div>
                 <div className="relative">
-                  <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[9px] font-black uppercase tracking-widest text-white/30">WEB</span>
+                  <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[9px] font-black uppercase tracking-widest text-zinc-500">WEB</span>
                   <Input 
                     placeholder="Website address" 
                     value={socials.website || ''} 
                     onChange={(e) => setSocials({...socials, website: e.target.value})} 
-                    className="bg-black/30 border border-white/5 rounded-xl pl-12 text-xs font-semibold focus:border-blue-500/50" 
+                    className="bg-zinc-950/75 border-none rounded-xl pl-12 min-h-[44px] text-xs font-semibold text-white focus-visible:ring-1 focus-visible:ring-[#00A3FF]" 
                   />
                 </div>
                 <div className="relative">
-                  <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[9px] font-black uppercase tracking-widest text-white/30">TG</span>
+                  <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[9px] font-black uppercase tracking-widest text-zinc-500">TG</span>
                   <Input 
                     placeholder="Telegram Handle" 
                     value={socials.telegram || ''} 
                     onChange={(e) => setSocials({...socials, telegram: e.target.value})} 
-                    className="bg-black/30 border border-white/5 rounded-xl pl-10 text-xs font-semibold focus:border-blue-500/50" 
+                    className="bg-zinc-950/75 border-none rounded-xl pl-10 min-h-[44px] text-xs font-semibold text-white focus-visible:ring-1 focus-visible:ring-[#00A3FF]" 
                   />
                 </div>
               </div>
@@ -376,15 +397,15 @@ const EditProfile: React.FC = () => {
           <div className="flex gap-3 pt-3">
             <Button 
               type="button" 
-              variant="outline" 
+              variant="ghost" 
               onClick={() => navigate('/profile')} 
-              className="flex-1 rounded-xl uppercase tracking-widest font-black text-[10px] h-11 border-white/10 hover:bg-white/5 text-white/70"
+              className="flex-1 rounded-xl uppercase tracking-widest font-black text-[10px] h-11 bg-zinc-800/80 hover:bg-zinc-700 text-zinc-200 border-none cursor-pointer"
             >
               Cancel
             </Button>
             <Button 
               type="submit" 
-              className="flex-1 rounded-xl bg-blue-600 hover:bg-blue-500 text-white uppercase tracking-widest font-black text-[10px] h-11 shadow-lg shadow-blue-600/20"
+              className="flex-1 rounded-xl bg-[#00A3FF] hover:bg-[#24B8FF] text-white uppercase tracking-widest font-black text-[10px] h-11 border-none cursor-pointer"
             >
               Save Profile
             </Button>
@@ -394,17 +415,17 @@ const EditProfile: React.FC = () => {
 
       {isCameraOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-sm">
-          <div className="relative w-full max-w-sm rounded-2xl bg-zinc-950 p-6 flex flex-col items-center space-y-4 shadow-2xl">
+          <div className="relative w-full max-w-sm rounded-2xl bg-zinc-900 p-6 flex flex-col items-center space-y-4 shadow-2xl border-none">
             <div className="w-full flex justify-between items-center text-left">
               <div>
                 <h3 className="text-xs font-black uppercase tracking-wider text-white">Camera Capture</h3>
-                <p className="text-[8px] font-bold text-white/40 uppercase tracking-widest mt-0.5">Capture portrait avatar directly</p>
+                <p className="text-[9px] font-bold text-zinc-400 uppercase tracking-widest mt-0.5">Capture portrait avatar directly</p>
               </div>
               <Button
                 type="button"
                 onClick={stopCamera}
                 variant="ghost"
-                className="text-white/40 hover:text-white text-[8px] uppercase tracking-widest font-black h-7 px-2.5 bg-white/5 hover:bg-white/10 rounded-lg border-none shadow-none"
+                className="text-zinc-300 hover:text-white text-[9px] uppercase tracking-widest font-black min-h-[36px] px-3 bg-zinc-800 hover:bg-zinc-700 rounded-lg border-none shadow-none cursor-pointer"
               >
                 Cancel
               </Button>
@@ -424,7 +445,7 @@ const EditProfile: React.FC = () => {
                     playsInline
                     muted
                   />
-                  <div className="absolute inset-4 rounded-full ring-2 ring-white/10 ring-offset-2 ring-offset-black/20 pointer-events-none" />
+                  <div className="absolute inset-4 rounded-full bg-transparent pointer-events-none" />
                 </>
               )}
             </div>
@@ -436,7 +457,7 @@ const EditProfile: React.FC = () => {
                 type="button"
                 onClick={capturePhoto}
                 disabled={isUploading}
-                className="w-full rounded-xl bg-blue-600 hover:bg-blue-500 text-white uppercase tracking-widest font-black text-[10px] h-11 border-none shadow-lg shadow-blue-600/20"
+                className="w-full rounded-xl bg-[#00A3FF] hover:bg-[#24B8FF] text-white uppercase tracking-widest font-black text-[10px] h-11 border-none cursor-pointer"
               >
                 {isUploading ? (
                   <span className="flex items-center gap-1"><Loader2 className="h-3 w-3 animate-spin text-white" /> Saving Portrait...</span>

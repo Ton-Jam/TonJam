@@ -425,7 +425,7 @@ const TrackDetail: React.FC = () => {
     track.isExclusive;
 
   return (
-    <div className="relative min-h-screen bg-[var(--tj-color-bg-primary,#091220)] pb-24 overflow-hidden text-white">
+    <div className="relative min-h-screen bg-[var(--tj-color-bg-primary,#091220)] pb-28 overflow-x-clip text-white">
       {/* Subtle Ambient Atmospheric Backdrop */}
       <div className="fixed inset-0 z-0 pointer-events-none">
         <div
@@ -443,8 +443,9 @@ const TrackDetail: React.FC = () => {
         showBack={true}
         rightContent={
           <button
+            type="button"
             onClick={() => setOptionsTrack(track)}
-            className="p-2 rounded-full text-slate-200 hover:text-white hover:bg-white/10 active:scale-95 transition-all flex items-center justify-center cursor-pointer border-0 outline-none"
+            className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-full text-slate-200 hover:text-white hover:bg-white/10 active:scale-95 transition-all flex items-center justify-center cursor-pointer border-0 outline-none bg-transparent"
             aria-label="Track Options"
             title="Track Options"
           >
@@ -453,7 +454,7 @@ const TrackDetail: React.FC = () => {
         }
       />
 
-      <div className="relative z-10 w-full max-w-full px-2 pt-3">
+      <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-3">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8">
           {/* Left Column: Artwork, Playback Controls, Visualizer, Mint Card */}
           <div className="lg:col-span-5 space-y-5">
@@ -474,7 +475,7 @@ const TrackDetail: React.FC = () => {
               <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-transparent opacity-70 pointer-events-none" />
 
               {track.isNFT && (
-                <div className="absolute top-4 right-4 px-3 py-1.5 bg-[var(--tj-color-bg-primary,#091220)]/80 backdrop-blur-md rounded-full flex items-center gap-1.5">
+                <div className="absolute top-3.5 right-3.5 px-3 py-1.5 bg-[var(--tj-color-bg-primary,#091220)]/85 backdrop-blur-md rounded-[var(--tj-radius-sm,6px)] flex items-center gap-1.5">
                   <Zap className="h-3.5 w-3.5 text-[var(--tj-color-brand-primary,#00B4D8)] fill-[var(--tj-color-brand-primary,#00B4D8)]" />
                   <span className="text-[11px] font-bold uppercase tracking-wider text-white">
                     Music NFT
@@ -837,20 +838,25 @@ const TrackDetail: React.FC = () => {
 
               {/* Track Title & Status */}
               <div>
-                <div className="flex flex-wrap items-center gap-2.5 mb-2">
-                  {track.isExplicit && (
-                    <span className="bg-rose-500/15 text-rose-400 px-2.5 py-0.5 rounded-[var(--tj-radius-xs,4px)] text-[10px] font-bold uppercase tracking-wider">
-                      Explicit
-                    </span>
-                  )}
-                  {isCached && (
-                    <span className="bg-[var(--tj-color-brand-primary,#00B4D8)]/15 text-[var(--tj-color-brand-primary,#00B4D8)] px-2.5 py-0.5 rounded-[var(--tj-radius-xs,4px)] text-[10px] font-bold uppercase tracking-wider">
-                      Offline Ready
-                    </span>
-                  )}
-                </div>
+                {(track.isExplicit || isCached) && (
+                  <div className="flex flex-wrap items-center gap-2.5 mb-2 text-[11px] font-bold uppercase tracking-wider">
+                    {track.isExplicit && (
+                      <span className="text-rose-400">
+                        Explicit
+                      </span>
+                    )}
+                    {track.isExplicit && isCached && (
+                      <span className="text-slate-500" aria-hidden="true">·</span>
+                    )}
+                    {isCached && (
+                      <span className="text-[var(--tj-color-brand-primary,#00B4D8)]">
+                        Offline Ready
+                      </span>
+                    )}
+                  </div>
+                )}
 
-                <h1 className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-white leading-tight">
+                <h1 className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-white leading-tight text-balance">
                   {track.title}
                 </h1>
 

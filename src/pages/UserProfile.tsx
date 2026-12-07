@@ -233,10 +233,10 @@ export const UserProfile: React.FC = () => {
     return (
       <PageContainer animate={false} className="min-h-screen bg-transparent text-white p-6 flex items-center justify-center">
         <div className="flex flex-col items-center gap-3">
-          <div className="w-10 h-10 rounded-full bg-[#0052FF]/20 flex items-center justify-center">
-            <div className="w-6 h-6 rounded-full border-2 border-[#0052FF] border-t-transparent animate-spin" />
+          <div className="w-10 h-10 rounded-full bg-zinc-900/90 flex items-center justify-center">
+            <div className="w-5 h-5 rounded-full bg-[#00A3FF] animate-pulse" />
           </div>
-          <span className="text-xs uppercase tracking-widest text-slate-400 font-bold">Loading TonJam Profile...</span>
+          <span className="text-xs uppercase tracking-widest text-zinc-400 font-bold">Loading TonJam Profile...</span>
         </div>
       </PageContainer>
     );
@@ -259,7 +259,7 @@ export const UserProfile: React.FC = () => {
       />
 
       {/* 2. Main Profile Content Canvas */}
-      <div className="px-2 space-y-6">
+      <div className="px-3 sm:px-6 space-y-6">
         
         {/* Navigation Tabs Pill Bar */}
         <div className="pt-2">

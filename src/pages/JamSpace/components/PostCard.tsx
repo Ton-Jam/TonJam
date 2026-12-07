@@ -245,7 +245,7 @@ export const PostCard: React.FC<PostCardProps> = ({
                     <img 
                       src={post.user.avatar} 
                       alt="Cover" 
-                      className="w-11 h-11 rounded-lg object-cover" 
+                      className="w-11 h-11 rounded-lg object-cover border border-white/10" 
                     />
                     <button
                       onClick={() => isThisTrackPlaying ? togglePlay() : handlePlayAttachment(att)}
@@ -292,7 +292,7 @@ export const PostCard: React.FC<PostCardProps> = ({
                 <img 
                   src={att.url || getPlaceholderImage(`nft-${att.id || idx}`)} 
                   alt="NFT Graphic"
-                  className="w-full sm:w-28 h-28 object-cover shrink-0 cursor-pointer"
+                  className="w-full sm:w-28 h-28 object-cover shrink-0 cursor-pointer border border-white/10"
                   onClick={() => navigate(`/nft/${att.id || 'n1'}`)}
                 />
                 <div className="p-3.5 sm:p-4 flex-1 flex flex-col justify-between">
@@ -346,7 +346,7 @@ export const PostCard: React.FC<PostCardProps> = ({
                 key={idx}
                 src={att.url} 
                 alt="Post Media" 
-                className="w-full max-h-[360px] object-cover rounded-xl mt-2 border-none"
+                className="w-full max-h-[360px] object-cover rounded-xl mt-2 border border-white/10"
               />
             );
           }
@@ -415,7 +415,7 @@ export const PostCard: React.FC<PostCardProps> = ({
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -14 }}
       transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-      className={`jamspace-post-card bg-white/[0.025] hover:bg-white/[0.04] p-4 sm:p-5 rounded-2xl text-white flex flex-col relative transition-colors duration-200 border-none ${isReported ? 'opacity-70' : 'opacity-100'}`}
+      className={`jamspace-post-card bg-white/[0.025] hover:bg-white/[0.04] p-4 sm:p-5 rounded-2xl text-white flex flex-col relative transition-colors duration-200 border-0 ${isReported ? 'opacity-70' : 'opacity-100'}`}
     >
       {/* Header with Pinned info */}
       {post.isPinned && (
@@ -431,7 +431,7 @@ export const PostCard: React.FC<PostCardProps> = ({
           <img 
             src={post.user.avatar} 
             alt={post.user.name} 
-            className="w-10 h-10 rounded-full object-cover shrink-0 select-none cursor-pointer hover:opacity-90 transition-opacity"
+            className="w-10 h-10 rounded-full object-cover shrink-0 select-none cursor-pointer hover:opacity-90 transition-opacity border border-white/10"
             onClick={handleAuthorClick}
           />
           <div className="min-w-0 flex-1">

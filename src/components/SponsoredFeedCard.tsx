@@ -19,7 +19,7 @@ const SponsoredFeedCard: React.FC<SponsoredFeedCardProps> = ({
   onClick,
 }) => {
   return (
-    <div className="relative w-full h-full flex flex-col justify-end p-5 text-left rounded-2xl overflow-hidden bg-[#0A113A]/50">
+    <div className="relative w-full h-full flex flex-col justify-end p-5 text-left rounded-2xl overflow-hidden bg-[#0A113A]/50 border-0">
       <img
         src={artwork}
         alt=""

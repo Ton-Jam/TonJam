@@ -73,40 +73,50 @@ export const EqualizerView: React.FC = () => {
   };
 
   return (
-    <div className="w-full h-full p-6 flex flex-col gap-8 overflow-y-auto">
-      <h2 className="text-xl font-bold text-white mb-4">Equalizer</h2>
-      <div className="space-y-6">
+    <div className="w-full h-full px-4 sm:px-6 py-6 flex flex-col gap-6 overflow-y-auto bg-zinc-950/90 text-white">
+      <h2 className="text-xl font-semibold text-white">Equalizer</h2>
+      <div className="space-y-5 bg-zinc-900/80 rounded-xl p-4 border-none">
         <div className="space-y-2">
-          <label className="text-sm text-neutral-400">Bass</label>
+          <div className="flex items-center justify-between">
+            <label className="text-sm text-zinc-300">Bass</label>
+            <span className="text-xs font-mono text-[#00A3FF] tabular-nums">{bass}%</span>
+          </div>
           <Slider value={[bass]} onValueChange={(v) => setBass(v[0])} max={100} step={1} />
         </div>
         <div className="space-y-2">
-          <label className="text-sm text-neutral-400">Mids</label>
+          <div className="flex items-center justify-between">
+            <label className="text-sm text-zinc-300">Mids</label>
+            <span className="text-xs font-mono text-[#00A3FF] tabular-nums">{mids}%</span>
+          </div>
           <Slider value={[mids]} onValueChange={(v) => setMids(v[0])} max={100} step={1} />
         </div>
         <div className="space-y-2">
-          <label className="text-sm text-neutral-400">Treble</label>
+          <div className="flex items-center justify-between">
+            <label className="text-sm text-zinc-300">Treble</label>
+            <span className="text-xs font-mono text-[#00A3FF] tabular-nums">{treble}%</span>
+          </div>
           <Slider value={[treble]} onValueChange={(v) => setTreble(v[0])} max={100} step={1} />
         </div>
       </div>
       
-      <div className="space-y-4 border-t border-neutral-800 pt-6">
-        <h3 className="text-lg font-bold text-white">Save Preset</h3>
+      <div className="space-y-3 bg-zinc-900/80 rounded-xl p-4 border-none">
+        <h3 className="text-base font-semibold text-white">Save Preset</h3>
         <div className="flex gap-2">
           <Input 
             value={presetName}
             onChange={(e) => setPresetName(e.target.value)}
             placeholder="Preset Name"
+            className="bg-zinc-950/80 border-none text-white"
           />
-          <Button onClick={savePreset}>Save</Button>
+          <Button onClick={savePreset} className="bg-[#00A3FF] hover:bg-[#24B8FF] text-white border-none min-h-[44px]">Save</Button>
         </div>
       </div>
 
-      <div className="space-y-4 border-t border-neutral-800 pt-6">
-        <h3 className="text-lg font-bold text-white">Load Preset</h3>
+      <div className="space-y-3 bg-zinc-900/80 rounded-xl p-4 border-none">
+        <h3 className="text-base font-semibold text-white">Load Preset</h3>
         <div className="flex flex-wrap gap-2">
           {presets.map((preset) => (
-            <Button key={preset.id} variant="secondary" onClick={() => loadPreset(preset)}>
+            <Button key={preset.id} variant="secondary" onClick={() => loadPreset(preset)} className="bg-zinc-800 hover:bg-zinc-700 text-white border-none min-h-[40px]">
               {preset.name}
             </Button>
           ))}

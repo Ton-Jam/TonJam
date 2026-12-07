@@ -471,7 +471,7 @@ export default function UploadTrackScreen() {
   const overallUploadProgress = Math.round((audioUploadProgress + coverUploadProgress) / 2);
 
   return (
-    <div className="min-h-screen bg-[#080D1A] text-white pb-48 relative overflow-y-auto overflow-x-hidden scroll-smooth transition-all duration-300">
+    <div className="min-h-screen bg-[#080D1A] text-white pb-48 relative overflow-x-clip">
       <div className="fixed inset-0 opacity-10 blur-[120px] pointer-events-none z-0">
         <div className="absolute top-0 right-0 w-96 h-96 bg-cyan-500 rounded-full -translate-y-1/2 translate-x-1/2" />
         <div className="absolute bottom-0 left-0 w-96 h-96 bg-purple-500 rounded-full translate-y-1/2 -translate-x-1/2" />

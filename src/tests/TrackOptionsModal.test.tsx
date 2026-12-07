@@ -119,4 +119,50 @@ describe('TrackOptionsModal Component', () => {
     expect(mockAddNotification).toHaveBeenCalledWith('Thank you. Track has been reported for review.', 'info');
     expect(mockOnClose).toHaveBeenCalledTimes(1);
   });
+
+  it('uses a static scroll-away header without sticky hide-on-scroll transforms', () => {
+    render(<TrackOptionsModal track={mockTrack} onClose={mockOnClose} />);
+
+    const dialog = screen.getByRole('dialog', { name: 'Track options screen' });
+    const header = dialog.querySelector('header');
+    expect(header).not.toBeNull();
+    expect(header?.className).toContain('relative');
+    expect(header?.className).not.toContain('sticky');
+    expect(header?.className).toContain('translate-y-0');
+
+    Object.defineProperty(dialog, 'scrollTop', { value: 120, writable: true, configurable: true });
+    fireEvent.scroll(dialog);
+    expect(header?.className).toContain('translate-y-0');
+    expect(header?.className).not.toContain('-translate-y-full');
+  });
+
+  it('applies subtle outline strictly on cover art without card borders or heavy backdrop blur', () => {
+    render(<TrackOptionsModal track={mockTrack} onClose={mockOnClose} />);
+
+    const dialog = screen.getByRole('dialog', { name: 'Track options screen' });
+    expect(dialog.innerHTML).not.toContain('blur-3xl');
+    expect(dialog.innerHTML).not.toContain('backdrop-blur-xl');
+
+    const coverImg = screen.getByAltText('Neon Nights');
+    expect(coverImg.parentElement?.className).toContain('border-white/10');
+    expect(coverImg.parentElement?.parentElement?.className).toContain('border-0');
+  });
+
+  it('copies track link cleanly when Copy Track Link is clicked', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText },
+      configurable: true,
+    });
+
+    render(<TrackOptionsModal track={mockTrack} onClose={mockOnClose} />);
+
+    const copyBtn = screen.getByText('Copy Track Link');
+    fireEvent.click(copyBtn);
+
+    expect(writeText).toHaveBeenCalledWith(`${window.location.origin}/#/track/track-1`);
+    expect(await screen.findByText('Link Copied')).toBeDefined();
+    expect(mockAddNotification).toHaveBeenCalledWith('Track link copied to clipboard', 'success');
+  });
 });
+

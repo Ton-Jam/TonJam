@@ -25,11 +25,11 @@
      Deep charcoal tonal architecture
      ========================================================= */
   --tj-bg: #0B0D12;
-  --tj-bg-deep: #080A0F;
-  --tj-bg-elevated: #121620;
-  --tj-surface: #171B26;
-  --tj-surface-hover: #1E2433;
-  --tj-surface-active: #252D40;
+  --tj-bg-deep: #09090B;
+  --tj-bg-elevated: #18181B;
+  --tj-surface: #18181B;
+  --tj-surface-hover: #27272A;
+  --tj-surface-active: #3F3F46;
 
   --tj-color-bg-primary: var(--tj-bg);
   --tj-color-bg-secondary: var(--tj-bg-elevated);
@@ -51,9 +51,9 @@
   /* =========================================================
      BORDER DISCIPLINE (ELECTRIC BLUE NEON & SUBTLE GLASS EDGES)
      ========================================================= */
-  --tj-border: 0px solid rgba(0, 163, 255, 0.24);
-  --tj-border-subtle: 0px solid rgba(255, 255, 255, 0.09);
-  --tj-border-strong: 0px solid transparent;
+  --tj-border: 1px solid rgba(255, 255, 255, 0.10);
+  --tj-border-subtle: 1px solid rgba(255, 255, 255, 0.08);
+  --tj-border-strong: 1px solid rgba(255, 255, 255, 0.16);
   --tj-border-silver-2: 1px solid rgba(192, 192, 192, 0.22);
   --tj-border-silver-2-strong: 1px solid rgba(0, 212, 255, 0.5);
   --tj-color-border-subtle: rgba(255, 255, 255, 0.12);
@@ -80,12 +80,12 @@
   --tj-color-state-warning: var(--tj-warning);
   --tj-color-state-danger: var(--tj-danger);
 
-  /* Glassmorphism & Overlays */
-  --tj-glass-bg: linear-gradient(155deg, rgba(24, 28, 38, 0.74) 0%, rgba(13, 16, 23, 0.64) 100%);
-  --tj-glass-bg-strong: linear-gradient(155deg, rgba(24, 28, 40, 0.86) 0%, rgba(12, 15, 22, 0.78) 100%);
+  /* Glassmorphism & Overlays (Zinc) */
+  --tj-glass-bg: linear-gradient(155deg, rgba(39, 39, 42, 0.74) 0%, rgba(15, 15, 18, 0.68) 100%);
+  --tj-glass-bg-strong: linear-gradient(155deg, rgba(39, 39, 42, 0.88) 0%, rgba(12, 12, 15, 0.82) 100%);
   --tj-glass-blur: 20px;
-  --tj-overlay: rgba(8, 10, 15, 0.82);
-  --tj-color-overlay-glass: #121620;
+  --tj-overlay: rgba(9, 9, 11, 0.84);
+  --tj-color-overlay-glass: #18181B;
 
   /* Soft Elevation & Neon Shadows */
   --tj-shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.32);

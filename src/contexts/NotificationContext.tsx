@@ -221,7 +221,7 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
       userId: user?.uid || 'guest',
       type: 'bid_update',
       title: 'PRICE DROP ALERT TRIGGERED!',
-      message: `Price for "${targetNft.title}" dropped to ${newPrice} TON (Target threshold: ${matchingAlert.targetPrice} TON).`,
+      message: `Price for "${targetNft.title}" dropped to ${newPrice} GRAM (Target threshold: ${matchingAlert.targetPrice} GRAM).`,
       link: `/nft/${targetNft.id}`,
       metadata: { nftId: targetNft.id, type: 'price_alert', price: newPrice }
     });
@@ -399,13 +399,13 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
                     userId: user.uid,
                     type: 'bid_update',
                     title: "YOU'VE BEEN OUTBID!",
-                    message: `Your bid on "${nft.title}" was surpassed by ${highestOffer.price} TON. Re-bid now to secure it!`,
+                    message: `Your bid on "${nft.title}" was surpassed by ${highestOffer.price} GRAM. Re-bid now to secure it!`,
                     link: `/nft/${nft.id}`,
                     metadata: { nftId: nft.id, type: 'outbid', bidAmount: parseFloat(highestOffer.price) }
                   });
 
                   toast.error("You've been outbid!", {
-                    description: `Your bid on "${nft.title}" was surpassed by ${highestOffer.price} TON. Re-bid now to secure it!`,
+                    description: `Your bid on "${nft.title}" was surpassed by ${highestOffer.price} GRAM. Re-bid now to secure it!`,
                   });
 
                   alertedOutbids.current.add(alertKey);
@@ -440,7 +440,7 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
                   userId: user.uid,
                   type: 'bid_update',
                   title: 'BID UPDATE ON YOUR NFT!',
-                  message: `A new bid of ${highestOffer.price} TON was placed on your listed music NFT "${nft.title}" by ${highestOffer.offerer.slice(0, 6)}...`,
+                  message: `A new bid of ${highestOffer.price} GRAM was placed on your listed music NFT "${nft.title}" by ${highestOffer.offerer.slice(0, 6)}...`,
                   link: `/nft/${nft.id}`,
                   metadata: { 
                     nftId: nft.id, 
@@ -452,7 +452,7 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
                 });
 
                 toast.info(`🎯 Bid Update on "${nft.title}"!`, {
-                  description: `New bid of ${highestOffer.price} TON received from ${highestOffer.offerer.slice(0, 6)}...`,
+                  description: `New bid of ${highestOffer.price} GRAM received from ${highestOffer.offerer.slice(0, 6)}...`,
                   action: {
                     label: "View NFT",
                     onClick: () => {
@@ -492,7 +492,7 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
                     userId: user.uid,
                     type: 'bid_update',
                     title: 'PRICE ALERT TRIGGERED!',
-                    message: `Price alert triggered for "${nft.title}"! Target: ${alert.targetPrice} TON, Current: ${nft.price} TON.`,
+                    message: `Price alert triggered for "${nft.title}"! Target: ${alert.targetPrice} GRAM, Current: ${nft.price} GRAM.`,
                     link: `/nft/${nft.id}`,
                     metadata: { nftId: nft.id, type: 'price_alert', price: nft.price }
                   });

@@ -54,24 +54,35 @@ export function getFirebaseAdmin() {
 
   const serviceAccountKey = process.env.FIREBASE_SERVICE_ACCOUNT_KEY;
 
-  if (serviceAccountKey) {
+  if (serviceAccountKey && serviceAccountKey.trim()) {
     try {
-      const serviceAccount = JSON.parse(
-        Buffer.from(serviceAccountKey, 'base64').toString('utf-8')
-      );
-
-      if (admin.apps.length > 0 && admin.apps[0]) {
-        adminApp = admin.apps[0];
-      } else {
-        adminApp = admin.initializeApp({
-          credential: admin.credential.cert(serviceAccount),
-          projectId,
-          databaseURL: `https://${projectId}.firebaseio.com`,
-        });
+      let serviceAccount: any = null;
+      try {
+        serviceAccount = JSON.parse(serviceAccountKey);
+      } catch {
+        try {
+          serviceAccount = JSON.parse(
+            Buffer.from(serviceAccountKey, 'base64').toString('utf-8')
+          );
+        } catch {
+          // Ignore parse failure
+        }
       }
-      return adminApp;
+
+      if (serviceAccount) {
+        if (admin.apps.length > 0 && admin.apps[0]) {
+          adminApp = admin.apps[0];
+        } else {
+          adminApp = admin.initializeApp({
+            credential: admin.credential.cert(serviceAccount),
+            projectId,
+            databaseURL: `https://${projectId}.firebaseio.com`,
+          });
+        }
+        return adminApp;
+      }
     } catch (error) {
-      console.warn('Failed to parse FIREBASE_SERVICE_ACCOUNT_KEY, falling back to projectId init:', error);
+      // Fall back silently to projectId init
     }
   }
 

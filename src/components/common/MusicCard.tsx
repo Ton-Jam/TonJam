@@ -60,12 +60,12 @@ export const MusicCard: React.FC<MusicCardProps> = ({
         role="button"
         tabIndex={0}
         className={cn(
-          "group flex items-center gap-3 py-1.5 px-1 rounded-[2px] bg-transparent border-0 shadow-none",
+          "group flex items-center gap-3 py-2 px-2.5 rounded-[2px] bg-transparent border-0 shadow-none",
           "transition-colors cursor-pointer w-full select-none",
           className
         )}
       >
-        <div className="relative w-12 h-12 rounded-[2px] overflow-hidden flex-shrink-0 bg-[#0B1424]/40">
+        <div className="relative w-12 h-12 rounded-[2px] overflow-hidden flex-shrink-0 bg-[#0B1424]/40 border border-white/10 group-hover:border-white/20 transition-colors">
           <LazyArtworkImage
             src={artwork}
             fallbackSrc={getPlaceholderImage(`${type}-${id}`)}
@@ -139,7 +139,7 @@ export const MusicCard: React.FC<MusicCardProps> = ({
       role="button"
       tabIndex={0}
       className={cn(
-        "group relative flex flex-col justify-between bg-transparent border-0 p-0 shadow-none",
+        "group relative flex flex-col justify-between bg-transparent border-0 p-2 shadow-none",
         "rounded-[2px] transition-colors duration-150 cursor-pointer select-none text-left",
         layout === 'shelf' ? "w-[138px] sm:w-[156px] md:w-[168px] shrink-0 snap-start" : "w-full min-w-0",
         className
@@ -147,7 +147,7 @@ export const MusicCard: React.FC<MusicCardProps> = ({
     >
       <div className="min-w-0">
         {/* Square 1:1 Artwork */}
-        <div className="relative aspect-square w-full rounded-[2px] overflow-hidden bg-[#0B1424]/40">
+        <div className="relative aspect-square w-full rounded-[2px] overflow-hidden bg-[#0B1424]/40 border border-white/10 group-hover:border-white/20 transition-colors">
           <LazyArtworkImage
             src={artwork}
             fallbackSrc={getPlaceholderImage(`${type}-${id}`)}

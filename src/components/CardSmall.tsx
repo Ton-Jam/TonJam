@@ -20,7 +20,7 @@ export function CardSmall({ onClick }: { onClick?: () => void }) {
   const isConnected = !!userAddress;
 
   return (
-    <Card className="mx-auto w-full max-w-sm bg-blue-950/20 backdrop-blur-md hover:bg-blue-950/30 transition-all border-none relative overflow-hidden flex flex-col justify-between shadow-xl">
+    <Card className="mx-auto w-full max-w-sm bg-blue-950/20 backdrop-blur-md hover:bg-blue-950/30 transition-all border-0 relative overflow-hidden flex flex-col justify-between shadow-xl">
       <CardHeader className="pb-1.5">
         <div className="flex items-center justify-between">
           <CardTitle className="text-sm font-black uppercase tracking-wider text-white">Buy TJ Coin</CardTitle>
@@ -53,8 +53,8 @@ export function CardSmall({ onClick }: { onClick?: () => void }) {
         {/* Simulated or Linked Wallet Balances */}
         <div className="grid grid-cols-2 gap-2 bg-black/20 p-2.5 rounded-xl border-none">
           <div>
-            <span className="text-[7.5px] font-black tracking-wider text-neutral-500 uppercase block">TON Balance</span>
-            <span className="text-[11px] font-black text-white">{userProfile.tonBalance?.toFixed(2) || '0.00'} TON</span>
+            <span className="text-[7.5px] font-black tracking-wider text-neutral-500 uppercase block">GRAM Balance</span>
+            <span className="text-[11px] font-black text-white">{userProfile.tonBalance?.toFixed(2) || '0.00'} GRAM</span>
           </div>
           <div>
             <span className="text-[7.5px] font-black tracking-wider text-neutral-500 uppercase block">JAM Balance</span>
@@ -66,7 +66,7 @@ export function CardSmall({ onClick }: { onClick?: () => void }) {
         <div className="flex items-center justify-between px-3 py-1.5 bg-blue-500/5 rounded-xl border-none">
           <div className="flex items-center gap-1.5">
             <img src={TON_LOGO} alt="TON" className="w-4 h-4 object-contain" />
-            <span className="text-[10px] font-black text-white">1 TON</span>
+            <span className="text-[10px] font-black text-white">1 GRAM</span>
           </div>
           <ArrowRight className="w-3.5 h-3.5 text-blue-500/40" />
           <div className="flex items-center gap-1.5">

@@ -121,7 +121,7 @@ export const ArtistProfile: React.FC = () => {
         <button 
           type="button"
           onClick={() => navigate("/discover")}
-          className="px-6 py-2.5 bg-[#0088CC] text-white rounded-full font-bold text-xs uppercase tracking-wider hover:bg-[#0077b3] transition-colors cursor-pointer border-none shadow-lg shadow-[#0088CC]/20"
+          className="px-6 py-2.5 bg-[#00A3FF] text-white rounded-full font-bold text-xs uppercase tracking-wider hover:bg-[#0077b3] transition-colors cursor-pointer border-none shadow-lg shadow-[#00A3FF]/20"
         >
           Discover Music
         </button>
@@ -156,7 +156,7 @@ export const ArtistProfile: React.FC = () => {
   };
 
   return (
-    <PageContainer animate={true} hasPlayerSpacing={true} className="w-full bg-transparent min-h-screen text-white pb-32 font-sans selection:bg-[#0088CC]/30 select-none">
+    <PageContainer animate={true} hasPlayerSpacing={true} className="w-full bg-transparent min-h-screen text-white pb-32 font-sans selection:bg-[#00A3FF]/30 select-none">
       <PageHeader
         title="Artist Profile"
         showBack={true}
@@ -185,7 +185,7 @@ export const ArtistProfile: React.FC = () => {
                   toast.success("Profile link copied!");
                 }
               }}
-              className="p-2 rounded-full text-[#0088CC] hover:text-white hover:bg-white/[0.08] active:scale-95 transition-all flex items-center justify-center cursor-pointer border-none outline-none"
+              className="p-2 rounded-full text-[#00A3FF] hover:text-white hover:bg-white/[0.08] active:scale-95 transition-all flex items-center justify-center cursor-pointer border-none outline-none"
               aria-label="Share Artist Profile"
               title="Share Artist Profile"
             >
@@ -206,12 +206,12 @@ export const ArtistProfile: React.FC = () => {
             backgroundSize: "cover"
           }}
         />
-        <div className="absolute inset-0 h-64 sm:h-72 bg-gradient-to-b from-transparent via-[#061126]/70 to-[#061126] -z-10 pointer-events-none" />
+        <div className="absolute inset-0 h-64 sm:h-72 bg-gradient-to-b from-transparent via-[#09090b]/75 to-[#09090b] -z-10 pointer-events-none" />
 
         {/* Hero Content */}
         <div className="flex flex-col items-center text-center px-3 pt-6 pb-6 w-full">
           {/* Avatar */}
-          <div className="relative w-28 h-28 sm:w-32 sm:h-32 rounded-full overflow-hidden bg-neutral-900 mb-3.5 shrink-0">
+          <div className="relative w-28 h-28 sm:w-32 sm:h-32 rounded-full overflow-hidden bg-zinc-900 mb-3.5 shrink-0">
             <LazyArtworkImage 
               src={avatarImage} 
               fallbackSrc={getPlaceholderImage(`artist-${artist.uid}`)}
@@ -354,10 +354,10 @@ export const ArtistProfile: React.FC = () => {
             <button 
               type="button"
               onClick={() => setShowTipModal(true)}
-              className="px-4 py-2.5 rounded-full bg-[#0088CC]/15 hover:bg-[#0088CC]/25 text-[#0088CC] text-xs sm:text-sm font-bold transition-all cursor-pointer active:scale-95 flex items-center gap-1.5 border-none"
+              className="px-4 py-2.5 rounded-full bg-[#00A3FF]/15 hover:bg-[#00A3FF]/25 text-[#00A3FF] text-xs sm:text-sm font-bold transition-all cursor-pointer active:scale-95 flex items-center gap-1.5 border-none"
               title="Tip Artist in TON"
             >
-              <Coins className="w-4 h-4 text-[#0088CC]" />
+              <Coins className="w-4 h-4 text-[#00A3FF]" />
               <span>Tip</span>
             </button>
 
@@ -399,7 +399,7 @@ export const ArtistProfile: React.FC = () => {
             <button
               type="button"
               onClick={() => setShowAllPopular(!showAllPopular)}
-              className="text-xs font-bold text-[#0088CC] hover:text-white transition-colors cursor-pointer border-none bg-transparent"
+              className="text-xs font-bold text-[#00A3FF] hover:text-white transition-colors cursor-pointer border-none bg-transparent"
             >
               {showAllPopular ? "Show less" : "See all"}
             </button>
@@ -421,7 +421,7 @@ export const ArtistProfile: React.FC = () => {
                   onClick={() => playTrack(track)}
                   className={`group flex items-center justify-between py-2 px-1 rounded-[2px] transition-colors cursor-pointer select-none ${
                     isThisTrack 
-                      ? "bg-[#0088CC]/15" 
+                      ? "bg-[#00A3FF]/15" 
                       : "bg-transparent"
                   }`}
                   role="button"
@@ -634,7 +634,7 @@ export const ArtistProfile: React.FC = () => {
                   href={artist.socials.telegram}
                   target="_blank"
                   rel="noreferrer"
-                  className="px-3.5 py-2 rounded-full bg-[#0088CC]/20 hover:bg-[#0088CC]/30 text-xs text-[#0088CC] transition-colors flex items-center gap-1.5 border-none"
+                  className="px-3.5 py-2 rounded-full bg-[#00A3FF]/20 hover:bg-[#00A3FF]/30 text-xs text-[#00A3FF] transition-colors flex items-center gap-1.5 border-none"
                 >
                   <Send className="w-3.5 h-3.5" />
                   <span>Telegram</span>

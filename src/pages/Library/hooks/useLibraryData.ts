@@ -29,6 +29,7 @@ export const useLibraryData = () => {
     playlists: audioPlaylists,
     recentlyPlayed,
     queue: audioQueue,
+    setQueue: audioSetQueue,
     likedTrackIds,
     followedUserIds,
     userProfile,
@@ -501,6 +502,16 @@ export const useLibraryData = () => {
     toast.success('Queue Cleared', 'All upcoming tracks removed from active queue.');
   };
 
+  const moveQueueItem = (index: number, direction: 'up' | 'down') => {
+    if (!audioSetQueue || !Array.isArray(audioQueue)) return;
+    const targetIndex = direction === 'up' ? index - 1 : index + 1;
+    if (index < 0 || targetIndex < 0 || targetIndex >= audioQueue.length) return;
+    const next = [...audioQueue];
+    const [moved] = next.splice(index, 1);
+    next.splice(targetIndex, 0, moved);
+    audioSetQueue(next);
+  };
+
   const totalDownloadedSize = useMemo(() => {
     const trackSize = tracks.filter((t) => t.isDownloaded).length * 5.8;
     const albumSize = albums.filter((a) => a.isDownloaded).length * 68.0;
@@ -559,6 +570,7 @@ export const useLibraryData = () => {
     addToQueue,
     removeFromQueue,
     clearQueue,
+    moveQueueItem,
     importTracks: (
       tracksList: { title: string; artist: string; album?: string; coverUrl?: string; duration?: number }[]
     ) => {

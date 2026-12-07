@@ -144,7 +144,7 @@ describe('Marketplace Radius & Library Audit Verification', () => {
     vi.clearAllMocks();
   });
 
-  it('applies global radius tokens and keeps silver borders only on interactive filter/search controls while cards stay free-floating', () => {
+  it('applies global radius tokens and keeps silver borders on interactive controls, borderless cards, and 1px outlines on cover art', () => {
     const tokensCss = fs.readFileSync(path.resolve('src/styles/tonjam-tokens.css'), 'utf-8');
     expect(tokensCss).toContain('--tj-radius-compact: 2px;');
     expect(tokensCss).toContain('--tj-radius-sm: 8px;');
@@ -164,21 +164,30 @@ describe('Marketplace Radius & Library Audit Verification', () => {
     for (const file of silverBorderControlFiles) {
       const content = fs.readFileSync(path.resolve(file), 'utf-8');
       expect(content).not.toMatch(/--tj-radius-compact,\s*3px/);
-      expect(content).toMatch(/\bborder-2\b/);
+      expect(content).toMatch(/\bborder\b/);
     }
 
-    const freeFloatingCardFiles = [
+    const artworkCardFiles = [
       'src/components/marketplace/FeaturedDropBanner.tsx',
       'src/components/marketplace/MusicNFTCard.tsx',
       'src/components/marketplace/AuctionCard.tsx',
       'src/components/marketplace/CollectionCard.tsx',
-      'src/components/marketplace/MarketplaceTransparency.tsx',
     ];
 
-    for (const file of freeFloatingCardFiles) {
+    for (const file of artworkCardFiles) {
       const content = fs.readFileSync(path.resolve(file), 'utf-8');
       expect(content).toContain('border-0');
+      expect(content).toContain('border border-white/10');
+      expect(content).not.toContain('border-2');
     }
+
+    const transparencyContent = fs.readFileSync(
+      path.resolve('src/components/marketplace/MarketplaceTransparency.tsx'),
+      'utf-8'
+    );
+    expect(transparencyContent).toContain('border-0');
+    expect(transparencyContent).not.toContain('border-white/10');
+    expect(transparencyContent).not.toContain('border-2');
   });
 
   it('QueueManager remove button deletes item without bubbling click to onPlay', () => {
@@ -244,15 +253,14 @@ describe('Marketplace Radius & Library Audit Verification', () => {
     expect(onPlay).not.toHaveBeenCalled();
   });
 
-  it('LibraryPage renders live queueCount, separates Recently Played from Queue, and clears empty search cleanly', () => {
+  it('LibraryPage separates Recently Played from Queue and clears empty search cleanly', () => {
     render(<LibraryPage />);
-
-    // Real queue count passed to QuickActions
-    expect(screen.getByText('2 tracks queued')).toBeDefined();
 
     // Recently Played shows historyTrack ("Past Horizon"), while QueueManager shows "Alpha Signal" / "Beta Waves"
     expect(screen.getAllByText('Past Horizon').length).toBeGreaterThan(0);
     expect(screen.getByText('Up Next & Queue')).toBeDefined();
+    expect(screen.getAllByText('Alpha Signal').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Beta Waves').length).toBeGreaterThan(0);
 
     // Dead mock injector & fake telemetry footer removed
     expect(screen.queryByText(/Mock State Injector/i)).toBeNull();
@@ -260,7 +268,7 @@ describe('Marketplace Radius & Library Audit Verification', () => {
 
     // Header search + empty state clear
     fireEvent.click(screen.getByRole('button', { name: /Open search in library/i }));
-    const searchInput = screen.getByPlaceholderText(/Search tracks, albums, collections/i);
+    const searchInput = screen.getByPlaceholderText(/Search playlists, tracks, artists/i);
     fireEvent.change(searchInput, { target: { value: 'ZzzNoMatch999' } });
 
     expect(screen.getByText(/No matches for/i)).toBeDefined();

@@ -8,7 +8,7 @@ export default function ArtistAnalytics() {
   const navigate = useNavigate();
   
   return (
-    <div className="min-h-screen bg-background text-foreground pb-24 relative overflow-x-hidden">
+    <div className="min-h-screen bg-background text-foreground pb-24 relative overflow-x-clip">
       {/* Background Glow */}
       <div className="fixed inset-0 opacity-10 blur-[120px] pointer-events-none z-0">
         <div className="absolute top-0 right-0 w-96 h-96 bg-primary rounded-full -translate-y-1/2 translate-x-1/2" />

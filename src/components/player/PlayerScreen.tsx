@@ -369,14 +369,16 @@ export const PlayerScreen: React.FC = () => {
             className="flex-1 min-h-0 relative z-10 w-full overflow-y-auto overflow-x-hidden scroll-smooth overscroll-y-contain touch-pan-y no-scrollbar"
             style={{ WebkitOverflowScrolling: "touch", scrollBehavior: "smooth" }}
           >
-            <div className="max-w-md sm:max-w-lg mx-auto w-full px-4 sm:px-6 pt-[max(env(safe-area-inset-top,8px),8px)] pb-[calc(env(safe-area-inset-bottom,16px)+24px)] flex flex-col gap-3.5">
-              <PlayerHeader
-                onClose={handleClose}
-                onMoreClick={handleOpenOptions}
-                onQueueClick={() => handleTabToggle("queue")}
-                queueCount={queue.length}
-                track={currentTrack}
-              />
+            <div className="w-full max-w-full pt-[max(env(safe-area-inset-top,8px),8px)] pb-[calc(env(safe-area-inset-bottom,16px)+24px)] flex flex-col gap-3.5">
+              <div className="w-full px-3 sm:px-5">
+                <PlayerHeader
+                  onClose={handleClose}
+                  onMoreClick={handleOpenOptions}
+                  onQueueClick={() => handleTabToggle("queue")}
+                  queueCount={queue.length}
+                  track={currentTrack}
+                />
+              </div>
 
               <PlayerArtwork
                 track={currentTrack}
@@ -387,7 +389,7 @@ export const PlayerScreen: React.FC = () => {
               />
 
               {/* Spotify-Style Track Title, Artist Name, Playlist + & Like Control Row */}
-              <div className="w-full flex items-start justify-between gap-3">
+              <div className="w-full px-4 sm:px-6 flex items-start justify-between gap-3">
                 <div className="min-w-0 flex-1 text-left">
                   <MarqueeTitle
                     text={currentTrack.title}
@@ -476,20 +478,24 @@ export const PlayerScreen: React.FC = () => {
               </div>
 
               {/* Seekable Playback Progress Bar */}
-              <PlayerProgress
-                progress={progress}
-                duration={trackDuration}
-                bufferedPercentage={bufferedPercentage}
-                onSeek={handleSeekPct}
-                isSeeking={isSeeking}
-                setIsSeeking={setIsSeeking}
-              />
+              <div className="w-full px-3 sm:px-5">
+                <PlayerProgress
+                  progress={progress}
+                  duration={trackDuration}
+                  bufferedPercentage={bufferedPercentage}
+                  onSeek={handleSeekPct}
+                  isSeeking={isSeeking}
+                  setIsSeeking={setIsSeeking}
+                />
+              </div>
 
               {/* Primary Playback Controls Row */}
-              <PlayerControls showAuxiliaryBar={false} />
+              <div className="w-full px-3 sm:px-5">
+                <PlayerControls showAuxiliaryBar={false} />
+              </div>
 
               {/* Spotify-Style Bottom Utility Bar: Primary Actions (Lyrics, Queue, High Quality) */}
-              <div className="w-full grid grid-cols-3 gap-2 pt-1">
+              <div className="w-full px-3 sm:px-5 grid grid-cols-3 gap-2 pt-1">
                 <button
                   type="button"
                   onClick={() => handleTabToggle("audio_info")}
@@ -497,7 +503,7 @@ export const PlayerScreen: React.FC = () => {
                   className={`min-h-[44px] px-2.5 py-2 rounded-full border-none flex items-center justify-center gap-1.5 text-[11px] font-semibold whitespace-nowrap transition-colors cursor-pointer ${
                     activeTab === "audio_info"
                       ? "bg-[#00A3FF] text-[#FFFFFF]"
-                      : "bg-white/[0.08] hover:bg-white/[0.14] text-white/85 hover:text-[#FFFFFF]"
+                      : "bg-zinc-900/75 hover:bg-zinc-800/85 text-white/85 hover:text-[#FFFFFF]"
                   }`}
                 >
                   <Award className={`w-3.5 h-3.5 shrink-0 ${activeTab === "audio_info" ? "text-white" : "text-[#00A3FF]"}`} />
@@ -511,7 +517,7 @@ export const PlayerScreen: React.FC = () => {
                   className={`min-h-[44px] px-2.5 py-2 rounded-full border-none flex items-center justify-center gap-1.5 text-[11px] font-semibold whitespace-nowrap transition-colors cursor-pointer ${
                     activeTab === "queue"
                       ? "bg-[#00A3FF] text-[#FFFFFF]"
-                      : "bg-white/[0.08] hover:bg-white/[0.14] text-white/85 hover:text-[#FFFFFF]"
+                      : "bg-zinc-900/75 hover:bg-zinc-800/85 text-white/85 hover:text-[#FFFFFF]"
                   }`}
                 >
                   <ListMusic className={`w-3.5 h-3.5 shrink-0 ${activeTab === "queue" ? "text-white" : "text-[#00A3FF]"}`} />
@@ -519,7 +525,7 @@ export const PlayerScreen: React.FC = () => {
                   {queue.length > 0 && (
                     <span
                       className={`px-1.5 py-0.5 rounded-full text-[10px] font-semibold leading-none tabular-nums ${
-                        activeTab === "queue" ? "bg-white/20 text-white" : "bg-white/15 text-[#FFFFFF]"
+                        activeTab === "queue" ? "bg-white/20 text-white" : "bg-zinc-800 text-[#FFFFFF]"
                       }`}
                     >
                       {queue.length}
@@ -534,7 +540,7 @@ export const PlayerScreen: React.FC = () => {
                   className={`min-h-[44px] px-2.5 py-2 rounded-full border-none flex items-center justify-center gap-1.5 text-[11px] font-semibold whitespace-nowrap transition-colors cursor-pointer ${
                     activeTab === "lyrics"
                       ? "bg-[#00A3FF] text-[#FFFFFF]"
-                      : "bg-white/[0.08] hover:bg-white/[0.14] text-white/85 hover:text-[#FFFFFF]"
+                      : "bg-zinc-900/75 hover:bg-zinc-800/85 text-white/85 hover:text-[#FFFFFF]"
                   }`}
                 >
                   <Mic2 className={`w-3.5 h-3.5 shrink-0 ${activeTab === "lyrics" ? "text-white" : "text-[#00A3FF]"}`} />
@@ -542,11 +548,13 @@ export const PlayerScreen: React.FC = () => {
                 </button>
               </div>
 
-              {/* Audio Output / Device Selection Card */}
-              <AudioOutputCard />
+              {/* Audio Output / Device Selection Card (Edge-to-Edge) */}
+              <div className="w-full">
+                <AudioOutputCard />
+              </div>
 
               {/* Compact Edge-to-Edge TonJam Social, Web3 & Audio Utilities Strip (Borderless) */}
-              <div className="self-stretch -mx-4 sm:-mx-6 px-4 sm:px-6 flex items-center gap-2 overflow-x-auto py-0.5 text-white/80 no-scrollbar snap-x touch-pan-x after:content-[''] after:shrink-0 after:w-1">
+              <div className="w-full px-3 sm:px-5 flex items-center gap-2 overflow-x-auto py-0.5 text-white/80 no-scrollbar snap-x touch-pan-x after:content-[''] after:shrink-0 after:w-2">
                 <button
                   type="button"
                   onClick={() => setShowTipModal(true)}
@@ -692,7 +700,7 @@ export const PlayerScreen: React.FC = () => {
                 </button>
               </div>
 
-              {/* Expanded Auxiliary Panel */}
+              {/* Expanded Auxiliary Panel (Full Edge-to-Edge) */}
               <AnimatePresence>
                 {activeTab !== "none" && (
                   <motion.div
@@ -701,7 +709,7 @@ export const PlayerScreen: React.FC = () => {
                     animate={{ opacity: 1, height: "auto" }}
                     exit={{ opacity: 0, height: 0 }}
                     transition={{ duration: 0.22, ease: "easeOut" }}
-                    className="w-full my-1 rounded-2xl overflow-hidden"
+                    className="w-full my-1 rounded-none overflow-hidden"
                   >
                     {activeTab === "visualizer" && (
                       <div className="w-full">

@@ -94,7 +94,7 @@ export const LyricsSheet: React.FC<LyricsSheetProps> = React.memo(({
   };
 
   return (
-    <div className="w-full flex flex-col bg-white/[0.08] backdrop-blur-none text-[#F2F4F8] select-none rounded-2xl p-4 sm:p-5 border-none">
+    <div className="w-full flex flex-col bg-zinc-950/90 backdrop-blur-xl text-white select-none rounded-none px-4 sm:px-6 py-4 border-none">
       {/* Header Toolbar */}
       <div className="flex items-center justify-between pb-3 mb-2">
         <div className="flex items-center gap-2">

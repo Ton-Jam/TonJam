@@ -53,7 +53,7 @@ const CommunityFeedCard: React.FC<CommunityFeedCardProps> = ({
   };
 
   return (
-    <div className="flex items-start justify-between gap-3 text-xs pb-3 border-b border-white/[0.02] last:border-b-0 last:pb-0 text-left animate-none">
+    <div className="flex items-start justify-between gap-3 text-xs p-3 rounded-xl border border-white/10 text-left animate-none">
       <div className="flex items-start gap-1 min-w-0">
         <button
           onClick={handleProfileClick}

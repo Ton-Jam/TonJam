@@ -20,10 +20,10 @@ const ContinueListeningCard: React.FC<ContinueListeningCardProps> = ({
       whileHover={{ scale: 1.01 }}
       whileTap={{ scale: 0.98 }}
       onClick={onPlay}
-      className="bg-transparent rounded-xl p-0 relative overflow-hidden flex items-center justify-between gap-3 select-none text-left cursor-pointer transition-colors"
+      className="group bg-transparent rounded-xl p-2.5 border-0 relative overflow-hidden flex items-center justify-between gap-3 select-none text-left cursor-pointer transition-colors"
     >
       <div className="flex items-center gap-3 min-w-0 z-10">
-        <div className="relative w-12 h-12 rounded-xl overflow-hidden shrink-0 bg-neutral-900 shadow-md">
+        <div className="relative w-12 h-12 rounded-xl overflow-hidden shrink-0 bg-neutral-900 border border-white/10 group-hover:border-white/20 transition-colors shadow-md">
           <img
             src={coverUrl}
             alt={title}

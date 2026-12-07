@@ -98,7 +98,7 @@ describe('PWA & Mobile Polish Regression Suite', () => {
     expect(audioContextSrc).toContain('setPositionState');
   });
 
-  it('renders 44x44px minimum touch targets on MiniPlayer controls without borders', () => {
+  it('renders compact 40x40px touch targets on MiniPlayer controls without borders', () => {
     render(
       <MemoryRouter>
         <MiniPlayer />
@@ -108,10 +108,10 @@ describe('PWA & Mobile Polish Regression Suite', () => {
     const playPauseBtn = screen.getByRole('button', { name: /Pause track/i });
     const queueBtn = screen.getByRole('button', { name: /Track queue/i });
 
-    expect(playPauseBtn.className).toContain('min-w-[44px]');
-    expect(playPauseBtn.className).toContain('min-h-[44px]');
-    expect(queueBtn.className).toContain('min-w-[44px]');
-    expect(queueBtn.className).toContain('min-h-[44px]');
+    expect(playPauseBtn.className).toContain('min-w-[40px]');
+    expect(playPauseBtn.className).toContain('min-h-[40px]');
+    expect(queueBtn.className).toContain('min-w-[40px]');
+    expect(queueBtn.className).toContain('min-h-[40px]');
 
     fireEvent.click(playPauseBtn);
     expect(mockTogglePlay).toHaveBeenCalledTimes(1);

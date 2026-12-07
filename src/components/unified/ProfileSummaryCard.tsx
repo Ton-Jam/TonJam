@@ -17,7 +17,7 @@ export const ProfileSummaryCard: React.FC<ProfileSummaryCardProps> = ({
 }) => {
   if (isGuest || !profile) {
     return (
-      <div className="relative w-full rounded-2xl bg-gradient-to-r from-[#111C30] to-[#162039] p-4 flex items-center justify-between gap-3 shadow-md select-none overflow-hidden">
+      <div className="relative w-full rounded-2xl bg-gradient-to-r from-[#111C30] to-[#162039] border border-white/10 p-4 flex items-center justify-between gap-3 shadow-md select-none overflow-hidden">
         <div className="absolute -right-6 -bottom-6 w-28 h-28 bg-[#2E8CEB]/10 rounded-full blur-2xl pointer-events-none" />
         <div className="flex items-center gap-3.5 z-10 min-w-0">
           <div className="w-12 h-12 rounded-xl bg-white/[0.06] flex items-center justify-center text-slate-400 shrink-0">
@@ -43,7 +43,7 @@ export const ProfileSummaryCard: React.FC<ProfileSummaryCardProps> = ({
   return (
     <div
       onClick={onEditProfile}
-      className="group relative w-full rounded-2xl bg-gradient-to-r from-[#111C30] via-[#132038] to-[#171b38] p-4 flex items-center justify-between gap-3 shadow-md select-none cursor-pointer hover:bg-white/[0.02] transition-all overflow-hidden"
+      className="group relative w-full rounded-2xl bg-gradient-to-r from-[#111C30] via-[#132038] to-[#171b38] border border-white/10 hover:border-white/20 p-4 flex items-center justify-between gap-3 shadow-md select-none cursor-pointer hover:bg-white/[0.02] transition-all overflow-hidden"
     >
       <div className="absolute -top-8 -left-8 w-32 h-32 bg-[#2E8CEB]/15 rounded-full blur-2xl pointer-events-none" />
       <div className="absolute -bottom-8 -right-8 w-32 h-32 bg-[#9B7CFF]/15 rounded-full blur-2xl pointer-events-none" />

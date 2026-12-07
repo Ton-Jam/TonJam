@@ -85,10 +85,10 @@ export const DiscographyTab: React.FC<DiscographyTabProps> = ({
                 key={tab.id}
                 onClick={() => setFilter(tab.id as any)}
                 aria-pressed={isActive}
-                className={`px-3.5 py-1.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-all cursor-pointer whitespace-nowrap outline-none border ${
+                className={`min-h-[38px] px-3.5 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider transition-all cursor-pointer whitespace-nowrap outline-none border-none ${
                   isActive 
-                    ? "bg-[#00A3FF] text-white shadow-none border-[#c0c0c0]/40" 
-                    : "bg-white/[0.04] text-neutral-400 hover:text-white hover:bg-white/[0.08] border-[#c0c0c0]/25"
+                    ? "bg-[#00A3FF] text-white shadow-none" 
+                    : "bg-zinc-900/80 text-zinc-400 hover:text-white hover:bg-zinc-800"
                 }`}
               >
                 {tab.label}

@@ -49,32 +49,45 @@ export default function ScrollToTop() {
       }
     });
 
-    // 4. Robust micro-timeout fallback for dynamic loading
+    let userScrolled = false;
+    const markUserScrolled = () => {
+      userScrolled = true;
+    };
+    window.addEventListener('wheel', markUserScrolled, { passive: true, once: true });
+    window.addEventListener('touchstart', markUserScrolled, { passive: true, once: true });
+
+    // 4. Robust micro-timeout fallback for dynamic loading (instant so it does not trigger smooth-scroll animation)
     const timer = setTimeout(() => {
+      if (userScrolled) return;
       if (typeof window !== 'undefined') {
-        window.scrollTo?.(0, 0);
+        window.scrollTo?.({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
       }
       if (typeof document !== 'undefined') {
         if (typeof document.documentElement?.scrollTo === 'function') {
-          document.documentElement.scrollTo(0, 0);
+          document.documentElement.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
         } else if (document.documentElement) {
           document.documentElement.scrollTop = 0;
         }
         if (typeof document.body?.scrollTo === 'function') {
-          document.body.scrollTo(0, 0);
+          document.body.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
         } else if (document.body) {
           document.body.scrollTop = 0;
         }
       }
       if (mainContent) {
         if (typeof mainContent.scrollTo === 'function') {
-          mainContent.scrollTo(0, 0);
+          mainContent.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
+        } else {
+          mainContent.scrollTop = 0;
         }
-        mainContent.scrollTop = 0;
       }
     }, 100);
 
-    return () => clearTimeout(timer);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener('wheel', markUserScrolled);
+      window.removeEventListener('touchstart', markUserScrolled);
+    };
   }, [pathname]);
 
   return null;

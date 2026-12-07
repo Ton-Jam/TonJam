@@ -29,7 +29,7 @@ export const ArtistCard: React.FC<ArtistCardProps> = ({
 
   if (isLoading || !artist) {
     return (
-      <div className={cn("flex items-center gap-3 p-3 rounded-2xl bg-[#111C30]/50 animate-pulse", className)}>
+      <div className={cn("flex items-center gap-3 p-3 rounded-2xl bg-[#111C30]/50 border-0 animate-pulse", className)}>
         <Skeleton className="w-11 h-11 rounded-full bg-white/5 shrink-0" />
         <div className="flex-1 space-y-1.5">
           <Skeleton className="h-3 w-24 bg-white/5" />
@@ -71,11 +71,11 @@ export const ArtistCard: React.FC<ArtistCardProps> = ({
         whileTap={{ scale: 0.99 }}
         onClick={handleCardClick}
         className={cn(
-          "group flex items-center gap-3 py-1.5 px-1 rounded-[2px] bg-transparent border-0 shadow-none cursor-pointer transition-colors duration-200 select-none w-full",
+          "group flex items-center gap-3 py-2 px-2.5 rounded-[2px] bg-transparent border-0 shadow-none cursor-pointer transition-colors duration-200 select-none w-full",
           className
         )}
       >
-        <div className="relative w-12 h-12 rounded-full overflow-hidden shrink-0 bg-neutral-900">
+        <div className="relative w-12 h-12 rounded-full overflow-hidden shrink-0 bg-neutral-900 border border-white/10 group-hover:border-white/20 transition-colors">
           <LazyArtworkImage 
             src={artist.avatarUrl || getPlaceholderImage(`artist-${artist.uid}`)} 
             fallbackSrc={getPlaceholderImage(`artist-${artist.uid}`)}
@@ -137,11 +137,11 @@ export const ArtistCard: React.FC<ArtistCardProps> = ({
       whileTap={{ scale: 0.98 }}
       onClick={handleCardClick}
       className={cn(
-        "group flex flex-col items-center text-center p-0 bg-transparent border-0 shadow-none cursor-pointer transition-colors duration-200 select-none w-[124px] sm:w-[138px] shrink-0",
+        "group flex flex-col items-center text-center p-2.5 rounded-[8px] bg-transparent border-0 shadow-none cursor-pointer transition-colors duration-200 select-none w-[124px] sm:w-[138px] shrink-0",
         className
       )}
     >
-      <div className="relative w-24 h-24 sm:w-28 sm:h-28 rounded-full overflow-hidden bg-neutral-900 mb-2.5 shrink-0">
+      <div className="relative w-24 h-24 sm:w-28 sm:h-28 rounded-full overflow-hidden bg-neutral-900 border border-white/10 group-hover:border-white/20 transition-colors mb-2.5 shrink-0">
         <LazyArtworkImage 
           src={artist.avatarUrl || getPlaceholderImage(`artist-${artist.uid}`)} 
           fallbackSrc={getPlaceholderImage(`artist-${artist.uid}`)}

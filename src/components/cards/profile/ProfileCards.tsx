@@ -57,7 +57,7 @@ export const ProfileSummaryCard: React.FC<{
 
   if (isLoading || !profile) {
     return (
-      <div className={`p-4 rounded-[10px] bg-[#0A113A]/60 animate-pulse w-full max-w-[340px] ${className}`}>
+      <div className={`p-4 rounded-[10px] bg-[#0A113A]/60 border border-white/10 animate-pulse w-full max-w-[340px] ${className}`}>
         <div className="flex items-center gap-3.5 mb-4">
           <div className="w-14 h-14 rounded-full bg-white/10 shrink-0" />
           <div className="flex-1 space-y-1.5">
@@ -71,7 +71,7 @@ export const ProfileSummaryCard: React.FC<{
   }
 
   return (
-    <div className={`p-4 rounded-[10px] bg-[#0A113A] select-none text-white w-full max-w-[340px] ${className}`}>
+    <div className={`p-4 rounded-[10px] bg-[#0A113A] border border-white/10 select-none text-white w-full max-w-[340px] ${className}`}>
       <div className="flex items-center gap-3.5">
         <div className="relative w-14 h-14 bg-slate-950 rounded-full overflow-hidden shrink-0">
           {imgFailed || !profile.avatarUrl ? (
@@ -120,7 +120,7 @@ export const AchievementsCard: React.FC<{
   className?: string;
 }> = ({ achievements, className = '' }) => {
   return (
-    <div className={`p-4 rounded-[10px] bg-[#0A113A] select-none text-white w-full max-w-[340px] ${className}`}>
+    <div className={`p-4 rounded-[10px] bg-[#0A113A] border border-white/10 select-none text-white w-full max-w-[340px] ${className}`}>
       <div className="flex items-center gap-2 mb-3.5">
         <Trophy className="w-4 h-4 text-amber-500" />
         <span className="text-xs font-black uppercase tracking-widest text-[#9AA0AE]">Badges & Achievements</span>
@@ -153,7 +153,7 @@ export const FollowersCard: React.FC<{
   const [following, setFollowing] = useState(userData.isFollowingBack || false);
 
   return (
-    <div className={`p-3 rounded-[10px] bg-[#0A113A] select-none text-white flex items-center justify-between gap-3 ${className}`}>
+    <div className={`p-3 rounded-[10px] bg-[#0A113A] border border-white/10 select-none text-white flex items-center justify-between gap-3 ${className}`}>
       <div className="flex items-center gap-3 min-w-0">
         <div className="w-10 h-10 rounded-full overflow-hidden bg-slate-950 shrink-0">
           {imgFailed || !userData.avatarUrl ? (
@@ -191,7 +191,7 @@ export const FollowingCard: React.FC<{
   const [imgFailed, setImgFailed] = useState(false);
 
   return (
-    <div className={`p-3 rounded-[10px] bg-[#0A113A] select-none text-white flex items-center justify-between gap-3 ${className}`}>
+    <div className={`p-3 rounded-[10px] bg-[#0A113A] border border-white/10 select-none text-white flex items-center justify-between gap-3 ${className}`}>
       <div className="flex items-center gap-3 min-w-0">
         <div className="w-10 h-10 rounded-full overflow-hidden bg-slate-950 shrink-0">
           {imgFailed || !userData.avatarUrl ? (
@@ -222,7 +222,7 @@ export const FavoriteArtistsCard: React.FC<{
   className?: string;
 }> = ({ artists, onArtistClick, className = '' }) => {
   return (
-    <div className={`p-4 rounded-[10px] bg-[#0A113A] select-none text-white w-full max-w-[340px] ${className}`}>
+    <div className={`p-4 rounded-[10px] bg-[#0A113A] border border-white/10 select-none text-white w-full max-w-[340px] ${className}`}>
       <div className="flex items-center gap-2 mb-3.5">
         <Music className="w-4 h-4 text-blue-400" />
         <span className="text-xs font-black uppercase tracking-widest text-[#9AA0AE]">My Top Artists</span>

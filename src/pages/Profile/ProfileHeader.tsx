@@ -26,9 +26,9 @@ export const ProfileHeader: React.FC<ProfileHeaderProps> = ({
   const [isQRModalOpen, setIsQRModalOpen] = useState(false);
 
   return (
-    <div className="relative w-full bg-black text-white">
+    <div className="relative w-full bg-[#09090b] text-white">
       {/* Cover Image Container */}
-      <div className="relative w-full h-32 sm:h-40 md:h-48 overflow-hidden bg-black">
+      <div className="relative w-full h-32 sm:h-40 md:h-48 overflow-hidden bg-zinc-950">
         <img 
           src={profile.coverPhoto || profile.bannerUrl || getPlaceholderImage('banner')} 
           alt="Profile cover" 
@@ -36,12 +36,12 @@ export const ProfileHeader: React.FC<ProfileHeaderProps> = ({
           referrerPolicy="no-referrer"
         />
         {/* Flat darken overlay */}
-        <div className="absolute inset-0 bg-black/40" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#09090b] via-black/30 to-transparent" />
         
         {/* Top Floating Back Button */}
         <button
           onClick={() => navigate(-1)}
-          className="absolute top-4 left-4 p-2.5 bg-transparent hover:bg-white/[0.08] active:scale-95 text-[#FFFFFF] rounded-full transition-all cursor-pointer z-10"
+          className="min-w-[44px] min-h-[44px] flex items-center justify-center absolute top-4 left-4 p-2.5 bg-zinc-900/60 hover:bg-zinc-800/80 active:scale-95 text-[#FFFFFF] rounded-full transition-all cursor-pointer z-10"
           title="Back"
           aria-label="Go Back"
         >
@@ -52,18 +52,18 @@ export const ProfileHeader: React.FC<ProfileHeaderProps> = ({
         <div className="absolute top-4 right-4 flex items-center gap-2 z-10">
           <button
             onClick={() => setIsQRModalOpen(true)}
-            className="p-2.5 bg-black/70 hover:bg-black active:scale-95 text-white rounded-full transition-all cursor-pointer flex items-center justify-center"
+            className="min-w-[44px] min-h-[44px] p-2.5 bg-zinc-900/75 hover:bg-zinc-800 active:scale-95 text-white rounded-full transition-all cursor-pointer flex items-center justify-center"
             title="Share Profile QR Code"
             aria-label="Share Profile QR Code"
           >
-            <QrCode className="w-5 h-5 text-blue-400 hover:text-blue-300" />
+            <QrCode className="w-5 h-5 text-[#00A3FF]" />
           </button>
           {isOwnProfile && (
             <>
               {profile.isArtistVerified && (
                 <button
                   onClick={() => navigate('/artist-dashboard')}
-                  className="px-3 py-1.5 bg-primary hover:bg-primary/90 active:scale-95 text-white text-xs font-bold uppercase tracking-wider rounded-full flex items-center gap-1.5 transition-all cursor-pointer shadow-lg"
+                  className="min-h-[44px] px-3.5 py-1.5 bg-[#00A3FF] hover:bg-[#24B8FF] active:scale-95 text-white text-xs font-bold uppercase tracking-wider rounded-full flex items-center gap-1.5 transition-all cursor-pointer"
                   title="Artist Dashboard"
                 >
                   <LayoutDashboard className="w-3.5 h-3.5" />
@@ -72,11 +72,11 @@ export const ProfileHeader: React.FC<ProfileHeaderProps> = ({
               )}
               <button
                 onClick={onOpenSettings}
-                className="p-2.5 bg-black/70 hover:bg-black active:scale-95 text-white rounded-full transition-all cursor-pointer"
+                className="min-w-[44px] min-h-[44px] flex items-center justify-center p-2.5 bg-zinc-900/75 hover:bg-zinc-800 active:scale-95 text-white rounded-full transition-all cursor-pointer"
                 title="Profile Settings"
                 aria-label="Settings"
               >
-                <Settings className="w-5 h-5 text-slate-300 hover:text-white" />
+                <Settings className="w-5 h-5 text-zinc-300 hover:text-white" />
               </button>
             </>
           )}
@@ -85,7 +85,7 @@ export const ProfileHeader: React.FC<ProfileHeaderProps> = ({
         {isOwnProfile && (
           <button
             onClick={onEditCover}
-            className="absolute bottom-4 right-4 px-3 py-1.5 bg-black/70 hover:bg-black text-xs font-semibold rounded-full tracking-wider uppercase transition-all cursor-pointer z-10 flex items-center gap-1.5"
+            className="min-h-[38px] absolute bottom-4 right-4 px-3 py-1.5 bg-zinc-900/80 hover:bg-zinc-800 text-xs font-semibold rounded-full tracking-wider uppercase transition-all cursor-pointer z-10 flex items-center gap-1.5"
           >
             <Camera className="w-3.5 h-3.5" />
             <span>Change Cover</span>
@@ -99,7 +99,7 @@ export const ProfileHeader: React.FC<ProfileHeaderProps> = ({
         {/* Avatar Overlap */}
         <div className="relative -mt-12 sm:-mt-16 mb-4 flex items-end justify-between">
           <div className="relative group">
-            <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-full overflow-hidden border-[3px] border-black bg-neutral-900 shadow-none">
+            <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-full overflow-hidden bg-zinc-900 shadow-none">
               <img 
                 src={profile.avatar || getPlaceholderImage('artist')} 
                 alt={profile.name} 
@@ -130,7 +130,7 @@ export const ProfileHeader: React.FC<ProfileHeaderProps> = ({
             )}
             {profile.isArtistVerified && (
               <div 
-                className="flex items-center gap-1.5 px-3 py-1 bg-[#0052FF]/10 text-[#0052FF] rounded-full text-[10px] font-bold uppercase tracking-wider"
+                className="flex items-center gap-1.5 px-3 py-1 bg-[#00A3FF]/15 text-[#00A3FF] rounded-full text-[10px] font-bold uppercase tracking-wider"
                 title="Verified NFT Music Creator"
               >
                 <Sparkles className="w-3.5 h-3.5" />

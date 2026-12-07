@@ -30,10 +30,10 @@ const AlbumCard: React.FC<AlbumCardProps> = ({ album, index, className = '' }) =
         borderRadius: 'var(--card-radius, 12px)',
         padding: 'var(--card-padding, 10px)',
       }}
-      className={`group relative cursor-pointer p-[10px] rounded-[12px] bg-white/[0.02] hover:bg-white/[0.05] transition-all duration-300 flex flex-col justify-between w-[168px] shrink-0 select-none ${className}`}
+      className={`group relative cursor-pointer p-[10px] rounded-[12px] bg-white/[0.02] hover:bg-white/[0.05] border-0 transition-all duration-300 flex flex-col justify-between w-[168px] shrink-0 select-none ${className}`}
     >
       <div 
-        className="relative aspect-square rounded-[10px] overflow-hidden bg-neutral-900 flex-shrink-0"
+        className="relative aspect-square rounded-[10px] overflow-hidden bg-neutral-900 border border-white/10 group-hover:border-white/20 transition-colors flex-shrink-0"
         style={{ borderRadius: 'var(--card-image-radius, 10px)' }}
       >
         {album.coverUrl ? (

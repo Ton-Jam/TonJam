@@ -66,13 +66,13 @@ export const NotificationFilterPills: React.FC<NotificationFilterPillsProps> = (
             whileTap={{ scale: 0.96 }}
             aria-pressed={isActive}
             className={`
-              filter-btn filter-pill filter-silver-border border-silver-2 border-2
+              filter-btn filter-pill filter-silver-border border-silver-2 border
               flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold
               transition-all duration-200 cursor-pointer shrink-0 whitespace-nowrap outline-none
               ${
                 isActive
-                  ? 'active bg-[#00A3FF] border-[rgba(192,192,192,0.35)] text-white shadow-none font-bold'
-                  : 'bg-[var(--tj-color-chip-background,#102943)] border-[rgba(192,192,192,0.22)] text-[#94A3B8] hover:text-[#F5F7FB] hover:bg-[var(--tj-color-surface-hover,#132B49)] hover:border-[rgba(192,192,192,0.35)]'
+                  ? 'active bg-[#00A3FF] border-[#00A3FF] text-white shadow-none font-bold'
+                  : 'bg-transparent border-[rgba(192,192,192,0.22)] text-[#94A3B8] hover:text-[#F5F7FB] hover:bg-white/[0.06] hover:border-white/45'
               }
             `}
           >

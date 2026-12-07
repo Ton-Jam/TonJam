@@ -16,7 +16,7 @@ export const MarketplaceTransparency: React.FC<MarketplaceTransparencyProps> = (
   return (
     <div
       className={cn(
-        "w-full rounded-[2px] border-0 bg-transparent backdrop-blur-none py-3 text-left space-y-4",
+        "w-full rounded-[2px] border-0 bg-transparent backdrop-blur-none px-4 py-3 text-left space-y-4",
         className
       )}
     >

@@ -1868,7 +1868,7 @@ async function startServer() {
         }
     });
 
-    // Server-validated Auction Resolution Endpoint (5% Fee + Royalty Ledger)
+    // Server-validated Auction Resolution Endpoint (5% Fee + Royalty Ledger + Settlement Notifications)
     app.post('/api/auctions/resolve', requireAuth, async (req: AuthRequest, res) => {
         const { nftId } = req.body || {};
         const firestoreAdmin = getFirestoreAdmin();
@@ -1895,6 +1895,12 @@ async function startServer() {
                     throw new Error('AUCTION_NOT_ENDED');
                 }
 
+                if (nft.auctionResolvedAt && !nft.listingType) {
+                    return { outcome: 'already_resolved', resolvedAt: nft.auctionResolvedAt };
+                }
+
+                const nftTitle = String(nft.title || 'Music NFT');
+
                 if (!nft.highestBidderId || !nft.highestBid) {
                     tx.update(nftRef, {
                         listingType: null,
@@ -1902,19 +1908,58 @@ async function startServer() {
                         auctionResolvedAt: nowIso,
                         updatedAt: nowIso,
                     });
+
+                    if (nft.ownerId) {
+                        const sellerNotifRef = firestoreAdmin
+                            .collection('users')
+                            .doc(String(nft.ownerId))
+                            .collection('notifications')
+                            .doc();
+                        tx.set(sellerNotifRef, {
+                            userId: String(nft.ownerId),
+                            type: 'bid_update',
+                            title: 'Auction Ended Without Bids',
+                            message: `Your auction for "${nftTitle}" ended with no active bids and has been returned to your vault.`,
+                            read: false,
+                            timestamp: nowIso,
+                            link: `/nft/${nftId}`,
+                            metadata: { nftId, outcome: 'returned_to_seller' },
+                        });
+                    }
+
                     return { outcome: 'returned_to_seller' };
                 }
 
                 const winningNanotons = parseTonToNanotons(nft.highestBid);
                 const royaltyBps = Math.round(Number(nft.royalty || 5) * 100);
                 const breakdown = calculateAuctionSettlementBreakdown(winningNanotons, royaltyBps);
+                const grossTon = nanotonsToTonNumber(breakdown.grossNanotons);
+                const platformFeeTon = nanotonsToTonNumber(breakdown.platformFeeNanotons);
+                const creatorRoyaltyTon = nanotonsToTonNumber(breakdown.creatorRoyaltyNanotons);
+                const sellerProceedsTon = nanotonsToTonNumber(breakdown.sellerProceedsNanotons);
+
+                const previousOwnerId = nft.ownerId ? String(nft.ownerId) : null;
+                const creatorId = nft.creatorId
+                    ? String(nft.creatorId)
+                    : nft.artistId
+                    ? String(nft.artistId)
+                    : previousOwnerId;
+                const winnerId = String(nft.highestBidderId);
+
+                let creatorRoyaltySnap: FirebaseFirestore.DocumentSnapshot | null = null;
+                const creatorRoyaltyRef = creatorId
+                    ? firestoreAdmin.collection('royalties').doc(creatorId)
+                    : null;
+                if (creatorRoyaltyRef && creatorRoyaltyTon > 0) {
+                    creatorRoyaltySnap = await tx.get(creatorRoyaltyRef);
+                }
 
                 tx.update(nftRef, {
                     owner: nft.highestBidderWallet || nft.owner,
-                    ownerId: nft.highestBidderId,
+                    ownerId: winnerId,
                     listingType: null,
                     isListed: false,
-                    lastSalePrice: nanotonsToTonNumber(breakdown.grossNanotons),
+                    lastSalePrice: grossTon,
                     auctionResolvedAt: nowIso,
                     updatedAt: nowIso,
                 });
@@ -1922,27 +1967,125 @@ async function startServer() {
                 const saleRef = firestoreAdmin.collection('nftSales').doc();
                 tx.set(saleRef, {
                     nftId,
-                    buyerId: nft.highestBidderId,
-                    sellerId: nft.ownerId || null,
-                    priceTon: nanotonsToTonNumber(breakdown.grossNanotons),
-                    platformFeeTon: nanotonsToTonNumber(breakdown.platformFeeNanotons),
+                    nftTitle,
+                    buyerId: winnerId,
+                    sellerId: previousOwnerId,
+                    creatorId: creatorId || null,
+                    priceTon: grossTon,
+                    platformFeeTon,
                     platformFeeBps: PLATFORM_FEE_BPS,
-                    creatorRoyaltyTon: nanotonsToTonNumber(breakdown.creatorRoyaltyNanotons),
+                    creatorRoyaltyTon,
                     royaltyBps: breakdown.royaltyBps,
-                    sellerProceedsTon: nanotonsToTonNumber(breakdown.sellerProceedsNanotons),
+                    sellerProceedsTon,
                     type: 'auction_settlement',
                     network: 'testnet',
                     chainId: -3,
                     status: 'confirmed',
+                    timestamp: nowIso,
                     createdAt: nowIso,
                 });
 
+                const participants = Array.from(
+                    new Set([winnerId, previousOwnerId, creatorId].filter(Boolean) as string[])
+                );
+                const txLogRef = firestoreAdmin.collection('transactions').doc();
+                tx.set(txLogRef, {
+                    userId: previousOwnerId || winnerId,
+                    buyerId: winnerId,
+                    sellerId: previousOwnerId,
+                    creatorId: creatorId || null,
+                    participants,
+                    nftId,
+                    trackTitle: nftTitle,
+                    type: 'auction_settlement',
+                    amount: grossTon,
+                    platformFee: platformFeeTon,
+                    artistShare: creatorRoyaltyTon,
+                    sellerProceeds: sellerProceedsTon,
+                    status: 'confirmed',
+                    network: 'testnet',
+                    chainId: -3,
+                    timestamp: nowIso,
+                    createdAt: nowIso,
+                });
+
+                if (creatorRoyaltyRef && creatorRoyaltyTon > 0) {
+                    const prevData = creatorRoyaltySnap?.exists ? creatorRoyaltySnap.data() || {} : {};
+                    tx.set(
+                        creatorRoyaltyRef,
+                        {
+                            userId: creatorId,
+                            artistId: creatorId,
+                            unclaimedAmount: Number(prevData.unclaimedAmount || 0) + creatorRoyaltyTon,
+                            nftEarnings: Number(prevData.nftEarnings || 0) + creatorRoyaltyTon,
+                            totalEarned: Number(prevData.totalEarned || 0) + creatorRoyaltyTon,
+                            updatedAt: nowIso,
+                        },
+                        { merge: true }
+                    );
+                }
+
+                // Notify winning bidder
+                const winnerNotifRef = firestoreAdmin
+                    .collection('users')
+                    .doc(winnerId)
+                    .collection('notifications')
+                    .doc();
+                tx.set(winnerNotifRef, {
+                    userId: winnerId,
+                    type: 'bid_update',
+                    title: 'Auction Won & Settled',
+                    message: `You won "${nftTitle}" for ${grossTon} TON on TON Testnet. Ownership has been transferred to your vault.`,
+                    read: false,
+                    timestamp: nowIso,
+                    link: `/nft/${nftId}`,
+                    metadata: { nftId, outcome: 'won', priceTon: grossTon },
+                });
+
+                // Notify seller (if different from winner)
+                if (previousOwnerId && previousOwnerId !== winnerId) {
+                    const sellerNotifRef = firestoreAdmin
+                        .collection('users')
+                        .doc(previousOwnerId)
+                        .collection('notifications')
+                        .doc();
+                    tx.set(sellerNotifRef, {
+                        userId: previousOwnerId,
+                        type: 'bid_update',
+                        title: 'Auction Settled',
+                        message: `"${nftTitle}" settled for ${grossTon} TON (Net proceeds: ${sellerProceedsTon.toFixed(3)} TON).`,
+                        read: false,
+                        timestamp: nowIso,
+                        link: `/nft/${nftId}`,
+                        metadata: { nftId, outcome: 'sold', sellerProceedsTon },
+                    });
+                }
+
+                // Notify creator of royalty credit when creator != seller
+                if (creatorId && creatorId !== previousOwnerId && creatorRoyaltyTon > 0) {
+                    const creatorNotifRef = firestoreAdmin
+                        .collection('users')
+                        .doc(creatorId)
+                        .collection('notifications')
+                        .doc();
+                    tx.set(creatorNotifRef, {
+                        userId: creatorId,
+                        type: 'royalty_payout',
+                        title: 'Creator Royalty Credited',
+                        message: `+${creatorRoyaltyTon.toFixed(3)} TON royalty from "${nftTitle}" auction settlement is ready to claim.`,
+                        read: false,
+                        timestamp: nowIso,
+                        link: '/library?chip=Royalties',
+                        metadata: { nftId, creatorRoyaltyTon },
+                    });
+                }
+
                 return {
                     outcome: 'settled',
-                    winnerId: nft.highestBidderId,
-                    platformFeeTon: nanotonsToTonNumber(breakdown.platformFeeNanotons),
-                    creatorRoyaltyTon: nanotonsToTonNumber(breakdown.creatorRoyaltyNanotons),
-                    sellerProceedsTon: nanotonsToTonNumber(breakdown.sellerProceedsNanotons),
+                    winnerId,
+                    platformFeeTon,
+                    creatorRoyaltyTon,
+                    sellerProceedsTon,
                 };
             });
 
@@ -1953,6 +2096,210 @@ async function startServer() {
             if (err?.message === 'AUCTION_NOT_ENDED') return res.status(400).json({ error: 'Auction has not ended yet' });
             console.error('[Auction Resolve Error]:', err);
             return res.status(500).json({ error: 'Failed to resolve auction' });
+        }
+    });
+
+    // Server-validated Creator Royalty Claim Endpoint (admin-locked royalties collection)
+    app.post('/api/royalties/claim', requireAuth, async (req: AuthRequest, res) => {
+        const firestoreAdmin = getFirestoreAdmin();
+        if (!firestoreAdmin) return res.status(503).json({ error: 'Database service unavailable' });
+
+        const { recipientAddress, network, chainId } = req.body || {};
+        try {
+            if (chainId !== undefined && chainId !== null) rejectMainnetChain(chainId);
+            assertTestnetMode(network);
+        } catch (err: any) {
+            return res.status(400).json({ error: err?.message || 'TON Testnet (-3) required' });
+        }
+
+        if (recipientAddress && !validateTestnetAddress(String(recipientAddress))) {
+            return res.status(400).json({ error: 'Valid TON Testnet (-3) recipient wallet address required' });
+        }
+
+        const uid = req.user.uid;
+        const nowIso = new Date().toISOString();
+
+        try {
+            const claimResult = await firestoreAdmin.runTransaction(async (tx) => {
+                const royaltyRef = firestoreAdmin.collection('royalties').doc(uid);
+                const snap = await tx.get(royaltyRef);
+                if (!snap.exists) {
+                    throw new Error('NO_PENDING_ROYALTIES');
+                }
+                const data = snap.data() || {};
+                const unclaimedAmount = Number(data.unclaimedAmount || 0);
+                if (!Number.isFinite(unclaimedAmount) || unclaimedAmount <= 0) {
+                    throw new Error('NO_PENDING_ROYALTIES');
+                }
+
+                const newClaimedTotal = Number((Number(data.totalClaimed || 0) + unclaimedAmount).toFixed(6));
+                tx.set(
+                    royaltyRef,
+                    {
+                        userId: uid,
+                        artistId: uid,
+                        unclaimedAmount: 0,
+                        totalClaimed: newClaimedTotal,
+                        lastClaimedAt: nowIso,
+                        lastRecipientAddress: recipientAddress || data.lastRecipientAddress || null,
+                        updatedAt: nowIso,
+                    },
+                    { merge: true }
+                );
+
+                const txRef = firestoreAdmin.collection('transactions').doc();
+                tx.set(txRef, {
+                    userId: uid,
+                    sellerId: uid,
+                    creatorId: uid,
+                    participants: [uid],
+                    type: 'royalty_claim',
+                    trackTitle: 'Creator Royalty Payout',
+                    amount: unclaimedAmount,
+                    platformFee: 0,
+                    artistShare: unclaimedAmount,
+                    recipientAddress: recipientAddress || null,
+                    senderAddress: 'TONJAM_ROYALTY_POOL_TESTNET',
+                    status: 'settled',
+                    network: 'testnet',
+                    chainId: -3,
+                    timestamp: nowIso,
+                    createdAt: nowIso,
+                });
+
+                const notifRef = firestoreAdmin
+                    .collection('users')
+                    .doc(uid)
+                    .collection('notifications')
+                    .doc();
+                tx.set(notifRef, {
+                    userId: uid,
+                    type: 'royalty_payout',
+                    title: 'Royalties Claimed',
+                    message: `Settled ${unclaimedAmount.toFixed(3)} GRAM / TON royalties to your payout ledger.`,
+                    read: false,
+                    timestamp: nowIso,
+                    link: '/library?chip=Royalties',
+                    metadata: { amount: unclaimedAmount, recipientAddress: recipientAddress || null },
+                });
+
+                return {
+                    claimedAmount: unclaimedAmount,
+                    totalClaimed: newClaimedTotal,
+                    transactionId: txRef.id,
+                    claimedAt: nowIso,
+                };
+            });
+
+            return res.json({ success: true, ...claimResult });
+        } catch (err: any) {
+            if (err?.message === 'NO_PENDING_ROYALTIES') {
+                return res.status(400).json({ error: 'No pending royalties available to claim' });
+            }
+            console.error('[Royalties Claim Error]:', err);
+            return res.status(500).json({ error: 'Failed to claim royalties' });
+        }
+    });
+
+    // TON Testnet (-3) Collection Contract Inspection Endpoint (Read-only RPC proxy)
+    app.get('/api/ton/contract/:address', monitoringRateLimiter, async (req, res) => {
+        const rawAddress = String(req.params.address || '').trim();
+        if (!validateTestnetAddress(rawAddress)) {
+            return res.status(400).json({
+                error: 'Valid TON Testnet (-3) collection contract address required',
+            });
+        }
+
+        const rpcEndpoint = process.env.TON_TESTNET_ENDPOINT || TESTNET_ENDPOINT || TON_TESTNET_CONFIG.endpoint;
+        const restBase = rpcEndpoint.replace(/\/jsonRPC\/?$/, '');
+        const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+        if (process.env.TONCENTER_API_KEY) {
+            headers['X-API-Key'] = process.env.TONCENTER_API_KEY;
+        }
+
+        const decodeStackInt = (entry: any): number | null => {
+            if (!Array.isArray(entry) || entry[0] !== 'num') return null;
+            const parsed = Number.parseInt(String(entry[1]), 16);
+            return Number.isFinite(parsed) ? parsed : null;
+        };
+
+        try {
+            const addrInfoRes = await axios.get(`${restBase}/getAddressInformation`, {
+                params: { address: rawAddress },
+                headers,
+                timeout: 7000,
+            });
+
+            const info = addrInfoRes.data?.result || {};
+            const state = String(info.state || 'uninitialized');
+            const balanceNano = String(info.balance || '0');
+            const balanceTon = Number((Number(balanceNano) / 1e9).toFixed(4));
+
+            let nextItemIndex: number | null = null;
+            let royaltyPercent: number | null = null;
+
+            if (state === 'active') {
+                try {
+                    const collDataRes = await axios.post(
+                        `${restBase}/runGetMethod`,
+                        { address: rawAddress, method: 'get_collection_data', stack: [] },
+                        { headers, timeout: 6000 }
+                    );
+                    const stack = collDataRes.data?.result?.stack;
+                    if (Array.isArray(stack) && stack.length > 0) {
+                        nextItemIndex = decodeStackInt(stack[0]);
+                    }
+                } catch {
+                    // Contract may use custom getter layout; degrade gracefully
+                }
+
+                try {
+                    const royaltyRes = await axios.post(
+                        `${restBase}/runGetMethod`,
+                        { address: rawAddress, method: 'royalty_params', stack: [] },
+                        { headers, timeout: 6000 }
+                    );
+                    const stack = royaltyRes.data?.result?.stack;
+                    if (Array.isArray(stack) && stack.length >= 2) {
+                        const numerator = decodeStackInt(stack[0]);
+                        const denominator = decodeStackInt(stack[1]);
+                        if (numerator !== null && denominator && denominator > 0) {
+                            royaltyPercent = Number(((numerator / denominator) * 100).toFixed(2));
+                        }
+                    }
+                } catch {
+                    // Optional TEP-66 royalty_params getter
+                }
+            }
+
+            const canonicalAddress = Address.parse(rawAddress).toString({
+                testOnly: true,
+                bounceable: true,
+            });
+
+            return res.json({
+                address: rawAddress,
+                canonicalAddress,
+                network: 'testnet',
+                chainId: -3,
+                standard: 'TEP-62 / TEP-64',
+                state,
+                balanceNanotons: balanceNano,
+                balanceTon,
+                nextItemIndex,
+                royaltyPercent,
+                codeHash: info.code ? `${String(info.code).slice(0, 16)}…` : null,
+                tonscanUrl: `${TON_TESTNET_CONFIG.scanUrl}/address/${encodeURIComponent(rawAddress)}`,
+                tonviewerUrl: `${TON_TESTNET_CONFIG.explorerUrl}/${encodeURIComponent(rawAddress)}`,
+                inspectedAt: new Date().toISOString(),
+            });
+        } catch (err: any) {
+            return res.status(502).json({
+                error: 'Unable to query TON Testnet contract state right now',
+                network: 'testnet',
+                chainId: -3,
+                tonscanUrl: `${TON_TESTNET_CONFIG.scanUrl}/address/${encodeURIComponent(rawAddress)}`,
+            });
         }
     });
 

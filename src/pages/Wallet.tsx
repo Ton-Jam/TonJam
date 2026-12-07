@@ -27,8 +27,9 @@ import { TonJamBackArrow } from '@/components/icons/TonJamBackArrow';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAudio } from '@/contexts/AudioContext';
 import { useTonConnectUI, useTonAddress } from '@tonconnect/ui-react';
-import { doc, getDoc, updateDoc, increment } from 'firebase/firestore';
+import { doc, getDoc } from 'firebase/firestore';
 import { db, auth } from '@/lib/firebase';
+import { authFetch } from '@/lib/apiClient';
 import { TON_LOGO, JAM_PRICE_USD, TJ_COIN_ICON } from '@/constants';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { TestnetHubModal } from '@/components/TestnetHubModal';
@@ -167,29 +168,25 @@ const Wallet: React.FC = () => {
 
     setIsClaimingRoyalty(true);
     try {
-      if (auth.currentUser) {
-        const royaltyRef = doc(db, 'royalties', auth.currentUser.uid);
-        await updateDoc(royaltyRef, {
-          unclaimedAmount: 0,
-          totalClaimed: increment(unclaimedRoyalty)
-        });
-
-        recordTransaction({
-          type: 'nft_sale',
-          amount: unclaimedRoyalty,
-          platformFee: 0,
-          artistShare: unclaimedRoyalty,
+      const response = await authFetch('/api/royalties/claim', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
           recipientAddress: userAddress,
-          senderAddress: "CREATOR_ROYALTY_POOL",
-          trackTitle: `Creator Royalty Disbursed to TON Node`,
-        });
-
-        toast.success(`Claimed ${unclaimedRoyalty.toFixed(3)} TON into wallet!`);
-        setUnclaimedRoyalty(0);
+          network: 'testnet',
+          chainId: -3,
+        }),
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data?.error || 'Royalty claim failed');
       }
-    } catch (e) {
+
+      toast.success(`Claimed ${Number(data.claimedAmount || unclaimedRoyalty).toFixed(3)} GRAM into wallet!`);
+      setUnclaimedRoyalty(0);
+    } catch (e: any) {
       console.error(e);
-      toast.error("Failed to release royalties. Connection error.");
+      toast.error(e?.message || "Failed to release royalties. Connection error.");
     } finally {
       setIsClaimingRoyalty(false);
     }

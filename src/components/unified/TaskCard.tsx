@@ -66,7 +66,7 @@ export const TaskCard: React.FC<TaskCardProps> = ({
   return (
     <div
       onClick={() => onTaskClick?.(task)}
-      className="w-full rounded-2xl bg-[#111C30] hover:bg-[#14223b] p-4 flex flex-col gap-3 shadow-sm select-none cursor-pointer transition-all"
+      className="w-full rounded-2xl bg-[#111C30] hover:bg-[#14223b] border border-white/10 hover:border-white/20 p-4 flex flex-col gap-3 shadow-sm select-none cursor-pointer transition-all"
     >
       <div className="flex items-start justify-between gap-3 min-w-0">
         <div className="flex items-start gap-3 min-w-0">

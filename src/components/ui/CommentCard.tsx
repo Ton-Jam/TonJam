@@ -30,7 +30,7 @@ export function CommentCard({
       style={{
         fontFamily: typography.fontFamily.primary,
       }}
-      className="flex gap-3 py-3"
+      className="flex gap-3 px-3 py-3 rounded-lg border border-white/10"
     >
       <Avatar className="size-8 shrink-0 border border-white/5">
         <AvatarImage src={author.avatar} alt={author.name} />

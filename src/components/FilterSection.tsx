@@ -203,8 +203,8 @@ export const FilterSection: React.FC<FilterSectionProps> = ({
                     className={cn(
                       "relative py-2.5 px-3 rounded-xl text-[9px] font-black uppercase tracking-wider transition-all flex items-center gap-2 justify-center cursor-pointer whitespace-nowrap border overflow-hidden",
                       activeFilter === cat.id 
-                        ? "bg-[#00A3FF] text-white border-[#c0c0c0]/40 shadow-none" 
-                        : "bg-white/[0.04] text-zinc-400 hover:text-white hover:bg-white/[0.08] border-[#c0c0c0]/25"
+                        ? "bg-[#00A3FF] text-white border-[#00A3FF] shadow-none" 
+                        : "bg-transparent text-zinc-400 hover:text-white hover:bg-white/[0.06] border-[rgba(192,192,192,0.22)] hover:border-white/45"
                     )}
                   >
                     {activeFilter === cat.id && (
@@ -249,8 +249,8 @@ export const FilterSection: React.FC<FilterSectionProps> = ({
                     className={cn(
                       "relative py-2.5 px-3 rounded-xl text-[9px] font-black uppercase tracking-wider transition-all flex items-center gap-2 justify-center cursor-pointer border overflow-hidden",
                       sortOption === opt.id 
-                        ? "bg-[#00A3FF] text-white border-[#c0c0c0]/40 shadow-none" 
-                        : "bg-white/[0.04] text-zinc-400 hover:text-white hover:bg-white/[0.08] border-[#c0c0c0]/25"
+                        ? "bg-[#00A3FF] text-white border-[#00A3FF] shadow-none" 
+                        : "bg-transparent text-zinc-400 hover:text-white hover:bg-white/[0.06] border-[rgba(192,192,192,0.22)] hover:border-white/45"
                     )}
                   >
                     {sortOption === opt.id && (
@@ -336,8 +336,8 @@ export const FilterSection: React.FC<FilterSectionProps> = ({
                       className={cn(
                         "py-2.5 rounded-xl text-[9px] font-black uppercase tracking-wider transition-all cursor-pointer border",
                         filters.rarity === rarity 
-                          ? "bg-[#00A3FF] text-white shadow-none border-[#c0c0c0]/40" 
-                          : "bg-white/[0.04] text-zinc-400 hover:text-white hover:bg-white/[0.08] border-[#c0c0c0]/25"
+                          ? "bg-[#00A3FF] text-white shadow-none border-[#00A3FF]" 
+                          : "bg-transparent text-zinc-400 hover:text-white hover:bg-white/[0.06] border-[rgba(192,192,192,0.22)] hover:border-white/45"
                       )}
                     >
                       {rarity}
@@ -364,8 +364,8 @@ export const FilterSection: React.FC<FilterSectionProps> = ({
                       className={cn(
                         "py-2.5 rounded-xl text-[9px] font-black uppercase tracking-wider transition-all cursor-pointer border",
                         filters.status === status 
-                          ? "bg-[#00A3FF] text-white shadow-none border-[#c0c0c0]/40" 
-                          : "bg-white/[0.04] text-zinc-400 hover:text-white hover:bg-white/[0.08] border-[#c0c0c0]/25"
+                          ? "bg-[#00A3FF] text-white shadow-none border-[#00A3FF]" 
+                          : "bg-transparent text-zinc-400 hover:text-white hover:bg-white/[0.06] border-[rgba(192,192,192,0.22)] hover:border-white/45"
                       )}
                     >
                       {status}
@@ -391,8 +391,8 @@ export const FilterSection: React.FC<FilterSectionProps> = ({
                       className={cn(
                         "px-2.5 py-1 cursor-pointer text-[8px] font-black uppercase tracking-widest rounded-full transition-all border shadow-none",
                         (filters.selectedGenres?.includes('All') || !filters.selectedGenres || filters.selectedGenres.length === 0)
-                          ? "bg-[#00A3FF] text-white border-[#c0c0c0]/40" 
-                          : "bg-white/5 text-zinc-400 hover:bg-white/10 hover:text-white border-[#c0c0c0]/25"
+                          ? "bg-[#00A3FF] text-white border-[#00A3FF]" 
+                          : "bg-transparent text-zinc-400 hover:bg-white/[0.06] hover:text-white border-[rgba(192,192,192,0.22)] hover:border-white/45"
                       )}
                     >
                       All
@@ -414,8 +414,8 @@ export const FilterSection: React.FC<FilterSectionProps> = ({
                           className={cn(
                             "px-2.5 py-1 cursor-pointer text-[8px] font-black uppercase tracking-widest rounded-full transition-all border shadow-none",
                             isSelected 
-                              ? "bg-[#00A3FF] text-white border-[#c0c0c0]/40" 
-                              : "bg-white/5 text-zinc-400 hover:bg-white/10 hover:text-white border-[#c0c0c0]/25"
+                              ? "bg-[#00A3FF] text-white border-[#00A3FF]" 
+                              : "bg-transparent text-zinc-400 hover:bg-white/[0.06] hover:text-white border-[rgba(192,192,192,0.22)] hover:border-white/45"
                           )}
                         >
                           {genre.name}
@@ -450,8 +450,8 @@ export const FilterSection: React.FC<FilterSectionProps> = ({
                           className={cn(
                             "px-2.5 py-1 cursor-pointer text-[8px] font-black uppercase tracking-widest rounded-full transition-all border shadow-none",
                             isSelected 
-                              ? "bg-[#00A3FF] text-white border-[#c0c0c0]/40" 
-                              : "bg-white/5 text-zinc-400 hover:bg-white/10 hover:text-white border-[#c0c0c0]/25"
+                              ? "bg-[#00A3FF] text-white border-[#00A3FF]" 
+                              : "bg-transparent text-zinc-400 hover:bg-white/[0.06] hover:text-white border-[rgba(192,192,192,0.22)] hover:border-white/45"
                           )}
                         >
                           {mood.name}

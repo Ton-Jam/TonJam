@@ -433,4 +433,22 @@ describe('Upgraded Screens Regression Suite', () => {
     fireEvent.click(resetBtn);
     expect(mockHandleResetFilters).toHaveBeenCalled();
   });
+
+  it('TrackDetail renders a static scroll-away header that stays in document flow on scroll', () => {
+    Object.defineProperty(window, 'scrollY', { value: 0, writable: true, configurable: true });
+    const { container } = render(<TrackDetail />);
+
+    const header = container.querySelector('header');
+    expect(header).not.toBeNull();
+    expect(header?.className).toContain('relative');
+    expect(header?.className).not.toContain('sticky');
+    expect(header?.className).not.toContain('fixed');
+    expect(header?.className).toContain('translate-y-0');
+
+    Object.defineProperty(window, 'scrollY', { value: 90, writable: true, configurable: true });
+    fireEvent.scroll(window);
+    expect(header?.className).toContain('translate-y-0');
+    expect(header?.className).not.toContain('-translate-y-full');
+  });
 });
+

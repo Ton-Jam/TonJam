@@ -33,6 +33,7 @@
     "dist",
     "contracts",
     "agent",
-    "public"
+    "public",
+    "mobile"
   ]
 }

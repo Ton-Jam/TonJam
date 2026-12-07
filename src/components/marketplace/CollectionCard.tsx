@@ -63,7 +63,7 @@ export const CollectionCard: React.FC<CollectionCardProps> = ({
       }}
       className={cn(
         "group flex flex-col justify-between bg-transparent backdrop-blur-none",
-        "rounded-[2px] border-0 p-0 shadow-none",
+        "rounded-[2px] border-0 p-2 shadow-none",
         "cursor-pointer transition-colors duration-150 select-none text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#229ED9]",
         layout === "shelf"
           ? "w-[138px] sm:w-[156px] md:w-[168px] shrink-0 snap-start"
@@ -72,7 +72,7 @@ export const CollectionCard: React.FC<CollectionCardProps> = ({
       )}
     >
       <div>
-        <div className="relative aspect-square w-full rounded-[2px] overflow-hidden bg-[#0B1424]/40">
+        <div className="relative aspect-square w-full rounded-[2px] overflow-hidden bg-[#0B1424]/40 border border-white/10 group-hover:border-white/20 transition-colors">
           <ProgressiveImage
             src={collection.imageUrl || getPlaceholderImage(`col-${collection.id}`)}
             fallbackSrc={getPlaceholderImage(`col-${collection.id}`)}

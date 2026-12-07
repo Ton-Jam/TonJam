@@ -57,7 +57,7 @@ export const AnalyticsCard: React.FC<AnalyticsCardProps> = ({ artistName }) => {
   }, [allTracks, transactions, artistName]);
 
   return (
-    <div className="bg-[#101A3B] rounded-2xl p-5 text-white flex flex-col justify-between">
+    <div className="bg-[#101A3B] border border-white/10 rounded-2xl p-5 text-white flex flex-col justify-between">
       <div className="flex items-center justify-between mb-4">
         <div>
           <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">

@@ -16,7 +16,7 @@ vi.mock('@/contexts/AudioContext', () => ({
 }));
 
 describe('BottomNavigation icon stroke width', () => {
-  it('renders +1px bolder icon strokeWidth for active (2.75) and inactive (2.25) tabs', () => {
+  it('renders bolder icon strokeWidth for active (2.5) and inactive (2.25) tabs', () => {
     render(<BottomNavigation activeTab="home" />);
 
     const homeButton = screen.getByRole('button', { name: 'Home' });
@@ -27,7 +27,7 @@ describe('BottomNavigation icon stroke width', () => {
     const searchSvg = searchButton.querySelector('svg');
     const marketplaceSvg = marketplaceButton.querySelector('svg');
 
-    expect(homeSvg?.getAttribute('stroke-width')).toBe('2.75');
+    expect(homeSvg?.getAttribute('stroke-width')).toBe('2.5');
     expect(searchSvg?.getAttribute('stroke-width')).toBe('2.25');
     expect(marketplaceSvg?.getAttribute('stroke-width')).toBe('2.25');
   });

@@ -18,7 +18,7 @@ export const TJRewardsCard: React.FC<TJRewardsCardProps> = ({
   dailyPointsEarned = 150,
 }) => {
   return (
-    <div className="relative w-full rounded-3xl bg-gradient-to-br from-[#111C30] via-[#101b33] to-[#1a1c3e] p-5 flex flex-col gap-4 shadow-xl overflow-hidden select-none">
+    <div className="relative w-full rounded-3xl bg-gradient-to-br from-[#111C30] via-[#101b33] to-[#1a1c3e] border border-white/10 p-5 flex flex-col gap-4 shadow-xl overflow-hidden select-none">
       {/* Restrained blue-purple gradient glow */}
       <div className="absolute -top-12 -right-12 w-44 h-44 bg-[#2E8CEB]/20 rounded-full blur-3xl pointer-events-none" />
       <div className="absolute -bottom-10 -left-10 w-36 h-36 bg-[#9B7CFF]/20 rounded-full blur-2xl pointer-events-none" />

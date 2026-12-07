@@ -624,7 +624,7 @@ export const NFTCard: React.FC<NFTCardProps> = ({ nft, variant = 'default', onAc
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.2 }}
-            className={`flex items-center gap-3 py-1.5 px-1 rounded-[2px] border-0 shadow-none group bg-transparent transition-colors cursor-pointer w-full select-none ${className}`}
+            className={`flex items-center gap-3 py-2 px-2.5 rounded-[2px] border-0 shadow-none group bg-transparent transition-colors cursor-pointer w-full select-none ${className}`}
             onClick={handleCardClick}
             onKeyDown={(e) => {
               if (e.key === 'Enter' || e.key === ' ') {
@@ -637,7 +637,7 @@ export const NFTCard: React.FC<NFTCardProps> = ({ nft, variant = 'default', onAc
             aria-label={`View NFT ${nft.title}`}
           >
             <div 
-              className="relative w-12 h-12 rounded-[2px] overflow-hidden flex-shrink-0 bg-[#0B1424]/40 border-0"
+              className="relative w-12 h-12 rounded-[2px] overflow-hidden flex-shrink-0 bg-[#0B1424]/40 border border-white/10 group-hover:border-white/20 transition-colors"
               onClick={(e) => { e.stopPropagation(); handlePreviewToggle(e); }}
             >
               {!isRowImageLoaded && (
@@ -726,7 +726,7 @@ export const NFTCard: React.FC<NFTCardProps> = ({ nft, variant = 'default', onAc
           type="nft"
           isActive={isActive}
           className={cn(
-            "snap-start border-0 bg-transparent shadow-none p-0",
+            "snap-start bg-transparent shadow-none",
             className
           )}
           style={{

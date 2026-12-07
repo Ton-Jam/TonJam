@@ -35,7 +35,7 @@ const GenesisScreen: React.FC = () => {
   }, [artists]);
 
   return (
-    <div className="min-h-screen bg-transparent text-white selection:bg-blue-500/30 overflow-x-hidden">
+    <div className="min-h-screen bg-transparent text-white selection:bg-blue-500/30 overflow-x-clip">
       {/* Immersive Atmospheric background */}
       <div className="fixed inset-0 pointer-events-none z-0">
         <div className="absolute top-0 left-1/4 w-[1000px] h-[1000px] bg-primary/10 blur-[180px] rounded-full -translate-y-1/2 animate-pulse"></div>

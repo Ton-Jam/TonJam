@@ -1,13 +1,25 @@
-import React, { useState, useEffect } from 'react';
-import { 
-  TrendingUp, Coins, Music, Gem, ExternalLink, Wallet, Sparkles, 
-  ChevronRight, RefreshCw, AlertCircle, ArrowUpRight, Check, Play
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import {
+  TrendingUp,
+  Coins,
+  Music,
+  Gem,
+  Wallet,
+  Sparkles,
+  RefreshCw,
+  ExternalLink,
+  ShieldCheck,
 } from 'lucide-react';
-import { motion, AnimatePresence } from 'motion/react';
 import * as RechartsPrimitive from 'recharts';
 import confetti from 'canvas-confetti';
 import { useToast } from '@/components/layout/ToastProvider';
 import { RoyaltiesSkeleton } from './Skeletons';
+import { useAuth } from '@/contexts/AuthContext';
+import { useTonAddress } from '@tonconnect/ui-react';
+import { db } from '@/lib/firebase';
+import { collection, doc, getDoc, getDocs, limit, orderBy, query, where } from 'firebase/firestore';
+import { authFetch } from '@/lib/apiClient';
+import { TON_TESTNET_CONFIG } from '@/lib/tonConfig';
 
 const { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Legend } = RechartsPrimitive as any;
 
@@ -19,181 +31,297 @@ const YAxisRC = YAxis as any;
 const TooltipRC = Tooltip as any;
 const LegendRC = Legend as any;
 
+interface RoyaltyLedgerEntry {
+  id: string;
+  type: string;
+  track: string;
+  amount: number;
+  token: string;
+  date: string;
+  isoDate: string;
+  status: string;
+  txHash?: string;
+  category: 'stream' | 'nft' | 'claim';
+}
+
+const WEEK_DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] as const;
+const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] as const;
+
 export const RoyaltiesDashboard: React.FC = () => {
   const toast = useToast();
+  const { user, userProfile } = useAuth();
+  const connectedTonAddress = useTonAddress();
+
   const [isLoading, setIsLoading] = useState(true);
   const [isClaiming, setIsClaiming] = useState(false);
-  const [claimedTotal, setClaimedTotal] = useState(24.50);
-  const [pendingBalance, setPendingBalance] = useState(4.82);
+  const [streamEarnings, setStreamEarnings] = useState(0);
+  const [nftCommissions, setNftCommissions] = useState(0);
+  const [claimedTotal, setClaimedTotal] = useState(0);
+  const [pendingBalance, setPendingBalance] = useState(0);
   const [selectedPeriod, setSelectedPeriod] = useState<'week' | 'month'>('week');
-  const [simLogs, setSimLogs] = useState<Array<{ text: string; type: 'info' | 'success' | 'metric' }>>([]);
-  const [activeSimulation, setActiveSimulation] = useState<string | null>(null);
+  const [transactions, setTransactions] = useState<RoyaltyLedgerEntry[]>([]);
+
+  const payoutWallet = connectedTonAddress || userProfile?.walletAddress || '';
+
+  const loadRoyaltiesLedger = useCallback(async () => {
+    const uid = user?.uid || userProfile?.uid;
+    if (!uid) {
+      setStreamEarnings(0);
+      setNftCommissions(0);
+      setClaimedTotal(0);
+      setPendingBalance(0);
+      setTransactions([]);
+      setIsLoading(false);
+      return;
+    }
+
+    setIsLoading(true);
+    try {
+      // 1. Fetch creator royalty balance summary from Firestore
+      try {
+        const royaltySnap = await getDoc(doc(db, 'royalties', uid));
+        if (royaltySnap.exists()) {
+          const rData = royaltySnap.data() || {};
+          setPendingBalance(Number(rData.unclaimedAmount || 0));
+          setClaimedTotal(Number(rData.totalClaimed || 0));
+          setStreamEarnings(Number(rData.streamEarnings || 0));
+          setNftCommissions(Number(rData.nftEarnings || 0));
+        } else {
+          setPendingBalance(0);
+          setClaimedTotal(0);
+          setStreamEarnings(0);
+          setNftCommissions(0);
+        }
+      } catch {
+        // Leave zeroed when unprovisioned or offline
+      }
+
+      const ledgerEntries: RoyaltyLedgerEntry[] = [];
+      const seenIds = new Set<string>();
+
+      // 2. Fetch primary & secondary creator NFT royalty sales
+      try {
+        const salesQuery = query(
+          collection(db, 'nftSales'),
+          where('creatorId', '==', uid),
+          orderBy('createdAt', 'desc'),
+          limit(25)
+        );
+        const salesSnap = await getDocs(salesQuery);
+        salesSnap.forEach((docSnap) => {
+          const d = docSnap.data() || {};
+          const royaltyAmt = Number(d.creatorRoyaltyTon ?? 0);
+          if (royaltyAmt <= 0) return;
+          const isoDate = String(d.createdAt || d.timestamp || '');
+          seenIds.add(`sale-${docSnap.id}`);
+          ledgerEntries.push({
+            id: `sale-${docSnap.id}`,
+            type: d.type === 'auction_settlement' ? 'Auction Royalty' : 'NFT Royalty Split',
+            track: String(d.nftTitle || `NFT #${String(d.nftId || '').slice(0, 6)}`),
+            amount: royaltyAmt,
+            token: 'GRAM',
+            date: isoDate ? new Date(isoDate).toLocaleDateString() : 'Settled',
+            isoDate,
+            status: String(d.status || 'confirmed'),
+            txHash: d.txHash,
+            category: 'nft',
+          });
+        });
+      } catch {
+        // Ignore offline/index pending gracefully
+      }
+
+      // 3. Fetch royalty payouts & settlements from transactions ledger
+      try {
+        const txQuery = query(
+          collection(db, 'transactions'),
+          where('participants', 'array-contains', uid),
+          orderBy('timestamp', 'desc'),
+          limit(30)
+        );
+        const txSnap = await getDocs(txQuery);
+        txSnap.forEach((docSnap) => {
+          const d = docSnap.data() || {};
+          const txType = String(d.type || '');
+          if (
+            txType !== 'royalty_claim' &&
+            txType !== 'streaming_royalty' &&
+            txType !== 'auction_settlement' &&
+            txType !== 'nft_sale'
+          ) {
+            return;
+          }
+          const amt = Number(d.artistShare ?? d.amount ?? 0);
+          if (amt <= 0) return;
+          const entryKey = `tx-${docSnap.id}`;
+          if (seenIds.has(entryKey)) return;
+          seenIds.add(entryKey);
+
+          const isoDate = String(d.timestamp || d.createdAt || '');
+          const category: RoyaltyLedgerEntry['category'] =
+            txType === 'royalty_claim'
+              ? 'claim'
+              : txType === 'streaming_royalty'
+              ? 'stream'
+              : 'nft';
+
+          ledgerEntries.push({
+            id: entryKey,
+            type:
+              txType === 'royalty_claim'
+                ? 'Payout Claimed'
+                : txType === 'streaming_royalty'
+                ? 'Stream Share'
+                : 'NFT Secondary Split',
+            track: String(d.trackTitle || 'On-Chain Settlement'),
+            amount: amt,
+            token: 'GRAM',
+            date: isoDate ? new Date(isoDate).toLocaleDateString() : 'Settled',
+            isoDate,
+            status: String(d.status || 'settled'),
+            txHash: d.txHash,
+            category,
+          });
+        });
+      } catch {
+        // Ignore offline/query errors gracefully
+      }
+
+      ledgerEntries.sort(
+        (a, b) => new Date(b.isoDate || 0).getTime() - new Date(a.isoDate || 0).getTime()
+      );
+      setTransactions(ledgerEntries);
+    } finally {
+      setIsLoading(false);
+    }
+  }, [user?.uid, userProfile?.uid]);
 
   useEffect(() => {
-    const timer = setTimeout(() => {
-      setIsLoading(false);
-    }, 550);
-    return () => clearTimeout(timer);
-  }, []);
+    loadRoyaltiesLedger();
+  }, [loadRoyaltiesLedger]);
 
-  // Earnings Data
-  const weeklyEarnings = [
-    { name: 'Mon', Streams: 0.21, NFTSales: 0.50, Total: 0.71 },
-    { name: 'Tue', Streams: 0.35, NFTSales: 0.00, Total: 0.35 },
-    { name: 'Wed', Streams: 0.18, NFTSales: 1.20, Total: 1.38 },
-    { name: 'Thu', Streams: 0.42, NFTSales: 0.40, Total: 0.82 },
-    { name: 'Fri', Streams: 0.51, NFTSales: 0.00, Total: 0.51 },
-    { name: 'Sat', Streams: 0.88, NFTSales: 2.50, Total: 3.38 },
-    { name: 'Sun', Streams: 0.65, NFTSales: 1.80, Total: 2.45 },
-  ];
+  // Aggregate real weekly & monthly chart series from ledgerEntries
+  const chartData = useMemo(() => {
+    if (selectedPeriod === 'week') {
+      const orderedDays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+      const map = new Map<string, { Streams: number; NFTSales: number }>();
+      orderedDays.forEach((d) => map.set(d, { Streams: 0, NFTSales: 0 }));
 
-  const monthlyEarnings = [
-    { name: 'Jan', Streams: 4.2, NFTSales: 12.5, Total: 16.7 },
-    { name: 'Feb', Streams: 5.8, NFTSales: 8.0, Total: 13.8 },
-    { name: 'Mar', Streams: 7.1, NFTSales: 15.4, Total: 22.5 },
-    { name: 'Apr', Streams: 6.9, NFTSales: 24.0, Total: 30.9 },
-    { name: 'May', Streams: 8.5, NFTSales: 18.2, Total: 26.7 },
-    { name: 'Jun', Streams: 12.4, NFTSales: 32.5, Total: 44.9 },
-  ];
+      transactions.forEach((tx) => {
+        if (tx.category === 'claim') return;
+        const dt = tx.isoDate ? new Date(tx.isoDate) : null;
+        if (!dt || isNaN(dt.getTime())) return;
+        const dayName = WEEK_DAYS[dt.getDay()];
+        const bucket = map.get(dayName);
+        if (!bucket) return;
+        if (tx.category === 'stream') bucket.Streams += tx.amount;
+        else bucket.NFTSales += tx.amount;
+      });
 
-  const chartData = selectedPeriod === 'week' ? weeklyEarnings : monthlyEarnings;
+      return orderedDays.map((name) => {
+        const b = map.get(name)!;
+        return {
+          name,
+          Streams: Number(b.Streams.toFixed(3)),
+          NFTSales: Number(b.NFTSales.toFixed(3)),
+          Total: Number((b.Streams + b.NFTSales).toFixed(3)),
+        };
+      });
+    }
 
-  // Recent Transactions
-  const [transactions, setTransactions] = useState([
-    { id: 'tx-1', type: 'Stream Share', track: 'Cyberpunk Odyssey', amount: 0.045, token: 'TON', date: 'Just now', status: 'Settled', block: '#394021' },
-    { id: 'tx-2', type: 'NFT Secondary Sale', track: 'Durov Collective Vinyl', amount: 1.80, token: 'TON', date: '2 hours ago', status: 'Settled', block: '#393994' },
-    { id: 'tx-3', type: 'Stream Share', track: 'Gram Gram Vibing', amount: 0.012, token: 'TON', date: '5 hours ago', status: 'Settled', block: '#393850' },
-    { id: 'tx-4', type: 'Stream Share', track: 'Satoshi Sync', amount: 0.088, token: 'TON', date: '1 day ago', status: 'Settled', block: '#393101' },
-    { id: 'tx-5', type: 'NFT Secondary Sale', track: 'Golden TON Record #8', amount: 2.50, token: 'TON', date: '2 days ago', status: 'Settled', block: '#392219' },
-  ]);
+    const monthBuckets = new Map<string, { Streams: number; NFTSales: number }>();
+    const now = new Date();
+    const recentMonths: string[] = [];
+    for (let i = 5; i >= 0; i--) {
+      const mDate = new Date(now.getFullYear(), now.getMonth() - i, 1);
+      const label = MONTH_NAMES[mDate.getMonth()];
+      recentMonths.push(label);
+      monthBuckets.set(label, { Streams: 0, NFTSales: 0 });
+    }
 
-  const handleClaim = () => {
+    transactions.forEach((tx) => {
+      if (tx.category === 'claim') return;
+      const dt = tx.isoDate ? new Date(tx.isoDate) : null;
+      if (!dt || isNaN(dt.getTime())) return;
+      const label = MONTH_NAMES[dt.getMonth()];
+      const bucket = monthBuckets.get(label);
+      if (!bucket) return;
+      if (tx.category === 'stream') bucket.Streams += tx.amount;
+      else bucket.NFTSales += tx.amount;
+    });
+
+    return recentMonths.map((name) => {
+      const b = monthBuckets.get(name)!;
+      return {
+        name,
+        Streams: Number(b.Streams.toFixed(3)),
+        NFTSales: Number(b.NFTSales.toFixed(3)),
+        Total: Number((b.Streams + b.NFTSales).toFixed(3)),
+      };
+    });
+  }, [transactions, selectedPeriod]);
+
+  const handleClaim = async () => {
     if (pendingBalance <= 0) {
       toast.info('Zero Balance', 'No pending royalties available to claim right now.');
       return;
     }
-    
-    setIsClaiming(true);
-    toast.info('Initiating TON Claim', 'Interacting with TonJamRoyaltyDistributor.tact...');
 
-    setTimeout(() => {
-      // Confetti on success
+    if (!payoutWallet) {
+      toast.error('Wallet Required', 'Connect your TON Testnet wallet to claim royalties.');
+      return;
+    }
+
+    setIsClaiming(true);
+    try {
+      const res = await authFetch('/api/royalties/claim', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          recipientAddress: payoutWallet,
+          network: 'testnet',
+          chainId: -3,
+        }),
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data?.error || 'Royalty claim failed');
+      }
+
       confetti({
         particleCount: 80,
         spread: 60,
         origin: { y: 0.8 },
-        colors: ['#0052FF', '#00D1FF', '#2BE08C']
+        colors: ['#00B4D8', '#0088CC', '#34D399'],
       });
 
-      setClaimedTotal(prev => prev + pendingBalance);
       setPendingBalance(0);
-      setIsClaiming(false);
-      
+      setClaimedTotal(Number(data.totalClaimed ?? claimedTotal + Number(data.claimedAmount || 0)));
       toast.success(
-        'Royalties Claimed Successfully',
-        `Successfully transferred ${pendingBalance.toFixed(2)} TON directly to your smart contract wallet.`
+        'Royalties Claimed',
+        `Settled ${Number(data.claimedAmount || 0).toFixed(3)} GRAM to your creator ledger.`
       );
-    }, 2000);
+      loadRoyaltiesLedger();
+    } catch (err: any) {
+      toast.error('Claim Failed', err?.message || 'Unable to claim royalties right now.');
+    } finally {
+      setIsClaiming(false);
+    }
   };
 
-  const simulateStreamRoyalty = () => {
-    setActiveSimulation('stream');
-    setSimLogs([]);
-    const logs: Array<{ text: string; type: 'info' | 'success' | 'metric' }> = [
-      { text: '▶ STARTING TVM STREAMS SETTLEMENT AGENT...', type: 'info' },
-      { text: '⚡ Calling contract: TonJamRoyaltyDistributor.tact', type: 'info' },
-      { text: '📥 Intercepting play count stream: +1,240 collective plays', type: 'info' },
-      { text: '⛽ Gas consumed: 11,200 nanoton (Optimized on-chain route)', type: 'metric' },
-      { text: '✨ Royalty distribution: +0.125 TON accumulated to Pending', type: 'success' },
-      { text: '✅ LEDGER STATE MUTATED', type: 'success' }
-    ];
-
-    let delay = 0;
-    logs.forEach((log) => {
-      setTimeout(() => {
-        setSimLogs(prev => [...prev, log]);
-      }, delay);
-      delay += 150;
-    });
-
-    setTimeout(() => {
-      setPendingBalance(prev => parseFloat((prev + 0.125).toFixed(3)));
-      // Add transaction
-      const newTx = {
-        id: `tx-${Date.now()}`,
-        type: 'Stream Share',
-        track: 'Satoshi Sync (Live Sim)',
-        amount: 0.125,
-        token: 'TON',
-        date: 'Just now',
-        status: 'Settled',
-        block: '#394025'
-      };
-      setTransactions(prev => [newTx, ...prev]);
-      setActiveSimulation(null);
-      toast.success('Simulation Complete', '+0.125 TON added to pending royalties balance.');
-    }, 1200);
-  };
-
-  const simulateNftResaleRoyalty = () => {
-    setActiveSimulation('resale');
-    setSimLogs([]);
-    const logs: Array<{ text: string; type: 'info' | 'success' | 'metric' }> = [
-      { text: '▶ INITIATING SECONDARY NFT MARKETPLACE LIQUIDITY TRACE...', type: 'info' },
-      { text: '⚡ Resolving Contract: TonJamMarketplace.tact', type: 'info' },
-      { text: '📥 Secondary sale triggered on Getgems (Value: 15.00 TON)', type: 'info' },
-      { text: '🎨 Creator royalty commission: 10% (1.50 TON split)', type: 'info' },
-      { text: '⛽ Gas consumed: 41,500 nanoton', type: 'metric' },
-      { text: '✨ Royalty payout: +1.50 TON accumulated to Pending', type: 'success' },
-      { text: '✅ MUTATION COMMITTED TO TON BLOCKCHAIN', type: 'success' }
-    ];
-
-    let delay = 0;
-    logs.forEach((log) => {
-      setTimeout(() => {
-        setSimLogs(prev => [...prev, log]);
-      }, delay);
-      delay += 150;
-    });
-
-    setTimeout(() => {
-      setPendingBalance(prev => parseFloat((prev + 1.50).toFixed(3)));
-      // Add transaction
-      const newTx = {
-        id: `tx-${Date.now()}`,
-        type: 'NFT Secondary Sale',
-        track: 'Golden TON Record #12 (Live Sim)',
-        amount: 1.50,
-        token: 'TON',
-        date: 'Just now',
-        status: 'Settled',
-        block: '#394026'
-      };
-      setTransactions(prev => [newTx, ...prev]);
-      setActiveSimulation(null);
-      toast.success('Simulation Complete', '+1.50 TON added to pending royalties balance.');
-    }, 1200);
-  };
-
-  // Custom chart tooltip
   const CustomTooltip = ({ active, payload, label }: any) => {
     if (active && payload && payload.length) {
       return (
-        <div className="bg-[#080d22] p-3 rounded-lg shadow-xl text-left border-none">
+        <div className="bg-[#091220] p-3 rounded-lg shadow-xl text-left border-none">
           <p className="text-[10px] font-black uppercase text-slate-400 tracking-wider mb-1.5">{label}</p>
           {payload.map((pld: any, index: number) => (
-            <div key={index} className="flex items-center gap-3 text-[11px] font-mono py-0.5">
+            <div key={index} className="flex items-center gap-3 text-[11px] font-mono tabular-nums py-0.5">
               <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: pld.color }} />
               <span className="text-slate-300">{pld.name}:</span>
-              <span className="font-bold text-white">{pld.value.toFixed(3)} TON</span>
+              <span className="font-bold text-white">{Number(pld.value || 0).toFixed(3)} GRAM</span>
             </div>
           ))}
-          <div className="mt-1.5 pt-1.5 border-t border-white/5 flex justify-between text-[10px] font-bold text-emerald-400">
-            <span>Total:</span>
-            <span>
-              {payload.reduce((acc: number, p: any) => acc + p.value, 0).toFixed(3)} TON
-            </span>
-          </div>
         </div>
       );
     }
@@ -206,303 +334,282 @@ export const RoyaltiesDashboard: React.FC = () => {
 
   return (
     <div className="space-y-8 text-left select-none">
-      
-      {/* 1. TOP HEADER & METRICS */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-        
-        {/* Stream Earnings Card */}
-        <div className="bg-[#121833]/40 p-5 rounded-2xl flex flex-col justify-between space-y-4">
+      {/* 1. TOP METRICS */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {/* Stream Royalties */}
+        <div className="bg-[var(--tj-color-surface-default,#0D1628)] p-5 rounded-[var(--tj-radius-lg,10px)] flex flex-col justify-between space-y-4">
           <div className="flex justify-between items-start">
             <div className="p-3 rounded-xl bg-blue-500/10 text-blue-400">
               <Music className="w-5 h-5" />
             </div>
-            <span className="text-[9px] font-mono font-bold bg-blue-500/10 text-blue-400 px-2 py-0.5 rounded-md uppercase tracking-wider">
+            <span className="text-[10px] font-mono font-bold bg-blue-500/10 text-blue-400 px-2 py-0.5 rounded-md uppercase tracking-wider">
               Streams
             </span>
           </div>
           <div>
             <span className="text-[10px] text-slate-400 uppercase font-black tracking-widest block">Stream Royalties</span>
-            <span className="text-2xl font-black font-mono text-white mt-1 block">
-              14.285 <span className="text-xs text-blue-400 font-bold">TON</span>
+            <span className="text-2xl font-black font-mono tabular-nums text-white mt-1 block">
+              {streamEarnings.toFixed(3)} <span className="text-xs text-blue-400 font-bold">GRAM</span>
             </span>
-            <p className="text-[9px] text-slate-500 mt-1 leading-normal">Earnings gathered from active decentralized network listener nodes</p>
+            <p className="text-[11px] text-slate-400 mt-1 leading-normal">Verified listener streaming revenue</p>
           </div>
         </div>
 
-        {/* NFT Secondary Sales Card */}
-        <div className="bg-[#121833]/40 p-5 rounded-2xl flex flex-col justify-between space-y-4">
+        {/* NFT Commissions */}
+        <div className="bg-[var(--tj-color-surface-default,#0D1628)] p-5 rounded-[var(--tj-radius-lg,10px)] flex flex-col justify-between space-y-4">
           <div className="flex justify-between items-start">
             <div className="p-3 rounded-xl bg-purple-500/10 text-purple-400">
               <Gem className="w-5 h-5" />
             </div>
-            <span className="text-[9px] font-mono font-bold bg-purple-500/10 text-purple-400 px-2 py-0.5 rounded-md uppercase tracking-wider">
+            <span className="text-[10px] font-mono font-bold bg-purple-500/10 text-purple-400 px-2 py-0.5 rounded-md uppercase tracking-wider">
               Resales
             </span>
           </div>
           <div>
             <span className="text-[10px] text-slate-400 uppercase font-black tracking-widest block">NFT Commissions</span>
-            <span className="text-2xl font-black font-mono text-white mt-1 block">
-              15.035 <span className="text-xs text-purple-400 font-bold">TON</span>
+            <span className="text-2xl font-black font-mono tabular-nums text-white mt-1 block">
+              {nftCommissions.toFixed(3)} <span className="text-xs text-purple-400 font-bold">GRAM</span>
             </span>
-            <p className="text-[9px] text-slate-500 mt-1 leading-normal">On-chain creator fee splits from secondary market asset resales</p>
+            <p className="text-[11px] text-slate-400 mt-1 leading-normal">Primary & secondary creator royalty splits</p>
           </div>
         </div>
 
-        {/* Total Settled & Claimed */}
-        <div className="bg-[#121833]/40 p-5 rounded-2xl flex flex-col justify-between space-y-4">
+        {/* Claimed Total */}
+        <div className="bg-[var(--tj-color-surface-default,#0D1628)] p-5 rounded-[var(--tj-radius-lg,10px)] flex flex-col justify-between space-y-4">
           <div className="flex justify-between items-start">
             <div className="p-3 rounded-xl bg-emerald-500/10 text-emerald-400">
               <Wallet className="w-5 h-5" />
             </div>
-            <span className="text-[9px] font-mono font-bold bg-emerald-500/10 text-emerald-400 px-2 py-0.5 rounded-md uppercase tracking-wider">
+            <span className="text-[10px] font-mono font-bold bg-emerald-500/10 text-emerald-400 px-2 py-0.5 rounded-md uppercase tracking-wider">
               Claimed
             </span>
           </div>
           <div>
             <span className="text-[10px] text-slate-400 uppercase font-black tracking-widest block">Total Settled</span>
-            <span className="text-2xl font-black font-mono text-emerald-400 mt-1 block">
-              {claimedTotal.toFixed(2)} <span className="text-xs text-emerald-500 font-bold">TON</span>
+            <span className="text-2xl font-black font-mono tabular-nums text-emerald-400 mt-1 block">
+              {claimedTotal.toFixed(3)} <span className="text-xs text-emerald-500 font-bold">GRAM</span>
             </span>
-            <p className="text-[9px] text-slate-500 mt-1 leading-normal">Funds successfully withdrawn into your primary personal wallet</p>
+            <p className="text-[11px] text-slate-400 mt-1 leading-normal">Disbursed to your creator payout wallet</p>
           </div>
         </div>
 
-        {/* Pending Claim Agent Card */}
-        <div className="bg-gradient-to-br from-[#0c1a3f] to-[#040e26] p-5 rounded-2xl flex flex-col justify-between space-y-4 relative overflow-hidden">
-          {/* Subtle light effect instead of border */}
-          <div className="absolute inset-0 bg-[#0052FF]/5 pointer-events-none" />
+        {/* Pending Claim Card */}
+        <div className="bg-gradient-to-br from-[#0F1E3B] to-[#091220] p-5 rounded-[var(--tj-radius-lg,10px)] flex flex-col justify-between space-y-4 relative overflow-hidden">
           <div className="flex justify-between items-start relative z-10">
-            <span className="text-[8px] font-black bg-amber-500/10 text-amber-400 px-2.5 py-1 rounded-full uppercase tracking-wider flex items-center gap-1">
-              <Sparkles className="w-3 h-3 animate-pulse" /> Pending Sync
+            <span className="text-[10px] font-bold bg-amber-500/10 text-amber-400 px-2.5 py-1 rounded-full uppercase tracking-wider flex items-center gap-1">
+              <Sparkles className="w-3 h-3" /> Pending Sync
             </span>
-            <span className="text-[10px] font-mono text-slate-500">TACT Contract</span>
+            <span className="text-[10px] font-mono text-slate-400">Testnet (-3)</span>
           </div>
           <div className="relative z-10">
             <span className="text-[10px] text-slate-400 uppercase font-black tracking-widest block">Pending Balance</span>
-            <span className="text-3xl font-black font-mono text-amber-400 mt-1 block">
-              {pendingBalance.toFixed(3)} <span className="text-sm font-bold text-amber-500">TON</span>
+            <span className="text-3xl font-black font-mono tabular-nums text-amber-400 mt-1 block">
+              {pendingBalance.toFixed(3)} <span className="text-sm font-bold text-amber-500">GRAM</span>
             </span>
-            
+
             <button
+              type="button"
               onClick={handleClaim}
               disabled={isClaiming || pendingBalance <= 0}
-              className={`w-full mt-4 py-2.5 rounded-xl text-xs font-black uppercase tracking-widest transition-all duration-200 cursor-pointer flex items-center justify-center gap-2 ${
-                pendingBalance > 0 
-                  ? 'bg-[#0052FF] hover:bg-blue-600 text-white shadow-lg shadow-blue-500/25 active:scale-95' 
-                  : 'bg-slate-900/80 text-slate-600 cursor-not-allowed'
+              className={`w-full min-h-[44px] mt-4 py-2.5 rounded-xl text-xs font-black uppercase tracking-widest transition-all cursor-pointer border-0 flex items-center justify-center gap-2 ${
+                pendingBalance > 0
+                  ? 'bg-[#00B4D8] hover:bg-[#21C2E8] text-[#04101D] active:scale-95'
+                  : 'bg-[#111F36] text-slate-500 cursor-not-allowed'
               }`}
             >
               {isClaiming ? (
                 <>
                   <RefreshCw className="w-3.5 h-3.5 animate-spin" />
-                  Claiming...
+                  <span>Claiming...</span>
                 </>
               ) : (
                 <>
                   <Coins className="w-3.5 h-3.5" />
-                  Claim to Wallet
+                  <span>Claim to Wallet</span>
                 </>
               )}
             </button>
           </div>
         </div>
-
       </div>
 
-      {/* 2. RECHARTS BAR CHART VISUALIZER */}
-      <div className="bg-[#121833]/20 p-6 rounded-2xl space-y-4">
+      {/* 2. REVENUE VISUALIZER */}
+      <div className="bg-[var(--tj-color-surface-default,#0D1628)] p-5 sm:p-6 rounded-[var(--tj-radius-lg,10px)] space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <h4 className="text-xs font-black text-white uppercase tracking-widest flex items-center gap-1.5">
-              <TrendingUp className="w-4.5 h-4.5 text-blue-400" />
-              On-Chain Revenue Stream Visualizer
+              <TrendingUp className="w-4 h-4 text-[#00B4D8]" />
+              Royalty Revenue Stream
             </h4>
-            <p className="text-[8px] font-bold text-slate-500 uppercase tracking-widest mt-0.5">
-              Historical distribution records compiled from TON block transactions
+            <p className="text-[11px] text-slate-400 mt-0.5">
+              Aggregated from settled on-chain sales & stream payouts
             </p>
           </div>
 
-          {/* Tab Switcher */}
-          <div className="bg-slate-900/60 p-1 rounded-xl flex items-center self-start sm:self-auto">
+          <div className="bg-[#111F36] p-1 rounded-xl flex items-center self-start sm:self-auto">
             <button
+              type="button"
               onClick={() => setSelectedPeriod('week')}
-              className={`px-3 py-1.5 text-[9px] font-black uppercase tracking-widest rounded-lg cursor-pointer transition-all ${
-                selectedPeriod === 'week' ? 'bg-[#0052FF] text-white' : 'text-slate-500 hover:text-white'
+              className={`min-h-[44px] px-3.5 text-xs font-bold uppercase tracking-wider rounded-lg cursor-pointer border-0 transition-all ${
+                selectedPeriod === 'week' ? 'bg-[#00B4D8] text-[#04101D]' : 'bg-transparent text-slate-400 hover:text-white'
               }`}
             >
-              Weekly Trace
+              Weekly
             </button>
             <button
+              type="button"
               onClick={() => setSelectedPeriod('month')}
-              className={`px-3 py-1.5 text-[9px] font-black uppercase tracking-widest rounded-lg cursor-pointer transition-all ${
-                selectedPeriod === 'month' ? 'bg-[#0052FF] text-white' : 'text-slate-500 hover:text-white'
+              className={`min-h-[44px] px-3.5 text-xs font-bold uppercase tracking-wider rounded-lg cursor-pointer border-0 transition-all ${
+                selectedPeriod === 'month' ? 'bg-[#00B4D8] text-[#04101D]' : 'bg-transparent text-slate-400 hover:text-white'
               }`}
             >
-              Monthly Trace
+              Monthly
             </button>
           </div>
         </div>
 
-        {/* Recharts BarChart container */}
-        <div className="w-full h-[220px] pt-4">
+        <div className="w-full h-[220px] pt-2">
           <ResponsiveContainerRC width="100%" height="100%">
-            <BarChartRC
-              data={chartData}
-              margin={{ top: 10, right: 10, left: -25, bottom: 0 }}
-            >
-              <XAxisRC 
-                dataKey="name" 
-                tick={{ fill: '#64748b', fontSize: 9, fontWeight: 'bold' }} 
-                axisLine={false} 
+            <BarChartRC data={chartData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+              <XAxisRC
+                dataKey="name"
+                tick={{ fill: '#94a3b8', fontSize: 10, fontWeight: 'bold' }}
+                axisLine={false}
                 tickLine={false}
               />
-              <YAxisRC 
-                tick={{ fill: '#64748b', fontSize: 9, fontWeight: 'bold' }} 
-                axisLine={false} 
+              <YAxisRC
+                tick={{ fill: '#94a3b8', fontSize: 10, fontWeight: 'bold' }}
+                axisLine={false}
                 tickLine={false}
               />
-              <TooltipRC content={<CustomTooltip />} cursor={{ fill: 'rgba(255, 255, 255, 0.02)' }} />
-              <LegendRC 
-                verticalAlign="top" 
-                height={36} 
+              <TooltipRC content={<CustomTooltip />} cursor={{ fill: 'rgba(255, 255, 255, 0.03)' }} />
+              <LegendRC
+                verticalAlign="top"
+                height={34}
                 iconSize={10}
                 iconType="circle"
-                wrapperStyle={{ fontSize: 10, fontWeight: 'bold', textTransform: 'uppercase', letterSpacing: '0.1em' }}
+                wrapperStyle={{ fontSize: 10, fontWeight: 'bold', textTransform: 'uppercase', letterSpacing: '0.08em' }}
               />
-              <BarRC 
-                dataKey="Streams" 
-                name="Stream Payouts" 
-                fill="#0052FF" 
-                radius={[4, 4, 0, 0]} 
-                maxBarSize={30}
-                isAnimationActive={true}
-                animationDuration={1200}
-                animationEasing="ease-out"
-              />
-              <BarRC 
-                dataKey="NFTSales" 
-                name="NFT Royalties" 
-                fill="#a855f7" 
-                radius={[4, 4, 0, 0]} 
-                maxBarSize={30}
-                isAnimationActive={true}
-                animationDuration={1200}
-                animationEasing="ease-out"
-              />
+              <BarRC dataKey="Streams" name="Stream Payouts" fill="#00B4D8" radius={[4, 4, 0, 0]} maxBarSize={30} />
+              <BarRC dataKey="NFTSales" name="NFT Royalties" fill="#a855f7" radius={[4, 4, 0, 0]} maxBarSize={30} />
             </BarChartRC>
           </ResponsiveContainerRC>
         </div>
       </div>
 
-      {/* 3. SIMULATOR AND TRANSACTIONS */}
+      {/* 3. PAYOUT PROTOCOL & LIVE LEDGER RECEIPTS */}
       <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
-        
-        {/* Playful Interactive Simulator */}
-        <div className="lg:col-span-2 bg-[#121833]/20 p-5 rounded-2xl flex flex-col justify-between space-y-4">
-          <div className="space-y-1.5">
+        <div className="lg:col-span-2 bg-[var(--tj-color-surface-default,#0D1628)] p-5 rounded-[var(--tj-radius-lg,10px)] flex flex-col justify-between space-y-4">
+          <div className="space-y-2">
             <h5 className="text-xs font-black text-white uppercase tracking-widest flex items-center gap-1.5">
-              <Sparkles className="w-4 h-4 text-amber-400" />
-              On-Chain Event Simulator
+              <ShieldCheck className="w-4 h-4 text-[#00B4D8]" />
+              Royalty Settlement Rules
             </h5>
-            <p className="text-[8.5px] text-slate-500 leading-relaxed">
-              Manually trigger on-chain stream actions or NFT trading events to inspect real-time royalty payouts routed via Tact Smart Contracts.
+            <p className="text-xs text-slate-300 leading-relaxed">
+              Primary and secondary NFT settlements split 5% platform fee (`500 bps`) and creator royalties (up to 15%) atomically on TON Testnet (`-3`).
             </p>
           </div>
 
-          <div className="space-y-2.5">
-            <button
-              onClick={simulateStreamRoyalty}
-              disabled={activeSimulation !== null}
-              className="w-full py-2.5 bg-blue-600/10 hover:bg-blue-600/20 text-blue-400 text-[10px] font-black uppercase tracking-widest rounded-xl transition-all cursor-pointer flex items-center justify-center gap-2 active:scale-98"
-            >
-              <Play className="w-3.5 h-3.5 fill-current" />
-              Simulate Stream (+0.125 TON)
-            </button>
-
-            <button
-              onClick={simulateNftResaleRoyalty}
-              disabled={activeSimulation !== null}
-              className="w-full py-2.5 bg-purple-600/10 hover:bg-purple-600/20 text-purple-400 text-[10px] font-black uppercase tracking-widest rounded-xl transition-all cursor-pointer flex items-center justify-center gap-2 active:scale-98"
-            >
-              <ArrowUpRight className="w-3.5 h-3.5" />
-              Simulate NFT Resale (+1.50 TON)
-            </button>
-          </div>
-
-          {/* Simulator Console Trace logs */}
-          <div className="bg-black/40 rounded-xl p-3 h-[130px] flex flex-col justify-between overflow-hidden">
-            <span className="text-[8px] font-mono font-bold text-slate-500 uppercase tracking-widest block mb-1">
-              TVM_LOGS: ON-CHAIN SETTLEMENT TRACE
-            </span>
-            <div className="flex-1 overflow-y-auto no-scrollbar font-mono text-[8px] space-y-1">
-              {simLogs.length === 0 ? (
-                <div className="h-full flex flex-col items-center justify-center text-slate-600 text-center uppercase tracking-widest">
-                  <span className="text-[7.5px] font-bold">Awaiting Transaction Event...</span>
-                </div>
-              ) : (
-                simLogs.map((log, i) => (
-                  <div 
-                    key={i} 
-                    className={`p-1 rounded ${
-                      log.type === 'success' 
-                        ? 'text-emerald-400 bg-emerald-500/5' 
-                        : log.type === 'metric' 
-                        ? 'text-amber-400 bg-amber-500/5' 
-                        : 'text-slate-300'
-                    }`}
-                  >
-                    {log.text}
-                  </div>
-                ))
-              )}
+          <div className="space-y-2.5 text-xs">
+            <div className="p-3 rounded-xl bg-[#111F36] flex items-center justify-between">
+              <span className="text-slate-400">Linked Payout Wallet</span>
+              <span className="font-mono text-white">
+                {payoutWallet ? `${payoutWallet.slice(0, 6)}...${payoutWallet.slice(-4)}` : 'Not Linked'}
+              </span>
+            </div>
+            <div className="p-3 rounded-xl bg-[#111F36] flex items-center justify-between">
+              <span className="text-slate-400">Active Chain</span>
+              <span className="font-mono text-[#00B4D8]">TON Testnet (-3)</span>
             </div>
           </div>
+
+          <a
+            href={TON_TESTNET_CONFIG.scanUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="min-h-[44px] w-full rounded-xl bg-[#111F36] hover:bg-[#132B49] text-slate-200 text-xs font-bold flex items-center justify-center gap-2 transition-colors"
+          >
+            <span>Open TON Testnet Explorer</span>
+            <ExternalLink className="w-3.5 h-3.5" />
+          </a>
         </div>
 
-        {/* Transaction History */}
-        <div className="lg:col-span-3 bg-[#121833]/20 p-5 rounded-2xl space-y-4">
+        <div className="lg:col-span-3 bg-[var(--tj-color-surface-default,#0D1628)] p-5 rounded-[var(--tj-radius-lg,10px)] space-y-4">
           <div className="flex items-center justify-between">
             <h5 className="text-xs font-black text-white uppercase tracking-widest">
-              Live Settlement Receipts
+              Creator Payout History ({transactions.length})
             </h5>
-            <span className="text-[8px] font-mono bg-emerald-500/10 text-emerald-400 px-2 py-0.5 rounded uppercase font-bold tracking-wider">
-              Sync Active
-            </span>
+            <button
+              type="button"
+              onClick={loadRoyaltiesLedger}
+              className="min-h-[44px] px-3 rounded-lg bg-[#111F36] hover:bg-[#132B49] text-xs font-semibold text-slate-300 hover:text-white flex items-center gap-1.5 cursor-pointer border-0"
+            >
+              <RefreshCw className="w-3.5 h-3.5" />
+              <span>Refresh</span>
+            </button>
           </div>
 
-          <div className="space-y-2.5 max-h-[240px] overflow-y-auto no-scrollbar pr-1">
-            {transactions.map((tx) => (
-              <div 
-                key={tx.id} 
-                className="bg-slate-900/40 hover:bg-slate-900/60 p-3 rounded-xl flex items-center justify-between gap-4 transition-colors"
-              >
-                <div className="flex items-center gap-3 min-w-0">
-                  <div className={`p-2 rounded-lg shrink-0 ${
-                    tx.type.includes('NFT') ? 'bg-purple-500/10 text-purple-400' : 'bg-blue-500/10 text-blue-400'
-                  }`}>
-                    {tx.type.includes('NFT') ? <Gem className="w-4 h-4" /> : <Music className="w-4 h-4" />}
+          {transactions.length === 0 ? (
+            <div className="py-10 text-center rounded-xl bg-[#111F36]/60 space-y-1.5">
+              <Coins className="w-7 h-7 text-slate-500 mx-auto" />
+              <p className="text-sm font-semibold text-white">No Royalty Payouts Recorded Yet</p>
+              <p className="text-xs text-slate-400 max-w-sm mx-auto">
+                Settled NFT sales, auction royalties, and payout claims will appear here automatically.
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-2.5 max-h-[280px] overflow-y-auto no-scrollbar pr-1">
+              {transactions.map((tx) => (
+                <div
+                  key={tx.id}
+                  className="bg-[#111F36] hover:bg-[#132B49] p-3 rounded-xl flex items-center justify-between gap-4 transition-colors"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div
+                      className={`p-2 rounded-lg shrink-0 ${
+                        tx.category === 'nft'
+                          ? 'bg-purple-500/15 text-purple-400'
+                          : tx.category === 'claim'
+                          ? 'bg-emerald-500/15 text-emerald-400'
+                          : 'bg-blue-500/15 text-blue-400'
+                      }`}
+                    >
+                      {tx.category === 'nft' ? (
+                        <Gem className="w-4 h-4" />
+                      ) : tx.category === 'claim' ? (
+                        <Wallet className="w-4 h-4" />
+                      ) : (
+                        <Music className="w-4 h-4" />
+                      )}
+                    </div>
+                    <div className="min-w-0">
+                      <span className="text-xs font-bold text-white block truncate">{tx.track}</span>
+                      <span className="text-[11px] font-medium text-slate-400 block">
+                        {tx.type} · {tx.status}
+                      </span>
+                    </div>
                   </div>
-                  <div className="min-w-0">
-                    <span className="text-[10px] font-black text-white uppercase tracking-wider block truncate">{tx.track}</span>
-                    <span className="text-[8px] font-bold text-slate-500 uppercase tracking-widest mt-0.5 block">{tx.type} • {tx.block}</span>
-                  </div>
-                </div>
 
-                <div className="text-right shrink-0">
-                  <span className={`text-xs font-mono font-black block ${
-                    tx.type.includes('NFT') ? 'text-purple-400' : 'text-blue-400'
-                  }`}>
-                    +{tx.amount.toFixed(3)} {tx.token}
-                  </span>
-                  <span className="text-[8px] font-bold text-slate-500 uppercase tracking-widest mt-0.5 block">{tx.date}</span>
+                  <div className="text-right shrink-0">
+                    <span
+                      className={`text-xs font-mono tabular-nums font-bold block ${
+                        tx.category === 'nft'
+                          ? 'text-purple-300'
+                          : tx.category === 'claim'
+                          ? 'text-emerald-400'
+                          : 'text-[#00B4D8]'
+                      }`}
+                    >
+                      +{tx.amount.toFixed(3)} {tx.token}
+                    </span>
+                    <span className="text-[11px] text-slate-400 block">{tx.date}</span>
+                  </div>
                 </div>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          )}
         </div>
-
       </div>
-
     </div>
   );
 };

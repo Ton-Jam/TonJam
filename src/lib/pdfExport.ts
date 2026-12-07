@@ -213,7 +213,7 @@ export function exportAuditLogToPDF(
       <div class="stat-grid">
         <div class="stat-card">
           <h4>Royalties Volume</h4>
-          <p>${totalAmount.toLocaleString()} TON</p>
+          <p>${totalAmount.toLocaleString()} GRAM</p>
         </div>
         <div class="stat-card">
           <h4>Log Records</h4>
@@ -243,7 +243,7 @@ export function exportAuditLogToPDF(
               <tr>
                 <td>${entry.date}</td>
                 <td>${entry.collaborator}</td>
-                <td class="amount">${entry.amount} TON</td>
+                <td class="amount">${entry.amount} GRAM</td>
                 <td class="hash">${entry.txHash}</td>
                 <td class="note">${note || '-'}</td>
               </tr>

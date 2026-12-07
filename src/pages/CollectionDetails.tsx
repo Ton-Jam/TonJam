@@ -12,8 +12,13 @@ import {
   BadgeCheck,
   Search,
   AlertCircle,
+  ShieldCheck,
+  ExternalLink,
+  RefreshCw,
+  Cpu,
 } from 'lucide-react';
 import { TonJamBackArrow } from '@/components/icons/TonJamBackArrow';
+import { PageHeader } from '@/components/layout/PageHeader';
 import { useAudio } from '@/contexts/AudioContext';
 import { useNFT } from '@/contexts/NFTContext';
 import { useAuth } from '@/contexts/AuthContext';
@@ -22,6 +27,7 @@ import { NFTItem, Track } from '@/types';
 import { db, handleFirestoreError, OperationType } from '@/lib/firebase';
 import { doc, getDoc, collection, query, where, getDocs } from 'firebase/firestore';
 import { TON_LOGO } from '@/constants';
+import { TON_TESTNET_CONFIG, TESTNET_COLLECTION_ADDRESS } from '@/lib/tonConfig';
 
 export interface DetailedCollection {
   id: string;
@@ -56,6 +62,23 @@ export const CollectionDetails: React.FC = () => {
   const [remoteItems, setRemoteItems] = useState<NFTItem[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [copied, setCopied] = useState(false);
+  const [isInspectingContract, setIsInspectingContract] = useState(false);
+  const [showInspector, setShowInspector] = useState(false);
+  const [contractInspection, setContractInspection] = useState<{
+    address: string;
+    canonicalAddress?: string;
+    network: string;
+    chainId: number;
+    standard: string;
+    state: string;
+    balanceTon?: number;
+    nextItemIndex?: number | null;
+    royaltyPercent?: number | null;
+    codeHash?: string | null;
+    tonscanUrl: string;
+    inspectedAt?: string;
+    error?: string;
+  } | null>(null);
 
   const activeId = collectionId || id || '';
 
@@ -160,11 +183,54 @@ export const CollectionDetails: React.FC = () => {
 
   const handleCopyAddress = (e: React.MouseEvent) => {
     e.stopPropagation();
-    if (!activeCollection?.contractAddress) return;
-    navigator.clipboard.writeText(activeCollection.contractAddress);
+    const targetAddr = activeCollection?.contractAddress || TESTNET_COLLECTION_ADDRESS;
+    if (!targetAddr) return;
+    navigator.clipboard.writeText(targetAddr);
     setCopied(true);
     toast.success('Contract address copied');
     setTimeout(() => setCopied(false), 2000);
+  };
+
+  const handleInspectContract = async (forceRefresh = false) => {
+    const targetAddr = (activeCollection?.contractAddress || TESTNET_COLLECTION_ADDRESS || '').trim();
+    if (!targetAddr) return;
+
+    if (showInspector && !forceRefresh && contractInspection?.address === targetAddr) {
+      setShowInspector(false);
+      return;
+    }
+
+    setShowInspector(true);
+    setIsInspectingContract(true);
+    try {
+      const response = await fetch(`/api/ton/contract/${encodeURIComponent(targetAddr)}`);
+      const data = await response.json();
+      if (!response.ok) {
+        setContractInspection({
+          address: targetAddr,
+          network: 'testnet',
+          chainId: -3,
+          standard: 'TEP-62 / TEP-64',
+          state: 'unavailable',
+          tonscanUrl: data?.tonscanUrl || `${TON_TESTNET_CONFIG.scanUrl}/address/${encodeURIComponent(targetAddr)}`,
+          error: data?.error || 'Contract RPC probe unavailable',
+        });
+      } else {
+        setContractInspection(data);
+      }
+    } catch {
+      setContractInspection({
+        address: targetAddr,
+        network: 'testnet',
+        chainId: -3,
+        standard: 'TEP-62 / TEP-64',
+        state: 'unavailable',
+        tonscanUrl: `${TON_TESTNET_CONFIG.scanUrl}/address/${encodeURIComponent(targetAddr)}`,
+        error: 'Network error querying TON Testnet (-3)',
+      });
+    } finally {
+      setIsInspectingContract(false);
+    }
   };
 
   const handleShare = (e: React.MouseEvent) => {
@@ -273,41 +339,32 @@ export const CollectionDetails: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-[#070B18] text-white pb-32 overflow-x-hidden selection:bg-blue-600/30">
-      <div
-        style={{
-          background: 'var(--tj-header-bg, transparent)',
-          backdropFilter: 'none',
-          WebkitBackdropFilter: 'none',
-        }}
-        className="sticky top-0 z-30 bg-transparent backdrop-blur-none backdrop-filter-none px-4 sm:px-6 py-3 flex items-center justify-between gap-3 border-none shadow-none"
-      >
-        <button
-          type="button"
-          onClick={() => navigate(-1)}
-          className="min-h-[44px] min-w-[44px] px-3 rounded-full bg-transparent hover:bg-white/10 active:scale-95 text-[#FFFFFF] flex items-center gap-1.5 text-xs font-bold transition-all border-none cursor-pointer shrink-0"
-          aria-label="Back"
-        >
-          <TonJamBackArrow size="sm" />
-          <span>Back</span>
-        </button>
-
-        <div className="min-w-0 flex-1 text-center px-2">
-          <h2 className="text-xs sm:text-sm font-black text-white truncate max-w-xs sm:max-w-md mx-auto">
-            {activeCollection.name}
-          </h2>
-        </div>
-
-        <div className="flex items-center gap-2 shrink-0">
-          <button
-            onClick={handleShare}
-            aria-label="Share Collection"
-            className="min-h-[44px] min-w-[44px] p-2.5 rounded-[10px] bg-white/[0.04] hover:bg-white/[0.08] active:scale-95 text-slate-300 hover:text-white transition-all border-none cursor-pointer flex items-center justify-center"
-          >
-            <Share2 className="w-4 h-4" />
-          </button>
-        </div>
-      </div>
+    <div className="min-h-screen bg-[var(--tj-color-bg-primary,#091220)] text-white pb-32 overflow-x-clip selection:bg-blue-600/30">
+      <PageHeader
+        title={activeCollection.name}
+        showBack={true}
+        rightContent={
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => handleInspectContract(false)}
+              aria-label="Inspect Contract"
+              className="min-h-[44px] px-3 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] active:scale-95 text-cyan-300 hover:text-white text-xs font-bold flex items-center gap-1.5 transition-all border-0 cursor-pointer"
+            >
+              <Cpu className="w-4 h-4 shrink-0" />
+              <span className="hidden sm:inline">Inspect Contract</span>
+            </button>
+            <button
+              type="button"
+              onClick={handleShare}
+              aria-label="Share Collection"
+              className="min-h-[44px] min-w-[44px] p-2.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] active:scale-95 text-slate-300 hover:text-white transition-all border-0 cursor-pointer flex items-center justify-center"
+            >
+              <Share2 className="w-4 h-4" />
+            </button>
+          </div>
+        }
+      />
 
       <div className="relative w-full overflow-hidden bg-[#0A113A]">
         <div className="h-44 sm:h-60 md:h-72 w-full relative">
@@ -318,12 +375,12 @@ export const CollectionDetails: React.FC = () => {
               className="w-full h-full object-cover"
             />
           ) : (
-            <div className="w-full h-full bg-gradient-to-br from-[#0B112C] to-[#070B18]" />
+            <div className="w-full h-full bg-gradient-to-br from-[#0B112C] to-[#091220]" />
           )}
-          <div className="absolute inset-0 bg-gradient-to-t from-[#070B18] via-[#070B18]/70 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#091220] via-[#091220]/70 to-transparent" />
         </div>
 
-        <div className="relative w-full max-w-full px-2 pb-6 -mt-16 sm:-mt-20 flex flex-col md:flex-row md:items-end justify-between gap-5">
+        <div className="relative w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-6 -mt-16 sm:-mt-20 flex flex-col md:flex-row md:items-end justify-between gap-5">
           <div className="flex flex-col sm:flex-row sm:items-end gap-4">
             <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-[10px] overflow-hidden bg-slate-900 shadow-2xl shrink-0 flex items-center justify-center">
               {activeCollection.coverUrl ? (
@@ -340,7 +397,7 @@ export const CollectionDetails: React.FC = () => {
             <div className="space-y-1">
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="text-[10px] font-mono font-black uppercase tracking-wider text-blue-400 bg-blue-500/10 px-2 py-0.5 rounded-[4px]">
-                  TON NFT Collection
+                  TON Testnet (-3) Collection
                 </span>
                 {activeCollection.verified && (
                   <span className="flex items-center gap-1 text-[10px] font-bold text-cyan-300 bg-cyan-500/10 px-2 py-0.5 rounded-[4px]">
@@ -358,46 +415,143 @@ export const CollectionDetails: React.FC = () => {
                 <span>
                   By <strong className="text-white">{activeCollection.creatorName}</strong>
                 </span>
-                <span>•</span>
-                <span className="text-slate-400 font-mono">
+                <span>·</span>
+                <span className="text-slate-400 font-mono tabular-nums">
                   {collectionTracks.length} Tracks
                 </span>
               </div>
             </div>
           </div>
 
-          {activeCollection.contractAddress && (
+          <div className="flex flex-wrap items-center gap-2 self-start md:self-end">
             <button
+              type="button"
               onClick={handleCopyAddress}
-              className="min-h-[44px] px-3.5 py-2 rounded-[10px] bg-white/[0.04] hover:bg-white/[0.08] active:scale-95 text-slate-300 hover:text-white text-xs font-mono flex items-center gap-2 transition-all border-none cursor-pointer self-start md:self-end"
+              className="min-h-[44px] px-3.5 py-2 rounded-[10px] bg-white/[0.06] hover:bg-white/[0.12] active:scale-95 text-slate-300 hover:text-white text-xs font-mono flex items-center gap-2 transition-all border-0 cursor-pointer"
               title="Copy Contract Address"
             >
               {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
               <span>
-                {activeCollection.contractAddress.slice(0, 8)}...
-                {activeCollection.contractAddress.slice(-4)}
+                {(activeCollection.contractAddress || TESTNET_COLLECTION_ADDRESS).slice(0, 8)}...
+                {(activeCollection.contractAddress || TESTNET_COLLECTION_ADDRESS).slice(-4)}
               </span>
             </button>
-          )}
+            <button
+              type="button"
+              onClick={() => handleInspectContract(true)}
+              className="min-h-[44px] px-3.5 py-2 rounded-[10px] bg-[#00B4D8]/15 hover:bg-[#00B4D8]/25 text-[#00B4D8] text-xs font-bold flex items-center gap-2 transition-all border-0 cursor-pointer"
+            >
+              <ShieldCheck className="w-4 h-4 shrink-0" />
+              <span>{showInspector ? 'Refresh Contract' : 'Inspect On-Chain'}</span>
+            </button>
+          </div>
         </div>
 
+        {showInspector && (
+          <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-6">
+            <div className="p-4 sm:p-5 rounded-[var(--tj-radius-lg,10px)] bg-[var(--tj-color-surface-default,#0D1628)]/95 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-9 h-9 rounded-lg bg-[#00B4D8]/15 text-[#00B4D8] flex items-center justify-center">
+                    <Cpu className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <h3 className="text-sm font-bold text-white">TON Testnet (-3) Collection Contract</h3>
+                    <p className="text-[11px] text-slate-400 font-mono">
+                      {contractInspection?.standard || 'TEP-62 / TEP-64'} · Live TonCenter Inspection
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => handleInspectContract(true)}
+                    disabled={isInspectingContract}
+                    className="min-h-[44px] px-3 rounded-lg bg-[#111F36] hover:bg-[#132B49] text-slate-200 text-xs font-semibold flex items-center gap-1.5 cursor-pointer border-0"
+                  >
+                    <RefreshCw className={`w-3.5 h-3.5 ${isInspectingContract ? 'animate-spin' : ''}`} />
+                    <span>Sync RPC</span>
+                  </button>
+                  <a
+                    href={contractInspection?.tonscanUrl || `${TON_TESTNET_CONFIG.scanUrl}/address/${encodeURIComponent(activeCollection.contractAddress || TESTNET_COLLECTION_ADDRESS)}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="min-h-[44px] px-3 rounded-lg bg-[#00B4D8]/15 hover:bg-[#00B4D8]/25 text-[#00B4D8] text-xs font-bold flex items-center gap-1.5"
+                  >
+                    <span>TonScan Testnet</span>
+                    <ExternalLink className="w-3.5 h-3.5" />
+                  </a>
+                </div>
+              </div>
+
+              {isInspectingContract ? (
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 animate-pulse">
+                  {[1, 2, 3, 4].map((n) => (
+                    <div key={n} className="h-16 rounded-lg bg-[#111F36]" />
+                  ))}
+                </div>
+              ) : (
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                  <div className="p-3 rounded-lg bg-[#111F36]">
+                    <span className="text-[10px] uppercase tracking-wider font-bold text-slate-400 block">Contract Status</span>
+                    <span className={`text-sm font-mono font-bold mt-1 block capitalize ${
+                      contractInspection?.state === 'active' ? 'text-emerald-400' : 'text-amber-400'
+                    }`}>
+                      {contractInspection?.state || 'Unknown'}
+                    </span>
+                  </div>
+                  <div className="p-3 rounded-lg bg-[#111F36]">
+                    <span className="text-[10px] uppercase tracking-wider font-bold text-slate-400 block">Contract Balance</span>
+                    <span className="text-sm font-mono font-bold text-white tabular-nums mt-1 block">
+                      {contractInspection?.balanceTon !== undefined ? `${contractInspection.balanceTon} TON` : '—'}
+                    </span>
+                  </div>
+                  <div className="p-3 rounded-lg bg-[#111F36]">
+                    <span className="text-[10px] uppercase tracking-wider font-bold text-slate-400 block">On-Chain Items</span>
+                    <span className="text-sm font-mono font-bold text-cyan-300 tabular-nums mt-1 block">
+                      {contractInspection?.nextItemIndex !== null && contractInspection?.nextItemIndex !== undefined
+                        ? contractInspection.nextItemIndex
+                        : collectionTracks.length}
+                    </span>
+                  </div>
+                  <div className="p-3 rounded-lg bg-[#111F36]">
+                    <span className="text-[10px] uppercase tracking-wider font-bold text-slate-400 block">Creator Royalty</span>
+                    <span className="text-sm font-mono font-bold text-purple-300 tabular-nums mt-1 block">
+                      {contractInspection?.royaltyPercent !== null && contractInspection?.royaltyPercent !== undefined
+                        ? `${contractInspection.royaltyPercent}%`
+                        : activeCollection.royaltyFee}
+                    </span>
+                  </div>
+                </div>
+              )}
+
+              {contractInspection?.error && (
+                <p className="text-xs text-amber-300">
+                  {contractInspection.error} — You can inspect directly on Testnet TonScan.
+                </p>
+              )}
+            </div>
+          </div>
+        )}
+
         {activeCollection.description && (
-          <div className="w-full max-w-full px-2 pb-6">
+          <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-6">
             <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
               {activeCollection.description}
             </p>
           </div>
         )}
 
-        <div className="w-full max-w-full px-2 pb-6 grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
+        <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-6 grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
           <div className="bg-[#0B112C] p-3 rounded-[10px] shadow-lg shadow-black/20">
             <span className="text-[9px] font-bold uppercase tracking-wider text-slate-400 block mb-0.5">
               Floor Price
             </span>
-            <p className="text-base sm:text-lg font-black font-mono text-cyan-400 flex items-center gap-1">
+            <p className="text-base sm:text-lg font-black font-mono tabular-nums text-cyan-400 flex items-center gap-1">
               <img src={TON_LOGO} className="w-3.5 h-3.5 inline" alt="TON" />
               {activeCollection.floorPrice}{' '}
-              <span className="text-[10px] font-sans text-slate-400">TON</span>
+              <span className="text-[10px] font-sans text-slate-400">GRAM</span>
             </p>
           </div>
 
@@ -405,10 +559,10 @@ export const CollectionDetails: React.FC = () => {
             <span className="text-[9px] font-bold uppercase tracking-wider text-slate-400 block mb-0.5">
               Total Volume
             </span>
-            <p className="text-base sm:text-lg font-black font-mono text-white flex items-center gap-1">
+            <p className="text-base sm:text-lg font-black font-mono tabular-nums text-white flex items-center gap-1">
               <img src={TON_LOGO} className="w-3.5 h-3.5 inline" alt="TON" />
               {activeCollection.volume}{' '}
-              <span className="text-[10px] font-sans text-slate-400">TON</span>
+              <span className="text-[10px] font-sans text-slate-400">GRAM</span>
             </p>
           </div>
 
@@ -416,7 +570,7 @@ export const CollectionDetails: React.FC = () => {
             <span className="text-[9px] font-bold uppercase tracking-wider text-slate-400 block mb-0.5">
               NFT Tracks
             </span>
-            <p className="text-base sm:text-lg font-black font-mono text-white">
+            <p className="text-base sm:text-lg font-black font-mono tabular-nums text-white">
               {collectionTracks.length}{' '}
               <span className="text-[10px] font-normal text-slate-400">
                 / {activeCollection.totalSupply || collectionTracks.length}
@@ -428,14 +582,14 @@ export const CollectionDetails: React.FC = () => {
             <span className="text-[9px] font-bold uppercase tracking-wider text-slate-400 block mb-0.5">
               Owners
             </span>
-            <p className="text-base sm:text-lg font-black font-mono text-purple-400">
+            <p className="text-base sm:text-lg font-black font-mono tabular-nums text-purple-400">
               {activeCollection.ownersCount}
             </p>
           </div>
         </div>
       </div>
 
-      <div className="w-full max-w-full px-2 pt-6 space-y-4">
+      <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h2 className="text-base font-black uppercase tracking-wider text-white flex items-center gap-2">

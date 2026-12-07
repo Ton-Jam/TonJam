@@ -281,7 +281,7 @@ const ProfileScreenContent: React.FC<ProfileScreenContentProps> = ({
           <button
             type="button"
             onClick={() => navigate('/edit-profile')}
-            className="px-6 py-2 rounded-full bg-[#242424] hover:bg-[#2e2e2e] active:scale-95 text-white text-xs sm:text-sm font-semibold transition-all cursor-pointer"
+            className="min-h-[44px] px-6 py-2 rounded-full bg-zinc-900 hover:bg-zinc-800 active:scale-95 text-white text-xs sm:text-sm font-semibold transition-all cursor-pointer"
           >
             Edit Profile
           </button>
@@ -289,7 +289,7 @@ const ProfileScreenContent: React.FC<ProfileScreenContentProps> = ({
           <button
             type="button"
             onClick={() => toast.info('Followed', `You are now following ${profile.name}`)}
-            className="px-6 py-2 rounded-full bg-white hover:bg-zinc-200 active:scale-95 text-black text-xs sm:text-sm font-semibold transition-all cursor-pointer"
+            className="min-h-[44px] px-6 py-2 rounded-full bg-[#00A3FF] hover:bg-[#24B8FF] active:scale-95 text-white text-xs sm:text-sm font-semibold transition-all cursor-pointer"
           >
             Follow
           </button>
@@ -311,11 +311,11 @@ const ProfileScreenContent: React.FC<ProfileScreenContentProps> = ({
         {isCreatorDashboardMode && profile.isArtistVerified ? (
           <CreatorTools profile={profile} />
         ) : (
-          <div className="divide-y-0 space-y-1">
+          <div className="divide-y-0 space-y-2">
             {/* Recently Played */}
             <div
               onClick={() => navigate('/library/recently-played')}
-              className="group flex items-center justify-between py-3.5 px-3 rounded-lg hover:bg-white/[0.06] transition-colors cursor-pointer select-none"
+              className="group flex items-center justify-between py-3.5 px-3 rounded-xl bg-zinc-900/50 hover:bg-zinc-800/80 transition-colors cursor-pointer select-none"
               role="button"
               tabIndex={0}
               onKeyDown={(e) => {
@@ -327,11 +327,11 @@ const ProfileScreenContent: React.FC<ProfileScreenContentProps> = ({
               aria-label="Go to Recently Played"
             >
               <div className="flex items-center gap-3.5 min-w-0">
-                <div className="w-10 h-10 rounded-md bg-[#242424] flex items-center justify-center shrink-0 text-[#00B4D8]">
+                <div className="w-10 h-10 rounded-lg bg-zinc-800/90 flex items-center justify-center shrink-0 text-[#00A3FF]">
                   <Clock className="w-5 h-5" />
                 </div>
                 <div className="min-w-0">
-                  <p className="text-sm font-medium text-white group-hover:text-[#00B4D8] transition-colors">
+                  <p className="text-sm font-medium text-white group-hover:text-[#00A3FF] transition-colors">
                     Recently Played
                   </p>
                   {recentCount > 0 && (
@@ -342,12 +342,10 @@ const ProfileScreenContent: React.FC<ProfileScreenContentProps> = ({
               <ChevronRight className="w-5 h-5 text-zinc-500 group-hover:text-white transition-colors shrink-0" />
             </div>
 
-            <div className="h-px bg-white/[0.06] mx-2" />
-
             {/* My Playlists */}
             <div
               onClick={() => navigate('/library')}
-              className="group flex items-center justify-between py-3.5 px-3 rounded-lg hover:bg-white/[0.06] transition-colors cursor-pointer select-none"
+              className="group flex items-center justify-between py-3.5 px-3 rounded-xl bg-zinc-900/50 hover:bg-zinc-800/80 transition-colors cursor-pointer select-none"
               role="button"
               tabIndex={0}
               onKeyDown={(e) => {
@@ -359,11 +357,11 @@ const ProfileScreenContent: React.FC<ProfileScreenContentProps> = ({
               aria-label="Go to My Playlists"
             >
               <div className="flex items-center gap-3.5 min-w-0">
-                <div className="w-10 h-10 rounded-md bg-[#242424] flex items-center justify-center shrink-0 text-[#0052FF]">
+                <div className="w-10 h-10 rounded-lg bg-zinc-800/90 flex items-center justify-center shrink-0 text-[#00A3FF]">
                   <ListMusic className="w-5 h-5" />
                 </div>
                 <div className="min-w-0">
-                  <p className="text-sm font-medium text-white group-hover:text-[#0052FF] transition-colors">
+                  <p className="text-sm font-medium text-white group-hover:text-[#00A3FF] transition-colors">
                     My Playlists
                   </p>
                   {playlistCount > 0 && (
@@ -374,12 +372,10 @@ const ProfileScreenContent: React.FC<ProfileScreenContentProps> = ({
               <ChevronRight className="w-5 h-5 text-zinc-500 group-hover:text-white transition-colors shrink-0" />
             </div>
 
-            <div className="h-px bg-white/[0.06] mx-2" />
-
             {/* My NFTs */}
             <div
               onClick={() => navigate('/library/my-nfts')}
-              className="group flex items-center justify-between py-3.5 px-3 rounded-lg hover:bg-white/[0.06] transition-colors cursor-pointer select-none"
+              className="group flex items-center justify-between py-3.5 px-3 rounded-xl bg-zinc-900/50 hover:bg-zinc-800/80 transition-colors cursor-pointer select-none"
               role="button"
               tabIndex={0}
               onKeyDown={(e) => {
@@ -391,11 +387,11 @@ const ProfileScreenContent: React.FC<ProfileScreenContentProps> = ({
               aria-label="Go to My NFTs"
             >
               <div className="flex items-center gap-3.5 min-w-0">
-                <div className="w-10 h-10 rounded-md bg-[#242424] flex items-center justify-center shrink-0 text-[#00B4D8]">
+                <div className="w-10 h-10 rounded-lg bg-zinc-800/90 flex items-center justify-center shrink-0 text-[#00A3FF]">
                   <Gem className="w-5 h-5" />
                 </div>
                 <div className="min-w-0">
-                  <p className="text-sm font-medium text-white group-hover:text-[#00B4D8] transition-colors">
+                  <p className="text-sm font-medium text-white group-hover:text-[#00A3FF] transition-colors">
                     My NFTs
                   </p>
                   {nftsCount > 0 && (
@@ -406,12 +402,10 @@ const ProfileScreenContent: React.FC<ProfileScreenContentProps> = ({
               <ChevronRight className="w-5 h-5 text-zinc-500 group-hover:text-white transition-colors shrink-0" />
             </div>
 
-            <div className="h-px bg-white/[0.06] mx-2" />
-
             {/* Liked / Saved */}
             <div
               onClick={() => navigate('/favorite-tracks')}
-              className="group flex items-center justify-between py-3.5 px-3 rounded-lg hover:bg-white/[0.06] transition-colors cursor-pointer select-none"
+              className="group flex items-center justify-between py-3.5 px-3 rounded-xl bg-zinc-900/50 hover:bg-zinc-800/80 transition-colors cursor-pointer select-none"
               role="button"
               tabIndex={0}
               onKeyDown={(e) => {
@@ -423,7 +417,7 @@ const ProfileScreenContent: React.FC<ProfileScreenContentProps> = ({
               aria-label="Go to Liked and Saved tracks"
             >
               <div className="flex items-center gap-3.5 min-w-0">
-                <div className="w-10 h-10 rounded-md bg-[#242424] flex items-center justify-center shrink-0 text-[#E02424]">
+                <div className="w-10 h-10 rounded-lg bg-zinc-800/90 flex items-center justify-center shrink-0 text-[#E02424]">
                   <Heart className="w-5 h-5 fill-current" />
                 </div>
                 <div className="min-w-0">
@@ -451,43 +445,43 @@ const ProfileScreenContent: React.FC<ProfileScreenContentProps> = ({
           <button
             type="button"
             onClick={() => { navigate('/edit-profile'); setShowSettings(false); }}
-            className="w-full flex items-center gap-4 px-4 py-3 hover:bg-white/5 active:bg-white/10 rounded-xl transition-colors text-left text-sm font-semibold cursor-pointer text-white"
+            className="w-full min-h-[44px] flex items-center gap-4 px-4 py-3 hover:bg-zinc-800/70 active:bg-zinc-800 rounded-xl transition-colors text-left text-sm font-semibold cursor-pointer text-white"
           >
-            <User className="w-5 h-5 text-[#0052FF]" />
+            <User className="w-5 h-5 text-[#00A3FF]" />
             <span>Edit Profile</span>
           </button>
 
           <button
             type="button"
             onClick={() => { handleCopyProfileLink(); setShowSettings(false); }}
-            className="w-full flex items-center justify-between px-4 py-3 hover:bg-white/5 active:bg-white/10 rounded-xl transition-colors text-left text-sm font-semibold cursor-pointer text-white"
+            className="w-full min-h-[44px] flex items-center justify-between px-4 py-3 hover:bg-zinc-800/70 active:bg-zinc-800 rounded-xl transition-colors text-left text-sm font-semibold cursor-pointer text-white"
           >
             <div className="flex items-center gap-4">
-              <LinkIcon className="w-5 h-5 text-slate-400" />
+              <LinkIcon className="w-5 h-5 text-zinc-400" />
               <span>Copy Profile Link</span>
             </div>
             {copiedLink ? (
               <Check className="w-4 h-4 text-emerald-400 shrink-0" />
             ) : (
-              <Copy className="w-4 h-4 text-slate-500 shrink-0" />
+              <Copy className="w-4 h-4 text-zinc-500 shrink-0" />
             )}
           </button>
 
           <button
             type="button"
             onClick={() => { setShowQRCode(true); setShowSettings(false); }}
-            className="w-full flex items-center gap-4 px-4 py-3 hover:bg-white/5 active:bg-white/10 rounded-xl transition-colors text-left text-sm font-semibold cursor-pointer text-white"
+            className="w-full min-h-[44px] flex items-center gap-4 px-4 py-3 hover:bg-zinc-800/70 active:bg-zinc-800 rounded-xl transition-colors text-left text-sm font-semibold cursor-pointer text-white"
           >
-            <QrCode className="w-5 h-5 text-[#0052FF]" />
+            <QrCode className="w-5 h-5 text-[#00A3FF]" />
             <span>Show QR Code</span>
           </button>
 
-          <div className="h-px bg-white/5 my-3" />
+          <div className="my-2" />
 
           <button
             type="button"
             onClick={() => { toast.success('Logged Out', 'Successfully disconnected wallet'); setShowSettings(false); }}
-            className="w-full flex items-center gap-4 px-4 py-3 hover:bg-red-500/10 active:bg-red-500/20 text-red-400 rounded-xl transition-colors text-left text-sm font-bold cursor-pointer"
+            className="w-full min-h-[44px] flex items-center gap-4 px-4 py-3 hover:bg-red-500/10 active:bg-red-500/20 text-red-400 rounded-xl transition-colors text-left text-sm font-bold cursor-pointer"
           >
             <LogOut className="w-5 h-5" />
             <span>Log Out</span>

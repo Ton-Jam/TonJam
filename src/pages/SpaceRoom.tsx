@@ -860,7 +860,7 @@ export const SpaceRoom: React.FC = () => {
   });
 
   return (
-    <div className="min-h-screen bg-[#060D1C] text-white flex flex-col justify-between font-sans relative overflow-x-hidden select-none pb-28">
+    <div className="min-h-screen bg-[#060D1C] text-white flex flex-col justify-between font-sans relative overflow-x-clip select-none pb-28">
       {/* Subtle Top Ambient Wash (No Neon Glow Blobs) */}
       <div
         className="absolute top-0 inset-x-0 h-80 pointer-events-none"

@@ -672,7 +672,7 @@ const NFTDetail: React.FC = () => {
   const isFavourited = likedTrackIds.includes(effectiveNft.trackId || effectiveNft.id);
 
   return (
-    <div className="relative min-h-screen pb-28 bg-[var(--tj-color-bg-primary,#091220)] overflow-x-hidden text-white">
+    <div className="relative min-h-screen pb-28 bg-[var(--tj-color-bg-primary,#091220)] overflow-x-clip text-white">
       <PageHeader
         title="NFT Details"
         showBack={true}

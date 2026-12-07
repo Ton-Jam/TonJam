@@ -1,0 +1,42 @@
+name: TonJam Testnet CI & Live Firestore Emulator
+
+on:
+  push:
+    branches: [main, testnet]
+  pull_request:
+    branches: [main, testnet]
+
+jobs:
+  verify-platform:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run TON Testnet & Firebase preflight checks
+        run: npm run preflight
+
+      - name: TypeScript typecheck
+        run: npm run lint
+
+      - name: Run full Vitest suite
+        run: npm test
+
+      - name: Run live Firestore Emulator security suite
+        run: |
+          npx --yes firebase-tools emulators:exec --only firestore "FIRESTORE_EMULATOR_HOST=127.0.0.1:8080 npm run test:rules"
+
+      - name: Production build check
+        run: npm run build

@@ -34,6 +34,8 @@ export const AuctionCountdownTimer: React.FC<AuctionCountdownTimerProps> = ({
 
   const [isEndingSoon, setIsEndingSoon] = useState(false);
   const [isFinalMinute, setIsFinalMinute] = useState(false);
+  const hasTriggeredResolveRef = React.useRef(false);
+  const hasAlertedFinalMinuteRef = React.useRef(false);
 
   // Extract from metadata if not directly available
   const endTimeValue = React.useMemo(() => {
@@ -58,6 +60,9 @@ export const AuctionCountdownTimer: React.FC<AuctionCountdownTimerProps> = ({
   }, [nft]);
 
   useEffect(() => {
+    hasTriggeredResolveRef.current = false;
+    hasAlertedFinalMinuteRef.current = false;
+
     if (!endTimeValue) {
       setTimeLeft(prev => ({ ...prev, isEnded: true }));
       return;
@@ -83,7 +88,17 @@ export const AuctionCountdownTimer: React.FC<AuctionCountdownTimerProps> = ({
 
       // Ending soon if less than 1 hour remains
       setIsEndingSoon(difference < 3600000);
-      setIsFinalMinute(difference < 60000);
+      const finalMinute = difference < 60000;
+      setIsFinalMinute(finalMinute);
+
+      if (finalMinute && !hasAlertedFinalMinuteRef.current && typeof window !== 'undefined') {
+        hasAlertedFinalMinuteRef.current = true;
+        window.dispatchEvent(
+          new CustomEvent('tonjam:auction-ending-soon', {
+            detail: { nftId: nft.id, title: nft.title, secondsRemaining: Math.ceil(difference / 1000) },
+          })
+        );
+      }
 
       const days = Math.floor(difference / (1000 * 60 * 60 * 24));
       const hours = Math.floor((difference % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
@@ -100,12 +115,17 @@ export const AuctionCountdownTimer: React.FC<AuctionCountdownTimerProps> = ({
       return false;
     };
 
-    const hasEndedInitially = calculateTime();
-    if (hasEndedInitially) {
-      // Trigger resolve ended auctions immediately if already ended
+    const triggerResolution = () => {
+      if (hasTriggeredResolveRef.current) return;
+      hasTriggeredResolveRef.current = true;
       resolveEndedAuctions().then(() => {
         if (onEnded) onEnded();
       });
+    };
+
+    const hasEndedInitially = calculateTime();
+    if (hasEndedInitially) {
+      triggerResolution();
       return;
     }
 
@@ -113,15 +133,12 @@ export const AuctionCountdownTimer: React.FC<AuctionCountdownTimerProps> = ({
       const ended = calculateTime();
       if (ended) {
         clearInterval(interval);
-        // Trigger a database status change / check
-        resolveEndedAuctions().then(() => {
-          if (onEnded) onEnded();
-        });
+        triggerResolution();
       }
     }, 1000);
 
     return () => clearInterval(interval);
-  }, [endTimeValue, onEnded]);
+  }, [endTimeValue, onEnded, nft.id, nft.title]);
 
   if (timeLeft.isEnded) {
     return (

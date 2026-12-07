@@ -29,7 +29,7 @@ export const HeroBanner: React.FC<{
     <motion.div
       initial={{ opacity: 0, y: -10 }}
       animate={{ opacity: 1, y: 0 }}
-      className={`relative rounded-[10px] overflow-hidden bg-[#0A113A] w-full min-h-[180px] p-6 flex flex-col justify-between select-none ${className}`}
+      className={`relative rounded-[10px] overflow-hidden bg-[#0A113A] border border-white/10 w-full min-h-[180px] p-6 flex flex-col justify-between select-none ${className}`}
     >
       {imageUrl && <img src={imageUrl} alt="hero bg" className="absolute inset-0 w-full h-full object-cover opacity-35" />}
       <div className="absolute inset-0 bg-gradient-to-r from-[#050A24] via-[#050A24]/60 to-transparent z-0" />
@@ -62,7 +62,7 @@ export const SponsoredFeedCard: React.FC<{
   className?: string;
 }> = ({ title, sponsorName, description, imageUrl, ctaText = 'MINT NOW', onCTA, className = '' }) => {
   return (
-    <div className={`p-4 rounded-[10px] bg-[#0A113A] select-none text-white w-full max-w-[420px] ${className}`}>
+    <div className={`p-4 rounded-[10px] bg-[#0A113A] border border-white/10 select-none text-white w-full max-w-[420px] ${className}`}>
       <div className="flex justify-between items-center mb-3">
         <div className="flex items-center gap-2">
           <div className="w-5 h-5 rounded-full bg-blue-500/10 text-blue-400 font-black flex items-center justify-center text-[10px]">S</div>
@@ -95,7 +95,7 @@ export const TrendingBanner: React.FC<{
   className?: string;
 }> = ({ title, tagline, onExplore, className = '' }) => {
   return (
-    <div className={`p-4 rounded-[10px] bg-gradient-to-r from-purple-900 to-indigo-950 select-none text-white flex items-center justify-between ${className}`}>
+    <div className={`p-4 rounded-[10px] bg-gradient-to-r from-purple-900 to-indigo-950 border border-white/10 select-none text-white flex items-center justify-between ${className}`}>
       <div className="min-w-0 pr-2">
         <div className="flex items-center gap-1">
           <Flame className="w-4 h-4 text-amber-400 fill-current" />
@@ -123,7 +123,7 @@ export const RecommendationCard: React.FC<{
   const [imgFailed, setImgFailed] = useState(false);
 
   return (
-    <div className={`p-3 bg-[#0A113A] rounded-[10px] select-none text-white w-full max-w-[280px] flex flex-col justify-between h-40 ${className}`}>
+    <div className={`p-3 bg-[#0A113A] border border-white/10 rounded-[10px] select-none text-white w-full max-w-[280px] flex flex-col justify-between h-40 ${className}`}>
       <div>
         <span className="text-[8px] font-black text-blue-400 bg-blue-500/10 px-2 py-0.5 rounded-full inline-block truncate w-full">
           💡 {reason}
@@ -169,7 +169,7 @@ export const DiscoverCard: React.FC<{
   return (
     <div
       onClick={onExplore}
-      className={`p-4 rounded-[10px] bg-gradient-to-tr ${bgGradients[iconType]} hover:scale-102 cursor-pointer select-none text-white w-[130px] h-[130px] shrink-0 snap-start flex flex-col justify-between transition-transform ${className}`}
+      className={`p-4 rounded-[10px] bg-gradient-to-tr ${bgGradients[iconType]} border border-white/10 hover:border-white/20 hover:scale-102 cursor-pointer select-none text-white w-[130px] h-[130px] shrink-0 snap-start flex flex-col justify-between transition-all ${className}`}
     >
       <div className="p-2 rounded-lg bg-white/5 w-max">
         {icons[iconType]}
@@ -188,7 +188,7 @@ export const QuickActionCard: React.FC<{
   className?: string;
 }> = ({ title, description, actionText, onAction, className = '' }) => {
   return (
-    <div className={`p-4 rounded-[10px] bg-[#0A113A] select-none text-white w-full max-w-[280px] flex flex-col justify-between h-36 ${className}`}>
+    <div className={`p-4 rounded-[10px] bg-[#0A113A] border border-white/10 select-none text-white w-full max-w-[280px] flex flex-col justify-between h-36 ${className}`}>
       <div>
         <h4 className="text-[13px] font-black uppercase tracking-tight leading-none">{title}</h4>
         <p className="text-[11px] text-[#9AA0AE] leading-snug mt-1.5">{description}</p>
@@ -212,7 +212,7 @@ export const ContinueListeningCard: React.FC<{
 
   if (isLoading || !track) {
     return (
-      <div className={`p-2.5 rounded-[10px] bg-[#0A113A]/60 animate-pulse flex items-center justify-between w-full max-w-[480px] ${className}`}>
+      <div className={`p-2.5 rounded-[10px] bg-[#0A113A]/60 border border-white/10 animate-pulse flex items-center justify-between w-full max-w-[480px] ${className}`}>
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 bg-white/10 rounded-lg" />
           <div className="space-y-1.5">
@@ -225,7 +225,7 @@ export const ContinueListeningCard: React.FC<{
   }
 
   return (
-    <div className={`p-2.5 rounded-[10px] bg-[#0A113A] select-none text-white flex items-center justify-between w-full max-w-[480px] ${className}`}>
+    <div className={`p-2.5 rounded-[10px] bg-[#0A113A] border border-white/10 select-none text-white flex items-center justify-between w-full max-w-[480px] ${className}`}>
       <div className="flex items-center gap-3 min-w-0 flex-1">
         <div className="w-10 h-10 rounded-md overflow-hidden shrink-0 bg-slate-950">
           {imgFailed ? <TrackPlaceholder size={16} /> : <img src={track.coverUrl} alt={track.title} onError={() => setImgFailed(true)} className="w-full h-full object-cover" />}

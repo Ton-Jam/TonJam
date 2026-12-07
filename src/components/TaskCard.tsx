@@ -112,7 +112,7 @@ const TaskCard: React.FC<TaskCardProps> = ({ task, onClaim, onToggle, onClick })
       whileTap={{ scale: cardTokens.animation.tapScale }}
       onClick={handleCardClick}
       style={{ padding: cardTokens.mission.padding, borderRadius: cardTokens.global.borderRadius }}
-      className={`relative w-full transition-all duration-300 select-none overflow-hidden cursor-pointer flex flex-col justify-between border border-transparent ${
+      className={`relative w-full transition-all duration-300 select-none overflow-hidden cursor-pointer flex flex-col justify-between border-0 ${
         task.claimed 
           ? 'bg-[#0A113A]/30 opacity-60' 
           : task.completed

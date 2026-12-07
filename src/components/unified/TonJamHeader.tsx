@@ -23,7 +23,7 @@ export const TonJamHeader: React.FC<TonJamHeaderProps> = ({
         backdropFilter: 'none',
         WebkitBackdropFilter: 'none',
       }}
-      className="sticky top-0 z-20 w-full px-5 py-4 bg-transparent backdrop-blur-none backdrop-filter-none border-none shadow-none flex items-center justify-between gap-3 select-none"
+      className="relative z-20 w-full px-5 py-4 bg-transparent backdrop-blur-none backdrop-filter-none border-none shadow-none flex items-center justify-between gap-3 select-none"
     >
       <div className="flex items-center gap-3 min-w-0">
         {showBack && (

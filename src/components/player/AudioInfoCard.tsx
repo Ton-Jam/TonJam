@@ -32,48 +32,48 @@ export const AudioInfoCard: React.FC<AudioInfoCardProps> = React.memo(({ track }
     : "Cloud Stream";
 
   return (
-    <div className="w-full bg-white/[0.07] rounded-2xl p-4 text-[#F2F4F8] select-none border-none">
+    <div className="w-full bg-zinc-950/90 backdrop-blur-xl rounded-none px-4 sm:px-6 py-4 text-white select-none border border-white/10">
       {/* Card Header */}
       <div className="flex items-center justify-between pb-3 mb-3">
         <div className="flex items-center gap-2">
           <Info className="w-4 h-4 text-[#00A3FF]" />
-          <h4 className="text-xs font-bold uppercase tracking-wider text-[#F2F4F8]">
+          <h4 className="text-xs font-semibold uppercase tracking-wider text-white">
             Audio Specs & Metadata
           </h4>
         </div>
-        <span className="text-[#00A3FF] text-[11px] font-bold uppercase tracking-wide">
+        <span className="text-[#00A3FF] text-[11px] font-semibold uppercase tracking-wide">
           {formatLabel}
         </span>
       </div>
 
       {/* Grid Specs */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
-        <div className="bg-black/25 rounded-xl p-2.5 flex flex-col gap-1">
-          <span className="text-[10px] text-white/60 font-semibold flex items-center gap-1">
+        <div className="bg-zinc-900/85 rounded-xl p-3 flex flex-col gap-1">
+          <span className="text-[10px] text-zinc-400 font-semibold flex items-center gap-1">
             <Disc className="w-3 h-3 text-[#00A3FF]" /> Format
           </span>
-          <span className="font-bold text-[#F2F4F8] truncate">{codec}</span>
+          <span className="font-semibold text-white truncate">{codec}</span>
         </div>
 
-        <div className="bg-black/25 rounded-xl p-2.5 flex flex-col gap-1">
-          <span className="text-[10px] text-white/60 font-semibold flex items-center gap-1">
+        <div className="bg-zinc-900/85 rounded-xl p-3 flex flex-col gap-1">
+          <span className="text-[10px] text-zinc-400 font-semibold flex items-center gap-1">
             <Zap className="w-3 h-3 text-emerald-400" /> Genre
           </span>
-          <span className="font-bold text-[#F2F4F8] truncate">{genre}</span>
+          <span className="font-semibold text-white truncate">{genre}</span>
         </div>
 
-        <div className="bg-black/25 rounded-xl p-2.5 flex flex-col gap-1">
-          <span className="text-[10px] text-white/60 font-semibold flex items-center gap-1">
+        <div className="bg-zinc-900/85 rounded-xl p-3 flex flex-col gap-1">
+          <span className="text-[10px] text-zinc-400 font-semibold flex items-center gap-1">
             <Music className="w-3 h-3 text-white" /> Tempo / Key
           </span>
-          <span className="font-bold text-[#F2F4F8] truncate">{tempoOrKey}</span>
+          <span className="font-semibold text-white truncate">{tempoOrKey}</span>
         </div>
 
-        <div className="bg-black/25 rounded-xl p-2.5 flex flex-col gap-1">
-          <span className="text-[10px] text-white/60 font-semibold flex items-center gap-1">
+        <div className="bg-zinc-900/85 rounded-xl p-3 flex flex-col gap-1">
+          <span className="text-[10px] text-zinc-400 font-semibold flex items-center gap-1">
             <Hash className="w-3 h-3 text-amber-400" /> Delivery
           </span>
-          <span className="font-bold text-[#F2F4F8] truncate">{sizeOrStorage}</span>
+          <span className="font-semibold text-white truncate">{sizeOrStorage}</span>
         </div>
       </div>
 

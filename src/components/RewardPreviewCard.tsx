@@ -21,7 +21,7 @@ const RewardPreviewCard: React.FC<RewardPreviewCardProps> = ({
   return (
     <motion.div
       whileHover={{ scale: 1.01 }}
-      className="rounded-2xl bg-gradient-to-br from-[#101A3B] to-[#0A113A]/90 p-5 relative overflow-hidden text-left border-none shadow-xl"
+      className="rounded-2xl bg-gradient-to-br from-[#101A3B] to-[#0A113A]/90 p-5 relative overflow-hidden text-left border border-white/10 shadow-xl"
     >
       <div className="absolute top-[-40px] right-[-40px] w-28 h-28 bg-[#2BE08C]/12 rounded-full blur-[35px] pointer-events-none" />
 

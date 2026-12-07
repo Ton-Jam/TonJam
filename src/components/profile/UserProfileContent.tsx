@@ -69,12 +69,12 @@ export const UserProfileContent: React.FC<UserProfileContentProps> = ({
             <div className="space-y-3.5">
               <div className="flex items-center justify-between">
                 <h3 className="text-base sm:text-lg font-black tracking-tight text-white uppercase flex items-center gap-2">
-                  <Clock className="w-4 h-4 text-[#0098EA]" />
+                  <Clock className="w-4 h-4 text-[#00A3FF]" />
                   Recently Played
                 </h3>
                 <button
                   onClick={() => setActiveTab("recent")}
-                  className="text-xs font-bold text-[#0098EA] hover:text-blue-300 uppercase tracking-wider cursor-pointer flex items-center gap-1"
+                  className="text-xs font-bold text-[#00A3FF] hover:text-blue-300 uppercase tracking-wider cursor-pointer flex items-center gap-1"
                 >
                   See All <ChevronRight className="w-3.5 h-3.5" />
                 </button>
@@ -127,7 +127,7 @@ export const UserProfileContent: React.FC<UserProfileContentProps> = ({
                 </h3>
                 <button
                   onClick={() => setActiveTab("playlists")}
-                  className="text-xs font-bold text-[#0098EA] hover:text-blue-300 uppercase tracking-wider cursor-pointer flex items-center gap-1"
+                  className="text-xs font-bold text-[#00A3FF] hover:text-blue-300 uppercase tracking-wider cursor-pointer flex items-center gap-1"
                 >
                   View All ({userPlaylists.length}) <ChevronRight className="w-3.5 h-3.5" />
                 </button>
@@ -155,7 +155,7 @@ export const UserProfileContent: React.FC<UserProfileContentProps> = ({
                 </h3>
                 <button
                   onClick={() => setActiveTab("nfts")}
-                  className="text-xs font-bold text-[#0098EA] hover:text-blue-300 uppercase tracking-wider cursor-pointer flex items-center gap-1"
+                  className="text-xs font-bold text-[#00A3FF] hover:text-blue-300 uppercase tracking-wider cursor-pointer flex items-center gap-1"
                 >
                   View All ({ownedNfts.length}) <ChevronRight className="w-3.5 h-3.5" />
                 </button>
@@ -179,7 +179,7 @@ export const UserProfileContent: React.FC<UserProfileContentProps> = ({
                 </h3>
                 <button
                   onClick={() => navigate("/favorite-tracks")}
-                  className="text-xs font-bold text-[#0098EA] hover:text-blue-300 uppercase tracking-wider cursor-pointer flex items-center gap-1"
+                  className="text-xs font-bold text-[#00A3FF] hover:text-blue-300 uppercase tracking-wider cursor-pointer flex items-center gap-1"
                 >
                   View All ({likedTracks.length}) <ChevronRight className="w-3.5 h-3.5" />
                 </button>
@@ -198,7 +198,7 @@ export const UserProfileContent: React.FC<UserProfileContentProps> = ({
                         <span className="w-5 text-center text-xs font-mono text-slate-500 group-hover:hidden">
                           {idx + 1}
                         </span>
-                        <div className="w-5 hidden group-hover:flex items-center justify-center text-[#0098EA]">
+                        <div className="w-5 hidden group-hover:flex items-center justify-center text-[#00A3FF]">
                           {isCurrent && isPlaying ? <Pause className="w-3.5 h-3.5 fill-current" /> : <Play className="w-3.5 h-3.5 fill-current" />}
                         </div>
                         <img
@@ -207,7 +207,7 @@ export const UserProfileContent: React.FC<UserProfileContentProps> = ({
                           className="w-10 h-10 rounded-lg object-cover bg-slate-900 shrink-0"
                         />
                         <div className="min-w-0">
-                          <h4 className={`text-xs font-bold truncate ${isCurrent ? 'text-[#0098EA]' : 'text-white'}`}>
+                          <h4 className={`text-xs font-bold truncate ${isCurrent ? 'text-[#00A3FF]' : 'text-white'}`}>
                             {track.title}
                           </h4>
                           <p className="text-[11px] text-slate-400 truncate">{track.artist}</p>
@@ -234,10 +234,10 @@ export const UserProfileContent: React.FC<UserProfileContentProps> = ({
 
           {/* 6. Badges & Achievements Overview */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="bg-[#101A3B] p-5 rounded-2xl shadow-md">
+            <div className="bg-zinc-900/75 p-5 rounded-2xl shadow-md">
               <BadgeSystem user={user} isOwnProfile={isOwnProfile} />
             </div>
-            <div className="bg-[#101A3B] p-5 rounded-2xl shadow-md">
+            <div className="bg-zinc-900/75 p-5 rounded-2xl shadow-md">
               <AchievementList userId={user.uid} />
             </div>
           </div>
@@ -264,7 +264,7 @@ export const UserProfileContent: React.FC<UserProfileContentProps> = ({
                       <span className="w-6 text-center text-xs font-mono text-slate-500 group-hover:hidden">
                         {idx + 1}
                       </span>
-                      <div className="w-6 hidden group-hover:flex items-center justify-center text-[#0098EA]">
+                      <div className="w-6 hidden group-hover:flex items-center justify-center text-[#00A3FF]">
                         {isCurrent && isPlaying ? <Pause className="w-4 h-4 fill-current" /> : <Play className="w-4 h-4 fill-current" />}
                       </div>
                       <img
@@ -273,7 +273,7 @@ export const UserProfileContent: React.FC<UserProfileContentProps> = ({
                         className="w-11 h-11 rounded-lg object-cover bg-slate-900 shrink-0"
                       />
                       <div className="min-w-0">
-                        <h4 className={`text-sm font-bold truncate ${isCurrent ? 'text-[#0098EA]' : 'text-white'}`}>
+                        <h4 className={`text-sm font-bold truncate ${isCurrent ? 'text-[#00A3FF]' : 'text-white'}`}>
                           {track.title}
                         </h4>
                         <p className="text-xs text-slate-400 truncate">{track.artist}</p>
@@ -287,7 +287,7 @@ export const UserProfileContent: React.FC<UserProfileContentProps> = ({
               })}
             </div>
           ) : (
-            <div className="bg-[#101A3B] p-12 rounded-2xl text-center space-y-2">
+            <div className="bg-zinc-900/75 p-12 rounded-2xl text-center space-y-2">
               <Clock className="w-10 h-10 text-slate-600 mx-auto" />
               <p className="text-sm font-bold text-slate-300 uppercase tracking-wider">No recent playback signals</p>
               <p className="text-xs text-slate-500">Tracks listened to on TonJam will appear here.</p>
@@ -321,7 +321,7 @@ export const UserProfileContent: React.FC<UserProfileContentProps> = ({
               ))}
             </div>
           ) : (
-            <div className="bg-[#101A3B] p-12 rounded-2xl text-center space-y-2">
+            <div className="bg-zinc-900/75 p-12 rounded-2xl text-center space-y-2">
               <Library className="w-10 h-10 text-slate-600 mx-auto" />
               <p className="text-sm font-bold text-slate-300 uppercase tracking-wider">No playlists created yet</p>
             </div>
@@ -335,7 +335,7 @@ export const UserProfileContent: React.FC<UserProfileContentProps> = ({
           {userPosts.length > 0 ? (
             <SocialFeed posts={userPosts} />
           ) : (
-            <div className="bg-[#101A3B] p-12 rounded-2xl text-center space-y-2">
+            <div className="bg-zinc-900/75 p-12 rounded-2xl text-center space-y-2">
               <Layers className="w-10 h-10 text-slate-600 mx-auto" />
               <p className="text-sm font-bold text-slate-300 uppercase tracking-wider">No posts shared yet</p>
             </div>
@@ -346,7 +346,7 @@ export const UserProfileContent: React.FC<UserProfileContentProps> = ({
       {/* ABOUT TAB */}
       {activeTab === "about" && (
         <div className="space-y-6">
-          <div className="bg-[#101A3B] p-6 rounded-2xl shadow-md space-y-4">
+          <div className="bg-zinc-900/75 p-6 rounded-2xl shadow-md space-y-4">
             <h4 className="text-sm font-black uppercase tracking-wider text-white">About User</h4>
             <p className="text-sm text-slate-300 leading-relaxed font-sans">
               {user.bio || "Active on-chain music listener and collector on TonJam ecosystem."}
@@ -354,15 +354,15 @@ export const UserProfileContent: React.FC<UserProfileContentProps> = ({
             {user.walletAddress && (
               <div className="pt-2 flex items-center gap-2">
                 <span className="text-xs text-slate-400">TON Wallet:</span>
-                <span className="text-xs font-mono text-[#0098EA]">{user.walletAddress}</span>
+                <span className="text-xs font-mono text-[#00A3FF]">{user.walletAddress}</span>
               </div>
             )}
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="bg-[#101A3B] p-5 rounded-2xl shadow-md">
+            <div className="bg-zinc-900/75 p-5 rounded-2xl shadow-md">
               <BadgeSystem user={user} isOwnProfile={isOwnProfile} />
             </div>
-            <div className="bg-[#101A3B] p-5 rounded-2xl shadow-md">
+            <div className="bg-zinc-900/75 p-5 rounded-2xl shadow-md">
               <AchievementList userId={user.uid} />
             </div>
           </div>

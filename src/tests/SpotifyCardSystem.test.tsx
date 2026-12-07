@@ -153,7 +153,7 @@ describe('Spotify-Inspired Free-Floating Card System & Home Shelves', () => {
     mockSmartRecTracks = [sampleTracks[0]];
   });
 
-  it('renders MusicCard with zero enclosing box, zero border lines, zero backdrop-blur, and zero shadows', () => {
+  it('renders MusicCard with borderless outer card, subtle 1px outline on cover art, inner padding, zero backdrop-blur, and zero shadows', () => {
     const onPlay = vi.fn();
     const onClick = vi.fn();
     const { container } = render(
@@ -173,10 +173,17 @@ describe('Spotify-Inspired Free-Floating Card System & Home Shelves', () => {
     const card = container.firstElementChild as HTMLElement;
     expect(card.className).toContain('bg-transparent');
     expect(card.className).toContain('border-0');
-    expect(card.className).toContain('p-0');
+    expect(card.className).not.toContain('border-white/10');
+    expect(card.className).toContain('p-2');
     expect(card.className).toContain('shadow-none');
     expect(card.className).not.toContain('backdrop-blur');
     expect(card.className).not.toContain('border-2');
+
+    const artwork = card.querySelector('.aspect-square') as HTMLElement;
+    expect(artwork).not.toBeNull();
+    expect(artwork.className).toContain('border');
+    expect(artwork.className).toContain('border-white/10');
+    expect(artwork.className).not.toContain('border-2');
 
     fireEvent.click(screen.getByRole('button', { name: 'Play' }));
     expect(onPlay).toHaveBeenCalledTimes(1);

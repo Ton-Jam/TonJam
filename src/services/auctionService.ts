@@ -43,11 +43,26 @@ export const resolveEndedAuctions = async () => {
 
       if (nft.auctionEndTime && new Date(nft.auctionEndTime).getTime() <= nowMs) {
         try {
-          await authFetch('/api/auctions/resolve', {
+          const response = await authFetch('/api/auctions/resolve', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ nftId: nft.id }),
           });
+          if (response.ok && typeof window !== 'undefined') {
+            const settledData = await response.json().catch(() => null);
+            if (settledData?.outcome === 'settled' || settledData?.outcome === 'returned_to_seller') {
+              window.dispatchEvent(
+                new CustomEvent('tonjam:auction-settled', {
+                  detail: {
+                    nftId: nft.id,
+                    title: nft.title,
+                    outcome: settledData.outcome,
+                    winnerId: settledData.winnerId,
+                  },
+                })
+              );
+            }
+          }
         } catch (resolveErr) {
           console.warn(`[auctionService] Deferred resolution for ${nft.id}:`, resolveErr);
         }

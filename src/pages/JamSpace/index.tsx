@@ -352,10 +352,10 @@ export const JamSpaceMain: React.FC = () => {
             <button
               type="button"
               onClick={handleOpenCreateSpace}
-              className="min-h-[44px] px-4 rounded-full bg-[#00A3FF] hover:bg-[#24B8FF] text-white text-xs font-bold active:scale-[0.98] transition-colors flex items-center gap-1.5 cursor-pointer border-0 whitespace-nowrap"
+              className="h-7 min-h-[28px] px-2.5 py-0.5 rounded-full bg-[#00A3FF] hover:bg-[#24B8FF] text-white text-[11px] font-bold leading-none active:scale-[0.98] transition-colors flex items-center gap-1 cursor-pointer border-0 whitespace-nowrap"
               aria-label="Host Live JamSpace"
             >
-              <Radio className="w-4 h-4" />
+              <Radio className="w-3 h-3 shrink-0" />
               <span>Go Live</span>
             </button>
 

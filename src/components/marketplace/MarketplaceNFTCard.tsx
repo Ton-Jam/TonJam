@@ -184,7 +184,7 @@ export const MarketplaceNFTCard: React.FC<MarketplaceNFTCardProps> = ({
         transition={{ duration: 0.25, ease: "easeOut" }}
         onClick={handleCardClick}
         className={cn(
-          "cursor-pointer group relative flex flex-col bg-[var(--tj-color-surface-default,#0D1628)] backdrop-blur-none rounded-[var(--tj-mkt-radius-sm,9px)] overflow-hidden transition-all duration-300",
+          "cursor-pointer group relative flex flex-col bg-[var(--tj-color-surface-default,#0D1628)] border border-white/10 hover:border-white/20 backdrop-blur-none rounded-[var(--tj-mkt-radius-sm,9px)] overflow-hidden transition-all duration-300",
           className
         )}
       >

@@ -177,7 +177,7 @@ describe('MarketplaceHeader & Full Player Production Verification', () => {
     render(<MarketplaceHeader searchTerm="" onSearchChange={vi.fn()} onMintClick={vi.fn()} />);
 
     const walletBtn = screen.getByRole('button', { name: /TON Wallet Connected/i });
-    expect(walletBtn.className).toContain('text-[var(--tj-color-brand-primary,#00B4D8)]');
+    expect(walletBtn.className).toContain('text-[var(--tj-color-brand-primary,#00A3FF)]');
     expect(walletBtn.textContent?.trim()).toBe('');
     expect(screen.queryByText(/EQD/i)).toBeNull();
 
@@ -186,16 +186,15 @@ describe('MarketplaceHeader & Full Player Production Verification', () => {
     expect(mockNavigate).toHaveBeenCalledWith('/wallet');
   });
 
-  it('PlayerArtwork renders 16px border radius and subtle silver border for cover frame and image', () => {
+  it('PlayerArtwork renders nicely rounded, non-edge-to-edge frame without enclosing border lines', () => {
     const { container } = render(
       <PlayerArtwork track={sampleTrack} isPlaying={false} />
     );
 
     const coverImg = screen.getByAltText('Real Signal');
-    expect(coverImg.className).toContain('rounded-[16px]');
-    expect(coverImg.className).not.toContain('rounded-[20px]');
-    expect(container.innerHTML).toContain('border-[rgba(192,192,192,0.22)]');
-    expect(container.innerHTML).not.toContain('rounded-[20px]');
+    expect(coverImg.className).toContain('rounded-2xl');
+    expect(container.innerHTML).toContain('border-0');
+    expect(container.innerHTML).not.toContain('border-[rgba(192,192,192,0.22)]');
   });
 
   it('PlayerScreen displays real track stats, closes on Escape, and LyricsSheet shows honest lyrics or empty state without demo copy', () => {
@@ -239,7 +238,7 @@ describe('MarketplaceHeader & Full Player Production Verification', () => {
     expect(container.innerHTML).not.toContain('backdrop-blur-');
   });
 
-  it('PlayerScreen keeps cover art fixed in top stage while lower region uses smooth scroll without nested scroll traps', () => {
+  it('PlayerScreen moves header and cover art smoothly on scroll without nested scroll traps', () => {
     const { container } = render(<PlayerScreen />);
 
     const dialog = screen.getByRole('dialog', { name: /Full player: Real Signal/i });
@@ -248,13 +247,11 @@ describe('MarketplaceHeader & Full Player Production Verification', () => {
     expect(dialog.className).toContain('flex-col');
     expect(dialog.className).toContain('overflow-hidden');
 
-    const fixedStage = screen.getByTestId('full-player-fixed-stage');
     const scrollRegion = screen.getByTestId('full-player-scroll-region');
     const coverImg = screen.getByAltText('Real Signal');
 
-    expect(fixedStage.className).toContain('shrink-0');
-    expect(fixedStage.contains(coverImg)).toBe(true);
-    expect(scrollRegion.contains(coverImg)).toBe(false);
+    expect(scrollRegion.contains(screen.getByText('NOW PLAYING'))).toBe(true);
+    expect(scrollRegion.contains(coverImg)).toBe(true);
 
     expect(scrollRegion.className).toContain('flex-1');
     expect(scrollRegion.className).toContain('overflow-y-auto');

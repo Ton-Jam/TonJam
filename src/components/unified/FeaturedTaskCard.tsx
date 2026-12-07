@@ -18,7 +18,7 @@ export const FeaturedTaskCard: React.FC<FeaturedTaskCardProps> = ({
   return (
     <div
       onClick={() => onTaskClick?.(task)}
-      className="relative w-full rounded-3xl bg-gradient-to-br from-[#111C30] via-[#141b36] to-[#1c183b] p-5 flex flex-col gap-3.5 shadow-lg overflow-hidden select-none cursor-pointer hover:bg-white/[0.02] transition-all"
+      className="relative w-full rounded-3xl bg-gradient-to-br from-[#111C30] via-[#141b36] to-[#1c183b] border border-white/10 hover:border-white/20 p-5 flex flex-col gap-3.5 shadow-lg overflow-hidden select-none cursor-pointer hover:bg-white/[0.02] transition-all"
     >
       {/* Featured ambient pink/purple glow */}
       <div className="absolute top-0 right-0 w-36 h-36 bg-[#F472B6]/15 rounded-full blur-3xl pointer-events-none" />

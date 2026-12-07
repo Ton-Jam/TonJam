@@ -55,10 +55,10 @@ const NFTCollectionCard: React.FC<NFTCollectionCardProps> = ({
         borderRadius: 'var(--card-radius, 12px)',
         padding: 'var(--card-padding, 10px)',
       }}
-      className="w-[168px] shrink-0 bg-white/[0.02] hover:bg-white/[0.05] p-[10px] rounded-[12px] cursor-pointer flex flex-col justify-between border-none text-left transition-all select-none"
+      className="group w-[168px] shrink-0 bg-white/[0.02] hover:bg-white/[0.05] p-[10px] rounded-[12px] cursor-pointer flex flex-col justify-between border-0 text-left transition-all select-none"
     >
       <div 
-        className="relative w-full aspect-square rounded-[10px] overflow-hidden bg-neutral-900"
+        className="relative w-full aspect-square rounded-[10px] overflow-hidden bg-neutral-900 border border-white/10 group-hover:border-white/20 transition-colors"
         style={{ borderRadius: 'var(--card-image-radius, 10px)' }}
       >
         <img src={coverUrl} alt={name} className="w-full h-full object-cover transition-transform duration-300 hover:scale-105" />

@@ -324,7 +324,7 @@ const ProfileScreenContent: React.FC = () => {
         return <AboutTab profile={dynamicProfile} />;
       case 'following':
         return (
-          <div className="bg-[#101A3B] border border-white/5 rounded-[12px] p-6 text-center text-slate-400 text-sm font-semibold uppercase tracking-wider">
+          <div className="bg-zinc-900/75 border-none rounded-2xl p-6 text-center text-zinc-400 text-sm font-semibold uppercase tracking-wider">
             You are following {dynamicProfile.following} creators in the ecosystem.
           </div>
         );
@@ -356,7 +356,7 @@ const ProfileScreenContent: React.FC = () => {
             initial={{ y: -50, opacity: 0 }}
             animate={{ y: 15, opacity: 1 }}
             exit={{ y: -50, opacity: 0 }}
-            className="absolute left-1/2 -translate-x-1/2 z-50 bg-[#0052FF] p-2.5 rounded-full text-white flex items-center justify-center shadow-lg"
+            className="absolute left-1/2 -translate-x-1/2 z-50 bg-[#00A3FF] p-2.5 rounded-full text-white flex items-center justify-center shadow-lg"
           >
             <RefreshCw className="w-5 h-5 animate-spin" />
           </motion.div>
@@ -391,7 +391,7 @@ const ProfileScreenContent: React.FC = () => {
             onClick={() => setShowEditModal(true)}
             className="flex-1 py-3.5 px-6 bg-white/10 hover:bg-white/20 active:bg-white/15 text-white font-bold text-xs uppercase tracking-wider rounded-[12px] flex items-center justify-center gap-2 transition-colors cursor-pointer shadow-md"
           >
-            <Edit3 className="w-4 h-4 shrink-0 text-[#0052FF]" />
+            <Edit3 className="w-4 h-4 shrink-0 text-[#00A3FF]" />
             <span>Edit Profile</span>
           </button>
           
@@ -473,7 +473,7 @@ const ProfileScreenContent: React.FC = () => {
             onClick={() => { setShowEditModal(true); setShowSettings(false); }}
             className="w-full flex items-center gap-4 px-4 py-3 hover:bg-white/5 active:bg-white/10 rounded-xl transition-colors text-left text-sm font-medium cursor-pointer"
           >
-            <User className="w-5 h-5 text-[#0052FF]" />
+            <User className="w-5 h-5 text-[#00A3FF]" />
             <span>Edit Profile</span>
           </button>
 
@@ -489,7 +489,7 @@ const ProfileScreenContent: React.FC = () => {
             onClick={() => { openModal('share', 'Share Profile'); setShowSettings(false); }}
             className="w-full flex items-center gap-4 px-4 py-3 hover:bg-white/5 active:bg-white/10 rounded-xl transition-colors text-left text-sm font-medium cursor-pointer"
           >
-            <Share2 className="w-5 h-5 text-[#0052FF]" />
+            <Share2 className="w-5 h-5 text-[#00A3FF]" />
             <span>Share Profile</span>
           </button>
 
@@ -512,7 +512,7 @@ const ProfileScreenContent: React.FC = () => {
             onClick={() => { setShowQRCode(true); setShowSettings(false); }}
             className="w-full flex items-center gap-4 px-4 py-3 hover:bg-white/5 active:bg-white/10 rounded-xl transition-colors text-left text-sm font-medium cursor-pointer"
           >
-            <QrCode className="w-5 h-5 text-[#0052FF]" />
+            <QrCode className="w-5 h-5 text-[#00A3FF]" />
             <span>QR Code</span>
           </button>
 
@@ -524,7 +524,7 @@ const ProfileScreenContent: React.FC = () => {
               {isDarkMode ? (
                 <Sun className="w-5 h-5 text-amber-400" />
               ) : (
-                <Moon className="w-5 h-5 text-[#0052FF]" />
+                <Moon className="w-5 h-5 text-[#00A3FF]" />
               )}
               <span>{isDarkMode ? 'Light Mode' : 'Dark Mode'}</span>
             </div>
@@ -532,8 +532,6 @@ const ProfileScreenContent: React.FC = () => {
               {isDarkMode ? 'Light Theme' : 'Dark Theme'}
             </span>
           </button>
-
-          <div className="h-px bg-white/5 my-3" />
 
           <button
             onClick={async () => {
@@ -547,7 +545,7 @@ const ProfileScreenContent: React.FC = () => {
                 navigate('/');
               }
             }}
-            className="w-full flex items-center gap-4 px-4 py-3 hover:bg-red-500/10 active:bg-red-500/20 text-red-400 rounded-xl transition-colors text-left text-sm font-bold cursor-pointer"
+            className="w-full min-h-[44px] flex items-center gap-4 px-4 py-3 mt-2 hover:bg-red-500/10 active:bg-red-500/20 text-red-400 rounded-xl transition-colors text-left text-sm font-bold cursor-pointer border-0"
           >
             <LogOut className="w-5 h-5" />
             <span>Logout</span>
@@ -558,37 +556,38 @@ const ProfileScreenContent: React.FC = () => {
       {/* QR Code Dialog Overlay */}
       <AnimatePresence>
         {showQRCode && (
-          <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+          <div className="fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4">
             <motion.div
               initial={{ scale: 0.95, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.95, opacity: 0 }}
-              className="bg-[#050A24] border border-white/5 rounded-[20px] p-6 max-w-xs w-full text-center relative text-white"
+              className="bg-zinc-900 rounded-[20px] p-6 max-w-xs w-full text-center relative text-white shadow-2xl border-0"
             >
               <button 
                 onClick={() => setShowQRCode(false)}
-                className="absolute top-4 right-4 p-1 hover:bg-white/10 rounded-full transition-colors cursor-pointer"
+                aria-label="Close QR dialog"
+                className="absolute top-3 right-3 min-w-[44px] min-h-[44px] flex items-center justify-center hover:bg-white/10 rounded-full transition-colors cursor-pointer border-0"
               >
-                <X className="w-5 h-5 text-slate-400" />
+                <X className="w-5 h-5 text-zinc-400" />
               </button>
 
-              <h3 className="text-sm font-bold tracking-wider uppercase text-slate-300 mb-5">
+              <h3 className="text-sm font-bold tracking-wider uppercase text-zinc-300 mb-5">
                 Share Profile QR
               </h3>
               
-              <div className="w-48 h-48 bg-white p-3 rounded-[12px] mx-auto flex items-center justify-center">
+              <div className="w-48 h-48 bg-white p-3 rounded-[14px] mx-auto flex items-center justify-center">
                 {/* Simulated high fidelity QR code */}
-                <div className="w-full h-full border-[6px] border-[#050A24] bg-white flex flex-col items-center justify-center relative">
-                  <QrCode className="w-36 h-36 text-[#050A24]" />
+                <div className="w-full h-full bg-white flex flex-col items-center justify-center relative rounded-[10px]">
+                  <QrCode className="w-36 h-36 text-zinc-950" />
                   <div className="absolute inset-0 flex items-center justify-center">
-                    <div className="w-10 h-10 bg-[#0052FF] text-white flex items-center justify-center rounded-lg font-bold text-xs">
+                    <div className="w-10 h-10 bg-[#00A3FF] text-white flex items-center justify-center rounded-lg font-bold text-xs">
                       TJ
                     </div>
                   </div>
                 </div>
               </div>
 
-              <p className="text-xs text-slate-400 mt-4 leading-relaxed font-mono">
+              <p className="text-xs text-zinc-400 mt-4 leading-relaxed font-mono">
                 @{dynamicProfile.username}
               </p>
             </motion.div>

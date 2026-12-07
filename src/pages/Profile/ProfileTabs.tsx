@@ -45,21 +45,21 @@ export const ProfileTabs: React.FC<ProfileTabsProps> = ({ activeTab, onChangeTab
             id={`tab-trigger-${tab.id}`}
             onClick={() => onChangeTab(tab.id)}
             aria-pressed={isActive}
-            className={`relative px-5 py-2.5 rounded-full text-xs font-bold uppercase tracking-wider transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0088CC] cursor-pointer whitespace-nowrap shrink-0 z-10 border ${
+            className={`relative min-h-[40px] px-5 py-2.5 rounded-full text-xs font-bold uppercase tracking-wider transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00A3FF] cursor-pointer whitespace-nowrap shrink-0 z-10 border-none ${
               isActive
-                ? 'border-[#c0c0c0]/40'
-                : 'border-[#c0c0c0]/25 hover:border-[#c0c0c0]/40'
+                ? 'text-white'
+                : 'bg-zinc-900/80 text-zinc-400 hover:bg-zinc-800 hover:text-white'
             }`}
           >
             {isActive && (
               <motion.div
                 layoutId="activeProfileTabPill"
-                className="absolute inset-0 bg-[#0088CC] shadow-[0_0_15px_rgba(0,136,204,0.4)] rounded-full -z-10"
+                className="absolute inset-0 bg-[#00A3FF] rounded-full -z-10"
                 transition={{ type: 'spring', stiffness: 350, damping: 30 }}
               />
             )}
             
-            <span className={isActive ? 'text-white' : 'text-slate-400 hover:text-slate-200'}>
+            <span className={isActive ? 'text-white' : 'text-zinc-400 hover:text-zinc-200'}>
               {tab.label}
             </span>
           </button>

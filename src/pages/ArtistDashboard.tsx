@@ -744,7 +744,7 @@ export default function ArtistDashboard() {
   if (!user) return null;
 
   return (
-    <div className="min-h-screen bg-[#080D1A] text-white pb-24 relative overflow-x-hidden">
+    <div className="min-h-screen bg-[#080D1A] text-white pb-24 relative overflow-x-clip">
       {/* Dynamic Ambient Blur Backgrounds */}
       <div className="fixed inset-0 opacity-10 blur-[130px] pointer-events-none z-0">
         <div className="absolute top-10 right-10 w-80 h-80 bg-cyan-500 rounded-full" />

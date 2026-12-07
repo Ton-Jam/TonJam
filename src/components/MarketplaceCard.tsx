@@ -27,9 +27,9 @@ const MarketplaceCard: React.FC<MarketplaceCardProps> = ({
       whileHover={{ y: -4, scale: cardTokens.animation.hoverScale }}
       whileTap={{ scale: cardTokens.animation.tapScale }}
       style={{ width: cardTokens.marketplace.width, borderRadius: cardTokens.global.borderRadius }}
-      className="shrink-0 bg-transparent p-0 flex flex-col justify-between space-y-2.5 text-left border-none transition-all duration-300"
+      className="group shrink-0 bg-transparent p-2.5 flex flex-col justify-between space-y-2.5 text-left border-0 transition-all duration-300"
     >
-      <div className="relative w-full aspect-square rounded-[6px] overflow-hidden bg-neutral-900 shadow-md">
+      <div className="relative w-full aspect-square rounded-[6px] overflow-hidden bg-neutral-900 border border-white/10 group-hover:border-white/20 transition-colors shadow-md">
         <img src={image} alt="" className="w-full h-full object-cover" />
         <span className="absolute top-2 left-2 text-[7.5px] font-black tracking-widest uppercase bg-[#00B4D8] text-[#050A24] px-1.5 py-0.5 rounded">
           {badge}

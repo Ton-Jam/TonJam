@@ -8,10 +8,10 @@ describe('TonJam — Dark Theme Enhancement Color Variables', () => {
     'surface/hover': { value: '#132B49', cssVar: '--tj-color-surface-hover', purpose: 'Hovered cards and surfaces' },
     'surface/pressed': { value: '#193657', cssVar: '--tj-color-surface-pressed', purpose: 'Pressed interactive surfaces' },
     'surface/overlay': { value: '#07182BCC', cssVar: '--tj-color-surface-overlay', purpose: 'Glass overlays' },
-    'brand/hover': { value: '#21C2E8', cssVar: '--tj-color-brand-hover', purpose: 'Primary button hover' },
+    'brand/hover': { value: '#24B8FF', cssVar: '--tj-color-brand-hover', purpose: 'Primary button hover' },
     'brand/disabled': { value: '#24536B', cssVar: '--tj-color-brand-disabled', purpose: 'Disabled brand controls' },
     'text/disabled': { value: '#64748B', cssVar: '--tj-color-text-disabled', purpose: 'Disabled text' },
-    'border/focus': { value: '#00B4D8', cssVar: '--tj-color-border-focus', purpose: 'Focus indicators' },
+    'border/focus': { value: '#00A3FF', cssVar: '--tj-color-border-focus', purpose: 'Focus indicators' },
     'border/interactive': { value: '#245078', cssVar: '--tj-color-border-interactive', purpose: 'Interactive input borders' },
     'state/info': { value: '#38BDF8', cssVar: '--tj-color-state-info', purpose: 'Informational status' },
     'state/success-bg': { value: '#103B32', cssVar: '--tj-color-state-success-bg', purpose: 'Success backgrounds' },
@@ -20,11 +20,11 @@ describe('TonJam — Dark Theme Enhancement Color Variables', () => {
     'player/background': { value: '#061426', cssVar: '--tj-color-player-background', purpose: 'Audio player background' },
     'player/progress-track': { value: '#29415C', cssVar: '--tj-color-player-progress-track', purpose: 'Audio progress track' },
     'navigation/background': { value: '#07172A', cssVar: '--tj-color-navigation-background', purpose: 'Bottom navigation' },
-    'navigation/active': { value: '#00B4D8', cssVar: '--tj-color-navigation-active', purpose: 'Active navigation item' },
+    'navigation/active': { value: '#00A3FF', cssVar: '--tj-color-navigation-active', purpose: 'Active navigation item' },
     'input/background': { value: '#0B1F36', cssVar: '--tj-color-input-background', purpose: 'Search and form inputs' },
     'input/placeholder': { value: '#8193A8', cssVar: '--tj-color-input-placeholder', purpose: 'Placeholder text' },
     'chip/background': { value: '#102943', cssVar: '--tj-color-chip-background', purpose: 'Inactive filter pills' },
-    'chip/active-background': { value: '#063C55', cssVar: '--tj-color-chip-active-background', purpose: 'Active filter pills' },
+    'chip/active-background': { value: '#00A3FF', cssVar: '--tj-color-chip-active-background', purpose: 'Active filter pills' },
   };
 
   const ORIGINAL_43_VARIABLES: Record<string, string> = {
@@ -93,10 +93,10 @@ describe('TonJam — Dark Theme Enhancement Color Variables', () => {
     expect(colors.dark.surfaceHover).toBe('#132B49');
     expect(colors.dark.surfacePressed).toBe('#193657');
     expect(colors.dark.surfaceOverlay).toBe('#07182BCC');
-    expect(colors.dark.brandHover).toBe('#21C2E8');
+    expect(colors.dark.brandHover).toBe('#24B8FF');
     expect(colors.dark.brandDisabled).toBe('#24536B');
     expect(colors.dark.textDisabled).toBe('#64748B');
-    expect(colors.dark.borderFocus).toBe('#00B4D8');
+    expect(colors.dark.borderFocus).toBe('#00A3FF');
     expect(colors.dark.borderInteractive).toBe('#245078');
     expect(colors.dark.stateInfo).toBe('#38BDF8');
     expect(colors.dark.stateSuccessBg).toBe('#103B32');
@@ -105,11 +105,11 @@ describe('TonJam — Dark Theme Enhancement Color Variables', () => {
     expect(colors.dark.playerBackground).toBe('#061426');
     expect(colors.dark.playerProgressTrack).toBe('#29415C');
     expect(colors.dark.navigationBackground).toBe('#07172A');
-    expect(colors.dark.navigationActive).toBe('#00B4D8');
+    expect(colors.dark.navigationActive).toBe('#00A3FF');
     expect(colors.dark.inputBackground).toBe('#0B1F36');
     expect(colors.dark.inputPlaceholder).toBe('#8193A8');
     expect(colors.dark.chipBackground).toBe('#102943');
-    expect(colors.dark.chipActiveBackground).toBe('#063C55');
+    expect(colors.dark.chipActiveBackground).toBe('#00A3FF');
   });
 
   it('3. Confirms all original 43 variables remain intact in the system', () => {
@@ -119,8 +119,8 @@ describe('TonJam — Dark Theme Enhancement Color Variables', () => {
     expect(colors.dark.background).toBe('#07111F');
     expect(colors.dark.surface).toBe('#0A1628');
     expect(colors.dark.elevated).toBe('#0F1C32');
-    expect(colors.dark.primary).toBe('#00B4D8');
-    expect(colors.dark.primaryPressed).toBe('#009CC0');
+    expect(colors.dark.primary).toBe('#00A3FF');
+    expect(colors.dark.primaryPressed).toBe('#0077E6');
     expect(colors.dark.textPrimary).toBe('#FFFFFF');
     expect(colors.dark.textSecondary).toBe('#C2C7CD');
     expect(colors.dark.textMuted).toBe('#8C8C8C');
@@ -148,7 +148,7 @@ describe('TonJam — Dark Theme Enhancement Color Variables', () => {
     // Disabled text (#64748B) on dark inputs (#0B1F36) maintains distinct legibility without bright prominence
     expect(REQUIRED_NEW_VARIABLES['text/disabled'].value).toBe('#64748B');
     expect(REQUIRED_NEW_VARIABLES['input/background'].value).toBe('#0B1F36');
-    expect(REQUIRED_NEW_VARIABLES['chip/active-background'].value).toBe('#063C55');
+    expect(REQUIRED_NEW_VARIABLES['chip/active-background'].value).toBe('#00A3FF');
   });
 
   it('6. Confirms global app background is deep charcoal dark glassmorphism with electric blue neon gradients', () => {

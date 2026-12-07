@@ -195,8 +195,8 @@ const LibraryPage: React.FC = () => {
                   aria-pressed={isActive}
                   className={`filter-btn filter-pill filter-silver-border border flex-shrink-0 snap-start min-h-[34px] px-3.5 py-1.5 text-xs font-bold tracking-wide rounded-full cursor-pointer transition-colors ${
                     isActive
-                      ? 'active bg-[#00A3FF] border-[rgba(192,192,192,0.35)] text-white shadow-none'
-                      : 'bg-[var(--tj-color-chip-background,#102943)] border-[rgba(192,192,192,0.22)] text-[var(--tj-color-text-secondary,#A8B7CC)] hover:text-white hover:bg-[var(--tj-color-surface-hover,#132B49)] hover:border-[rgba(192,192,192,0.35)]'
+                      ? 'active bg-[#00A3FF] border-[#00A3FF] text-white shadow-none'
+                      : 'bg-transparent border-[rgba(192,192,192,0.22)] text-[var(--tj-color-text-secondary,#A8B7CC)] hover:text-white hover:bg-white/[0.06] hover:border-white/45'
                   }`}
                 >
                   {chip}
@@ -213,10 +213,10 @@ const LibraryPage: React.FC = () => {
               onClick={data.toggleOfflineMode}
               aria-pressed={data.isOfflineOnly}
               aria-label="Filter to only display tracks cached in service worker storage"
-              className={`min-h-[34px] px-3 py-1.5 rounded-full text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-colors border-0 ${
+              className={`filter-btn filter-pill filter-silver-border border min-h-[34px] px-3 py-1.5 rounded-full text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-colors ${
                 data.isOfflineOnly
-                  ? 'bg-[#00A3FF] hover:bg-[#24B8FF] text-white'
-                  : 'bg-white/[0.05] text-[var(--tj-color-text-secondary,#A8B7CC)] hover:text-white hover:bg-white/[0.09]'
+                  ? 'active bg-[#00A3FF] border-[#00A3FF] hover:bg-[#24B8FF] text-white'
+                  : 'bg-transparent border-[rgba(192,192,192,0.22)] text-[var(--tj-color-text-secondary,#A8B7CC)] hover:text-white hover:bg-white/[0.06] hover:border-white/45'
               }`}
               title={data.isOfflineOnly ? 'Offline mode active: Showing only cached tracks' : 'Toggle Offline filter'}
             >
@@ -735,6 +735,8 @@ const LibraryPage: React.FC = () => {
                     queue={data.queue}
                     onRemoveFromQueue={data.removeFromQueue}
                     onClearQueue={data.clearQueue}
+                    onMoveItem={data.moveQueueItem}
+                    cachedTrackIds={data.cachedTrackIds}
                     onPlay={(item) => data.handlePlayTrack(item as any)}
                   />
                 </div>

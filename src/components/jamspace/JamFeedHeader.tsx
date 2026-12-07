@@ -38,15 +38,15 @@ export const JamFeedHeader: React.FC<JamFeedHeaderProps> = ({
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
 
   return (
-    <div className="sticky top-0 z-30 bg-[#060D1C]/90 backdrop-blur-md pt-2 pb-2.5 space-y-2.5 border-0">
+    <div className="sticky top-0 z-30 bg-transparent backdrop-blur-none backdrop-filter-none pt-1.5 pb-2 space-y-2 border-0">
       <div className="flex items-center justify-between gap-2 sm:gap-4">
         {/* Primary Feed Tabs: For You & Following */}
-        <div className="flex items-center gap-1 p-1 bg-[#0B172E] rounded-full">
+        <div className="flex items-center gap-1 p-0.5 bg-[#0B172E] rounded-full">
           <button
             type="button"
             onClick={() => onTabChange('for-you')}
             aria-pressed={activeTab === 'for-you'}
-            className={`min-h-[44px] px-4 sm:px-5 text-xs sm:text-sm font-bold rounded-full transition-colors cursor-pointer border-0 whitespace-nowrap ${
+            className={`min-h-[34px] px-3.5 text-xs font-bold rounded-full transition-colors cursor-pointer border-0 whitespace-nowrap ${
               activeTab === 'for-you'
                 ? 'bg-[#00A3FF] text-white'
                 : 'text-[#94A3B8] hover:text-white bg-transparent'
@@ -59,7 +59,7 @@ export const JamFeedHeader: React.FC<JamFeedHeaderProps> = ({
             type="button"
             onClick={() => onTabChange('following')}
             aria-pressed={activeTab === 'following'}
-            className={`min-h-[44px] px-4 sm:px-5 text-xs sm:text-sm font-bold rounded-full transition-colors cursor-pointer border-0 whitespace-nowrap ${
+            className={`min-h-[34px] px-3.5 text-xs font-bold rounded-full transition-colors cursor-pointer border-0 whitespace-nowrap ${
               activeTab === 'following'
                 ? 'bg-[#00A3FF] text-white'
                 : 'text-[#94A3B8] hover:text-white bg-transparent'
@@ -152,7 +152,7 @@ export const JamFeedHeader: React.FC<JamFeedHeaderProps> = ({
 
       {/* Horizontal Content Filter Chips */}
       {onContentFilterChange && (
-        <div className="flex items-center gap-2 overflow-x-auto scrollbar-none pb-0.5">
+        <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none pb-0.5">
           {FILTER_OPTIONS.map((opt) => {
             const isActive = contentFilter === opt.id;
             return (
@@ -161,10 +161,10 @@ export const JamFeedHeader: React.FC<JamFeedHeaderProps> = ({
                 type="button"
                 onClick={() => onContentFilterChange(opt.id)}
                 aria-pressed={isActive}
-                className={`shrink-0 min-h-[40px] px-4 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer border-0 whitespace-nowrap active:scale-95 ${
+                className={`filter-btn filter-silver-border border shrink-0 h-7 min-h-[28px] px-2.5 py-0.5 rounded-full text-[11px] font-semibold leading-none tracking-tight transition-colors cursor-pointer whitespace-nowrap active:scale-95 ${
                   isActive
-                    ? 'bg-[#00A3FF] text-white'
-                    : 'bg-[#0B172E] text-[#94A3B8] hover:bg-[#102242] hover:text-white'
+                    ? 'active bg-[#00A3FF] border-[#00A3FF] text-white'
+                    : 'bg-transparent border-[rgba(192,192,192,0.22)] text-[#94A3B8] hover:bg-white/[0.06] hover:border-white/45 hover:text-white'
                 }`}
               >
                 {opt.label}

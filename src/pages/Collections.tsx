@@ -65,7 +65,7 @@ export const Collections: React.FC = () => {
   }, [collections, searchQuery]);
 
   return (
-    <div className="min-h-screen bg-[#070B18] text-white pb-32 overflow-x-hidden selection:bg-blue-600/30">
+    <div className="min-h-screen bg-[#070B18] text-white pb-32 overflow-x-clip selection:bg-blue-600/30">
       <div
         style={{
           background: 'var(--tj-header-bg, transparent)',

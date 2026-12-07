@@ -182,7 +182,7 @@ describe('Subtle Heart Animation on Track & NFT Like', () => {
 });
 
 describe('LoadingScreen positioning and sizing', () => {
-  it('renders TonJam spinning logo and title with updated up-shift, +2px logo, and -1px title size CSS', () => {
+  it('renders TonJam spinning logo and title with dark navy blue background, no glow, updated position, +1px logo, -1px title, and -1px gap', () => {
     const { container } = render(<LoadingScreen />);
     expect(container.querySelector('.protected-route-loading-overlay')).toBeTruthy();
     expect(container.querySelector('.loader-container')).toBeTruthy();
@@ -190,9 +190,22 @@ describe('LoadingScreen positioning and sizing', () => {
     expect(screen.getByRole('heading', { name: 'TonJam' })).toBeTruthy();
 
     const css = fs.readFileSync(path.resolve(process.cwd(), 'src/index.css'), 'utf-8');
-    expect(css).toMatch(/\.protected-route-loading-overlay \.loader-container\s*\{[^}]*transform:\s*translateY\(-1\.5rem\)/s);
-    expect(css).toMatch(/\.protected-route-loading-overlay \.spinning-logo\s*\{[^}]*width:\s*102px;\s*height:\s*102px;/s);
-    expect(css).toMatch(/\.protected-route-loading-overlay \.pulsing-title\s*\{[^}]*font-size:\s*29px;/s);
+    expect(css).toMatch(/\.protected-route-loading-overlay\s*\{[^}]*background:\s*#080D1A;/s);
+    expect(css).not.toMatch(/\.protected-route-loading-overlay\s*\{[^}]*radial-gradient/s);
+    expect(css).toMatch(/\.protected-route-loading-overlay \.loader-container\s*\{[^}]*gap:\s*19px;[^}]*transform:\s*translateY\(-2rem\)/s);
+    expect(css).toMatch(/\.protected-route-loading-overlay \.spinning-logo\s*\{[^}]*width:\s*103px;\s*height:\s*103px;/s);
+    expect(css).not.toMatch(/\.protected-route-loading-overlay \.spinning-logo\s*\{[^}]*drop-shadow/s);
+    expect(css).toMatch(/\.protected-route-loading-overlay \.pulsing-title\s*\{[^}]*font-size:\s*28px;/s);
+  });
+
+  it('keeps GlobalHeader static so it scrolls off naturally with page content', () => {
+    const globalHeaderSrc = fs.readFileSync(
+      path.resolve(process.cwd(), 'src/components/layout/GlobalHeader.tsx'),
+      'utf-8'
+    );
+    expect(globalHeaderSrc).toContain('relative w-full h-16');
+    expect(globalHeaderSrc).not.toContain('sticky top-0');
+    expect(globalHeaderSrc).not.toContain('-translate-y-full');
   });
 });
 

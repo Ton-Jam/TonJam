@@ -10,6 +10,8 @@
     "compile": "tact --config tact.config.json",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:rules": "vitest run src/tests/firestoreRulesSecurity.test.ts",
+    "preflight": "node scripts/preflight-testnet.mjs",
     "lint": "NODE_OPTIONS=--max-old-space-size=2048 npx tsc --noEmit",
     "preview": "vite preview"
   },
