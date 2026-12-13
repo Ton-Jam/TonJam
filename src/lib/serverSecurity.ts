@@ -12,8 +12,8 @@ import {
 export const MAX_AUDIO_FILE_BYTES = 50 * 1024 * 1024; // 50 MB
 export const MAX_IMAGE_FILE_BYTES = 10 * 1024 * 1024; // 10 MB
 
-export const ALLOWED_AUDIO_EXTENSIONS = new Set(['.mp3', '.wav', '.ogg', '.flac', '.m4a', '.aac']);
-export const ALLOWED_IMAGE_EXTENSIONS = new Set(['.jpg', '.jpeg', '.png', '.webp', '.gif']);
+export const ALLOWED_AUDIO_EXTENSIONS = new Set(['.mp3', '.wav', '.ogg', '.flac', '.m4a', '.aac', '.webm']);
+export const ALLOWED_IMAGE_EXTENSIONS = new Set(['.jpg', '.jpeg', '.png', '.webp', '.gif', '.avif']);
 export const BLOCKED_EXTENSIONS = new Set([
   '.exe', '.sh', '.bat', '.cmd', '.bin', '.msi', '.js', '.mjs', '.cjs',
   '.py', '.php', '.vbs', '.scr', '.com', '.jar', '.apk', '.wsf', '.hta',
@@ -30,12 +30,16 @@ export const ALLOWED_MIME_TYPES = new Set([
   'audio/flac',
   'audio/x-flac',
   'audio/x-m4a',
+  'audio/m4a',
   'audio/aac',
   'audio/mp4',
+  'audio/webm',
   'image/jpeg',
+  'image/jpg',
   'image/png',
   'image/webp',
   'image/gif',
+  'image/avif',
 ]);
 
 export interface MediaValidationResult {
@@ -100,8 +104,12 @@ export function validateMediaMagicBytes(
       header.length >= 12 &&
       header.slice(0, 4).toString('ascii') === 'RIFF' &&
       header.slice(8, 12).toString('ascii') === 'WEBP';
+    const isAvif =
+      header.length >= 12 &&
+      header.slice(4, 8).toString('ascii') === 'ftyp' &&
+      (header.slice(8, 12).toString('ascii') === 'avif' || header.slice(8, 12).toString('ascii') === 'avis');
 
-    if (!isJpeg && !isPng && !isGif && !isWebp) {
+    if (!isJpeg && !isPng && !isGif && !isWebp && !isAvif) {
       return { valid: false, reason: 'Image file failed magic-byte signature verification.' };
     }
     return { valid: true, kind: 'image' };
@@ -122,8 +130,14 @@ export function validateMediaMagicBytes(
   const isFlac = header.length >= 4 && header.slice(0, 4).toString('ascii') === 'fLaC';
   const isFtyp = header.length >= 8 && header.slice(4, 8).toString('ascii') === 'ftyp';
   const isAdtsAac = header.length >= 2 && header[0] === 0xff && (header[1] === 0xf1 || header[1] === 0xf9);
+  const isWebm =
+    header.length >= 4 &&
+    header[0] === 0x1a &&
+    header[1] === 0x45 &&
+    header[2] === 0xdf &&
+    header[3] === 0xa3;
 
-  if (!isId3 && !isMp3Sync && !isWav && !isOgg && !isFlac && !isFtyp && !isAdtsAac) {
+  if (!isId3 && !isMp3Sync && !isWav && !isOgg && !isFlac && !isFtyp && !isAdtsAac && !isWebm) {
     return { valid: false, reason: 'Audio file failed magic-byte signature verification.' };
   }
 

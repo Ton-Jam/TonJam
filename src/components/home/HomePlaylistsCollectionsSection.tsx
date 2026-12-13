@@ -45,6 +45,7 @@ export const HomePlaylistsSection: React.FC = () => {
         title="Recommended Playlists"
         subtitle="Curated music playlists across genres and moods"
         items={displayPlaylists}
+        onOpenFullView={() => navigate('/explore/playlists?title=Recommended+Playlists')}
         renderItem={(playlist) => (
           <PlaylistCard
             playlist={playlist}
@@ -59,6 +60,7 @@ export const HomePlaylistsSection: React.FC = () => {
 };
 
 export const HomeCollectionsSection: React.FC = () => {
+  const navigate = useNavigate();
   const { collections } = useAudio();
   const [isModalOpen, setIsModalOpen] = useState(false);
 
@@ -106,6 +108,7 @@ export const HomeCollectionsSection: React.FC = () => {
         title="Top Collections"
         subtitle="Verified music series and album editions on TON"
         items={curatedCollections}
+        onOpenFullView={() => navigate('/explore/collections?title=Top+Collections')}
         renderItem={(col) => (
           <CollectionCard
             id={col.id}

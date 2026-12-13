@@ -2008,9 +2008,11 @@ export const AudioProvider: React.FC<{ children: React.ReactNode }> = ({
   const addUserTrack = async (track: Track) => {
     setIsLoading(true);
     try {
-      // Ensure songId is present
+      // Ensure songId and authenticated artistId are present
+      const resolvedArtistId = auth.currentUser?.uid || track.artistId || userProfile?.uid || "";
       const trackWithId = {
         ...track,
+        artistId: resolvedArtistId,
         songId:
           track.songId ||
           `song-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
@@ -2027,7 +2029,7 @@ export const AudioProvider: React.FC<{ children: React.ReactNode }> = ({
       addNotification(`Track "${track.title}" uploaded`, "success");
 
       // Notify followers if this track is from a tracked/followed artist
-      const artistId = track.artistId || userProfile?.uid || "";
+      const artistId = resolvedArtistId;
       const artistName = track.artist || userProfile?.name || "Followed Artist";
       
       if (followedUserIds && (followedUserIds.includes(artistId) || (track.artist && followedUserIds.some(fid => fid.toLowerCase() === track.artist.toLowerCase())))) {
@@ -2057,7 +2059,7 @@ export const AudioProvider: React.FC<{ children: React.ReactNode }> = ({
         });
       }
     } catch (error) {
-      console.warn("Firestore error saving track:", error);
+      handleFirestoreError(error, OperationType.CREATE, `tracks/${track.id}`);
       // Even if remote save fails in preview mode, keep track in local session
       addNotification(
         `Track "${track.title}" uploaded locally (Preview Mode)`,

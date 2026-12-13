@@ -94,6 +94,7 @@ export const TrendingNFTMusicSection: React.FC = () => {
         title="Trending Music NFTs"
         subtitle="Verified digital audio collectibles and drops on TON"
         items={displayNFTs}
+        onOpenFullView={() => navigate('/explore/nfts?title=Trending+Music+NFTs&filter=trending_nfts')}
         renderItem={(nft: any) => {
           const priceVal = nft.price !== undefined ? nft.price : "1.0";
           const imageUrl =

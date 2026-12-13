@@ -191,8 +191,9 @@ const upload = multer({
         if (BLOCKED_EXTENSIONS.has(ext) || mime.includes('svg') || mime.includes('html') || mime.includes('xml')) {
             return cb(new Error(`Security Alert: File upload (${ext || mime}) is strictly prohibited.`));
         }
-        if (!ALLOWED_EXTENSIONS.has(ext) || !ALLOWED_MIME_TYPES.has(mime)) {
-            return cb(new Error(`Invalid file type: ${ext} (${mime}) is not permitted.`));
+        const isGenericMime = !mime || mime === 'application/octet-stream';
+        if (!ALLOWED_EXTENSIONS.has(ext) || (!isGenericMime && !ALLOWED_MIME_TYPES.has(mime))) {
+            return cb(new Error(`Invalid file type: ${ext} (${mime || 'unknown'}) is not permitted.`));
         }
         cb(null, true);
     }
@@ -2495,42 +2496,71 @@ async function startServer() {
 
     app.post('/api/upload', requireAuth, uploadRateLimiter, upload.fields([
         { name: 'audio', maxCount: 1 },
-        { name: 'cover', maxCount: 1 }
+        { name: 'cover', maxCount: 1 },
+        { name: 'file', maxCount: 1 }
     ]), async (req, res) => {
-        const files = req.files as { [fieldname: string]: Express.Multer.File[] };
-        
-        if (!files || !files.audio || files.audio.length === 0) {
-            if (files?.cover?.[0]?.path && fs.existsSync(files.cover[0].path)) {
-                try { fs.unlinkSync(files.cover[0].path); } catch {}
+        const files = req.files as { [fieldname: string]: Express.Multer.File[] } | undefined;
+        const audioFile = files?.audio?.[0];
+        const coverFile = files?.cover?.[0];
+        const genericFile = files?.file?.[0];
+
+        const cleanupAll = () => {
+            for (const f of [audioFile, coverFile, genericFile]) {
+                if (f?.path && fs.existsSync(f.path)) {
+                    try { fs.unlinkSync(f.path); } catch {}
+                }
             }
-            return res.status(400).json({ error: 'Audio file is required' });
+        };
+
+        if (!audioFile && !coverFile && !genericFile) {
+            return res.status(400).json({ error: 'At least one media file is required' });
         }
 
-        const audioFile = files.audio[0];
-        const coverFile = files.cover?.[0];
-
-        const audioCheck = await validateUploadedDiskFile(audioFile);
-        if (!audioCheck.valid || audioCheck.kind !== 'audio') {
-            try { fs.unlinkSync(audioFile.path); } catch {}
-            if (coverFile?.path && fs.existsSync(coverFile.path)) {
-                try { fs.unlinkSync(coverFile.path); } catch {}
+        if (audioFile) {
+            const audioCheck = await validateUploadedDiskFile(audioFile);
+            if (!audioCheck.valid || audioCheck.kind !== 'audio') {
+                cleanupAll();
+                return res.status(400).json({ error: audioCheck.reason || 'Invalid audio file signature or size (max 50MB)' });
             }
-            return res.status(400).json({ error: audioCheck.reason || 'Invalid audio file signature or size (max 50MB)' });
         }
 
         if (coverFile) {
             const coverCheck = await validateUploadedDiskFile(coverFile);
             if (!coverCheck.valid || coverCheck.kind !== 'image') {
-                try { fs.unlinkSync(audioFile.path); } catch {}
-                try { fs.unlinkSync(coverFile.path); } catch {}
+                cleanupAll();
                 return res.status(400).json({ error: coverCheck.reason || 'Invalid cover image signature or size (max 10MB, no SVG)' });
             }
         }
 
-        const audioUrl = `/uploads/${audioFile.filename}`;
-        const coverUrl = coverFile ? `/uploads/${coverFile.filename}` : null;
+        let genericKind: 'audio' | 'image' | undefined;
+        if (genericFile) {
+            const genericCheck = await validateUploadedDiskFile(genericFile);
+            if (!genericCheck.valid) {
+                cleanupAll();
+                return res.status(400).json({ error: genericCheck.reason || 'Invalid uploaded media file' });
+            }
+            genericKind = genericCheck.kind;
+        }
 
-        res.json({ audioUrl, coverUrl, audioFilename: audioFile.filename });
+        const audioUrl = audioFile
+            ? `/uploads/${audioFile.filename}`
+            : (genericFile && genericKind === 'audio' ? `/uploads/${genericFile.filename}` : null);
+        const coverUrl = coverFile
+            ? `/uploads/${coverFile.filename}`
+            : (genericFile && genericKind === 'image' ? `/uploads/${genericFile.filename}` : null);
+        const primaryFile = genericFile || audioFile || coverFile;
+        const url = primaryFile ? `/uploads/${primaryFile.filename}` : null;
+
+        res.json({
+            url,
+            downloadUrl: url,
+            audioUrl,
+            coverUrl,
+            audioFilename: audioFile?.filename || (genericKind === 'audio' ? genericFile?.filename : undefined),
+            filename: primaryFile?.filename,
+            size: primaryFile?.size,
+            contentType: primaryFile?.mimetype,
+        });
     });
 
     app.post('/api/analyze-audio-file', requireAuth, uploadRateLimiter, upload.single('audio'), async (req, res) => {

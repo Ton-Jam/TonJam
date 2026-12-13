@@ -37,7 +37,7 @@ export const JamComposer: React.FC<JamComposerProps> = ({
   replyToPost,
   quotePost,
   onCancelReplyOrQuote,
-  placeholder = "What's resonating in your frequency?",
+  placeholder = "Share a track, drop, or studio update...",
   isModal = false
 }) => {
   const { user, userProfile } = useAuth();
@@ -231,7 +231,7 @@ export const JamComposer: React.FC<JamComposerProps> = ({
         quotePost: quoteSnippet
       });
 
-      addNotification(replyToPost ? 'Reply broadcasted!' : 'Transmission shared to JamSpace!', 'success');
+      addNotification(replyToPost ? 'Reply posted!' : 'Post shared to JamSpace!', 'success');
       setText('');
       setAttachments([]);
 
@@ -244,7 +244,7 @@ export const JamComposer: React.FC<JamComposerProps> = ({
       }
     } catch (err: any) {
       console.error('[JamComposer] Post creation error:', err);
-      addNotification(err?.message || 'Failed to broadcast post. Please retry.', 'error');
+      addNotification(err?.message || 'Failed to publish post. Please retry.', 'error');
     } finally {
       setIsSubmitting(false);
     }
@@ -325,7 +325,7 @@ export const JamComposer: React.FC<JamComposerProps> = ({
               }
             }}
             placeholder={replyToPost ? 'Post your reply...' : placeholder}
-            aria-label={replyToPost ? 'Write your reply' : 'Create broadcast post'}
+            aria-label={replyToPost ? 'Write your reply' : 'Create post'}
             className="w-full bg-transparent text-sm sm:text-base text-white placeholder:text-slate-400 resize-none outline-none leading-relaxed border-0"
             maxLength={MAX_CHAR_COUNT + 50}
           />

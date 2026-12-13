@@ -205,7 +205,7 @@ export const SponsoredBannerCarousel: React.FC = () => {
                 handleCardClick(card.link);
               }
             }}
-            className="relative w-[272px] min-[390px]:w-[300px] sm:w-[340px] h-[132px] sm:h-[144px] shrink-0 snap-start rounded-[4px] border-0 overflow-hidden cursor-pointer group transition-transform"
+            className="relative w-[272px] min-[390px]:w-[300px] sm:w-[340px] h-[132px] sm:h-[144px] shrink-0 snap-start rounded-[4px] border border-white/10 hover:border-[#00B4D8]/35 overflow-hidden cursor-pointer group transition-all"
           >
             <div className="absolute inset-0 z-0">
               <LazyArtworkImage

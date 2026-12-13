@@ -148,6 +148,7 @@ export const RecommendedNFTTracksSection: React.FC = () => {
         title="Recommended NFT Tracks"
         subtitle="Curated decentralized music collectibles on TON"
         items={recommendedNFTs}
+        onOpenFullView={() => navigate('/explore/nfts?title=Recommended+NFT+Tracks&filter=recommended')}
         renderItem={(nft: any) => {
           const priceVal = nft.price !== undefined ? nft.price : "1.0";
           const imageUrl = nft.imageUrl || nft.coverUrl || getPlaceholderImage(`nft-${nft.id}`);

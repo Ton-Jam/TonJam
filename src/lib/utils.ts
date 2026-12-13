@@ -105,41 +105,55 @@ export function validateFile(
     };
   }
   
-  const fileType = file.type;
-  
-  if (type === 'image' && !ALLOWED_IMAGE_TYPES.includes(fileType)) {
-    return {
-      isValid: false,
-      error: 'Invalid file type. Only JPEG, PNG, WEBP, and GIF images are allowed.'
-    };
+  const fileType = (file.type || '').toLowerCase();
+  const fileName = (file.name || '').toLowerCase();
+  const isGenericMime = !fileType || fileType === 'application/octet-stream';
+
+  const hasImageExt = ['.jpg', '.jpeg', '.png', '.webp', '.gif', '.avif'].some(ext => fileName.endsWith(ext));
+  const hasVideoExt = ['.mp4', '.webm', '.mov'].some(ext => fileName.endsWith(ext));
+  const hasAudioExt = ['.mp3', '.wav', '.ogg', '.flac', '.aac', '.m4a'].some(ext => fileName.endsWith(ext));
+  const hasDocExt = ['.pdf', '.doc', '.docx', '.txt'].some(ext => fileName.endsWith(ext));
+
+  if (type === 'image') {
+    const validImageMime = ALLOWED_IMAGE_TYPES.includes(fileType) || fileType === 'image/jpg' || fileType === 'image/avif';
+    if (!validImageMime && !(isGenericMime && hasImageExt)) {
+      return {
+        isValid: false,
+        error: 'Invalid file type. Only JPEG, PNG, WEBP, and GIF images are allowed.'
+      };
+    }
   }
   
-  if (type === 'video' && !ALLOWED_VIDEO_TYPES.includes(fileType)) {
+  if (type === 'video' && !ALLOWED_VIDEO_TYPES.includes(fileType) && !(isGenericMime && hasVideoExt)) {
     return {
       isValid: false,
       error: 'Invalid file type. Only MP4, WEBM, and MOV videos are allowed.'
     };
   }
   
-  if (type === 'audio' && !ALLOWED_AUDIO_TYPES.includes(fileType)) {
+  if (type === 'audio' && !ALLOWED_AUDIO_TYPES.includes(fileType) && !(isGenericMime && hasAudioExt)) {
     return {
       isValid: false,
-      error: 'Invalid file type. Only MP3, WAV, OGG, FLAC, and M4A audio files are allowed.'
+      error: 'Invalid file type. Only MP3, WAV, OGG, FLAC, AAC, and M4A audio files are allowed.'
     };
   }
   
-  if (type === 'document' && !ALLOWED_DOCUMENT_TYPES.includes(fileType)) {
+  if (type === 'document' && !ALLOWED_DOCUMENT_TYPES.includes(fileType) && !(isGenericMime && hasDocExt)) {
     return {
       isValid: false,
       error: 'Invalid file type. Only PDF, DOC, DOCX, and TXT documents are allowed.'
     };
   }
   
-  if (type === 'image_or_video' && !ALLOWED_IMAGE_TYPES.includes(fileType) && !ALLOWED_VIDEO_TYPES.includes(fileType)) {
-    return {
-      isValid: false,
-      error: 'Invalid file type. Only image or video files are allowed.'
-    };
+  if (type === 'image_or_video') {
+    const validImg = ALLOWED_IMAGE_TYPES.includes(fileType) || fileType === 'image/jpg' || fileType === 'image/avif' || (isGenericMime && hasImageExt);
+    const validVid = ALLOWED_VIDEO_TYPES.includes(fileType) || (isGenericMime && hasVideoExt);
+    if (!validImg && !validVid) {
+      return {
+        isValid: false,
+        error: 'Invalid file type. Only image or video files are allowed.'
+      };
+    }
   }
   
   return { isValid: true };

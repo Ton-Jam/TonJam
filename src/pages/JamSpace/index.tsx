@@ -182,6 +182,12 @@ export const JamSpaceMain: React.FC = () => {
     setContentFilter('all');
   }, []);
 
+  const closeMobileComposer = useCallback(() => {
+    setIsMobileComposeOpen(false);
+    setActiveReplyPost(null);
+    setActiveQuotePost(null);
+  }, []);
+
   const handlePostCreated = useCallback(
     (newPost: SocialPost) => {
       if (newPost.replyToPostId) {
@@ -472,6 +478,66 @@ export const JamSpaceMain: React.FC = () => {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 pt-3">
           {/* Main Feed Column (Span 8) */}
           <main className="lg:col-span-8 space-y-4">
+            {/* Mobile Quick-Compose Trigger (< md) */}
+            <button
+              type="button"
+              onClick={() => {
+                setActiveReplyPost(null);
+                setActiveQuotePost(null);
+                setIsMobileComposeOpen(true);
+              }}
+              className="md:hidden w-full p-3.5 rounded-2xl bg-[#0B172E] hover:bg-[#102242] transition-colors flex items-center justify-between gap-3 text-left cursor-pointer border-0"
+              aria-label="Open post composer"
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-9 h-9 rounded-full overflow-hidden bg-[#060D1C] shrink-0">
+                  <img
+                    src={currentUserAuthor.avatar || getPlaceholderImage('artist')}
+                    alt={currentUserAuthor.name}
+                    referrerPolicy="no-referrer"
+                    className="w-full h-full object-cover"
+                    onError={(e) => {
+                      (e.currentTarget as HTMLImageElement).src = getPlaceholderImage('artist');
+                    }}
+                  />
+                </div>
+                <span className="text-xs text-[#94A3B8] truncate">
+                  Share a track, drop, or studio update...
+                </span>
+              </div>
+              <span className="shrink-0 px-3.5 py-1.5 rounded-full bg-[#00A3FF] text-white text-xs font-bold">
+                Post
+              </span>
+            </button>
+
+            {/* Mobile Trending Hashtags Strip (< lg) */}
+            {trendingTopics.length > 0 && (
+              <div className="lg:hidden flex items-center gap-2 overflow-x-auto scrollbar-none pb-0.5">
+                <span className="text-[11px] font-semibold text-[#94A3B8] flex items-center gap-1 shrink-0 pr-1">
+                  <TrendingUp className="w-3.5 h-3.5 text-[#00A3FF]" />
+                  <span>Trending</span>
+                </span>
+                {trendingTopics.map(([tag]) => {
+                  const isSelected = searchQuery.trim().toLowerCase() === tag.toLowerCase();
+                  return (
+                    <button
+                      key={tag}
+                      type="button"
+                      onClick={() => setSearchQuery(isSelected ? '' : tag)}
+                      aria-pressed={isSelected}
+                      className={`h-7 px-2.5 rounded-full text-[11px] font-semibold transition-colors cursor-pointer border-0 whitespace-nowrap shrink-0 ${
+                        isSelected
+                          ? 'bg-[#00A3FF] text-white'
+                          : 'bg-[#0B172E] text-slate-200 hover:bg-[#102242]'
+                      }`}
+                    >
+                      {tag}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+
             {/* Inline Desktop & Tablet Composer */}
             <div className="hidden md:block">
               <JamComposer
@@ -491,7 +557,7 @@ export const JamSpaceMain: React.FC = () => {
                 className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md p-4 flex items-center justify-center md:hidden"
                 onClick={(e) => {
                   if (e.target === e.currentTarget) {
-                    setIsMobileComposeOpen(false);
+                    closeMobileComposer();
                   }
                 }}
               >
@@ -506,7 +572,7 @@ export const JamSpaceMain: React.FC = () => {
                     </h3>
                     <button
                       type="button"
-                      onClick={() => setIsMobileComposeOpen(false)}
+                      onClick={closeMobileComposer}
                       aria-label="Close composer"
                       className="min-h-[44px] min-w-[44px] flex items-center justify-center text-[#94A3B8] hover:text-white rounded-full transition-colors cursor-pointer border-0 bg-transparent"
                     >
@@ -527,6 +593,35 @@ export const JamSpaceMain: React.FC = () => {
               </div>
             )}
 
+            {/* Active Search / Filter Summary Bar */}
+            {isFiltered && !isLoading && (
+              <div className="flex items-center justify-between gap-3 px-3.5 py-2 rounded-xl bg-[#0B172E] text-xs">
+                <div className="flex items-center gap-2 min-w-0 flex-wrap">
+                  <span className="text-[#94A3B8] tabular-nums">
+                    Showing <span className="font-bold text-white">{filteredPosts.length}</span>{' '}
+                    {filteredPosts.length === 1 ? 'post' : 'posts'}
+                  </span>
+                  {contentFilter !== 'all' && (
+                    <span className="px-2 py-0.5 rounded-full bg-[#102242] text-[#38BDF8] font-semibold capitalize">
+                      {contentFilter}
+                    </span>
+                  )}
+                  {searchQuery.trim() && (
+                    <span className="px-2 py-0.5 rounded-full bg-[#102242] text-white font-semibold truncate max-w-[180px]">
+                      {searchQuery.trim()}
+                    </span>
+                  )}
+                </div>
+                <button
+                  type="button"
+                  onClick={handleClearFilters}
+                  className="shrink-0 min-h-[32px] px-2.5 rounded-full bg-white/[0.06] hover:bg-white/[0.12] text-xs font-semibold text-white border-0 cursor-pointer transition-colors"
+                >
+                  Clear
+                </button>
+              </div>
+            )}
+
             {/* Feed Loading Skeletons */}
             {isLoading ? (
               <FeedSkeleton />
@@ -538,7 +633,7 @@ export const JamSpaceMain: React.FC = () => {
                   onClick={refreshFeed}
                   className="min-h-[44px] px-5 py-2 rounded-full bg-[#00A3FF] hover:bg-[#24B8FF] text-white text-xs font-bold transition-colors cursor-pointer border-0"
                 >
-                  Retry Signal
+                  Retry
                 </button>
               </div>
             ) : filteredPosts.length === 0 ? (
@@ -802,7 +897,7 @@ export const JamSpaceMain: React.FC = () => {
               </div>
             )}
 
-            {/* Trending Sonic Topics */}
+            {/* Trending Music Topics */}
             <div className="p-5 rounded-2xl bg-[#0B172E] space-y-2.5">
               <div className="flex items-center gap-2 text-sm font-bold tracking-tight text-white">
                 <TrendingUp className="w-4 h-4 text-[#00A3FF]" />

@@ -37,21 +37,24 @@ export const ALLOWED_AUDIO_MIMES = [
   'audio/aac',
   'audio/x-m4a',
   'audio/mp4',
-  'audio/m4a'
+  'audio/m4a',
+  'audio/webm'
 ];
 
-export const ALLOWED_AUDIO_EXTENSIONS = ['.mp3', '.wav', '.flac', '.ogg', '.aac', '.m4a'];
+export const ALLOWED_AUDIO_EXTENSIONS = ['.mp3', '.wav', '.flac', '.ogg', '.aac', '.m4a', '.webm'];
 export const MAX_AUDIO_SIZE_BYTES = 50 * 1024 * 1024; // 50 MB
 
 // Supported artwork formats & constraints
 export const ALLOWED_IMAGE_MIMES = [
   'image/jpeg',
+  'image/jpg',
   'image/png',
   'image/webp',
-  'image/gif'
+  'image/gif',
+  'image/avif'
 ];
 
-export const ALLOWED_IMAGE_EXTENSIONS = ['.jpg', '.jpeg', '.png', '.webp', '.gif'];
+export const ALLOWED_IMAGE_EXTENSIONS = ['.jpg', '.jpeg', '.png', '.webp', '.gif', '.avif'];
 export const MAX_IMAGE_SIZE_BYTES = 10 * 1024 * 1024; // 10 MB
 
 /**
@@ -118,9 +121,124 @@ export function sanitizeStorageFileName(rawName: string): string {
   return `${Date.now()}_${base}`;
 }
 
+const EXT_TO_MIME: Record<string, string> = {
+  '.mp3': 'audio/mpeg',
+  '.wav': 'audio/wav',
+  '.flac': 'audio/flac',
+  '.ogg': 'audio/ogg',
+  '.aac': 'audio/aac',
+  '.m4a': 'audio/mp4',
+  '.webm': 'audio/webm',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.png': 'image/png',
+  '.webp': 'image/webp',
+  '.gif': 'image/gif',
+  '.avif': 'image/avif',
+  '.json': 'application/json',
+};
+
+function resolveContentType(file: File | Blob, path: string): string {
+  const rawType = (file.type || '').toLowerCase().trim();
+  if (rawType && rawType !== 'application/octet-stream') {
+    return rawType;
+  }
+  const sourceName = (file instanceof File ? file.name : path).toLowerCase();
+  const dotIdx = sourceName.lastIndexOf('.');
+  if (dotIdx !== -1) {
+    const ext = sourceName.slice(dotIdx);
+    if (EXT_TO_MIME[ext]) return EXT_TO_MIME[ext];
+  }
+  return 'application/octet-stream';
+}
+
+function toNamedFile(file: File | Blob, path: string, contentType: string): File {
+  if (file instanceof File) {
+    if (file.type && file.type !== 'application/octet-stream') return file;
+    return new File([file], file.name, { type: contentType, lastModified: file.lastModified || Date.now() });
+  }
+  const fallbackName = path.split('/').pop() || `upload_${Date.now()}`;
+  return new File([file], fallbackName, { type: contentType, lastModified: Date.now() });
+}
+
+let firebaseStorageUnavailable = false;
+
+function isBucketUnavailableError(err: any): boolean {
+  const code = String(err?.code || '').toLowerCase();
+  const msg = String(err?.message || '').toLowerCase();
+  return (
+    code.includes('bucket-not-found') ||
+    code.includes('project-not-found') ||
+    msg.includes('404') ||
+    msg.includes('not found') ||
+    msg.includes('no default bucket')
+  );
+}
+
+function isNonRetryableStorageError(err: any): boolean {
+  const code = String(err?.code || '').toLowerCase();
+  const msg = String(err?.message || '').toLowerCase();
+  return (
+    isBucketUnavailableError(err) ||
+    code.includes('unauthorized') ||
+    code.includes('unauthenticated') ||
+    code.includes('canceled') ||
+    code.includes('invalid-argument') ||
+    msg.includes('permission') ||
+    msg.includes('403') ||
+    msg.includes('401')
+  );
+}
+
+async function uploadViaServerEndpoint(
+  file: File,
+  onProgress?: (progress: number) => void
+): Promise<StorageUploadResponse> {
+  const authHeaders = await getAuthTokenHeader();
+  if (!authHeaders.Authorization) {
+    throw new Error('Authentication required to upload media files. Please sign in first.');
+  }
+
+  const formData = new FormData();
+  formData.append('file', file);
+
+  const response = await axios.post('/api/upload', formData, {
+    headers: {
+      'Content-Type': 'multipart/form-data',
+      ...authHeaders,
+    },
+    onUploadProgress: (progressEvent) => {
+      if (onProgress && progressEvent.total) {
+        const pct = Math.min(100, Math.round((progressEvent.loaded * 100) / progressEvent.total));
+        onProgress(pct);
+      }
+    },
+  });
+
+  const downloadUrl =
+    response.data?.downloadUrl ||
+    response.data?.url ||
+    response.data?.audioUrl ||
+    response.data?.coverUrl;
+
+  if (!downloadUrl) {
+    throw new Error(response.data?.error || 'Server upload did not return a valid file URL.');
+  }
+
+  if (onProgress) onProgress(100);
+
+  return {
+    downloadUrl,
+    path: response.data?.filename || file.name,
+    fullPath: downloadUrl,
+    size: response.data?.size ?? file.size,
+    contentType: response.data?.contentType || file.type,
+  };
+}
+
 /**
- * Genuine Firebase Storage upload with uploadBytesResumable, 
- * real progress tracking, retries on network drops, and permanent download URLs.
+ * Resilient media upload: attempts Firebase Storage when configured and available,
+ * then transparently falls back to Pinata IPFS (/api/pinata/upload) and /api/upload.
  */
 export const uploadFile = async (
   file: File | Blob, 
@@ -128,76 +246,142 @@ export const uploadFile = async (
   onProgress?: (progress: number) => void,
   options?: UploadOptions
 ): Promise<StorageUploadResponse> => {
+  const resolvedType = resolveContentType(file, path);
   const maxRetries = options?.maxRetries ?? 2;
   const retryDelayMs = options?.retryDelayMs ?? 1000;
-  
-  let attempt = 0;
-  while (attempt <= maxRetries) {
-    try {
-      return await new Promise<StorageUploadResponse>((resolve, reject) => {
-        const storageRef = ref(storage, path);
-        
-        const metadata: UploadMetadata = {
-          contentType: file.type || 'application/octet-stream',
-          customMetadata: {
-            uploadedAt: new Date().toISOString(),
-            uploaderUid: auth.currentUser?.uid || 'anonymous',
-            ...(options?.metadata || {})
-          }
-        };
+  let firebaseError: any = null;
 
-        const uploadTask: UploadTask = uploadBytesResumable(storageRef, file, metadata);
-        
-        if (options?.onTaskCreated) {
-          options.onTaskCreated(uploadTask);
+  if (!firebaseStorageUnavailable && auth.currentUser) {
+    let attempt = 0;
+    while (attempt <= maxRetries) {
+      try {
+        return await new Promise<StorageUploadResponse>((resolve, reject) => {
+          const storageRef = ref(storage, path);
+
+          const metadata: UploadMetadata = {
+            contentType: resolvedType,
+            customMetadata: {
+              uploadedAt: new Date().toISOString(),
+              uploaderUid: auth.currentUser?.uid || 'anonymous',
+              ...(options?.metadata || {})
+            }
+          };
+
+          const uploadTask: UploadTask = uploadBytesResumable(storageRef, file, metadata);
+
+          if (options?.onTaskCreated) {
+            options.onTaskCreated(uploadTask);
+          }
+
+          uploadTask.on(
+            'state_changed',
+            (snapshot) => {
+              const total = snapshot.totalBytes;
+              const transferred = snapshot.bytesTransferred;
+              if (total > 0) {
+                const percent = Math.min(100, Math.round((transferred / total) * 100));
+                if (onProgress) {
+                  onProgress(percent);
+                }
+                if (options?.onProgress) {
+                  options.onProgress(percent);
+                }
+              }
+            },
+            (error) => {
+              console.warn(`[Firebase Storage] Upload error at attempt ${attempt + 1}:`, error?.code || error?.message || error);
+              reject(error);
+            },
+            async () => {
+              try {
+                const downloadUrl = await getDownloadURL(uploadTask.snapshot.ref);
+                resolve({
+                  downloadUrl,
+                  path,
+                  fullPath: uploadTask.snapshot.ref.fullPath,
+                  size: uploadTask.snapshot.totalBytes,
+                  contentType: resolvedType
+                });
+              } catch (urlErr) {
+                reject(urlErr);
+              }
+            }
+          );
+        });
+      } catch (err: any) {
+        firebaseError = err;
+        if (isBucketUnavailableError(err)) {
+          firebaseStorageUnavailable = true;
+          break;
         }
-
-        uploadTask.on(
-          'state_changed',
-          (snapshot) => {
-            const total = snapshot.totalBytes;
-            const transferred = snapshot.bytesTransferred;
-            if (total > 0) {
-              const percent = Math.min(100, Math.round((transferred / total) * 100));
-              if (onProgress) {
-                onProgress(percent);
-              }
-              if (options?.onProgress) {
-                options.onProgress(percent);
-              }
-            }
-          },
-          (error) => {
-            console.error(`[Firebase Storage] Upload error at attempt ${attempt + 1}:`, error);
-            reject(error);
-          },
-          async () => {
-            try {
-              const downloadUrl = await getDownloadURL(uploadTask.snapshot.ref);
-              resolve({
-                downloadUrl,
-                path,
-                fullPath: uploadTask.snapshot.ref.fullPath,
-                size: uploadTask.snapshot.totalBytes,
-                contentType: file.type
-              });
-            } catch (urlErr) {
-              reject(urlErr);
-            }
-          }
-        );
-      });
-    } catch (err: any) {
-      attempt++;
-      if (attempt > maxRetries) {
-        throw new Error(`Firebase Storage upload failed permanently after ${maxRetries + 1} attempts: ${err?.message || err}`);
+        if (isNonRetryableStorageError(err)) {
+          break;
+        }
+        attempt++;
+        if (attempt > maxRetries) {
+          break;
+        }
+        console.warn(`[Firebase Storage] Transient upload failure, retrying in ${retryDelayMs * attempt}ms...`);
+        await new Promise(r => setTimeout(r, retryDelayMs * attempt));
       }
-      console.warn(`[Firebase Storage] Transient upload failure, retrying in ${retryDelayMs * attempt}ms...`);
-      await new Promise(r => setTimeout(r, retryDelayMs * attempt));
     }
   }
 
-  throw new Error("Firebase Storage upload failed: maximum retry limit reached");
+  // Fallback 1: JSON metadata -> Pinata JSON endpoint
+  if (resolvedType === 'application/json' || path.endsWith('.json')) {
+    try {
+      const text = await file.text();
+      const parsed = JSON.parse(text);
+      const ipfsUrl = await uploadJSONToPinata(parsed, (p) => {
+        onProgress?.(p);
+        options?.onProgress?.(p);
+      });
+      return {
+        downloadUrl: ipfsUrl,
+        path,
+        fullPath: ipfsUrl,
+        size: file.size,
+        contentType: 'application/json',
+      };
+    } catch (jsonFallbackErr: any) {
+      throw new Error(
+        jsonFallbackErr?.message ||
+        firebaseError?.message ||
+        'Failed to upload metadata JSON.'
+      );
+    }
+  }
+
+  // Fallback 2: Media upload -> Pinata IPFS -> Local authenticated /api/upload
+  const namedFile = toNamedFile(file, path, resolvedType);
+  const progressHandler = (pct: number) => {
+    onProgress?.(pct);
+    options?.onProgress?.(pct);
+  };
+
+  try {
+    const ipfsUrl = await uploadToPinata(namedFile, progressHandler);
+    return {
+      downloadUrl: ipfsUrl,
+      path,
+      fullPath: ipfsUrl,
+      size: namedFile.size,
+      contentType: resolvedType,
+    };
+  } catch (pinataErr: any) {
+    console.warn('[storageService] Pinata fallback failed, trying /api/upload:', pinataErr?.message || pinataErr);
+    try {
+      return await uploadViaServerEndpoint(namedFile, progressHandler);
+    } catch (serverErr: any) {
+      throw new Error(
+        serverErr?.response?.data?.error ||
+        serverErr?.message ||
+        pinataErr?.message ||
+        firebaseError?.message ||
+        'Media upload failed across all storage backends.'
+      );
+    }
+  }
 };
 
 /**

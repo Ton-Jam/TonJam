@@ -199,40 +199,40 @@ export const HomePage: React.FC = () => {
           />
 
           {/* 4. INDEPENDENT FREE-FLOATING HOME SHELVES (1 -> 7) */}
-          {/* Shelf 1: Recommended for You */}
+          {/* Shelf 1: Sponsored Music */}
+          {(activeCategory === "All" ||
+            activeCategory === "Music" ||
+            activeCategory === "NFTs") && <SponsoredBannerCarousel />}
+
+          {/* Shelf 2: Recommended for You */}
           {(activeCategory === "All" || activeCategory === "Music") && (
             <RecommendedForYouSection />
           )}
 
-          {/* Shelf 2: Recently Played */}
+          {/* Shelf 3: Recently Played */}
           {(activeCategory === "All" || activeCategory === "Music") && (
             <RecentlyPlayedSection />
           )}
 
-          {/* Shelf 3: Trending Tracks */}
+          {/* Shelf 4: Trending Tracks */}
           {(activeCategory === "All" ||
             activeCategory === "Music" ||
             activeCategory === "NFTs") && <TrendingMusicSection />}
 
-          {/* Shelf 4: Trending Music NFTs */}
+          {/* Shelf 5: Trending Music NFTs */}
           {(activeCategory === "All" || activeCategory === "NFTs") && (
             <TrendingNFTMusicSection />
           )}
 
-          {/* Shelf 5: Popular Artists */}
+          {/* Shelf 6: Popular Artists */}
           {(activeCategory === "All" || activeCategory === "Artists") && (
             <FeaturedArtistsSection />
           )}
 
-          {/* Shelf 6: Recommended Playlists */}
+          {/* Shelf 7: Recommended Playlists */}
           {(activeCategory === "All" || activeCategory === "Music") && (
             <HomePlaylistsSection />
           )}
-
-          {/* Shelf 7: Sponsored Music */}
-          {(activeCategory === "All" ||
-            activeCategory === "Music" ||
-            activeCategory === "NFTs") && <SponsoredBannerCarousel />}
 
           {/* Footer */}
           <HomeFooter />

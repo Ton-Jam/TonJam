@@ -278,17 +278,25 @@ describe('Spotify-Inspired Free-Floating Card System & Home Shelves', () => {
     render(<HomePage />);
 
     const expectedHeadings = [
+      'Sponsored Music',
       'Recommended for You',
       'Recently Played',
       'Trending Tracks',
       'Trending Music NFTs',
       'Popular Artists',
       'Recommended Playlists',
-      'Sponsored Music',
     ];
 
-    expectedHeadings.forEach((heading) => {
-      expect(screen.getByText(heading)).toBeInTheDocument();
+    const headingElements = expectedHeadings.map((heading) => screen.getByText(heading));
+    headingElements.forEach((el) => {
+      expect(el).toBeInTheDocument();
     });
+
+    for (let i = 0; i < headingElements.length - 1; i++) {
+      expect(
+        headingElements[i].compareDocumentPosition(headingElements[i + 1]) &
+          Node.DOCUMENT_POSITION_FOLLOWING
+      ).toBeTruthy();
+    }
   });
 });

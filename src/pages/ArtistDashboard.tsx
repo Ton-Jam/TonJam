@@ -651,7 +651,7 @@ export default function ArtistDashboard() {
         title: uploadTitle.trim(),
         artist: userProfile?.name || user?.displayName || "Artist",
         artistName: userProfile?.name || user?.displayName || "Artist",
-        artistId: user?.uid,
+        artistId: user?.uid || userProfile?.uid,
         genre: uploadGenre,
         audioUrl: audioRes.downloadUrl,
         coverUrl: coverRes.downloadUrl,
@@ -674,9 +674,9 @@ export default function ArtistDashboard() {
       setUploadCoverFile(null);
       setUploadCoverPreview(null);
       setIsUploadFormTouched({ title: false, genre: false, audio: false, cover: false });
-    } catch (err) {
+    } catch (err: any) {
       console.error(err);
-      addNotification("Upload failed. Please try again or use the full Forge Studio (/upload).", "error");
+      addNotification(err?.message || "Upload failed. Please try again or use the full Forge Studio (/upload).", "error");
     } finally {
       setIsUploading(false);
       setUploadPhase('idle');

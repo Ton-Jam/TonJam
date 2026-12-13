@@ -17,7 +17,7 @@ interface JamFeedHeaderProps {
 }
 
 const FILTER_OPTIONS: { id: FeedContentFilter; label: string }[] = [
-  { id: 'all', label: 'All Signals' },
+  { id: 'all', label: 'All Posts' },
   { id: 'tracks', label: 'Tracks' },
   { id: 'nfts', label: 'NFT Drops' },
   { id: 'media', label: 'Media' },

@@ -68,6 +68,7 @@ export const TrendingMusicSection: React.FC = () => {
         title="Trending Tracks"
         subtitle="Top-streamed tracks across TonJam this week"
         items={allTrendingTracks}
+        onOpenFullView={() => navigate('/explore/tracks?title=Trending+Tracks&filter=trending')}
         renderItem={(track: any) => {
           const isThisTrackPlaying = currentTrack?.id === track.id && isPlaying;
           const imageUrl = track.coverUrl || getPlaceholderImage(`track-${track.id}`);

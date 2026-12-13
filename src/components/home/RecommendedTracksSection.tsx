@@ -171,6 +171,7 @@ export const RecommendedTracksSection: React.FC = () => {
         title="Recommended Tracks"
         subtitle="Curated based on your listening taste and preferred genres"
         items={recommendedTracks}
+        onOpenFullView={() => navigate('/explore/tracks?title=Recommended+Tracks&filter=recommended')}
         renderItem={(track) => (
           <div className="w-[168px]">
             <TrackCard track={track} variant="default" className="w-full" />

@@ -24,6 +24,7 @@ import { validateFile, ALLOWED_IMAGE_TYPES, ALLOWED_AUDIO_TYPES } from "@/lib/ut
 import { BackButton } from "@/components/BackButton";
 import { RoyaltySplit } from "@/types";
 import { authFetch } from "@/lib/apiClient";
+import { auth } from "@/lib/firebase";
 import { GoogleDriveImportModal } from "@/components/GoogleDriveImportModal";
 import { Folder } from "lucide-react";
 import { toast } from "sonner";
@@ -48,7 +49,7 @@ export default function UploadTrackScreen() {
   const [description, setDescription] = useState("");
   const [lyrics, setLyrics] = useState("");
   const [price, setPrice] = useState("5");
-  const [royaltySplits, setRoyaltySplits] = useState<RoyaltySplit[]>([{ address: userProfile.walletAddress || '', percentage: 100, label: 'Creator' }]);
+  const [royaltySplits, setRoyaltySplits] = useState<RoyaltySplit[]>([{ address: userProfile?.walletAddress || '', percentage: 100, label: 'Creator' }]);
   const [editions, setEditions] = useState("100");
   const [audioFile, setAudioFile] = useState<File | null>(null);
   const [coverFile, setCoverFile] = useState<File | null>(null);
@@ -291,8 +292,8 @@ export default function UploadTrackScreen() {
           id: trackId,
           songId: `song-${trackId}`,
           title,
-          artist: userProfile.name || "Unknown Artist",
-          artistId: userProfile.uid,
+          artist: userProfile?.name || "Unknown Artist",
+          artistId: auth.currentUser?.uid || userProfile?.uid,
           coverUrl: coverRes.downloadUrl,
           audioUrl: audioRes.downloadUrl,
           duration: 180,
@@ -332,8 +333,8 @@ export default function UploadTrackScreen() {
             id: trackId,
             songId: `song-${trackId}`,
             title: track.title,
-            artist: userProfile.name || "Unknown Artist",
-            artistId: userProfile.uid,
+            artist: userProfile?.name || "Unknown Artist",
+            artistId: auth.currentUser?.uid || userProfile?.uid,
             coverUrl: coverRes.downloadUrl,
             audioUrl: audioRes.downloadUrl,
             duration: 180,
@@ -364,9 +365,11 @@ export default function UploadTrackScreen() {
       setTimeout(() => {
         navigate('/profile');
       }, 2000);
-    } catch (error) {
+    } catch (error: any) {
       console.error("Upload failed:", error);
-      addNotification("Upload failed. Please try again.", "error");
+      const errMsg = error?.message || "Upload failed. Please try again.";
+      toast.error(errMsg);
+      addNotification(errMsg, "error");
       setUploadStep('idle');
     } finally {
       setIsUploading(false);
@@ -423,8 +426,8 @@ export default function UploadTrackScreen() {
         id: trackId,
         songId: `song-${trackId}`,
         title,
-        artist: userProfile.name || "Unknown Artist",
-        artistId: userProfile.uid,
+        artist: userProfile?.name || "Unknown Artist",
+        artistId: auth.currentUser?.uid || userProfile?.uid,
         coverUrl: coverRes.downloadUrl,
         audioUrl: audioRes.downloadUrl,
         duration: 180,
@@ -834,6 +837,9 @@ export default function UploadTrackScreen() {
                       const validation = validateFile(file, 'audio', 50);
                       return validation.isValid;
                     });
+                    if (validFiles.length < files.length) {
+                      addNotification(`${files.length - validFiles.length} files were invalid and skipped`, "warning");
+                    }
                     const newTracks = validFiles.map(file => ({
                       id: Math.random().toString(36).substr(2, 9),
                       title: file.name.replace(/\.[^/.]+$/, ""),

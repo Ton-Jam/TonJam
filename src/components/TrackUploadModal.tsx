@@ -114,27 +114,34 @@ const TrackUploadModal: React.FC<TrackUploadModalProps> = ({ isOpen, onClose }) 
         const coverValidation = validateFile(coverFile!, 'image', 10);
         if (!coverValidation.isValid) throw new Error(coverValidation.error);
 
-        // STEP 1: IPFS Upload
+        // STEP 1: Resilient Upload (Firebase Storage -> Pinata IPFS -> Server /api/upload)
         updateStepStatus('ipfs', 'processing');
-        setMintingMessage("Broadcasting frequency to IPFS nodes...");
-        
-        const [audioIpfs, coverIpfs, audioFirebase, coverFirebase] = await Promise.all([
-          uploadToPinata(audioFile!, (p) => {
-             setOverallProgress(Math.max(10, Math.min(48, Math.round(p * 0.48))));
-             if (p > 90) updateStepStatus('ipfs', 'completed');
+        setMintingMessage(formData.isNFT ? "Broadcasting frequency to IPFS nodes..." : "Uploading audio and cover artwork...");
+
+        const [audioRes, coverRes] = await Promise.all([
+          uploadAudio(audioFile!, (p) => {
+            setAudioProgress(p);
+            setOverallProgress(Math.max(10, Math.min(48, Math.round(p * 0.48))));
           }),
-          uploadToPinata(coverFile!),
-          uploadAudio(audioFile!, setAudioProgress),
-          uploadCover(coverFile!, setCoverProgress)
+          uploadCover(coverFile!, (p) => {
+            setCoverProgress(p);
+          })
         ]);
 
-        setOverallProgress(50);
-        updateStepStatus('ipfs', 'completed', "Files stabilized in IPFS matrix");
+        audioUrl = audioRes.downloadUrl;
+        coverUrl = coverRes.downloadUrl;
 
-        audioUrl = audioFirebase.downloadUrl;
-        coverUrl = coverFirebase.downloadUrl;
-        audioIpfsUrl = audioIpfs;
-        coverIpfsUrl = coverIpfs;
+        // Ensure IPFS URLs are pinned when minting an NFT (reuse if uploadAudio/uploadCover already returned IPFS)
+        if (formData.isNFT) {
+          audioIpfsUrl = audioUrl.includes('/ipfs/') ? audioUrl : await uploadToPinata(audioFile!);
+          coverIpfsUrl = coverUrl.includes('/ipfs/') ? coverUrl : await uploadToPinata(coverFile!);
+        } else {
+          audioIpfsUrl = audioUrl.includes('/ipfs/') ? audioUrl : '';
+          coverIpfsUrl = coverUrl.includes('/ipfs/') ? coverUrl : '';
+        }
+
+        setOverallProgress(50);
+        updateStepStatus('ipfs', 'completed', formData.isNFT ? "Files stabilized in IPFS matrix" : "Media uploaded successfully");
       }
       
       // STEP 2: Metadata Forge
@@ -159,8 +166,17 @@ const TrackUploadModal: React.FC<TrackUploadModalProps> = ({ isOpen, onClose }) 
         }
       };
 
-      const metadataIpfsUrl = await uploadJSONToPinata(metadata);
-      updateStepStatus('metadata', 'completed', "Metadata forged and pinned");
+      let metadataIpfsUrl = '';
+      if (formData.isNFT) {
+        metadataIpfsUrl = await uploadJSONToPinata(metadata);
+      } else {
+        try {
+          metadataIpfsUrl = await uploadJSONToPinata(metadata);
+        } catch (metaErr) {
+          console.warn('[TrackUploadModal] Optional metadata IPFS pin skipped for streaming track:', metaErr);
+        }
+      }
+      updateStepStatus('metadata', 'completed', metadataIpfsUrl ? "Metadata forged and pinned" : "Track metadata prepared");
       setOverallProgress(75);
 
       // STEP 3: Blockchain Sync
@@ -242,7 +258,7 @@ const TrackUploadModal: React.FC<TrackUploadModalProps> = ({ isOpen, onClose }) 
         watermarkText: formData.isDrmProtected ? formData.watermarkText : undefined,
       };
 
-      addUserTrack(newTrack);
+      await addUserTrack(newTrack);
       
       // Keep overlay visible for a second to show completion
       setTimeout(() => {
@@ -735,7 +751,7 @@ const TrackUploadModal: React.FC<TrackUploadModalProps> = ({ isOpen, onClose }) 
                 </Button>
                 <Button 
                   type="submit"
-                  disabled={!formData.title || !formData.genre || !audioFile || !coverFile}
+                  disabled={!formData.title || !formData.genre || (uploadMethod === 'upload' ? (!audioFile || !coverFile) : (!formData.externalAudioUrl || !formData.externalCoverUrl))}
                   className="flex-1 bg-blue-600 hover:bg-blue-500 disabled:opacity-50 disabled:grayscale"
                 >
                   Next Step
