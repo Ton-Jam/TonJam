@@ -14,8 +14,8 @@ export const TonPriceLabel: React.FC<TonPriceLabelProps> = ({
   size = "md",
   className,
 }) => {
-  const numericPrice = typeof price === "number" ? price.toString() : price.replace(/[^0-9.]/g, "");
-  const formattedPrice = numericPrice ? `${numericPrice} TON` : typeof price === "string" ? price : "0 TON";
+  const numericPrice = typeof price === "number" ? price.toString() : String(price || "").replace(/[^0-9.]/g, "");
+  const formattedPrice = numericPrice ? numericPrice : (typeof price === "string" ? price.replace(/ TON/gi, '').replace(/ GRAM/gi, '').trim() : "0");
 
   const sizeClasses = {
     sm: "text-xs font-semibold",

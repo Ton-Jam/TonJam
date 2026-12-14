@@ -95,7 +95,7 @@ export const TrendingNFTVolumeChart: React.FC = () => {
     if (!alertModalNFT) return;
     const val = parseFloat(customThreshold);
     if (isNaN(val) || val <= 0) {
-      toast.error("Please enter a valid volume threshold in TON");
+      toast.error("Please enter a valid volume threshold in Grams");
       return;
     }
     const updated = { ...volumeAlerts, [alertModalNFT.id]: val };
@@ -103,7 +103,7 @@ export const TrendingNFTVolumeChart: React.FC = () => {
     try {
       localStorage.setItem('tonjam_nft_volume_alerts', JSON.stringify(updated));
     } catch {}
-    toast.success(`Volume alert set for "${alertModalNFT.title}" at ${val} TON!`, {
+    toast.success(`Volume alert set for "${alertModalNFT.title}" at ${val} Grams!`, {
       description: "You will be notified on-chain when trading volume crosses this threshold."
     });
     setAlertModalNFT(null);
@@ -227,7 +227,7 @@ export const TrendingNFTVolumeChart: React.FC = () => {
           <p className="text-slate-400 font-bold uppercase tracking-wider">{label}</p>
           <div className="flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-blue-500" />
-            <span className="font-mono text-white font-bold">{payload[0].value.toLocaleString()} TON</span>
+            <span className="font-mono text-white font-bold">{payload[0].value.toLocaleString()} Grams</span>
           </div>
           {payload[1] && (
             <div className="flex items-center gap-2">
@@ -287,7 +287,7 @@ export const TrendingNFTVolumeChart: React.FC = () => {
             <span className="text-[10px] font-black uppercase tracking-wider text-slate-400">Volume ({timeframe.toUpperCase()})</span>
             <div className="flex items-baseline gap-1.5 mt-1">
               <span className="text-xl sm:text-2xl font-black font-mono text-white">{currentMetrics.totalVol.toLocaleString()}</span>
-              <span className="text-[10px] font-bold text-blue-400">TON</span>
+              <span className="text-[10px] font-bold text-blue-400">Grams</span>
             </div>
             <span className="inline-flex items-center gap-0.5 text-[10px] font-bold text-emerald-400 mt-1">
               <ArrowUpRight className="w-3 h-3" />
@@ -311,7 +311,7 @@ export const TrendingNFTVolumeChart: React.FC = () => {
             <span className="text-[10px] font-black uppercase tracking-wider text-slate-400">Avg Mint / Price</span>
             <div className="flex items-baseline gap-1.5 mt-1">
               <span className="text-xl sm:text-2xl font-black font-mono text-white">{currentMetrics.avgPrice}</span>
-              <span className="text-[10px] font-bold text-blue-400">TON</span>
+              <span className="text-[10px] font-bold text-blue-400">Grams</span>
             </div>
             <span className="text-[10px] font-bold text-slate-400 mt-1 block">Weighted Avg</span>
           </div>
@@ -331,7 +331,7 @@ export const TrendingNFTVolumeChart: React.FC = () => {
               <BarChart3 className="w-4 h-4 text-blue-500" />
               Volume Trend Curve
             </span>
-            <span className="text-[10px] uppercase font-mono text-blue-400">Live TON Analytics</span>
+            <span className="text-[10px] uppercase font-mono text-blue-400">Live Grams Analytics</span>
           </div>
 
           <div className="h-[220px] sm:h-[260px] w-full pt-2">
@@ -451,12 +451,12 @@ export const TrendingNFTVolumeChart: React.FC = () => {
                     <div className="flex items-center gap-3 shrink-0">
                       <div className="text-right">
                         <div className="flex items-center justify-end gap-1">
-                          <span className="text-xs font-black font-mono text-white">{nft.volume} TON</span>
+                          <span className="text-xs font-black font-mono text-white">{nft.volume} Grams</span>
                           <span className="text-[9px] font-bold text-emerald-400">{nft.change}</span>
                         </div>
                         <div className="flex items-center justify-end gap-1 mt-0.5 text-[10px] text-slate-400 font-medium">
                           <span>Floor: {nft.price || '—'}</span>
-                          <img src={TON_LOGO} alt="TON" className="w-2.5 h-2.5" />
+                          <img src={TON_LOGO} alt="Grams" className="w-2.5 h-2.5" />
                         </div>
                       </div>
 
@@ -472,7 +472,7 @@ export const TrendingNFTVolumeChart: React.FC = () => {
                             ? 'bg-blue-500/20 text-blue-400' 
                             : 'bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white'
                         }`}
-                        title={volumeAlerts[nft.id] ? `Alert set at ${volumeAlerts[nft.id]} TON` : 'Set volume threshold alert'}
+                        title={volumeAlerts[nft.id] ? `Alert set at ${volumeAlerts[nft.id]} Grams` : 'Set volume threshold alert'}
                       >
                         {volumeAlerts[nft.id] ? <BellRing className="w-4 h-4" /> : <Bell className="w-4 h-4" />}
                       </button>
@@ -501,7 +501,7 @@ export const TrendingNFTVolumeChart: React.FC = () => {
                   </div>
                   <div>
                     <h3 className="text-base font-black text-white uppercase tracking-tight">Set Volume Alert</h3>
-                    <p className="text-xs text-slate-400">TON Blockchain On-Chain Trigger</p>
+                    <p className="text-xs text-slate-400">Grams Blockchain On-Chain Trigger</p>
                   </div>
                 </div>
                 <button
@@ -521,13 +521,13 @@ export const TrendingNFTVolumeChart: React.FC = () => {
                 />
                 <div className="min-w-0">
                   <h4 className="text-xs font-black text-white truncate uppercase">{alertModalNFT.title}</h4>
-                  <p className="text-[10px] text-slate-400">Current Volume: <span className="font-mono font-bold text-white">{alertModalNFT.volume} TON</span></p>
+                  <p className="text-[10px] text-slate-400">Current Volume: <span className="font-mono font-bold text-white">{alertModalNFT.volume} Grams</span></p>
                 </div>
               </div>
 
               <div className="space-y-2">
                 <label className="text-xs font-black uppercase tracking-wider text-slate-300">
-                  Target Trading Volume Threshold (TON)
+                  Target Trading Volume Threshold (Grams)
                 </label>
                 <div className="relative">
                   <input
@@ -539,7 +539,7 @@ export const TrendingNFTVolumeChart: React.FC = () => {
                     placeholder="e.g. 500"
                     className="w-full bg-[#182032] border-0 rounded-xl px-4 py-3 text-white font-mono text-sm focus:outline-none transition-colors"
                   />
-                  <span className="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">TON</span>
+                  <span className="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">Grams</span>
                 </div>
                 <p className="text-[11px] text-slate-400">
                   You will receive an instant push notification and on-chain alert when this music NFT's trading volume crosses your custom threshold.

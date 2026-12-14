@@ -217,15 +217,15 @@ export const NFTCard: React.FC<NFTCardProps> = ({
 
         {/* Pricing & State Variant Row */}
         <div className="flex items-center justify-between gap-2 mt-2 pt-2 border-t border-[var(--tj-color-border-subtle)]">
-          {variant === 'sale' && (
+           {variant === 'sale' && (
             <div className="flex flex-col min-w-0">
               <span className="text-[10px] uppercase font-medium tracking-wider text-[var(--tj-color-text-muted,#7F91AA)]">
                 Price
               </span>
               <div className="flex items-center gap-1.5 mt-0.5 min-w-0">
-                <img src={TON_LOGO} alt="TON" className="w-3.5 h-3.5 object-contain shrink-0" />
+                <img src={TON_LOGO} alt="Gram" className="w-3.5 h-3.5 object-contain shrink-0" />
                 <span className="text-xs sm:text-sm font-semibold text-[var(--tj-color-text-primary,#F8FAFC)] tabular-nums truncate">
-                  {nft.price} TON
+                  {String(nft.price || '').replace(/ (TON|GRAM)/gi, '').trim()}
                 </span>
                 {typeof nft.floorPriceChange === 'number' && (
                   <span
@@ -252,9 +252,9 @@ export const NFTCard: React.FC<NFTCardProps> = ({
                 Auction Active
               </span>
               <div className="flex items-center gap-1.5 mt-0.5 min-w-0">
-                <img src={TON_LOGO} alt="TON" className="w-3.5 h-3.5 object-contain shrink-0" />
+                <img src={TON_LOGO} alt="Gram" className="w-3.5 h-3.5 object-contain shrink-0" />
                 <span className="text-xs sm:text-sm font-semibold text-[var(--tj-color-text-primary,#F8FAFC)] tabular-nums truncate">
-                  {nft.startingBid || nft.price || '0.5'} TON
+                  {String(nft.startingBid || nft.price || '0.5').replace(/ (TON|GRAM)/gi, '').trim()}
                 </span>
                 {typeof nft.floorPriceChange === 'number' && (
                   <span

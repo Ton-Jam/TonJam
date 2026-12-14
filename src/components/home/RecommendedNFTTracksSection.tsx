@@ -126,7 +126,7 @@ export const RecommendedNFTTracksSection: React.FC = () => {
                   artistVerified={Boolean(nft.artistVerified)}
                   imageUrl={imageUrl}
                   price={priceVal}
-                  currency="TON"
+                  currency="GRAM"
                   type="nft"
                   edition={nft.edition || "NFT"}
                   layout="shelf"
@@ -146,7 +146,7 @@ export const RecommendedNFTTracksSection: React.FC = () => {
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
         title="Recommended NFT Tracks"
-        subtitle="Curated decentralized music collectibles on TON"
+        subtitle="Curated decentralized music collectibles on Grams"
         items={recommendedNFTs}
         onOpenFullView={() => navigate('/explore/nfts?title=Recommended+NFT+Tracks&filter=recommended')}
         renderItem={(nft: any) => {
@@ -165,7 +165,7 @@ export const RecommendedNFTTracksSection: React.FC = () => {
                 artistVerified={Boolean(nft.artistVerified)}
                 imageUrl={imageUrl}
                 price={priceVal}
-                currency="TON"
+                currency="GRAM"
                 type="nft"
                 edition={nft.edition || "NFT"}
                 isPlaying={isThisPlaying}

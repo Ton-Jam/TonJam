@@ -73,7 +73,7 @@ export const SponsoredPromoCarousel: React.FC<{ promos?: SponsoredPromo[] }> = (
           Featured Spotlights & Launches
         </h2>
         <span className="text-[10px] font-semibold text-primary tracking-wider uppercase">
-          TON Sponsored
+          Grams Sponsored
         </span>
       </div>
 

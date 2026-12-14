@@ -156,7 +156,7 @@ export const TrendingArtistsLeaderboardSection: React.FC = () => {
                   <div className="flex flex-col items-end justify-center min-w-[70px]">
                     {trendingMetric === 'sales' ? (
                       <div className="flex items-center gap-1 text-[11px] font-black text-white font-mono">
-                        <img src={TON_LOGO} alt="TON" className="h-3 w-3 saturate-100 object-contain inline" />
+                        <img src={TON_LOGO} alt="Grams" className="h-3 w-3 saturate-100 object-contain inline" />
                         <span>{artist.nftSales.toLocaleString()}</span>
                       </div>
                     ) : (
@@ -166,7 +166,7 @@ export const TrendingArtistsLeaderboardSection: React.FC = () => {
                       </div>
                     )}
                     <span className="text-[7.5px] font-bold text-zinc-500 uppercase tracking-wider">
-                      {trendingMetric === 'sales' ? 'TON Sales' : 'Followers'}
+                      {trendingMetric === 'sales' ? 'Grams Sales' : 'Followers'}
                     </span>
                   </div>
 

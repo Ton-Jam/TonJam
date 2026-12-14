@@ -49,9 +49,9 @@ export interface CryptoToken {
 
 const SUPPORTED_TOKENS: CryptoToken[] = [
   {
-    id: "ton",
-    symbol: "TON",
-    name: "Toncoin",
+    id: "gram",
+    symbol: "GRAM",
+    name: "Grams",
     icon: TON_LOGO,
     balance: 0,
     priceUsd: 0,
@@ -519,8 +519,8 @@ export const Swap: React.FC = () => {
                   <span className="font-mono text-white font-semibold">{calculatedOutput.rateStr}</span>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span>Network Fee (TON)</span>
-                  <span className="font-mono text-slate-300">~0.04 TON</span>
+                  <span>Network Fee (Grams)</span>
+                  <span className="font-mono text-slate-300">~0.04 Grams</span>
                 </div>
                 <div className="flex items-center justify-between">
                   <span>Slippage Tolerance</span>
@@ -543,7 +543,7 @@ export const Swap: React.FC = () => {
                 {isSwapping ? (
                   <>
                     <RefreshCw className="w-5 h-5 animate-spin" />
-                    Executing TON Swap...
+                    Executing Grams Swap...
                   </>
                 ) : (
                   <>

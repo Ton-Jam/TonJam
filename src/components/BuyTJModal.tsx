@@ -78,8 +78,8 @@ const BuyTJModal: React.FC<BuyTJModalProps> = ({ onClose, onSuccess }) => {
               >
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
-                    <label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Pay with TON</label>
-                    <span className="text-[10px] font-bold text-muted-foreground/50">Balance: 12.5 TON</span>
+                    <label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Pay with GRAM</label>
+                    <span className="text-[10px] font-bold text-muted-foreground/50">Balance: 12.5 GRAM</span>
                   </div>
                   <div className="relative">
                     <input 
@@ -91,7 +91,7 @@ const BuyTJModal: React.FC<BuyTJModalProps> = ({ onClose, onSuccess }) => {
                     />
                     <div className="absolute right-5 top-1/2 -translate-y-1/2 flex items-center gap-2">
                       <img src={TON_LOGO} className="w-6 h-6 object-contain" alt="" />
-                      <span className="text-sm font-black text-foreground">TON</span>
+                      <span className="text-sm font-black text-foreground">GRAM</span>
                     </div>
                   </div>
                 </div>
@@ -105,7 +105,7 @@ const BuyTJModal: React.FC<BuyTJModalProps> = ({ onClose, onSuccess }) => {
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
                     <label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Receive JAM</label>
-                    <span className="text-[10px] font-bold text-blue-500">Rate: 1 TON = 100 JAM</span>
+                    <span className="text-[10px] font-bold text-blue-500">Rate: 1 GRAM = 100 JAM</span>
                   </div>
                   <div className="relative">
                     <div className="w-full bg-neutral-600/5 border border-blue-500/30 rounded-2xl p-2 text-[20px] font-black text-neutral-400">
@@ -171,7 +171,7 @@ const BuyTJModal: React.FC<BuyTJModalProps> = ({ onClose, onSuccess }) => {
 
           <div className="mt-2 flex items-center justify-center gap-2 opacity-20">
             <ShieldCheck className="w-4 h-4" />
-            <span className="text-[9px] font-bold uppercase tracking-widest">TON Blockchain Verified</span>
+            <span className="text-[9px] font-bold uppercase tracking-widest">Gram Blockchain Verified</span>
           </div>
         </div>
       </motion.div>

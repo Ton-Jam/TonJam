@@ -95,13 +95,13 @@ export const NFTCard: React.FC<NFTCardProps> = ({ nft, variant = 'default', onAc
       return convertPrice(nft?.price || '0');
     }
     if (!nft?.price) return '0';
-    const num = parseFloat(nft.price.replace(' TON', '').trim());
+    const num = parseFloat(String(nft.price).replace(/ (TON|GRAM)/gi, '').trim());
     if (isNaN(num)) return nft.price;
     if (currencyMode === 'USD') {
       const usd = num * 5.30;
       return usd >= 1000 ? Math.round(usd).toLocaleString() : usd.toFixed(2);
     }
-    return nft.price.replace(' TON', '').trim();
+    return String(nft.price).replace(/ (TON|GRAM)/gi, '').trim();
   }, [nft?.price, currencyMode, localCurrencyEnabled, convertPrice]);
 
   const basePriceNum = React.useMemo(() => {
@@ -711,8 +711,8 @@ export const NFTCard: React.FC<NFTCardProps> = ({ nft, variant = 'default', onAc
 
             <div className="flex items-center gap-2">
               <div className="flex items-center gap-1 text-[11px] font-medium text-[var(--tj-color-text-primary,#F8FAFC)] font-mono">
-                <img src={TON_LOGO} className="w-3 h-3 opacity-80" alt="TON" />
-                <span>{formattedPrice} TON</span>
+                <img src={TON_LOGO} className="w-3 h-3 opacity-80" alt="Gram" />
+                <span>{formattedPrice}</span>
               </div>
               <button 
                 type="button"
@@ -851,8 +851,8 @@ export const NFTCard: React.FC<NFTCardProps> = ({ nft, variant = 'default', onAc
           meta={
             <div className="flex items-center justify-between gap-1.5 text-[12px] leading-[17px] font-medium font-mono">
               <div className="flex items-center gap-1 text-[var(--tj-color-text-primary,#F8FAFC)] min-w-0">
-                <img src={TON_LOGO} className="w-3 h-3 opacity-80 shrink-0" alt="TON" />
-                <span className="truncate">{formattedPrice} TON</span>
+                <img src={TON_LOGO} className="w-3 h-3 opacity-80 shrink-0" alt="Gram" />
+                <span className="truncate">{formattedPrice}</span>
               </div>
               {nft.listingType && (
                 <span className="text-[9px] font-sans font-medium text-[var(--tj-color-text-secondary,#A8B7CC)] shrink-0">

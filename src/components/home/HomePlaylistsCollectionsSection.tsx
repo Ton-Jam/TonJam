@@ -106,7 +106,7 @@ export const HomeCollectionsSection: React.FC = () => {
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
         title="Top Collections"
-        subtitle="Verified music series and album editions on TON"
+        subtitle="Verified music series and album editions on Grams"
         items={curatedCollections}
         onOpenFullView={() => navigate('/explore/collections?title=Top+Collections')}
         renderItem={(col) => (

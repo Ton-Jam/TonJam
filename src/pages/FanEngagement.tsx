@@ -75,10 +75,10 @@ export const FanEngagement: React.FC = () => {
               Fan Engagement & VIP Lounge
             </div>
             <h1 className="text-2xl md:text-3xl font-black text-white tracking-tight">
-              Connect Directly with Your Favorite TON Artists
+              Connect Directly with Your Favorite Gram Artists
             </h1>
             <p className="text-xs md:text-sm text-[#9AA0AE] leading-relaxed">
-              Tip artists via TON & JAM, unlock exclusive unreleased audio stems in the Token Vault, and participate in VIP chat rooms & on-chain polls.
+              Tip artists via Grams & JAM, unlock exclusive unreleased audio stems in the Token Vault, and participate in VIP chat rooms & on-chain polls.
             </p>
           </div>
 
@@ -146,7 +146,7 @@ export const FanEngagement: React.FC = () => {
               <div className="flex items-center justify-between">
                 <div>
                   <h2 className="text-base font-black text-white">Direct Artist Tipping</h2>
-                  <p className="text-xs text-[#9AA0AE]">Send TON or JAM tips directly to artist wallets</p>
+                  <p className="text-xs text-[#9AA0AE]">Send Grams or JAM tips directly to artist wallets</p>
                 </div>
               </div>
 
@@ -195,7 +195,7 @@ export const FanEngagement: React.FC = () => {
 
               {topSupporters.length === 0 ? (
                 <div className="p-6 rounded-xl bg-[#050A24] text-center text-xs text-[#9AA0AE]">
-                  No supporter tips recorded yet. Send the first TON tip to appear on the leaderboard.
+                  No supporter tips recorded yet. Send the first Grams tip to appear on the leaderboard.
                 </div>
               ) : (
                 <div className="space-y-2">
@@ -218,7 +218,7 @@ export const FanEngagement: React.FC = () => {
                       </div>
 
                       <div className="text-right">
-                        <span className="text-xs font-black text-emerald-400">+{sup.tippedTon} TON</span>
+                        <span className="text-xs font-black text-emerald-400">+{sup.tippedTon} Grams</span>
                         <p className="text-[9px] text-[#9AA0AE]">Total Tipped</p>
                       </div>
                     </div>

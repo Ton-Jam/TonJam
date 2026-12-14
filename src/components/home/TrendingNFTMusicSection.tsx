@@ -74,7 +74,7 @@ export const TrendingNFTMusicSection: React.FC = () => {
               artistVerified={Boolean(nft.artistVerified)}
               imageUrl={imageUrl}
               price={priceVal}
-              currency="TON"
+              currency="GRAM"
               type="nft"
               edition={nft.edition || "NFT"}
               layout="shelf"
@@ -92,7 +92,7 @@ export const TrendingNFTMusicSection: React.FC = () => {
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
         title="Trending Music NFTs"
-        subtitle="Verified digital audio collectibles and drops on TON"
+        subtitle="Verified digital audio collectibles and drops on Grams"
         items={displayNFTs}
         onOpenFullView={() => navigate('/explore/nfts?title=Trending+Music+NFTs&filter=trending_nfts')}
         renderItem={(nft: any) => {
@@ -111,7 +111,7 @@ export const TrendingNFTMusicSection: React.FC = () => {
               artistVerified={Boolean(nft.artistVerified)}
               imageUrl={imageUrl}
               price={priceVal}
-              currency="TON"
+              currency="GRAM"
               type="nft"
               edition={nft.edition || "NFT"}
               isPlaying={isThisPlaying}

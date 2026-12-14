@@ -574,7 +574,7 @@ const TrackDetail: React.FC = () => {
                       : "bg-[var(--tj-color-surface-default,#0D1628)] hover:bg-[var(--tj-color-surface-elevated,#111F36)] text-slate-300 hover:text-white"
                   )}
                   aria-label="Tip artist"
-                  title="Tip Artist in TON"
+                   title="Tip Artist in Grams"
                 >
                   <Coins className="h-5 w-5" />
                 </button>
@@ -587,7 +587,7 @@ const TrackDetail: React.FC = () => {
                       className="absolute bottom-full right-0 mb-3 p-3 bg-[var(--tj-color-surface-default,#0D1628)] rounded-[var(--tj-radius-md,8px)] shadow-xl z-50 flex flex-col gap-1.5 min-w-[168px]"
                     >
                       <p className="text-[10px] font-bold text-[var(--tj-color-text-secondary,#C2C7CD)] uppercase tracking-wider px-2.5 py-1">
-                        Tip Artist (TON)
+                        Tip Artist (Grams)
                       </p>
                       {[0.1, 0.5, 1, 5].map((amount) => (
                         <button
@@ -599,12 +599,12 @@ const TrackDetail: React.FC = () => {
                             <img
                               src={TON_LOGO}
                               className="w-4 h-4 rounded-full"
-                              alt="TON"
+                              alt="Grams"
                             />
                             {amount}
                           </span>
                           <span className="text-[10px] font-bold text-[var(--tj-color-brand-primary,#00B4D8)] uppercase">
-                            TON
+                            Grams
                           </span>
                         </button>
                       ))}
@@ -626,8 +626,9 @@ const TrackDetail: React.FC = () => {
                       Collector Edition Price
                     </p>
                     <div className="flex items-baseline gap-2.5">
-                      <span className="text-2xl font-black font-mono tabular-nums text-white">
-                        {nftPriceNum} TON
+                      <span className="text-2xl font-black font-mono tabular-nums text-white flex items-center gap-1.5">
+                        <img src={TON_LOGO} className="w-5 h-5 object-contain" alt="Grams" />
+                        {nftPriceNum}
                       </span>
                       <span className="text-xs font-mono tabular-nums text-[var(--tj-color-text-secondary,#C2C7CD)]">
                         ≈ ${usdEstimate}
