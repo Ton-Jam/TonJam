@@ -9,7 +9,7 @@ interface ProtectedRouteProps {
 }
 
 const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children, allowedRoles }) => {
-  const { user, userProfile, loading } = useAuth();
+  const { user, userProfile, isAdmin: authIsAdmin, loading } = useAuth();
   const location = useLocation();
 
   // Block route access until authentication AND user document verification status are fully resolved from Firestore
@@ -26,8 +26,8 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children, allowedRoles 
     return <Navigate to="/login" state={{ from: location }} replace />;
   }
 
-  // Verify role and isVerified status exclusively from the authenticated user's Firestore document
-  const isAdmin = Boolean(userProfile?.role === 'admin' || userProfile?.isAdmin === true);
+  // Verify role and isVerified status including /admins/{uid} record from AuthContext
+  const isAdmin = Boolean(authIsAdmin || userProfile?.role === 'admin' || userProfile?.isAdmin === true);
   const isVerifiedArtist = Boolean(
     userProfile?.role === 'artist' && 
     (userProfile?.isVerifiedArtist || userProfile?.verificationStatus === 'verified' || userProfile?.isVerified)

@@ -21,7 +21,14 @@ import {
   CheckCircle2,
   WifiOff,
   Loader2,
+  MoreVertical,
 } from 'lucide-react';
+import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem,
+} from '@/components/ui/dropdown-menu';
 import { motion, AnimatePresence } from 'motion/react';
 import { getPlaceholderImage } from '@/lib/utils';
 import emptyQueueIllustration from '@/assets/images/empty_queue_illustration_1791583279786.jpg';
@@ -357,7 +364,7 @@ export const QueuePage: React.FC = () => {
           </h2>
           {queue.length > 1 && !offlineOnlyFilter && (
             <span className="text-[11px] text-slate-400">
-              Use arrows to reorder or save offline
+              Tap menu to reorder or manage
             </span>
           )}
         </div>
@@ -479,60 +486,79 @@ export const QueuePage: React.FC = () => {
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-1 shrink-0">
-                      <span className="hidden sm:inline text-xs text-slate-400 font-mono tabular-nums mr-2">
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <span className="hidden sm:inline text-xs text-slate-400 font-mono tabular-nums mr-1">
                         {formatDuration(track.duration)}
                       </span>
 
-                      {!offlineOnlyFilter && (
-                        <>
-                          <button
-                            type="button"
-                            onClick={() => moveQueueTrack(fullIndex, 'up')}
-                            disabled={fullIndex <= 0}
-                            aria-label={`Move ${track.title} up`}
-                            className="w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg text-slate-400 hover:text-white hover:bg-white/10 disabled:opacity-30 cursor-pointer border-0 bg-transparent transition-colors"
-                          >
-                            <ArrowUp className="w-4 h-4" />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => moveQueueTrack(fullIndex, 'down')}
-                            disabled={fullIndex < 0 || fullIndex >= queue.length - 1}
-                            aria-label={`Move ${track.title} down`}
-                            className="w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg text-slate-400 hover:text-white hover:bg-white/10 disabled:opacity-30 cursor-pointer border-0 bg-transparent transition-colors"
-                          >
-                            <ArrowDown className="w-4 h-4" />
-                          </button>
-                        </>
+                      {isCached && (
+                        <CheckCircle2
+                          className="w-4 h-4 text-emerald-400 shrink-0"
+                          aria-label="Offline Ready"
+                        />
                       )}
 
-                      <button
-                        type="button"
-                        onClick={() => handleToggleOfflineCache(track)}
-                        disabled={isDownloading || (!isCached && !isOnline)}
-                        aria-label={isCached ? `Remove ${track.title} from offline cache` : `Save ${track.title} for offline`}
-                        className={`w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg cursor-pointer border-0 bg-transparent transition-colors ${
-                          isCached ? 'text-emerald-400 hover:bg-emerald-500/10' : 'text-slate-400 hover:text-[#00B4D8] hover:bg-white/10'
-                        }`}
-                      >
-                        {isDownloading ? (
-                          <Loader2 className="w-4 h-4 animate-spin" />
-                        ) : isCached ? (
-                          <CheckCircle2 className="w-4 h-4" />
-                        ) : (
-                          <DownloadCloud className="w-4 h-4" />
-                        )}
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => removeFromQueue(track.id)}
-                        aria-label={`Remove ${track.title} from queue`}
-                        className="w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 cursor-pointer border-0 bg-transparent transition-colors"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <button
+                            type="button"
+                            onClick={(e) => e.stopPropagation()}
+                            aria-label={`More options for ${track.title}`}
+                            className="w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-slate-400 hover:text-white hover:bg-white/10 cursor-pointer border-0 bg-transparent transition-colors outline-none"
+                          >
+                            <MoreVertical className="w-4 h-4" />
+                          </button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent
+                          align="end"
+                          sideOffset={6}
+                          className="w-44 rounded-xl bg-[#101828]/95 backdrop-blur-xl p-1.5 shadow-2xl border-0 ring-0 text-slate-100"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          {!offlineOnlyFilter && (
+                            <>
+                              <DropdownMenuItem
+                                disabled={fullIndex <= 0}
+                                onSelect={() => moveQueueTrack(fullIndex, 'up')}
+                                className="min-h-[40px] px-3 rounded-lg gap-2.5 text-xs font-semibold text-slate-100 focus:bg-white/10 focus:text-white cursor-pointer"
+                              >
+                                <ArrowUp className="w-4 h-4 text-[#00B4D8]" />
+                                <span>Move Up</span>
+                              </DropdownMenuItem>
+                              <DropdownMenuItem
+                                disabled={fullIndex < 0 || fullIndex >= queue.length - 1}
+                                onSelect={() => moveQueueTrack(fullIndex, 'down')}
+                                className="min-h-[40px] px-3 rounded-lg gap-2.5 text-xs font-semibold text-slate-100 focus:bg-white/10 focus:text-white cursor-pointer"
+                              >
+                                <ArrowDown className="w-4 h-4 text-[#00B4D8]" />
+                                <span>Move Down</span>
+                              </DropdownMenuItem>
+                            </>
+                          )}
+                          <DropdownMenuItem
+                            disabled={isDownloading || (!isCached && !isOnline)}
+                            onSelect={() => handleToggleOfflineCache(track)}
+                            className="min-h-[40px] px-3 rounded-lg gap-2.5 text-xs font-semibold text-slate-100 focus:bg-white/10 focus:text-white cursor-pointer"
+                          >
+                            {isDownloading ? (
+                              <Loader2 className="w-4 h-4 animate-spin text-[#00B4D8]" />
+                            ) : isCached ? (
+                              <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+                            ) : (
+                              <DownloadCloud className="w-4 h-4 text-slate-300" />
+                            )}
+                            <span>{isCached ? 'Remove Offline' : 'Save Offline'}</span>
+                          </DropdownMenuItem>
+                          <DropdownMenuItem
+                            variant="destructive"
+                            onSelect={() => removeFromQueue(track.id)}
+                            className="min-h-[40px] px-3 rounded-lg gap-2.5 text-xs font-semibold text-rose-400 focus:bg-rose-500/15 focus:text-rose-300 cursor-pointer"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                            <span>Delete</span>
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
                     </div>
                   </motion.div>
                 );
@@ -589,10 +615,11 @@ export const QueuePage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => addToQueue(track)}
-                  className="min-h-[44px] px-3.5 rounded-xl bg-[#00B4D8]/15 hover:bg-[#00B4D8] text-[#00B4D8] hover:text-[#04101D] text-xs font-bold uppercase tracking-wider flex items-center gap-1.5 cursor-pointer border-0 transition-colors"
+                  aria-label={`Add ${track.title} to queue`}
+                  title="Add to queue"
+                  className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl bg-[#00B4D8]/15 hover:bg-[#00B4D8] text-[#00B4D8] hover:text-[#04101D] flex items-center justify-center shrink-0 cursor-pointer border-0 transition-colors"
                 >
-                  <Plus className="w-3.5 h-3.5" />
-                  <span>Queue</span>
+                  <Plus className="w-4 h-4" />
                 </button>
               </div>
             ))}

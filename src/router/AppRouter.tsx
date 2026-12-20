@@ -21,6 +21,7 @@ import PartnershipsPage from '@/pages/Partnerships';
 import UserProfilePage from '@/pages/UserProfile';
 import LibraryPage from '@/pages/Library';
 import TrackDetailPage from '@/pages/TrackDetail';
+import QueuePage from '@/pages/Queue';
 
 const RouteLoadingFallback: React.FC = () => (
   <LoadingScreen />
@@ -153,7 +154,6 @@ const RecentlyPlayedTracks = lazyWithRetry(() => import('@/pages/Library/Recentl
 const MyNFTTracks = lazyWithRetry(() => import('@/pages/Library/MyNFTTracks'));
 const ImportedPlaylists = lazyWithRetry(() => import('@/pages/Library/ImportedPlaylists'));
 const Settings = lazyWithRetry(() => import('@/pages/Settings'));
-const QueuePage = lazyWithRetry(() => import('@/pages/Queue'));
 const Tasks = lazyWithRetry(() => import('@/pages/Tasks'));
 const ExploreList = lazyWithRetry(() => import('@/pages/ExploreList'));
 const Notifications = NotificationsPage;

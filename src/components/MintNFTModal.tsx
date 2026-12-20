@@ -11,7 +11,12 @@ import { useAudio } from '@/contexts/AudioContext';
 import { useNFT } from '@/contexts/NFTContext';
 import { useTonConnectUI, useTonAddress } from '@tonconnect/ui-react';
 import { uploadToPinata, uploadJSONToPinata } from '@/services/storageService';
-import { mintTonJamNFT, TONJAM_COLLECTION_ADDRESS } from '@/services/tonService';
+import {
+  mintTonJamNFT,
+  TONJAM_COLLECTION_ADDRESS,
+  getActiveTonNetwork,
+  getTonViewerUrl,
+} from '@/services/tonService';
 import { createActivityPost } from '@/services/socialService';
 import { validateFile, compressImageForNFT } from '@/lib/utils';
 import { authFetch } from '@/lib/apiClient';
@@ -67,7 +72,10 @@ export const MintNFTModal: React.FC<MintNFTModalProps> = ({
   const [editions, setEditions] = useState(preselectedTrack?.editions || '100');
   const [lyrics, setLyrics] = useState(preselectedTrack?.lyrics || '');
   const [secondaryRoyalty, setSecondaryRoyalty] = useState('5'); // 0 - 15%
-  const [blockchain, setBlockchain] = useState<'ton-testnet' | 'ton-miniapp'>('ton-testnet');
+  const activeNetwork = getActiveTonNetwork();
+  const [blockchain, setBlockchain] = useState<'ton-mainnet' | 'ton-testnet' | 'ton-miniapp'>(
+    activeNetwork === 'testnet' ? 'ton-testnet' : 'ton-mainnet'
+  );
   const [termsConfirmed, setTermsConfirmed] = useState(false);
 
   // Inspector mode in Step 2: Form vs JSON Metadata
@@ -1144,16 +1152,18 @@ export const MintNFTModal: React.FC<MintNFTModalProps> = ({
                     </label>
                     <div className="grid grid-cols-2 gap-2">
                       {[
-                        { id: 'ton-testnet', title: 'TON Testnet (-3)', label: 'Active', fee: 'Free Testnet' },
-                        { id: 'ton-miniapp', title: 'Mini App Node', label: 'Instant', fee: '~0.02 TON' },
+                        activeNetwork === 'testnet'
+                          ? { id: 'ton-testnet', title: 'TON Testnet (-3)', label: 'Active', fee: 'Testnet' }
+                          : { id: 'ton-mainnet', title: 'TON Mainnet (-239)', label: 'Production', fee: '~0.05 GRAM' },
+                        { id: 'ton-miniapp', title: 'Mini App Node', label: 'Instant', fee: '~0.02 GRAM' },
                       ].map((net) => (
                         <div
                           key={net.id}
                           onClick={() => setBlockchain(net.id as any)}
-                          className={`p-2.5 rounded-xl border cursor-pointer transition-all ${
+                          className={`p-2.5 rounded-xl cursor-pointer transition-all ${
                             blockchain === net.id
-                              ? 'bg-[#0052FF]/20 border-[#0052FF] text-white'
-                              : 'bg-white/5 border-white/10 text-slate-400 hover:text-white'
+                              ? 'bg-[#0052FF]/20 text-white'
+                              : 'bg-white/5 text-slate-400 hover:text-white'
                           }`}
                         >
                           <div className="flex justify-between items-center">
@@ -1365,19 +1375,19 @@ export const MintNFTModal: React.FC<MintNFTModalProps> = ({
                       <p className="text-xs font-bold text-white truncate">{title}</p>
                       <p className="text-[10px] text-slate-400 truncate">by {artistName}</p>
                       <span className="text-[9px] font-mono text-emerald-400 font-bold block mt-1">
-                        Editions: {editions} • Price: {price} TON
+                        Editions: {editions} • Price: {price} GRAM
                       </span>
                     </div>
                   </div>
 
                   <div className="flex gap-3 pt-2">
                     <a
-                      href={`https://testnet.tonviewer.com/${TONJAM_COLLECTION_ADDRESS}`}
+                      href={getTonViewerUrl(TONJAM_COLLECTION_ADDRESS || '', false, activeNetwork)}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="px-4 py-2 bg-white/5 hover:bg-white/10 border border-white/10 text-white rounded-xl text-xs font-bold uppercase tracking-wider flex items-center gap-1.5 transition-all"
+                      className="px-4 py-2 bg-white/5 hover:bg-white/10 text-white rounded-xl text-xs font-bold uppercase tracking-wider flex items-center gap-1.5 transition-all"
                     >
-                      <ExternalLink className="w-3.5 h-3.5 text-blue-400" /> TonViewer (Testnet)
+                      <ExternalLink className="w-3.5 h-3.5 text-blue-400" /> TonViewer ({activeNetwork === 'testnet' ? 'Testnet' : 'Mainnet'})
                     </a>
 
                     <button

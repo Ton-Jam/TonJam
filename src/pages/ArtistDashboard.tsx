@@ -102,29 +102,27 @@ const DailyStreamsLineTooltip = ({ active, payload, label }: any) => {
   if (active && payload && payload.length) {
     const dataPoint = payload[0]?.payload;
     return (
-      <div className="bg-[#111C30]/95 backdrop-blur-md px-3.5 py-2.5 rounded-xl shadow-2xl text-xs space-y-1.5 select-none pointer-events-none">
-        <p className="font-bold text-white mb-1 flex items-center justify-between gap-3">
+      <div className="bg-[#121824]/95 backdrop-blur-md px-3.5 py-2.5 rounded-xl shadow-2xl text-xs space-y-1.5 select-none pointer-events-none">
+        <p className="font-semibold text-white flex items-center justify-between gap-3">
           <span>{label}</span>
           {dataPoint?.hasMilestone && (
-            <span className="text-[9px] font-black uppercase tracking-widest px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-400">
-              🎯 Milestone
+            <span className="text-[11px] font-medium text-amber-400">
+              Milestone
             </span>
           )}
         </p>
-        <div className="flex items-center gap-2 text-[#229ED9]">
-          <span className="w-2 h-2 rounded-full bg-[#229ED9]" />
-          <span className="text-zinc-300">Daily Streams:</span>
-          <span className="font-mono font-bold text-white">{payload[0]?.value?.toLocaleString()}</span>
+        <div className="flex items-center gap-2">
+          <span className="text-slate-400">Daily Streams:</span>
+          <span className="font-mono tabular-nums font-bold text-[#38BDF8]">{payload[0]?.value?.toLocaleString()}</span>
         </div>
         {payload[1] && (
-          <div className="flex items-center gap-2 text-[#9B7CFF]">
-            <span className="w-2 h-2 rounded-full bg-[#9B7CFF]" />
-            <span className="text-zinc-300">Listeners:</span>
-            <span className="font-mono font-bold text-white">{payload[1]?.value?.toLocaleString()}</span>
+          <div className="flex items-center gap-2">
+            <span className="text-slate-400">Listeners:</span>
+            <span className="font-mono tabular-nums font-bold text-[#A78BFA]">{payload[1]?.value?.toLocaleString()}</span>
           </div>
         )}
         {dataPoint?.milestoneLabel && (
-          <p className="text-[10px] font-bold text-amber-300 pt-1 border-t border-white/10">
+          <p className="text-[11px] font-medium text-amber-300 pt-1">
             {dataPoint.milestoneLabel}
           </p>
         )}
@@ -138,27 +136,25 @@ const NftSalesAreaTooltip = ({ active, payload, label }: any) => {
   if (active && payload && payload.length) {
     const dataPoint = payload[0]?.payload;
     return (
-      <div className="bg-[#111C30]/95 backdrop-blur-md px-3.5 py-2.5 rounded-xl shadow-2xl text-xs space-y-1.5 select-none pointer-events-none">
-        <p className="font-bold text-white mb-1 flex items-center justify-between gap-3">
+      <div className="bg-[#121824]/95 backdrop-blur-md px-3.5 py-2.5 rounded-xl shadow-2xl text-xs space-y-1.5 select-none pointer-events-none">
+        <p className="font-semibold text-white flex items-center justify-between gap-3">
           <span>{label}</span>
           {dataPoint?.hasMilestone && (
-            <span className="text-[9px] font-black uppercase tracking-widest px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-400">
-              🎯 Milestone
+            <span className="text-[11px] font-medium text-amber-400">
+              Milestone
             </span>
           )}
         </p>
-        <div className="flex items-center gap-2 text-[#FFC857]">
-          <span className="w-2 h-2 rounded-full bg-[#FFC857]" />
-          <span className="text-zinc-300">NFT Volume:</span>
-          <span className="font-mono font-bold text-white">{payload[0]?.value?.toLocaleString()} TON</span>
+        <div className="flex items-center gap-2">
+          <span className="text-slate-400">NFT Volume:</span>
+          <span className="font-mono tabular-nums font-bold text-[#FFC857]">{payload[0]?.value?.toLocaleString()} GRAM</span>
         </div>
-        <div className="flex items-center gap-2 text-[#34D399]">
-          <span className="w-2 h-2 rounded-full bg-[#34D399]" />
-          <span className="text-zinc-300">Sales Count:</span>
-          <span className="font-mono font-bold text-white">{dataPoint?.salesCount || 1}</span>
+        <div className="flex items-center gap-2">
+          <span className="text-slate-400">Sales Count:</span>
+          <span className="font-mono tabular-nums font-bold text-[#34D399]">{dataPoint?.salesCount || 1}</span>
         </div>
         {dataPoint?.milestoneLabel && (
-          <p className="text-[10px] font-bold text-amber-300 pt-1 border-t border-white/10">
+          <p className="text-[11px] font-medium text-amber-300 pt-1">
             {dataPoint.milestoneLabel}
           </p>
         )}
@@ -320,7 +316,7 @@ export default function ArtistDashboard() {
       errors.cover = "Cover art image is required";
     }
 
-    // setUploadErrors(errors);
+    setUploadErrors(errors);
   }, [uploadTitle, uploadGenre, uploadAudioFile, uploadCoverFile, isUploadFormTouched]);
 
   // Enhanced upload drag-and-drop states & refs
@@ -619,8 +615,8 @@ export default function ArtistDashboard() {
     }
 
     if (Object.keys(errors).length > 0) {
-      // setUploadErrors(errors);
-      addNotification("Please correct the form errors before broadcasting.", "warning");
+      setUploadErrors(errors);
+      addNotification("Please correct the form errors before publishing.", "warning");
       return;
     }
 
@@ -744,224 +740,139 @@ export default function ArtistDashboard() {
   if (!user) return null;
 
   return (
-    <div className="min-h-screen bg-[#080D1A] text-white pb-24 relative overflow-x-clip">
-      {/* Dynamic Ambient Blur Backgrounds */}
-      <div className="fixed inset-0 opacity-10 blur-[130px] pointer-events-none z-0">
-        <div className="absolute top-10 right-10 w-80 h-80 bg-cyan-500 rounded-full" />
-        <div className="absolute bottom-10 left-10 w-96 h-96 bg-purple-600 rounded-full" />
-      </div>
-
+    <div className="min-h-screen bg-[#080D1A] text-slate-100 pb-28 relative overflow-x-clip">
       <PageHeader
         title="Artist Dashboard"
         showBack={true}
         rightContent={
           <button
-            onClick={() => navigate("/upload")}
-            className="p-2 -mr-2 rounded-full text-[#00B4D8] hover:text-white hover:bg-white/10 active:scale-95 transition-all flex items-center justify-center cursor-pointer border-none outline-none"
-            title="Upload Track"
-            aria-label="Upload Track"
+            type="button"
+            onClick={() => navigate("/artist-studio")}
+            className="min-w-[40px] min-h-[40px] p-2 -mr-2 rounded-full text-[#38BDF8] hover:text-white hover:bg-white/10 active:scale-95 transition-all flex items-center justify-center cursor-pointer border-0 outline-none"
+            title="Open Artist Studio"
+            aria-label="Open Artist Studio"
           >
-            <Upload className="w-5 h-5" />
+            <Wand2 className="w-5 h-5" />
           </button>
         }
       />
 
-      <div className="relative z-10 w-full max-w-full p-2 sm:p-4 space-y-4">
+      <div className="relative z-10 w-full max-w-7xl mx-auto px-3 sm:px-6 pt-3 space-y-6">
         
-        {/* Banner Section */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white/[0.02] p-4 sm:p-6 rounded-2xl shadow-[inset_0_0_20px_rgba(255,255,255,0.02)]">
-          <div>
-            <h1 className="text-xl font-black uppercase tracking-tight flex items-center gap-2">
-              Artist Hub <Sparkles className="w-4 h-4 text-cyan-400 animate-pulse" />
+        {/* Artist Hub Header */}
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-[#121824] p-5 sm:p-6 rounded-2xl shadow-xl shadow-black/25">
+          <div className="space-y-1 min-w-0">
+            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-white">
+              Artist Hub
             </h1>
+            <p className="text-xs sm:text-sm text-slate-400">
+              Manage your catalog, royalties, NFT releases, and fan community.
+            </p>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
             <button
-               onClick={() => navigate("/create-album")}
-               className="h-9 px-4 bg-purple-600 text-white font-black text-[10px] uppercase tracking-widest rounded-lg hover:bg-purple-500 transition-colors flex items-center gap-2 cursor-pointer shadow-md shadow-purple-900/30"
+              type="button"
+              onClick={() => navigate("/artist-studio")}
+              className="min-h-[40px] px-4 py-2 bg-[#182032] hover:bg-[#1E293B] text-white font-semibold text-xs rounded-xl transition-colors flex items-center gap-2 whitespace-nowrap shrink-0 cursor-pointer border-0 outline-none focus-visible:ring-2 focus-visible:ring-[#0088CC]/60"
             >
-                <Disc className="w-3.5 h-3.5" /> Create Album
+              <Wand2 className="w-3.5 h-3.5 text-[#38BDF8]" /> Artist Studio
             </button>
             <button
-               onClick={() => navigate("/upload")}
-               className="h-9 px-4 bg-cyan-500 text-black font-black text-[10px] uppercase tracking-widest rounded-lg hover:bg-cyan-400 transition-colors flex items-center gap-2 cursor-pointer"
+              type="button"
+              onClick={() => navigate("/create-album")}
+              className="min-h-[40px] px-4 py-2 bg-purple-600 hover:bg-purple-500 text-white font-semibold text-xs rounded-xl transition-colors flex items-center gap-2 whitespace-nowrap shrink-0 cursor-pointer border-0 outline-none focus-visible:ring-2 focus-visible:ring-purple-400/60"
             >
-                <Upload className="w-3.5 h-3.5" /> Upload Track
+              <Disc className="w-3.5 h-3.5" /> Create Album
+            </button>
+            <button
+              type="button"
+              onClick={() => navigate("/upload")}
+              className="min-h-[40px] px-4 py-2 bg-[#0088CC] hover:bg-[#0077B3] text-white font-semibold text-xs rounded-xl transition-colors flex items-center gap-2 whitespace-nowrap shrink-0 cursor-pointer border-0 outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8]/60"
+            >
+              <Upload className="w-3.5 h-3.5" /> Upload Track
             </button>
           </div>
         </div>
 
-        {/* Workspace Subtab Selection Grid (Porosity Glass Aesthetic) */}
-        <div className="flex flex-wrap p-1 bg-white/[0.01] rounded-2xl gap-1">
-          <button
-            onClick={() => setActiveTab("overview")}
-            className={`flex-1 min-w-[120px] transition-all duration-300 py-3 px-4 rounded-xl text-[10px] font-black uppercase tracking-wider flex items-center justify-center gap-2 ${
-              activeTab === "overview" 
-                ? "bg-white/[0.06] text-white shadow-lg shadow-black/30" 
-                : "text-zinc-500 hover:text-white hover:bg-white/[0.02]"
-            }`}
-          >
-            <LayoutDashboard className="w-3.5 h-3.5" /> Overview
-          </button>
-          <button
-            onClick={() => setActiveTab("creator")}
-            className={`flex-1 min-w-[120px] transition-all duration-300 py-3 px-4 rounded-xl text-[10px] font-black uppercase tracking-wider flex items-center justify-center gap-2 ${
-              activeTab === "creator" 
-                ? "bg-white/[0.06] text-white shadow-lg shadow-black/30" 
-                : "text-zinc-500 hover:text-white hover:bg-white/[0.02]"
-            }`}
-          >
-            <Activity className="w-3.5 h-3.5 text-yellow-500" /> Creator Alpha
-          </button>
-          <button
-            onClick={() => setActiveTab("verification")}
-            className={`flex-1 min-w-[120px] transition-all duration-300 py-3 px-4 rounded-xl text-[10px] font-black uppercase tracking-wider flex items-center justify-center gap-2 ${
-              activeTab === "verification" 
-                ? "bg-white/[0.06] text-white shadow-lg shadow-black/30" 
-                : "text-zinc-500 hover:text-white hover:bg-white/[0.02]"
-            }`}
-          >
-            <ShieldCheck className="w-3.5 h-3.5 text-cyan-400" /> Verification
-          </button>
-          <button
-            onClick={() => setActiveTab("sonic")}
-            className={`flex-1 min-w-[120px] transition-all duration-300 py-3 px-4 rounded-xl text-[10px] font-black uppercase tracking-wider flex items-center justify-center gap-2 ${
-              activeTab === "sonic" 
-                ? "bg-white/[0.06] text-white shadow-lg shadow-black/30" 
-                : "text-zinc-500 hover:text-white hover:bg-white/[0.02]"
-            }`}
-          >
-            <Music className="w-3.5 h-3.5" /> Sonic Library
-          </button>
-          <button
-            onClick={() => setActiveTab("analytics")}
-            className={`flex-1 min-w-[120px] transition-all duration-300 py-3 px-4 rounded-xl text-[10px] font-black uppercase tracking-wider flex items-center justify-center gap-2 ${
-              activeTab === "analytics" 
-                ? "bg-white/[0.06] text-white shadow-lg shadow-black/30" 
-                : "text-zinc-500 hover:text-white hover:bg-white/[0.02]"
-            }`}
-          >
-            <BarChart3 className="w-3.5 h-3.5" /> Analytics
-          </button>
-          <button
-            onClick={() => setActiveTab("nfts")}
-            className={`flex-1 min-w-[120px] transition-all duration-300 py-3 px-4 rounded-xl text-[10px] font-black uppercase tracking-wider flex items-center justify-center gap-2 ${
-              activeTab === "nfts" 
-                ? "bg-white/[0.06] text-white shadow-lg shadow-black/30" 
-                : "text-zinc-500 hover:text-white hover:bg-white/[0.02]"
-            }`}
-          >
-            <Gem className="w-3.5 h-3.5" /> NFT Sales
-          </button>
-          <button
-            onClick={() => setActiveTab("fanconnect")}
-            className={`flex-1 min-w-[120px] transition-all duration-300 py-3 px-4 rounded-xl text-[10px] font-black uppercase tracking-wider flex items-center justify-center gap-2 ${
-              activeTab === "fanconnect" 
-                ? "bg-white/[0.06] text-white shadow-lg shadow-black/30" 
-                : "text-zinc-500 hover:text-white hover:bg-white/[0.02]"
-            }`}
-          >
-            <MessageSquare className="w-3.5 h-3.5" /> Fan Connect
-          </button>
-          <button
-            onClick={() => setActiveTab("royalties")}
-            className={`flex-1 min-w-[120px] transition-all duration-300 py-3 px-4 rounded-xl text-[10px] font-black uppercase tracking-wider flex items-center justify-center gap-2 ${
-              activeTab === "royalties" 
-                ? "bg-white/[0.06] text-white shadow-lg shadow-black/30" 
-                : "text-zinc-500 hover:text-white hover:bg-white/[0.02]"
-            }`}
-          >
-            <Percent className="w-3.5 h-3.5" /> Royalties
-          </button>
-          <button
-            onClick={() => setActiveTab("loyalty")}
-            className={`flex-1 min-w-[120px] transition-all duration-300 py-3 px-4 rounded-xl text-[10px] font-black uppercase tracking-wider flex items-center justify-center gap-2 ${
-              activeTab === "loyalty" 
-                ? "bg-white/[0.06] text-white shadow-lg shadow-black/30" 
-                : "text-zinc-500 hover:text-white hover:bg-white/[0.02]"
-            }`}
-          >
-            <Sparkles className="w-3.5 h-3.5 text-yellow-500 animate-pulse" /> Loyalty
-          </button>
-          <button
-            onClick={() => setActiveTab("portfolio")}
-            className={`flex-1 min-w-[120px] transition-all duration-300 py-3 px-4 rounded-xl text-[10px] font-black uppercase tracking-wider flex items-center justify-center gap-2 ${
-              activeTab === "portfolio" 
-                ? "bg-white/[0.06] text-white shadow-lg shadow-black/30" 
-                : "text-zinc-500 hover:text-white hover:bg-white/[0.02]"
-            }`}
-          >
-            <User className="w-3.5 h-3.5 text-cyan-400" /> Portfolio
-          </button>
-          <button
-            onClick={() => setActiveTab("collabs")}
-            className={`flex-1 min-w-[120px] transition-all duration-300 py-3 px-4 rounded-xl text-[10px] font-black uppercase tracking-wider flex items-center justify-center gap-2 ${
-              activeTab === "collabs" 
-                ? "bg-white/[0.06] text-white shadow-lg shadow-black/30" 
-                : "text-zinc-500 hover:text-white hover:bg-white/[0.02]"
-            }`}
-          >
-            <Handshake className="w-3.5 h-3.5 text-emerald-400" /> Collabs
-          </button>
-          <button
-            onClick={() => setActiveTab("tours")}
-            className={`flex-1 min-w-[120px] transition-all duration-300 py-3 px-4 rounded-xl text-[10px] font-black uppercase tracking-wider flex items-center justify-center gap-2 ${
-              activeTab === "tours" 
-                ? "bg-white/[0.06] text-white shadow-lg shadow-black/30" 
-                : "text-zinc-500 hover:text-white hover:bg-white/[0.02]"
-            }`}
-          >
-            <Calendar className="w-3.5 h-3.5 text-cyan-400" /> Live Tour
-          </button>
+        {/* Single-Line Scrollable Workspace Tab Bar */}
+        <div className="flex items-center gap-1 p-1.5 bg-[#121824] rounded-2xl overflow-x-auto no-scrollbar">
+          {([
+            { id: "overview", label: "Overview", icon: LayoutDashboard },
+            { id: "creator", label: "Creator Hub", icon: Activity },
+            { id: "verification", label: "Verification", icon: ShieldCheck },
+            { id: "sonic", label: "Library", icon: Music },
+            { id: "analytics", label: "Analytics", icon: BarChart3 },
+            { id: "nfts", label: "NFT Sales", icon: Gem },
+            { id: "fanconnect", label: "Fan Connect", icon: MessageSquare },
+            { id: "royalties", label: "Royalties", icon: Percent },
+            { id: "loyalty", label: "Loyalty", icon: Sparkles },
+            { id: "portfolio", label: "Portfolio", icon: User },
+            { id: "collabs", label: "Collabs", icon: Handshake },
+            { id: "tours", label: "Live Tour", icon: Calendar },
+          ] as const).map((tab) => {
+            const Icon = tab.icon;
+            const isActive = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setActiveTab(tab.id)}
+                className={`min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 whitespace-nowrap shrink-0 transition-colors cursor-pointer border-0 outline-none focus-visible:ring-2 focus-visible:ring-[#0088CC]/60 ${
+                  isActive
+                    ? "bg-[#1D273B] text-white"
+                    : "bg-transparent text-slate-400 hover:text-white hover:bg-white/[0.04]"
+                }`}
+              >
+                <Icon className={`w-3.5 h-3.5 shrink-0 ${isActive ? "text-[#38BDF8]" : "opacity-75"}`} />
+                <span>{tab.label}</span>
+              </button>
+            );
+          })}
         </div>
 
         {/* Main Tab Contents Panel */}
         <AnimatePresence mode="wait">
           <motion.div
             key={activeTab}
-            initial={{ opacity: 0, y: 10 }}
+            initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -10 }}
-            transition={{ duration: 0.2 }}
-            className="space-y-4"
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.18 }}
+            className="space-y-6"
           >
             {/* OVERVIEW TAB */}
             {activeTab === "overview" && (
               <>
-                {/* Statistics Bento Row */}
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                  <div className="bg-white/[0.02] p-3 rounded-lg relative overflow-hidden group shadow">
-                    <p className="text-[8px] font-black text-zinc-500 uppercase tracking-widest mb-0.5">Total Tracks</p>
-                    <div className="flex items-end gap-1">
-                      <h3 className="text-xl font-black text-cyan-400">{tracks.length}</h3>
-                    </div>
+                {/* KPI Summary Row */}
+                <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+                  <div className="bg-[#121824] p-4 sm:p-5 rounded-2xl space-y-1">
+                    <p className="text-xs font-medium text-slate-400">Total Tracks</p>
+                    <h3 className="text-2xl font-bold font-mono tabular-nums text-white">{tracks.length}</h3>
                   </div>
 
-                  <div className="bg-white/[0.02] p-3 rounded-lg relative overflow-hidden group shadow">
-                    <p className="text-[8px] font-black text-zinc-500 uppercase tracking-widest mb-0.5">Minted</p>
-                    <div className="flex items-end gap-1">
-                      <h3 className="text-xl font-black text-purple-400">{nfts.length}</h3>
-                    </div>
+                  <div className="bg-[#121824] p-4 sm:p-5 rounded-2xl space-y-1">
+                    <p className="text-xs font-medium text-slate-400">Minted NFTs</p>
+                    <h3 className="text-2xl font-bold font-mono tabular-nums text-[#A78BFA]">{nfts.length}</h3>
                   </div>
 
-                  <div className="bg-white/[0.02] p-3 rounded-lg relative overflow-hidden group shadow">
-                    <p className="text-[8px] font-black text-zinc-500 uppercase tracking-widest mb-0.5">Royalty (TON)</p>
-                    <div className="flex items-end gap-1">
-                      <h3 className="text-xl font-black text-amber-500">{earnings.toFixed(2)}</h3>
-                    </div>
+                  <div className="bg-[#121824] p-4 sm:p-5 rounded-2xl space-y-1">
+                    <p className="text-xs font-medium text-slate-400">30-Day Streams</p>
+                    <h3 className="text-2xl font-bold font-mono tabular-nums text-[#38BDF8]">{total30dStreams.toLocaleString()}</h3>
+                  </div>
+
+                  <div className="bg-[#121824] p-4 sm:p-5 rounded-2xl space-y-1">
+                    <p className="text-xs font-medium text-slate-400">Royalties (GRAM)</p>
+                    <h3 className="text-2xl font-bold font-mono tabular-nums text-amber-400">{earnings.toFixed(2)}</h3>
                   </div>
                 </div>
 
                 {/* Real-time Pending Minting Status */}
                 <MintingStatus />
 
-                {/* Date Range Toggle & Telemetry Charts Section */}
-                <div className="flex items-center justify-between px-1">
-                  <div className="flex items-center gap-2">
-                    <div className="w-2 h-2 rounded-full bg-[#229ED9] animate-pulse" />
-                    <h3 className="text-[10px] font-black text-zinc-400 uppercase tracking-[0.2em]">Telemetry Range</h3>
-                  </div>
-                  <div className="flex items-center gap-1.5 p-1 rounded-full bg-white/[0.04]">
+                {/* Date Range Toggle */}
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <h2 className="text-sm font-semibold text-white">Performance Overview</h2>
+                  <div className="flex items-center gap-1 p-1 rounded-xl bg-[#121824]">
                     {[
                       { id: '30d', label: 'Last 30 days' },
                       { id: '90d', label: 'Last 90 days' },
@@ -973,10 +884,10 @@ export default function ArtistDashboard() {
                           key={range.id}
                           type="button"
                           onClick={() => setTimeRange(range.id as any)}
-                          className={`px-3 py-1 text-xs font-bold rounded-full transition-all cursor-pointer select-none ${
+                          className={`min-h-[34px] px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer border-0 outline-none select-none ${
                             isActive
-                              ? 'bg-[#229ED9] text-white shadow-md shadow-[#229ED9]/30'
-                              : 'text-zinc-400 hover:text-white hover:bg-white/[0.08]'
+                              ? 'bg-[#0088CC] text-white'
+                              : 'text-slate-400 hover:text-white hover:bg-white/[0.04]'
                           }`}
                         >
                           {range.label}
@@ -986,171 +897,164 @@ export default function ArtistDashboard() {
                   </div>
                 </div>
 
-                {/* Daily Streams LineChart */}
-                <div className="bg-white/[0.02] p-5 rounded-2xl shadow-lg space-y-4">
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <div className="w-2 h-2 rounded-full bg-[#229ED9] animate-pulse" />
-                        <h3 className="text-xs sm:text-sm font-black uppercase tracking-wider text-white">
-                          Daily Streams
-                        </h3>
-                        <span className="text-[9px] font-mono font-bold px-2 py-0.5 rounded-full bg-[#229ED9]/15 text-[#229ED9]">
-                          {timeRange === '30d' ? '30D' : timeRange === '90d' ? '90D' : 'All-Time'}
-                        </span>
+                {/* Charts Grid */}
+                <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
+                  {/* Daily Streams LineChart */}
+                  <div className="bg-[#121824] p-5 sm:p-6 rounded-2xl space-y-4">
+                    <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                      <div className="space-y-0.5">
+                        <div className="flex items-baseline gap-2">
+                          <h3 className="text-sm font-bold text-white">Daily Streams</h3>
+                          <span aria-hidden="true" className="text-slate-600">·</span>
+                          <span className="text-xs font-medium text-[#38BDF8]">
+                            {timeRange === '30d' ? '30D' : timeRange === '90d' ? '90D' : 'All-Time'}
+                          </span>
+                        </div>
+                        <p className="text-xs text-slate-400">
+                          Stream playback velocity across the selected period
+                        </p>
                       </div>
-                      <p className="text-[10px] text-zinc-400 mt-0.5">
-                        Stream playback velocity across the selected timeframe
-                      </p>
+
+                      <div className="flex items-center gap-5 shrink-0">
+                        <div className="text-left sm:text-right">
+                          <p className="text-[11px] font-medium text-slate-400">Total</p>
+                          <p className="text-base font-bold text-white font-mono tabular-nums">
+                            {streamData.reduce((acc, curr) => acc + curr.streams, 0).toLocaleString()}
+                          </p>
+                        </div>
+                        <div className="text-left sm:text-right">
+                          <p className="text-[11px] font-medium text-slate-400">Daily Avg</p>
+                          <p className="text-base font-bold text-[#38BDF8] font-mono tabular-nums">
+                            {Math.round(streamData.reduce((acc, curr) => acc + curr.streams, 0) / (streamData.length || 1)).toLocaleString()}
+                          </p>
+                        </div>
+                      </div>
                     </div>
 
-                    <div className="flex items-center gap-4 self-start sm:self-auto">
-                      <div className="text-left sm:text-right">
-                        <p className="text-[8px] font-black uppercase tracking-wider text-zinc-500">Total Volume</p>
-                        <p className="text-sm sm:text-base font-black text-white tabular-nums tracking-tight">
-                          {streamData.reduce((acc, curr) => acc + curr.streams, 0).toLocaleString()}
-                        </p>
-                      </div>
-                      <div className="text-left sm:text-right">
-                        <p className="text-[8px] font-black uppercase tracking-wider text-zinc-500">Daily Avg</p>
-                        <p className="text-sm sm:text-base font-black text-[#229ED9] tabular-nums tracking-tight">
-                          {Math.round(streamData.reduce((acc, curr) => acc + curr.streams, 0) / (streamData.length || 1)).toLocaleString()}
-                        </p>
-                      </div>
+                    <div className="h-60 w-full">
+                      <ResponsiveContainer width="100%" height="100%">
+                        <LineChart data={streamData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+                          <CartesianGrid vertical={false} stroke="rgba(255,255,255,0.04)" strokeDasharray="3 3" />
+                          <XAxis 
+                            dataKey="date" 
+                            stroke="none" 
+                            tickLine={false} 
+                            axisLine={false} 
+                            tick={{ fill: '#94A3B8', fontSize: 10 }}
+                            interval={timeRange === '30d' ? 3 : 1}
+                          />
+                          <YAxis 
+                            stroke="none" 
+                            tickLine={false} 
+                            axisLine={false} 
+                            tick={{ fill: '#94A3B8', fontSize: 10 }}
+                            tickFormatter={(val) => val >= 1000 ? `${(val / 1000).toFixed(1)}k` : val}
+                          />
+                          <RechartsTooltip content={<DailyStreamsLineTooltip />} />
+                          <Line
+                            type="monotone"
+                            dataKey="streams"
+                            name="Daily Streams"
+                            stroke="#229ED9"
+                            strokeWidth={2.5}
+                            dot={false}
+                            activeDot={{ r: 5, fill: "#229ED9", stroke: "#080D1A", strokeWidth: 2 }}
+                          />
+                          <Line
+                            type="monotone"
+                            dataKey="listeners"
+                            name="Unique Listeners"
+                            stroke="#9B7CFF"
+                            strokeWidth={1.5}
+                            strokeDasharray="3 3"
+                            dot={false}
+                            activeDot={{ r: 4, fill: "#9B7CFF", stroke: "#080D1A", strokeWidth: 2 }}
+                          />
+                        </LineChart>
+                      </ResponsiveContainer>
                     </div>
                   </div>
 
-                  <div className="h-60 w-full">
-                    <ResponsiveContainer width="100%" height="100%">
-                      <LineChart data={streamData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-                        <CartesianGrid vertical={false} stroke="rgba(255,255,255,0.04)" strokeDasharray="3 3" />
-                        <XAxis 
-                          dataKey="date" 
-                          stroke="none" 
-                          tickLine={false} 
-                          axisLine={false} 
-                          tick={{ fill: '#94A3B8', fontSize: 10 }}
-                          interval={timeRange === '30d' ? 3 : 1}
-                        />
-                        <YAxis 
-                          stroke="none" 
-                          tickLine={false} 
-                          axisLine={false} 
-                          tick={{ fill: '#94A3B8', fontSize: 10 }}
-                          tickFormatter={(val) => val >= 1000 ? `${(val / 1000).toFixed(1)}k` : val}
-                        />
-                        <RechartsTooltip content={<DailyStreamsLineTooltip />} />
-                        <Line
-                          type="monotone"
-                          dataKey="streams"
-                          name="Daily Streams"
-                          stroke="#229ED9"
-                          strokeWidth={2.5}
-                          dot={false}
-                          activeDot={{ r: 5, fill: "#229ED9", stroke: "#07111F", strokeWidth: 2 }}
-                        />
-                        <Line
-                          type="monotone"
-                          dataKey="listeners"
-                          name="Unique Listeners"
-                          stroke="#9B7CFF"
-                          strokeWidth={1.5}
-                          strokeDasharray="3 3"
-                          dot={false}
-                          activeDot={{ r: 4, fill: "#9B7CFF", stroke: "#07111F", strokeWidth: 2 }}
-                        />
-                      </LineChart>
-                    </ResponsiveContainer>
+                  {/* NFT Sales Volume AreaChart */}
+                  <div className="bg-[#121824] p-5 sm:p-6 rounded-2xl space-y-4">
+                    <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                      <div className="space-y-0.5">
+                        <div className="flex items-baseline gap-2">
+                          <h3 className="text-sm font-bold text-white">NFT Sales Volume</h3>
+                          <span aria-hidden="true" className="text-slate-600">·</span>
+                          <span className="text-xs font-medium text-[#FFC857]">GRAM</span>
+                        </div>
+                        <p className="text-xs text-slate-400">
+                          Primary and secondary marketplace sales volume
+                        </p>
+                      </div>
+
+                      <div className="flex items-center gap-5 shrink-0">
+                        <div className="text-left sm:text-right">
+                          <p className="text-[11px] font-medium text-slate-400">Volume</p>
+                          <p className="text-base font-bold text-[#FFC857] font-mono tabular-nums">
+                            {nftSalesData.reduce((acc, curr) => acc + curr.volumeTON, 0).toFixed(1)} GRAM
+                          </p>
+                        </div>
+                        <div className="text-left sm:text-right">
+                          <p className="text-[11px] font-medium text-slate-400">Sales</p>
+                          <p className="text-base font-bold text-[#34D399] font-mono tabular-nums">
+                            {nftSalesData.reduce((acc, curr) => acc + curr.salesCount, 0)}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="h-60 w-full">
+                      <ResponsiveContainer width="100%" height="100%">
+                        <AreaChart data={nftSalesData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+                          <defs>
+                            <linearGradient id="nftVolumeAreaGradient" x1="0" y1="0" x2="0" y2="1">
+                              <stop offset="5%" stopColor="#FFC857" stopOpacity={0.4} />
+                              <stop offset="95%" stopColor="#FFC857" stopOpacity={0.0} />
+                            </linearGradient>
+                          </defs>
+                          <CartesianGrid vertical={false} stroke="rgba(255,255,255,0.04)" strokeDasharray="3 3" />
+                          <XAxis 
+                            dataKey="date" 
+                            stroke="none" 
+                            tickLine={false} 
+                            axisLine={false} 
+                            tick={{ fill: '#94A3B8', fontSize: 10 }}
+                            interval={timeRange === '30d' ? 3 : 1}
+                          />
+                          <YAxis 
+                            stroke="none" 
+                            tickLine={false} 
+                            axisLine={false} 
+                            tick={{ fill: '#94A3B8', fontSize: 10 }}
+                            tickFormatter={(val) => `${val}`}
+                          />
+                          <RechartsTooltip content={<NftSalesAreaTooltip />} />
+                          <Area
+                            type="monotone"
+                            dataKey="volumeTON"
+                            name="NFT Volume (GRAM)"
+                            stroke="#FFC857"
+                            strokeWidth={2.5}
+                            fillOpacity={1}
+                            fill="url(#nftVolumeAreaGradient)"
+                            activeDot={{ r: 5, fill: "#FFC857", stroke: "#080D1A", strokeWidth: 2 }}
+                          />
+                        </AreaChart>
+                      </ResponsiveContainer>
+                    </div>
                   </div>
                 </div>
 
-                {/* NFT Sales Volume AreaChart */}
-                <div className="bg-white/[0.02] p-5 rounded-2xl shadow-lg space-y-4">
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <div className="w-2 h-2 rounded-full bg-[#FFC857] animate-pulse" />
-                        <h3 className="text-xs sm:text-sm font-black uppercase tracking-wider text-white">
-                          NFT Sales Volume Trends
-                        </h3>
-                        <span className="text-[9px] font-mono font-bold px-2 py-0.5 rounded-full bg-[#FFC857]/15 text-[#FFC857]">
-                          TON Volume
-                        </span>
-                      </div>
-                      <p className="text-[10px] text-zinc-400 mt-0.5">
-                        Music NFT secondary and primary marketplace volume in TON across the selected timeframe
-                      </p>
-                    </div>
-
-                    <div className="flex items-center gap-4 self-start sm:self-auto">
-                      <div className="text-left sm:text-right">
-                        <p className="text-[8px] font-black uppercase tracking-wider text-zinc-500">Total Volume</p>
-                        <p className="text-sm sm:text-base font-black text-[#FFC857] tabular-nums tracking-tight">
-                          {nftSalesData.reduce((acc, curr) => acc + curr.volumeTON, 0).toFixed(1)} TON
-                        </p>
-                      </div>
-                      <div className="text-left sm:text-right">
-                        <p className="text-[8px] font-black uppercase tracking-wider text-zinc-500">Total Sales</p>
-                        <p className="text-sm sm:text-base font-black text-[#34D399] tabular-nums tracking-tight">
-                          {nftSalesData.reduce((acc, curr) => acc + curr.salesCount, 0)}
-                        </p>
-                      </div>
-                    </div>
+                {/* Activity & Audience Requests */}
+                <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 items-start">
+                  <div className="bg-[#121824] p-5 rounded-2xl">
+                    <ListenerActivityFeed tracks={tracks} />
                   </div>
 
-                  <div className="h-60 w-full">
-                    <ResponsiveContainer width="100%" height="100%">
-                      <AreaChart data={nftSalesData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-                        <defs>
-                          <linearGradient id="nftVolumeAreaGradient" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="5%" stopColor="#FFC857" stopOpacity={0.45} />
-                            <stop offset="95%" stopColor="#FFC857" stopOpacity={0.0} />
-                          </linearGradient>
-                        </defs>
-                        <CartesianGrid vertical={false} stroke="rgba(255,255,255,0.04)" strokeDasharray="3 3" />
-                        <XAxis 
-                          dataKey="date" 
-                          stroke="none" 
-                          tickLine={false} 
-                          axisLine={false} 
-                          tick={{ fill: '#94A3B8', fontSize: 10 }}
-                          interval={timeRange === '30d' ? 3 : 1}
-                        />
-                        <YAxis 
-                          stroke="none" 
-                          tickLine={false} 
-                          axisLine={false} 
-                          tick={{ fill: '#94A3B8', fontSize: 10 }}
-                          tickFormatter={(val) => `${val}T`}
-                        />
-                        <RechartsTooltip content={<NftSalesAreaTooltip />} />
-                        <Area
-                          type="monotone"
-                          dataKey="volumeTON"
-                          name="NFT Volume (TON)"
-                          stroke="#FFC857"
-                          strokeWidth={2.5}
-                          fillOpacity={1}
-                          fill="url(#nftVolumeAreaGradient)"
-                          activeDot={{ r: 6, fill: "#FFC857", stroke: "#07111F", strokeWidth: 2 }}
-                        />
-                      </AreaChart>
-                    </ResponsiveContainer>
-                  </div>
-                </div>
-
-                {/* Simulated Feed of Listeners Activity */}
-                <div className="bg-white/[0.02] p-4 rounded-xl shadow-lg">
-                  <ListenerActivityFeed tracks={tracks} />
-                </div>
-
-                {/* Audience Request Sub-module */}
-                <div className="space-y-2">
-                  <div className="flex items-center gap-2 px-1">
-                    <div className="w-0.5 h-4 bg-cyan-500 rounded-full animate-pulse" />
-                    <h2 className="text-[8px] font-black text-zinc-500 uppercase tracking-[0.2em]">Audience Requests</h2>
-                  </div>
-                  <div className="bg-white/[0.02] p-4 rounded-xl shadow-lg">
+                  <div className="bg-[#121824] p-5 rounded-2xl space-y-3">
+                    <h2 className="text-sm font-bold text-white">Audience Requests</h2>
                     <SongRequestsTab artistId={user.uid} isOwnProfile={true} />
                   </div>
                 </div>
@@ -1170,17 +1074,24 @@ export default function ArtistDashboard() {
             {/* SONIC TAB */}
             {activeTab === "sonic" && (
               <div className="space-y-6">
-                {/* Enhanced Upload Form inside Digital Distribution Studio */}
-                <div className="bg-white/[0.02] p-6 rounded-2xl shadow-lg relative overflow-hidden">
-                  <div className="flex justify-between items-center mb-6">
-                    <h3 className="text-sm font-black uppercase tracking-wider flex items-center gap-2">
-                      <UploadCloud className="w-4 h-4 text-cyan-400" /> Digital Distribution Studio
-                    </h3>
-                    {!isUploading && (
-                      <span className="text-[8px] font-black text-cyan-500 bg-cyan-500/10 px-2 py-1 rounded-full uppercase tracking-widest animate-pulse">
-                        Uplink Calibrated
-                      </span>
-                    )}
+                {/* Enhanced Upload Form inside Quick Track Upload */}
+                <div className="bg-[#121824] p-5 sm:p-6 rounded-2xl relative overflow-hidden">
+                  <div className="flex flex-wrap justify-between items-center gap-2 mb-5">
+                    <div className="space-y-0.5">
+                      <h3 className="text-base font-bold text-white flex items-center gap-2">
+                        <UploadCloud className="w-4 h-4 text-[#38BDF8]" /> Quick Track Upload
+                      </h3>
+                      <p className="text-xs text-slate-400">
+                        Upload a single track directly to your library. For NFT minting, use Artist Studio.
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => navigate('/artist-studio')}
+                      className="min-h-[36px] px-3 py-1.5 rounded-xl bg-[#182032] hover:bg-[#1E293B] text-xs font-semibold text-[#38BDF8] whitespace-nowrap shrink-0 cursor-pointer border-0 outline-none"
+                    >
+                      Open Artist Studio
+                    </button>
                   </div>
                   
                   {isUploading ? (
@@ -1328,14 +1239,14 @@ export default function ArtistDashboard() {
                       <div className="space-y-4">
                         <div>
                           <div className="flex justify-between items-center mb-1.5">
-                            <label className="text-[8px] font-black uppercase tracking-widest text-zinc-500">Track Title</label>
+                            <label className="text-xs font-medium text-slate-300">Track Title</label>
                             {uploadErrors.title ? (
-                              <span className="text-rose-500 font-bold text-[9px] uppercase tracking-wider flex items-center gap-1">
-                                <AlertCircle className="w-2.5 h-2.5" /> {uploadErrors.title}
+                              <span className="text-rose-400 font-medium text-[11px] flex items-center gap-1">
+                                <AlertCircle className="w-3 h-3" /> {uploadErrors.title}
                               </span>
                             ) : uploadTitle.trim().length >= 3 ? (
-                              <span className="text-emerald-500 font-bold text-[9px] uppercase tracking-wider flex items-center gap-1">
-                                <Check className="w-2.5 h-2.5" /> Validated
+                              <span className="text-emerald-400 font-medium text-[11px] flex items-center gap-1">
+                                <Check className="w-3 h-3" /> Looks good
                               </span>
                             ) : null}
                           </div>
@@ -1348,22 +1259,20 @@ export default function ArtistDashboard() {
                               setIsUploadFormTouched(prev => ({ ...prev, title: true }));
                             }}
                             onBlur={() => setIsUploadFormTouched(prev => ({ ...prev, title: true }))}
-                            className={`w-full text-xs font-semibold p-3.5 rounded-xl bg-black/40 border transition-all text-white placeholder-zinc-700 outline-none ${
-                              uploadErrors.title 
-                                ? 'border-rose-500/50 focus:border-rose-500' 
-                                : uploadTitle.trim().length >= 3 
-                                  ? 'border-emerald-500/20 focus:border-emerald-500/50' 
-                                  : 'border-white/[0.05] focus:border-cyan-500'
+                            className={`w-full text-xs font-medium p-3.5 rounded-xl bg-[#182032] border-0 transition-all text-white placeholder-slate-500 outline-none focus-visible:ring-2 ${
+                              uploadErrors.title
+                                ? 'focus-visible:ring-rose-500/60'
+                                : 'focus-visible:ring-[#0088CC]/60'
                             }`}
                           />
                         </div>
 
                         <div>
                           <div className="flex justify-between items-center mb-1.5">
-                            <label className="text-[8px] font-black uppercase tracking-widest text-zinc-500">Genre</label>
+                            <label className="text-xs font-medium text-slate-300">Genre</label>
                             {uploadErrors.genre ? (
-                              <span className="text-rose-500 font-bold text-[9px] uppercase tracking-wider flex items-center gap-1">
-                                <AlertCircle className="w-2.5 h-2.5" /> {uploadErrors.genre}
+                              <span className="text-rose-400 font-medium text-[11px] flex items-center gap-1">
+                                <AlertCircle className="w-3 h-3" /> {uploadErrors.genre}
                               </span>
                             ) : null}
                           </div>
@@ -1374,14 +1283,10 @@ export default function ArtistDashboard() {
                               setIsUploadFormTouched(prev => ({ ...prev, genre: true }));
                             }}
                             onBlur={() => setIsUploadFormTouched(prev => ({ ...prev, genre: true }))}
-                            className={`w-full text-xs font-semibold p-3.5 rounded-xl bg-black/40 border transition-all text-white outline-none ${
-                              uploadErrors.genre 
-                                ? 'border-rose-500/50 focus:border-rose-500' 
-                                : 'border-white/[0.05] focus:border-cyan-500'
-                            }`}
+                            className="w-full text-xs font-medium p-3.5 rounded-xl bg-[#182032] border-0 transition-all text-white outline-none focus-visible:ring-2 focus-visible:ring-[#0088CC]/60"
                           >
                             {['Electronic', 'Synthwave', 'Ambient', 'Cyber-Rock', 'Lo-fi', 'Techno', 'House', 'Pop', 'Hip-hop'].map((g) => (
-                              <option key={g} value={g}>{g}</option>
+                              <option key={g} value={g} className="bg-[#121824]">{g}</option>
                             ))}
                           </select>
                         </div>
@@ -1390,26 +1295,26 @@ export default function ArtistDashboard() {
                           <button
                             type="submit"
                             disabled={isUploading}
-                            className="w-full py-4 bg-cyan-500 hover:bg-cyan-400 text-black font-black uppercase tracking-[0.2em] text-[10px] rounded-xl flex items-center justify-center gap-2 transition-all active:scale-[0.98] cursor-pointer shadow-lg shadow-cyan-500/10 disabled:opacity-50"
+                            className="w-full min-h-[44px] py-3 bg-[#0088CC] hover:bg-[#0077B3] text-white font-semibold text-xs rounded-xl flex items-center justify-center gap-2 transition-colors cursor-pointer border-0 outline-none disabled:opacity-50"
                           >
-                            <Plus className="w-4 h-4" /> Publish to JamSpace Protocol
+                            <Plus className="w-4 h-4" /> Publish Track
                           </button>
                         </div>
                       </div>
 
-                      {/* Right Side: Enhanced Media Drag and Drop Uplinks */}
+                      {/* Right Side: Media Drag and Drop Zones */}
                       <div className="space-y-4">
-                        {/* Audio File Droppable Zone */}
+                        {/* Audio File Drop Zone */}
                         <div>
                           <div className="flex justify-between items-center mb-1.5">
-                            <label className="text-[8px] font-black uppercase tracking-widest text-zinc-500">Audio Uplink Zone</label>
+                            <label className="text-xs font-medium text-slate-300">Audio File</label>
                             {uploadErrors.audio ? (
-                              <span className="text-rose-500 font-bold text-[9px] uppercase tracking-wider flex items-center gap-1">
-                                <AlertCircle className="w-2.5 h-2.5" /> {uploadErrors.audio}
+                              <span className="text-rose-400 font-medium text-[11px] flex items-center gap-1">
+                                <AlertCircle className="w-3 h-3" /> {uploadErrors.audio}
                               </span>
                             ) : uploadAudioFile ? (
-                              <span className="text-emerald-500 font-bold text-[9px] uppercase tracking-wider flex items-center gap-1">
-                                <Check className="w-2.5 h-2.5" /> Checked & Verified
+                              <span className="text-emerald-400 font-medium text-[11px] flex items-center gap-1">
+                                <Check className="w-3 h-3" /> Ready
                               </span>
                             ) : null}
                           </div>
@@ -1420,14 +1325,14 @@ export default function ArtistDashboard() {
                             onDragLeave={handleAudioDrag}
                             onDrop={handleAudioDrop}
                             onClick={() => audioFileRef.current?.click()}
-                            className={`flex flex-col justify-center items-center text-center p-5 rounded-2xl border border-dashed transition-all cursor-pointer relative group min-h-[100px] ${
+                            className={`flex flex-col justify-center items-center text-center p-5 rounded-2xl transition-colors cursor-pointer relative group min-h-[104px] ${
                               isAudioDragging 
-                                ? 'border-cyan-400 bg-cyan-500/5' 
+                                ? 'bg-[#0088CC]/20' 
                                 : uploadAudioFile 
-                                  ? 'border-emerald-500/30 bg-emerald-500/5' 
+                                  ? 'bg-emerald-500/10' 
                                   : uploadErrors.audio 
-                                    ? 'border-rose-500/30 bg-rose-500/5 hover:border-rose-500/50' 
-                                    : 'border-white/[0.05] bg-black/20 hover:border-cyan-500/30'
+                                    ? 'bg-rose-500/10 hover:bg-rose-500/15' 
+                                    : 'bg-[#182032] hover:bg-[#1E293B]'
                             }`}
                           >
                             <input 
@@ -1446,39 +1351,39 @@ export default function ArtistDashboard() {
                                   <Music className="w-5 h-5 text-emerald-400" />
                                 </div>
                                 <div className="min-w-0 flex-1">
-                                  <p className="text-xs font-black text-white truncate uppercase tracking-wide">{uploadAudioFile.name}</p>
-                                  <p className="text-[8px] font-mono text-zinc-500 uppercase mt-0.5">
-                                    {(uploadAudioFile.size / (1024 * 1024)).toFixed(2)} MB • {uploadAudioFile.name.split('.').pop()?.toUpperCase()}
+                                  <p className="text-xs font-semibold text-white truncate">{uploadAudioFile.name}</p>
+                                  <p className="text-[11px] font-mono tabular-nums text-slate-400 mt-0.5">
+                                    {(uploadAudioFile.size / (1024 * 1024)).toFixed(2)} MB · {uploadAudioFile.name.split('.').pop()?.toUpperCase()}
                                   </p>
                                 </div>
                               </div>
                             ) : (
                               <>
-                                <Upload className={`w-6 h-6 mb-1.5 transition-transform group-hover:translate-y-[-2px] ${
-                                  uploadErrors.audio ? 'text-rose-400' : 'text-zinc-600 group-hover:text-cyan-400'
+                                <Upload className={`w-5 h-5 mb-1.5 transition-colors ${
+                                  uploadErrors.audio ? 'text-rose-400' : 'text-slate-400 group-hover:text-[#38BDF8]'
                                 }`} />
-                                <p className="text-[10px] font-black uppercase tracking-widest text-zinc-400">
-                                  Drag & Drop Audio
+                                <p className="text-xs font-semibold text-slate-200">
+                                  Drop audio file or browse
                                 </p>
-                                <p className="text-[8px] font-bold uppercase text-zinc-600 tracking-wider mt-0.5">
-                                  WAV, FLAC, or MP3 (Max 50MB)
+                                <p className="text-[11px] text-slate-400 mt-0.5">
+                                  WAV, FLAC, or MP3 (max 50 MB)
                                 </p>
                               </>
                             )}
                           </div>
                         </div>
 
-                        {/* Cover Image Droppable Zone */}
+                        {/* Cover Image Drop Zone */}
                         <div>
                           <div className="flex justify-between items-center mb-1.5">
-                            <label className="text-[8px] font-black uppercase tracking-widest text-zinc-500">Cover Art Uplink Zone</label>
+                            <label className="text-xs font-medium text-slate-300">Cover Artwork</label>
                             {uploadErrors.cover ? (
-                              <span className="text-rose-500 font-bold text-[9px] uppercase tracking-wider flex items-center gap-1">
-                                <AlertCircle className="w-2.5 h-2.5" /> {uploadErrors.cover}
+                              <span className="text-rose-400 font-medium text-[11px] flex items-center gap-1">
+                                <AlertCircle className="w-3 h-3" /> {uploadErrors.cover}
                               </span>
                             ) : uploadCoverFile ? (
-                              <span className="text-emerald-500 font-bold text-[9px] uppercase tracking-wider flex items-center gap-1">
-                                <Check className="w-2.5 h-2.5" /> Loaded
+                              <span className="text-emerald-400 font-medium text-[11px] flex items-center gap-1">
+                                <Check className="w-3 h-3" /> Loaded
                               </span>
                             ) : null}
                           </div>
@@ -1489,14 +1394,14 @@ export default function ArtistDashboard() {
                             onDragLeave={handleCoverDrag}
                             onDrop={handleCoverDrop}
                             onClick={() => coverFileRef.current?.click()}
-                            className={`flex flex-col justify-center items-center text-center p-5 rounded-2xl border border-dashed transition-all cursor-pointer relative group min-h-[100px] ${
+                            className={`flex flex-col justify-center items-center text-center p-5 rounded-2xl transition-colors cursor-pointer relative group min-h-[104px] ${
                               isCoverDragging 
-                                ? 'border-cyan-400 bg-cyan-500/5' 
+                                ? 'bg-[#0088CC]/20' 
                                 : uploadCoverFile 
-                                  ? 'border-emerald-500/30 bg-emerald-500/5' 
+                                  ? 'bg-emerald-500/10' 
                                   : uploadErrors.cover 
-                                    ? 'border-rose-500/30 bg-rose-500/5 hover:border-rose-500/50' 
-                                    : 'border-white/[0.05] bg-black/20 hover:border-cyan-500/30'
+                                    ? 'bg-rose-500/10 hover:bg-rose-500/15' 
+                                    : 'bg-[#182032] hover:bg-[#1E293B]'
                             }`}
                           >
                             <input 
@@ -1517,22 +1422,22 @@ export default function ArtistDashboard() {
                                   </div>
                                 )}
                                 <div className="min-w-0 flex-1">
-                                  <p className="text-xs font-black text-white truncate uppercase tracking-wide">{uploadCoverFile.name}</p>
-                                  <p className="text-[8px] font-mono text-zinc-500 uppercase mt-0.5">
-                                    {(uploadCoverFile.size / (1024 * 1024)).toFixed(2)} MB • {uploadCoverFile.name.split('.').pop()?.toUpperCase()}
+                                  <p className="text-xs font-semibold text-white truncate">{uploadCoverFile.name}</p>
+                                  <p className="text-[11px] font-mono tabular-nums text-slate-400 mt-0.5">
+                                    {(uploadCoverFile.size / (1024 * 1024)).toFixed(2)} MB · {uploadCoverFile.name.split('.').pop()?.toUpperCase()}
                                   </p>
                                 </div>
                               </div>
                             ) : (
                               <>
-                                <ImageIcon className={`w-6 h-6 mb-1.5 transition-transform group-hover:scale-105 ${
-                                  uploadErrors.cover ? 'text-rose-400' : 'text-zinc-600 group-hover:text-cyan-400'
+                                <ImageIcon className={`w-5 h-5 mb-1.5 transition-colors ${
+                                  uploadErrors.cover ? 'text-rose-400' : 'text-slate-400 group-hover:text-[#38BDF8]'
                                 }`} />
-                                <p className="text-[10px] font-black uppercase tracking-widest text-zinc-400">
-                                  Drag & Drop Cover
+                                <p className="text-xs font-semibold text-slate-200">
+                                  Drop cover image or browse
                                 </p>
-                                <p className="text-[8px] font-bold uppercase text-zinc-600 tracking-wider mt-0.5">
-                                  JPEG, PNG, WebP (Max 10MB)
+                                <p className="text-[11px] text-slate-400 mt-0.5">
+                                  JPEG, PNG, or WebP (max 10 MB)
                                 </p>
                               </>
                             )}
@@ -1545,15 +1450,15 @@ export default function ArtistDashboard() {
 
                 {/* Albums section */}
                 <section className="space-y-4">
-                  <div className="flex items-center gap-3 px-2">
-                    <div className="w-1 h-5 bg-purple-500 rounded-full" />
-                    <h2 className="text-[10px] font-black text-zinc-500 uppercase tracking-[0.25em]">Albums & Ep collections</h2>
+                  <div className="flex items-center justify-between px-1">
+                    <h2 className="text-sm font-bold text-white">Albums & EPs</h2>
+                    <span className="text-xs font-mono tabular-nums text-slate-400">{albums.length} total</span>
                   </div>
                   {albums.length > 0 ? (
                     <Carousel
                       opts={{ align: "start", loop: true }}
                       plugins={[Autoplay({ delay: 3000 })]}
-                      className="w-full bg-[#10141b]/20 p-4 rounded-[4px] border border-white/[0.02]"
+                      className="w-full bg-[#121824] p-4 rounded-2xl"
                     >
                       <CarouselContent>
                         {albums.map((album, index) => (
@@ -1564,21 +1469,22 @@ export default function ArtistDashboard() {
                       </CarouselContent>
                     </Carousel>
                   ) : (
-                    <div className="py-8 text-center bg-white/[0.01] rounded-2xl border border-dashed border-white/[0.05]">
-                      <Disc className="w-8 h-8 text-zinc-700 mx-auto mb-2" />
-                      <p className="text-[10px] font-bold text-zinc-500 uppercase tracking-widest">No albums or EP collections released yet</p>
+                    <div className="py-10 text-center bg-[#121824] rounded-2xl space-y-2">
+                      <Disc className="w-7 h-7 text-slate-500 mx-auto" />
+                      <p className="text-xs font-medium text-slate-400">No albums or EPs released yet</p>
                     </div>
                   )}
                 </section>
 
-                {/* Main Music Tracks List view */}
+                {/* Published Tracks List */}
                 <div className="space-y-3">
-                  <div className="flex items-center justify-between px-2">
-                    <h3 className="text-[10px] font-black text-zinc-500 uppercase tracking-[0.2em] flex items-center gap-2">
-                      <Music className="w-3.5 h-3.5" /> Published sonic assets ({tracks.length})
+                  <div className="flex items-center justify-between px-1">
+                    <h3 className="text-sm font-bold text-white">
+                      Published Tracks <span className="text-slate-400 font-mono tabular-nums font-normal">({tracks.length})</span>
                     </h3>
                     {tracks.length > 0 && (
                       <button 
+                        type="button"
                         onClick={() => {
                           if (selectedTrackIds.length === tracks.length) {
                             setSelectedTrackIds([]);
@@ -1586,15 +1492,15 @@ export default function ArtistDashboard() {
                             setSelectedTrackIds(tracks.map(t => t.id));
                           }
                         }}
-                        className="text-[9px] font-black text-cyan-400 hover:text-cyan-300 uppercase tracking-widest cursor-pointer flex items-center gap-1.5 transition-all"
+                        className="min-h-[36px] text-xs font-semibold text-[#38BDF8] hover:text-white cursor-pointer flex items-center gap-1.5 transition-colors border-0 bg-transparent"
                       >
                         {selectedTrackIds.length === tracks.length ? (
                           <>
-                            <CheckSquare className="w-3.5 h-3.5" /> Deselect All ({selectedTrackIds.length})
+                            <CheckSquare className="w-4 h-4" /> Deselect All ({selectedTrackIds.length})
                           </>
                         ) : (
                           <>
-                            <Square className="w-3.5 h-3.5" /> Select All ({tracks.length})
+                            <Square className="w-4 h-4" /> Select All ({tracks.length})
                           </>
                         )}
                       </button>
@@ -1605,29 +1511,31 @@ export default function ArtistDashboard() {
                   <AnimatePresence>
                     {selectedTrackIds.length > 0 && (
                       <motion.div
-                        initial={{ opacity: 0, y: -10 }}
+                        initial={{ opacity: 0, y: -8 }}
                         animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: -10 }}
-                        className="p-4 bg-zinc-900/60 rounded-3xl flex flex-wrap items-center justify-between gap-3"
+                        exit={{ opacity: 0, y: -8 }}
+                        className="p-4 bg-[#182032] rounded-2xl flex flex-wrap items-center justify-between gap-3"
                       >
                         <div className="flex items-center gap-2">
-                          <CheckCircle className="w-4 h-4 text-cyan-400" />
-                          <span className="text-[10px] font-black uppercase tracking-wider text-zinc-200">
+                          <CheckCircle className="w-4 h-4 text-[#38BDF8]" />
+                          <span className="text-xs font-semibold text-white">
                             {selectedTrackIds.length} track(s) selected
                           </span>
                         </div>
                         <div className="flex items-center gap-2">
                           <button
+                            type="button"
                             onClick={handleBulkMint}
                             disabled={isBulkProcessing}
-                            className="bg-purple-600 hover:bg-purple-500 transition-all text-white px-3 py-1.5 rounded-xl text-[9px] font-black uppercase tracking-widest flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                            className="min-h-[36px] bg-purple-600 hover:bg-purple-500 transition-colors text-white px-3.5 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 cursor-pointer border-0 disabled:opacity-50"
                           >
-                            <Wand2 className="w-3 h-3" /> Mass-Mint as NFTs
+                            <Wand2 className="w-3.5 h-3.5" /> Mint as NFT
                           </button>
                           <button
+                            type="button"
                             onClick={() => setSelectedTrackIds([])}
                             disabled={isBulkProcessing}
-                            className="text-zinc-500 hover:text-zinc-300 text-[9px] font-black uppercase tracking-widest px-2 py-1.5 cursor-pointer"
+                            className="min-h-[36px] text-slate-400 hover:text-white text-xs font-semibold px-3 py-1.5 rounded-xl hover:bg-white/[0.06] cursor-pointer border-0 bg-transparent"
                           >
                             Cancel
                           </button>
@@ -1637,33 +1545,34 @@ export default function ArtistDashboard() {
                   </AnimatePresence>
 
                   {isBulkProcessing && (
-                    <div className="p-4 bg-purple-900/30 text-purple-200 rounded-3xl flex items-center gap-3 animate-pulse">
+                    <div className="p-4 bg-purple-900/30 text-purple-200 rounded-2xl flex items-center gap-3">
                       <RefreshCw className="w-4 h-4 animate-spin text-purple-400" />
-                      <span className="text-[10px] font-black uppercase tracking-widest">
-                        {bulkProcessingMsg || "Processing bulk transaction..."}
+                      <span className="text-xs font-semibold">
+                        {bulkProcessingMsg || "Processing selected tracks..."}
                       </span>
                     </div>
                   )}
 
                   {isLoading ? (
-                    <div className="py-12 text-center bg-white/[0.01] rounded-3xl">
-                      <div className="w-8 h-8 border-2 border-cyan-400 border-t-transparent rounded-full animate-spin mx-auto mb-4" />
-                      <p className="text-[10px] font-black text-zinc-500 uppercase tracking-widest">Synchronising TON node...</p>
+                    <div className="py-12 text-center bg-[#121824] rounded-2xl">
+                      <Loader2 className="w-6 h-6 text-[#38BDF8] animate-spin mx-auto mb-3" />
+                      <p className="text-xs font-medium text-slate-400">Loading your tracks...</p>
                     </div>
                   ) : tracks.length > 0 ? (
-                    <div className="grid grid-cols-1 gap-3">
+                    <div className="grid grid-cols-1 gap-2">
                       {tracks.map((track, idx) => (
                         <motion.div
                           key={track.id}
-                          initial={{ opacity: 0, x: -10 }}
-                          animate={{ opacity: 1, x: 0 }}
-                          transition={{ delay: idx * 0.04 }}
-                          className="bg-white/[0.02] hover:bg-white/[0.05] transition-all p-4 rounded-3xl flex items-center justify-between gap-4 cursor-pointer"
+                          initial={{ opacity: 0, y: 6 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          transition={{ delay: idx * 0.03 }}
+                          className="bg-[#121824] hover:bg-[#182032] transition-colors p-3.5 rounded-2xl flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 cursor-pointer"
                           onClick={() => navigate(`/track/${track.id}`)}
                         >
-                          <div className="flex items-center gap-4 min-w-0">
+                          <div className="flex items-center gap-3 min-w-0 flex-1">
                             {/* Checkbox */}
                             <button
+                              type="button"
                               onClick={(e) => {
                                 e.stopPropagation();
                                 setSelectedTrackIds(prev =>
@@ -1672,69 +1581,73 @@ export default function ArtistDashboard() {
                                     : [...prev, track.id]
                                 );
                               }}
-                              className="text-zinc-500 hover:text-cyan-400 transition-colors cursor-pointer shrink-0"
+                              aria-label={`Select ${track.title}`}
+                              className="min-w-[36px] min-h-[36px] flex items-center justify-center text-slate-400 hover:text-[#38BDF8] transition-colors cursor-pointer shrink-0 border-0 bg-transparent"
                             >
                               {selectedTrackIds.includes(track.id) ? (
-                                <CheckSquare className="w-4 h-4 text-cyan-400" />
+                                <CheckSquare className="w-4 h-4 text-[#38BDF8]" />
                               ) : (
                                 <Square className="w-4 h-4" />
                               )}
                             </button>
 
-                            <div className="w-12 h-12 rounded-2xl overflow-hidden flex-shrink-0 relative group">
-                              <img src={track.coverUrl || getPlaceholderImage(track.title)} className="w-full h-full object-cover" alt="" referrerPolicy="no-referrer" />
+                            <div className="w-11 h-11 rounded-xl overflow-hidden shrink-0 relative group bg-[#182032]">
+                              <img src={track.coverUrl || getPlaceholderImage(track.title)} className="w-full h-full object-cover" alt={track.title} referrerPolicy="no-referrer" />
                               <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
                                 <Play className="w-4 h-4 text-white" />
                               </div>
                             </div>
                             <div className="min-w-0">
-                              <h4 className="text-xs font-black uppercase tracking-tight truncate">{track.title}</h4>
-                              <p className="text-[9px] font-black text-zinc-500 uppercase tracking-widest mt-0.5">{track.genre}</p>
+                              <h4 className="text-sm font-semibold text-white truncate">{track.title}</h4>
+                              <p className="text-xs text-slate-400 truncate">
+                                {track.genre || 'Single'} · {(track.playCount || 0).toLocaleString()} plays
+                              </p>
                             </div>
                           </div>
 
-                          <div className="flex items-center gap-4">
+                          <div className="flex items-center gap-2 shrink-0 pl-10 sm:pl-0">
                             <button
+                              type="button"
                               id={`edit-metadata-btn-${track.id}`}
                               onClick={(e) => {
                                 e.stopPropagation();
                                 openEditMetadata(track);
                               }}
-                              className="text-[9px] font-black text-cyan-400 hover:text-cyan-300 uppercase tracking-widest cursor-pointer"
+                              className="min-h-[36px] px-3 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] text-xs font-semibold text-[#38BDF8] cursor-pointer border-0 whitespace-nowrap"
                             >
-                              Edit Metadata
+                              Edit
                             </button>
                             <button
+                              type="button"
                               onClick={(e) => {
                                 e.stopPropagation();
                                 openConfig(track);
                               }}
-                              className="text-[9px] font-black text-zinc-400 hover:text-white uppercase tracking-widest cursor-pointer"
+                              className="min-h-[36px] px-3 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] text-xs font-semibold text-slate-300 hover:text-white cursor-pointer border-0 whitespace-nowrap"
                             >
                               Gating
                             </button>
                             {!track.isNFT && (
                               <button
+                                type="button"
                                 onClick={(e) => {
                                   e.stopPropagation();
                                   mintNFT(track.id);
                                 }}
-                                className="text-[9px] font-black text-purple-400 hover:text-purple-300 uppercase tracking-widest cursor-pointer"
+                                className="min-h-[36px] px-3 rounded-xl bg-purple-600/20 hover:bg-purple-600/35 text-xs font-semibold text-purple-300 cursor-pointer border-0 whitespace-nowrap"
                               >
                                 Mint NFT
                               </button>
                             )}
-                            <div className="w-8 h-8 rounded-xl bg-white/5 flex items-center justify-center text-zinc-600 hover:text-white transition-colors">
-                              <ChevronRight className="w-4 h-4" />
-                            </div>
+                            <ChevronRight className="w-4 h-4 text-slate-500 hidden sm:block" />
                           </div>
                         </motion.div>
                       ))}
                     </div>
                   ) : (
-                    <div className="py-12 text-center bg-white/[0.01] rounded-3xl border border-dashed border-white/[0.05]">
-                      <Music className="w-8 h-8 text-zinc-700 mx-auto mb-3" />
-                      <p className="text-[10px] font-black text-zinc-500 uppercase tracking-widest">No sound recording published</p>
+                    <div className="py-12 text-center bg-[#121824] rounded-2xl space-y-3">
+                      <Music className="w-8 h-8 text-slate-500 mx-auto" />
+                      <p className="text-xs font-medium text-slate-400">No tracks published yet</p>
                     </div>
                   )}
 
@@ -1748,20 +1661,21 @@ export default function ArtistDashboard() {
               <div className="space-y-6">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div>
-                    <h3 className="text-sm font-black uppercase tracking-wider">Protocol Insights & Metrics</h3>
+                    <h3 className="text-base font-bold text-white">Performance Analytics</h3>
                   </div>
 
                   {/* Dark / Neon Theme Toggle */}
-                  <div className="flex bg-white/[0.04] p-1 rounded-xl gap-1">
+                  <div className="flex bg-[#121824] p-1 rounded-xl gap-1 w-fit">
                     {(['dark', 'neon'] as const).map((mode) => (
                       <button
                         key={mode}
+                        type="button"
                         onClick={() => setRechartsTheme(mode)}
                         aria-pressed={rechartsTheme === mode}
-                        className={`px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider rounded-lg transition-all cursor-pointer outline-none ${
+                        className={`min-h-[34px] px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer border-0 outline-none whitespace-nowrap ${
                           rechartsTheme === mode
-                            ? 'bg-cyan-500 text-black shadow-md'
-                            : 'text-zinc-400 hover:text-white'
+                            ? 'bg-[#0088CC] text-white'
+                            : 'text-slate-400 hover:text-white'
                         }`}
                       >
                         {mode === 'dark' ? 'Dark Mode' : 'Neon Mode'}
@@ -1771,30 +1685,27 @@ export default function ArtistDashboard() {
                 </div>
 
                 {/* 30-Day Daily Streams Recharts LineChart */}
-                <div className="bg-white/[0.02] p-5 rounded-2xl shadow-lg space-y-4">
+                <div className="bg-[#121824] p-5 sm:p-6 rounded-2xl space-y-4">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
-                      <div className="flex items-center gap-2">
-                        <div className={`w-2 h-2 rounded-full ${rechartsTheme === 'neon' ? 'bg-[#00F0FF] shadow-[0_0_10px_#00F0FF]' : 'bg-[#229ED9]'} animate-pulse`} />
-                        <h4 className="text-xs sm:text-sm font-black uppercase tracking-wider text-white">
-                          Daily Streams (Last 30 Days)
-                        </h4>
-                      </div>
-                      <p className="text-[10px] text-zinc-400 mt-0.5">
-                        Daily playback volume from ArtistAnalyticsProvider across the 30-day period ({rechartsTheme === 'neon' ? 'Neon Mode' : 'Dark Mode'})
+                      <h4 className="text-sm font-bold text-white">
+                        Daily Streams (Last 30 Days)
+                      </h4>
+                      <p className="text-xs text-slate-400 mt-0.5">
+                        Daily playback volume across the last 30 days ({rechartsTheme === 'neon' ? 'Neon' : 'Dark'} theme)
                       </p>
                     </div>
 
-                    <div className="flex items-center gap-4">
+                    <div className="flex items-center gap-5">
                       <div className="text-right">
-                        <p className="text-[8px] font-black uppercase tracking-wider text-zinc-500">30D Total</p>
-                        <p className="text-sm font-black text-white tabular-nums">
+                        <p className="text-[11px] font-medium text-slate-400">30D Total</p>
+                        <p className="text-base font-bold text-white font-mono tabular-nums">
                           {total30dStreams.toLocaleString()}
                         </p>
                       </div>
                       <div className="text-right">
-                        <p className="text-[8px] font-black uppercase tracking-wider text-zinc-500">Daily Avg</p>
-                        <p className={`text-sm font-black tabular-nums ${rechartsTheme === 'neon' ? 'text-[#00F0FF]' : 'text-[#229ED9]'}`}>
+                        <p className="text-[11px] font-medium text-slate-400">Daily Avg</p>
+                        <p className={`text-base font-bold font-mono tabular-nums ${rechartsTheme === 'neon' ? 'text-[#00F0FF]' : 'text-[#38BDF8]'}`}>
                           {avgDailyStreams.toLocaleString()}
                         </p>
                       </div>
@@ -1857,78 +1768,66 @@ export default function ArtistDashboard() {
             {/* PORTFOLIO TAB */}
             {activeTab === "portfolio" && (
               <div className="space-y-4">
-                <div className="bg-white/[0.02] p-6 rounded-2xl border border-white/5 space-y-6">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <h3 className="text-sm font-black uppercase tracking-tight flex items-center gap-2">
-                         Portfolio Showcase <Sparkles className="w-4 h-4 text-amber-400" />
-                      </h3>
-                    </div>
+                <div className="bg-[#121824] p-5 sm:p-6 rounded-2xl space-y-6">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <h3 className="text-base font-bold text-white">Portfolio Showcase</h3>
                     <button 
+                      type="button"
                       onClick={() => navigate('/artist-portfolio')}
-                      className="text-[10px] font-black text-cyan-400 hover:text-cyan-300 uppercase tracking-widest flex items-center gap-1.5 px-3 py-1.5 bg-white/5 rounded-lg border border-white/10 transition-all"
+                      className="min-h-[38px] text-xs font-semibold text-[#38BDF8] hover:text-white flex items-center gap-1.5 px-3.5 py-2 bg-[#182032] hover:bg-[#1E293B] rounded-xl border-0 transition-colors cursor-pointer"
                     >
-                      Full Screen <ExternalLink className="w-3 h-3" />
+                      Open Full Screen <ExternalLink className="w-3.5 h-3.5" />
                     </button>
                   </div>
                   
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div className="space-y-4">
-                      <div className="flex items-center gap-2">
-                        <User className="w-3.5 h-3.5 text-zinc-500" />
-                        <h4 className="text-[10px] font-black text-zinc-500 uppercase tracking-widest">Biography Narrative</h4>
-                      </div>
-                      <div className="p-5 bg-black/40 rounded-2xl border border-white/5 shadow-inner">
-                        <p className="text-xs text-zinc-300 leading-relaxed font-medium italic">
-                          "{userProfile?.bio || "No biography provided. Head to your profile settings to craft your story."}"
+                      <h4 className="text-xs font-semibold text-slate-400">Biography</h4>
+                      <div className="p-5 bg-[#182032] rounded-2xl">
+                        <p className="text-sm text-slate-200 leading-relaxed">
+                          {userProfile?.bio || "No biography provided yet. Visit your profile settings to add your artist story."}
                         </p>
                       </div>
-                      <div className="flex items-center gap-4">
+                      <div className="flex flex-wrap items-center gap-6">
                          <div className="flex flex-col">
-                            <span className="text-[9px] font-black text-zinc-600 uppercase tracking-widest">Location</span>
-                            <span className="text-xs font-bold">{userProfile?.location || "Distributed Node"}</span>
+                            <span className="text-[11px] font-medium text-slate-400">Location</span>
+                            <span className="text-xs font-semibold text-white">{userProfile?.location || "Not set"}</span>
                          </div>
                          <div className="flex flex-col">
-                            <span className="text-[9px] font-black text-zinc-600 uppercase tracking-widest">Genre</span>
-                            <span className="text-xs font-bold text-cyan-400">{userProfile?.favoriteGenres?.[0] || "Electronic"}</span>
+                            <span className="text-[11px] font-medium text-slate-400">Primary Genre</span>
+                            <span className="text-xs font-semibold text-[#38BDF8]">{userProfile?.favoriteGenres?.[0] || "Electronic"}</span>
                          </div>
                       </div>
                     </div>
                     
                     <div className="space-y-4">
                       <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-2">
-                          <Gem className="w-3.5 h-3.5 text-zinc-500" />
-                          <h4 className="text-[10px] font-black text-zinc-500 uppercase tracking-widest">Featured NFTs</h4>
-                        </div>
-                        <span className="text-[9px] font-black text-zinc-600 uppercase tracking-widest">{nfts.length} Total</span>
+                        <h4 className="text-xs font-semibold text-slate-400">Featured NFTs</h4>
+                        <span className="text-xs font-mono tabular-nums text-slate-400">{nfts.length} Total</span>
                       </div>
                       <div className="grid grid-cols-3 gap-3">
                         {nfts.slice(0, 3).map((nft) => (
-                          <div key={nft.id} className="aspect-square rounded-2xl overflow-hidden border border-white/5 group relative shadow-lg">
-                            <img src={nft.imageUrl || nft.coverUrl || getPlaceholderImage(nft.title)} className="w-full h-full object-cover" alt="" />
-                            <div className="absolute inset-0 bg-cyan-500/20 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
-                              <Gem className="w-4 h-4 text-white drop-shadow-lg" />
-                            </div>
+                          <div key={nft.id} className="aspect-square rounded-2xl overflow-hidden group relative bg-[#182032]">
+                            <img src={nft.imageUrl || nft.coverUrl || getPlaceholderImage(nft.title)} className="w-full h-full object-cover" alt={nft.title} referrerPolicy="no-referrer" />
                           </div>
                         ))}
                         {nfts.length === 0 && (
-                          <div className="col-span-3 py-10 text-center bg-black/20 rounded-2xl border border-dashed border-white/10 flex flex-col items-center justify-center gap-2">
-                            <Music className="w-6 h-6 text-zinc-800" />
-                            <p className="text-[9px] font-bold text-zinc-700 uppercase tracking-[0.2em]">Zero artifacts minted</p>
+                          <div className="col-span-3 py-10 text-center bg-[#182032] rounded-2xl flex flex-col items-center justify-center gap-2">
+                            <Gem className="w-6 h-6 text-slate-500" />
+                            <p className="text-xs font-medium text-slate-400">No NFTs minted yet</p>
                           </div>
                         )}
                       </div>
                     </div>
                   </div>
 
-                  <div className="pt-6 border-t border-white/5 flex flex-col items-center gap-3">
-                    <p className="text-[9px] font-black text-zinc-500 uppercase tracking-[0.3em]">Signature Dashboard View</p>
+                  <div className="pt-2 flex flex-col items-center gap-3">
                     <button 
+                      type="button"
                       onClick={() => navigate('/artist-portfolio')}
-                      className="px-8 py-3 bg-white text-black hover:bg-zinc-200 font-black text-[10px] uppercase tracking-[0.25em] rounded-full transition-all shadow-xl shadow-white/5"
+                      className="min-h-[44px] px-7 py-3 bg-[#0088CC] hover:bg-[#0077B3] text-white font-semibold text-xs rounded-xl transition-colors cursor-pointer border-0"
                     >
-                      Enter High-Fidelity Portfolio
+                      View Full Portfolio
                     </button>
                   </div>
                 </div>
@@ -1952,43 +1851,42 @@ export default function ArtistDashboard() {
                 <MintingStatus />
                 
                 {/* Secondary sales ledger display */}
-                <div className="bg-white/[0.02] p-6 rounded-[4px] shadow-lg">
-                  <div className="flex items-center justify-between mb-4">
-                    <h3 className="text-sm font-black uppercase tracking-wider flex items-center gap-2">
-                      <Coins className="w-4 h-4 text-amber-400" /> Web3 NFT sales Ledger
-                    </h3>
-                    <span className="text-[8px] font-black uppercase tracking-widest px-3 py-1 bg-amber-500/10 text-amber-400 rounded-full">
-                      10% creator split active
-                    </span>
+                <div className="bg-[#121824] p-5 sm:p-6 rounded-2xl space-y-4">
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <div className="flex items-baseline gap-2">
+                      <h3 className="text-base font-bold text-white">NFT Sales Ledger</h3>
+                      <span aria-hidden="true" className="text-slate-600">·</span>
+                      <span className="text-xs font-medium text-amber-400">10% creator royalty</span>
+                    </div>
                   </div>
 
                   <div className="overflow-x-auto">
                     <table className="w-full text-left text-xs">
                       <thead>
-                        <tr className="border-b border-white/[0.05] text-zinc-500">
-                          <th className="py-3 px-2 font-black uppercase tracking-widest text-[9px]">Collectible Item</th>
-                          <th className="py-3 px-2 font-black uppercase tracking-widest text-[9px]">Buyer Wallet</th>
-                          <th className="py-3 px-2 font-black uppercase tracking-widest text-[9px]">Total Volume</th>
-                          <th className="py-3 px-2 font-black uppercase tracking-widest text-[9px]">Your royalty reward</th>
-                          <th className="py-3 px-2 font-black uppercase tracking-widest text-[9px] text-right">Blockchain Age</th>
+                        <tr className="text-slate-400">
+                          <th className="py-3 px-2 font-semibold text-xs">Collectible</th>
+                          <th className="py-3 px-2 font-semibold text-xs">Buyer</th>
+                          <th className="py-3 px-2 font-semibold text-xs text-right">Volume</th>
+                          <th className="py-3 px-2 font-semibold text-xs text-right">Royalty</th>
+                          <th className="py-3 px-2 font-semibold text-xs text-right">Time</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-white/[0.02]">
+                      <tbody>
                         {nftSales.length > 0 ? (
                           nftSales.map((sale) => (
-                            <tr key={sale.id} className="hover:bg-white/[0.01]">
-                              <td className="py-4 px-2 font-bold text-white text-[11px] truncate">{sale.item || sale.title || "NFT Edition"}</td>
-                              <td className="py-4 px-2 font-mono text-zinc-500 text-[10px]">{sale.buyer || sale.buyerAddress || "Collector"}</td>
-                              <td className="py-4 px-2 font-mono text-zinc-400 font-bold text-[10px]">{sale.price ? `${sale.price} TON` : "0 TON"}</td>
-                              <td className="py-4 px-2 font-mono text-emerald-400 font-black text-[11px] flex items-center gap-1.5">
-                                <CheckCircle className="w-3.5 h-3.5" /> {sale.royalty || `${((Number(sale.price) || 0) * 0.1).toFixed(1)} TON`}
+                            <tr key={sale.id} className="hover:bg-white/[0.03] transition-colors">
+                              <td className="py-3.5 px-2 font-semibold text-white truncate">{sale.item || sale.title || "NFT Edition"}</td>
+                              <td className="py-3.5 px-2 font-mono text-slate-400 text-[11px]">{sale.buyer || sale.buyerAddress || "Collector"}</td>
+                              <td className="py-3.5 px-2 font-mono tabular-nums text-slate-300 text-right">{sale.price ? `${sale.price} GRAM` : "0 GRAM"}</td>
+                              <td className="py-3.5 px-2 font-mono tabular-nums text-emerald-400 font-semibold text-right">
+                                {sale.royalty || `${((Number(sale.price) || 0) * 0.1).toFixed(1)} GRAM`}
                               </td>
-                              <td className="py-4 px-2 text-zinc-500 text-[9px] text-right font-bold uppercase">{sale.time || "Recent"}</td>
+                              <td className="py-3.5 px-2 text-slate-400 text-right">{sale.time || "Recent"}</td>
                             </tr>
                           ))
                         ) : (
                           <tr>
-                            <td colSpan={5} className="py-8 text-center text-zinc-500 text-xs">
+                            <td colSpan={5} className="py-8 text-center text-slate-400 text-xs">
                               No NFT sales recorded yet. Marketplace sales and royalty splits will appear here.
                             </td>
                           </tr>
@@ -1998,45 +1896,37 @@ export default function ArtistDashboard() {
                   </div>
                 </div>
 
-                {/* Vault Grid */}
-                <div className="space-y-4">
-                  <h3 className="text-[10px] font-black text-zinc-500 uppercase tracking-[0.25em] px-2 flex items-center gap-1.5">
-                    <Gem className="w-3.5 h-3.5 text-purple-400" /> Digital Collection Library
-                  </h3>
+                {/* Collection Grid */}
+                <div className="space-y-3">
+                  <h3 className="text-sm font-bold text-white px-1">Digital Collection</h3>
 
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                  <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
                     {nfts.length > 0 ? (
                       nfts.map((nft, idx) => (
                         <motion.div
                           key={nft.id}
-                          initial={{ opacity: 0, scale: 0.95 }}
-                          animate={{ opacity: 1, scale: 1 }}
-                          transition={{ delay: idx * 0.05 }}
-                          className="bg-white/[0.02] border border-white/[0.05] rounded-3xl p-2.5 group hover:bg-white/10 transition-all cursor-pointer relative"
+                          initial={{ opacity: 0, y: 6 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          transition={{ delay: idx * 0.03 }}
+                          className="bg-[#121824] hover:bg-[#182032] rounded-2xl p-3 group transition-colors cursor-pointer relative"
                           onClick={() => {
                             setSelectedNFTForManage(nft);
                             setIsManageModalOpen(true);
                           }}
                         >
-                          <div className="aspect-square rounded-2xl overflow-hidden mb-2 relative">
-                            <img src={nft.imageUrl || getPlaceholderImage(`nft-${nft.id}`)} className="w-full h-full object-cover" alt="" />
-                            <div className="absolute top-2 right-2 px-2 py-1 bg-black/60 rounded-md text-[8px] font-black text-cyan-400">
-                              {nft.price} TON
-                            </div>
+                          <div className="aspect-square rounded-xl overflow-hidden mb-2.5 relative bg-[#182032]">
+                            <img src={nft.imageUrl || getPlaceholderImage(`nft-${nft.id}`)} className="w-full h-full object-cover" alt={nft.title} referrerPolicy="no-referrer" />
                           </div>
-                          <h4 className="text-[10px] font-black uppercase tracking-tight truncate px-1">{nft.title}</h4>
-                          <p className="text-[8px] font-bold text-zinc-500 truncate px-1 mt-0.5">{nft.edition}</p>
-                          <div className="absolute inset-0 bg-purple-600/20 opacity-0 group-hover:opacity-100 flex items-center justify-center rounded-3xl transition-opacity">
-                            <button className="px-3 py-1.5 bg-purple-600 text-[8px] font-black uppercase tracking-widest rounded-lg shadow-xl">
-                              Manage NFT
-                            </button>
-                          </div>
+                          <h4 className="text-xs font-semibold text-white truncate">{nft.title}</h4>
+                          <p className="text-[11px] font-mono tabular-nums text-[#38BDF8] truncate mt-0.5">
+                            {nft.price} GRAM · {nft.edition}
+                          </p>
                         </motion.div>
                       ))
                     ) : (
-                      <div className="col-span-full py-12 text-center bg-white/[0.01] rounded-[4px] border border-dashed border-white/[0.05]">
-                        <Gem className="w-8 h-8 text-zinc-700 mx-auto mb-2" />
-                        <p className="text-[10px] font-black text-zinc-500 uppercase tracking-widest">No web3 artifact minted yet</p>
+                      <div className="col-span-full py-12 text-center bg-[#121824] rounded-2xl space-y-2">
+                        <Gem className="w-7 h-7 text-slate-500 mx-auto" />
+                        <p className="text-xs font-medium text-slate-400">No NFTs minted yet</p>
                       </div>
                     )}
                   </div>
@@ -2050,66 +1940,63 @@ export default function ArtistDashboard() {
               <div className="space-y-6">
                 
                 {/* Side-by-Side Live DMs and Chat Panel */}
-                <div className="grid grid-cols-1 md:grid-cols-3 bg-white/[0.02] rounded-[4px] overflow-hidden shadow-xl min-h-[480px]">
+                <div className="grid grid-cols-1 md:grid-cols-3 bg-[#121824] rounded-2xl overflow-hidden min-h-[460px]">
                   
                   {/* Left Fan/Collector list */}
-                  <div className="md:col-span-1 border-r border-white/[0.03] p-4 space-y-3">
-                    <h3 className="text-[9px] font-black uppercase tracking-widest text-zinc-500 mb-2 flex items-center gap-1.5">
-                      <Users className="w-3.5 h-3.5 text-cyan-400" /> Active Collectors ({conversations.length})
+                  <div className="md:col-span-1 bg-[#0F1522] p-4 space-y-3">
+                    <h3 className="text-xs font-semibold text-slate-400">
+                      Active Collectors ({conversations.length})
                     </h3>
                     
-                    <div className="space-y-2">
+                    <div className="space-y-1.5">
                       {conversations.length > 0 ? (
                         conversations.map((convo) => (
                           <div
                             key={convo.id}
                             onClick={() => setActiveConvoId(convo.id)}
-                            className={`p-3 rounded-2xl flex items-center gap-3 cursor-pointer transition-all ${
+                            className={`p-3 rounded-xl flex items-center gap-3 cursor-pointer transition-colors ${
                               activeConvoId === convo.id 
-                                ? "bg-white/[0.06]" 
-                                : "hover:bg-white/[0.02]"
+                                ? "bg-[#1D273B]" 
+                                : "hover:bg-white/[0.04]"
                             }`}
                           >
-                            <div className="relative w-9 h-9 rounded-xl overflow-hidden flex-shrink-0">
-                              <img src={convo.avatar} className="w-full h-full object-cover" alt="" />
-                              {convo.status === "online" && (
-                                <div className="absolute bottom-0 right-0 w-2.5 h-2.5 bg-emerald-500 rounded-full border border-black shadow-lg" />
-                              )}
+                            <div className="relative w-9 h-9 rounded-xl overflow-hidden shrink-0">
+                              <img src={convo.avatar} className="w-full h-full object-cover" alt={convo.name} referrerPolicy="no-referrer" />
                             </div>
                             <div className="min-w-0 flex-1">
-                              <div className="flex items-center justify-between">
-                                <span className="text-[10px] font-bold text-white truncate">{convo.name}</span>
-                                <span className="text-[7.5px] px-1.5 py-0.5 bg-cyan-400/10 text-cyan-400 font-black rounded-md">{convo.badge}</span>
+                              <div className="flex items-center justify-between gap-2">
+                                <span className="text-xs font-semibold text-white truncate">{convo.name}</span>
+                                <span className="text-[10px] font-medium text-[#38BDF8] shrink-0">{convo.badge}</span>
                               </div>
-                              <p className="text-[9px] font-bold text-zinc-500 truncate mt-0.5">@{convo.handle}</p>
+                              <p className="text-[11px] text-slate-400 truncate mt-0.5">@{convo.handle}</p>
                             </div>
                           </div>
                         ))
                       ) : (
-                        <div className="py-10 px-3 text-center text-zinc-500 text-xs space-y-2">
-                          <Users className="w-6 h-6 text-zinc-600 mx-auto" />
-                          <p className="font-semibold text-zinc-400">No active fan chats</p>
-                          <p className="text-[11px] text-zinc-600">When fans and NFT collectors message you, their chats will appear here.</p>
+                        <div className="py-10 px-3 text-center text-slate-400 text-xs space-y-2">
+                          <Users className="w-6 h-6 text-slate-500 mx-auto" />
+                          <p className="font-semibold text-slate-300">No active fan chats</p>
+                          <p className="text-[11px] text-slate-400">When fans and collectors message you, their chats will appear here.</p>
                         </div>
                       )}
                     </div>
                   </div>
 
                   {/* Right DM Conversation View */}
-                  <div className="md:col-span-2 flex flex-col h-[480px]">
+                  <div className="md:col-span-2 flex flex-col h-[460px]">
                     {activeConvo ? (
                       <>
                         {/* Conversation Header */}
-                        <div className="p-4 border-b border-white/[0.03] flex items-center gap-3">
-                          <img src={activeConvo.avatar} className="w-8 h-8 rounded-xl object-cover" alt="" />
+                        <div className="p-4 bg-[#182032]/60 flex items-center gap-3">
+                          <img src={activeConvo.avatar} className="w-8 h-8 rounded-xl object-cover" alt={activeConvo.name} referrerPolicy="no-referrer" />
                           <div>
-                            <span className="text-xs font-black uppercase text-white tracking-wide">{activeConvo.name}</span>
-                            <span className="text-[8px] font-black text-cyan-400 uppercase tracking-widest block">@{activeConvo.handle}</span>
+                            <span className="text-xs font-bold text-white">{activeConvo.name}</span>
+                            <span className="text-[11px] text-[#38BDF8] block">@{activeConvo.handle}</span>
                           </div>
                         </div>
 
                         {/* Conversational Bubbles Body */}
-                        <div className="flex-1 p-4 overflow-y-auto space-y-4 flex flex-col">
+                        <div className="flex-1 p-4 overflow-y-auto space-y-3 flex flex-col">
                           {activeConvo.messages.map((message, i) => {
                             const isArtistMsg = message.sender === "artist";
                             return (
@@ -2117,13 +2004,13 @@ export default function ArtistDashboard() {
                                 key={i}
                                 className={`max-w-[80%] p-3 rounded-2xl text-xs flex flex-col ${
                                   isArtistMsg 
-                                    ? "bg-cyan-500 text-black font-semibold rounded-tr-none self-end ml-auto" 
-                                    : "bg-white/[0.04] text-white rounded-tl-none self-start mr-auto"
+                                    ? "bg-[#0088CC] text-white font-medium rounded-tr-sm self-end ml-auto" 
+                                    : "bg-[#182032] text-slate-100 rounded-tl-sm self-start mr-auto"
                                 }`}
                               >
                                 <p>{message.text}</p>
-                                <span className={`text-[8.5px] font-mono mt-1 text-right ${
-                                  isArtistMsg ? "text-slate-800" : "text-zinc-500"
+                                <span className={`text-[10px] font-mono mt-1 text-right ${
+                                  isArtistMsg ? "text-sky-100/80" : "text-slate-400"
                                 }`}>
                                   {message.time}
                                 </span>
@@ -2132,14 +2019,14 @@ export default function ArtistDashboard() {
                           })}
 
                           {isTyping && (
-                            <div className="bg-white/[0.04] p-3 rounded-2xl rounded-tl-none self-start mr-auto max-w-[80%] text-[10px] text-zinc-400 animate-pulse flex items-center gap-1">
-                              Dynamic reply agent is generating response...
+                            <div className="bg-[#182032] p-3 rounded-2xl rounded-tl-sm self-start mr-auto text-xs text-slate-400">
+                              Typing...
                             </div>
                           )}
                         </div>
 
                         {/* Message Input text */}
-                        <div className="p-4 border-t border-white/[0.03] flex gap-2">
+                        <div className="p-4 bg-[#0F1522] flex gap-2">
                           <input
                             type="text"
                             placeholder={`Reply to ${activeConvo.name}...`}
@@ -2148,20 +2035,22 @@ export default function ArtistDashboard() {
                             onKeyDown={(e) => {
                               if (e.key === "Enter") handleSendMessage();
                             }}
-                            className="flex-1 text-xs p-3 rounded-xl bg-black/40 border border-white/[0.05] focus:outline-none focus:border-cyan-500 text-white placeholder-zinc-700"
+                            className="flex-1 text-xs p-3 rounded-xl bg-[#182032] border-0 focus-visible:ring-2 focus-visible:ring-[#0088CC]/60 text-white placeholder-slate-500 outline-none"
                           />
                           <button
+                            type="button"
                             onClick={handleSendMessage}
-                            className="p-3 bg-cyan-500 hover:bg-cyan-400 transition-colors text-black rounded-xl"
+                            aria-label="Send message"
+                            className="min-w-[44px] min-h-[44px] p-3 bg-[#0088CC] hover:bg-[#0077B3] transition-colors text-white rounded-xl cursor-pointer border-0 flex items-center justify-center"
                           >
                             <Send className="w-4 h-4" />
                           </button>
                         </div>
                       </>
                     ) : (
-                      <div className="flex-1 flex flex-col items-center justify-center text-center p-6">
-                        <MessageSquare className="w-8 h-8 text-zinc-700 mb-2" />
-                        <p className="text-[10px] font-black text-zinc-500 uppercase tracking-widest">Select a collector conversation to chat</p>
+                      <div className="flex-1 flex flex-col items-center justify-center text-center p-6 space-y-2">
+                        <MessageSquare className="w-8 h-8 text-slate-500" />
+                        <p className="text-xs font-medium text-slate-400">Select a conversation to reply</p>
                       </div>
                     )}
                   </div>
@@ -2169,83 +2058,86 @@ export default function ArtistDashboard() {
                 </div>
 
                 {/* Gated Exclusive Content Drops Form */}
-                <div className="bg-white/[0.02] p-6 rounded-[4px] shadow-lg space-y-6">
-                  <div>
-                    <h3 className="text-sm font-black uppercase tracking-wider flex items-center gap-1.5">
-                      <Lock className="w-4 h-4 text-purple-400 animate-pulse" /> Launch Exclusive drop (Perks)
+                <div className="bg-[#121824] p-5 sm:p-6 rounded-2xl space-y-5">
+                  <div className="space-y-0.5">
+                    <h3 className="text-base font-bold text-white flex items-center gap-2">
+                      <Lock className="w-4 h-4 text-purple-400" /> Create Exclusive Drop
                     </h3>
+                    <p className="text-xs text-slate-400">
+                      Share stems, alternate mixes, or backstage perks with eligible fans.
+                    </p>
                   </div>
 
                   <form onSubmit={handlePostDrop} className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    <div className="space-y-1">
-                      <label className="text-[8px] font-black uppercase tracking-widest text-zinc-500">Drop Title</label>
+                    <div className="space-y-1.5">
+                      <label className="text-xs font-medium text-slate-300">Drop Title</label>
                       <input
                         type="text"
                         placeholder="e.g. Vintage Synth Stems"
                         value={newDropTitle}
                         onChange={(e) => setNewDropTitle(e.target.value)}
-                        className="w-full text-xs font-semibold p-3 bg-black/40 border border-white/[0.05] rounded-xl focus:outline-none focus:border-purple-500 text-white placeholder-zinc-700"
+                        className="w-full text-xs font-medium p-3 bg-[#182032] border-0 rounded-xl focus-visible:ring-2 focus-visible:ring-purple-500/60 text-white placeholder-slate-500 outline-none"
                       />
                     </div>
-                    <div className="space-y-1">
-                      <label className="text-[8px] font-black uppercase tracking-widest text-zinc-500">Desc / Perk notes</label>
+                    <div className="space-y-1.5">
+                      <label className="text-xs font-medium text-slate-300">Description</label>
                       <input
                         type="text"
                         placeholder="Tell fans how to unlock..."
                         value={newDropDesc}
                         onChange={(e) => setNewDropDesc(e.target.value)}
-                        className="w-full text-xs font-semibold p-3 bg-black/40 border border-white/[0.05] rounded-xl focus:outline-none focus:border-purple-500 text-white placeholder-zinc-700"
+                        className="w-full text-xs font-medium p-3 bg-[#182032] border-0 rounded-xl focus-visible:ring-2 focus-visible:ring-purple-500/60 text-white placeholder-slate-500 outline-none"
                       />
                     </div>
                     <div className="grid grid-cols-2 gap-2">
-                      <div className="space-y-1">
-                        <label className="text-[8px] font-black uppercase tracking-widest text-zinc-500">Target Audience</label>
+                      <div className="space-y-1.5">
+                        <label className="text-xs font-medium text-slate-300">Audience</label>
                         <select
                           value={newDropGating}
                           onChange={(e) => setNewDropGating(e.target.value)}
-                          className="w-full text-xs p-3 bg-black/40 border border-white/[0.05] rounded-xl text-white focus:outline-none focus:border-purple-500"
+                          className="w-full text-xs p-3 bg-[#182032] border-0 rounded-xl text-white outline-none focus-visible:ring-2 focus-visible:ring-purple-500/60"
                         >
-                          <option value="NFT Holders Only">NFT Holders</option>
-                          <option value="VIP Fan Club Only">VIP Club Only</option>
-                          <option value="Active Node Stakers">Node Stakers</option>
-                          <option value="Public Whitelist">Public</option>
+                          <option value="NFT Holders Only" className="bg-[#121824]">NFT Holders</option>
+                          <option value="VIP Fan Club Only" className="bg-[#121824]">VIP Club Only</option>
+                          <option value="Active Node Stakers" className="bg-[#121824]">Stakers</option>
+                          <option value="Public Whitelist" className="bg-[#121824]">Public</option>
                         </select>
                       </div>
                       <div className="flex items-end">
                         <button
                           type="submit"
-                          className="w-full py-3.5 bg-purple-600 font-extrabold text-[9px] uppercase hover:bg-purple-500 transition-colors text-white tracking-widest rounded-xl flex items-center justify-center gap-1 cursor-pointer"
+                          className="w-full min-h-[42px] py-2.5 bg-purple-600 hover:bg-purple-500 font-semibold text-xs text-white rounded-xl flex items-center justify-center gap-1.5 cursor-pointer border-0 transition-colors"
                         >
-                          <Rocket className="w-3.5 h-3.5" /> Deploy Drop
+                          <Rocket className="w-3.5 h-3.5" /> Publish Drop
                         </button>
                       </div>
                     </div>
                   </form>
 
-                  {/* Active exclusive Perks List */}
-                  <div className="space-y-2 pt-4 border-t border-white/[0.03]">
-                    <h4 className="text-[10px] font-black text-zinc-500 uppercase tracking-wider mb-2">Active Exclusive Drops</h4>
+                  {/* Active Exclusive Drops List */}
+                  <div className="space-y-3 pt-2">
+                    <h4 className="text-xs font-semibold text-slate-400">Active Exclusive Drops</h4>
                     {exclusiveDrops.length > 0 ? (
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         {exclusiveDrops.map((drop) => (
-                          <div key={drop.id} className="bg-black/30 p-4 rounded-2xl border border-white/[0.03] space-y-2">
-                            <div className="flex items-center justify-between">
-                              <span className="text-[10px] font-black uppercase text-white tracking-wide truncate">{drop.title}</span>
-                              <span className="text-[7.5px] px-2 py-0.5 bg-purple-500/15 text-purple-400 font-black tracking-wider uppercase rounded-full">
-                                🔒 {drop.gating}
+                          <div key={drop.id} className="bg-[#182032] p-4 rounded-2xl space-y-2">
+                            <div className="flex items-baseline justify-between gap-2">
+                              <span className="text-xs font-bold text-white truncate">{drop.title}</span>
+                              <span className="text-[11px] font-medium text-purple-300 shrink-0">
+                                {drop.gating}
                               </span>
                             </div>
-                            <p className="text-[10px] text-zinc-400 leading-relaxed font-semibold">{drop.description}</p>
-                            <div className="flex items-center justify-between text-[8px] font-mono text-zinc-500 font-black uppercase tracking-wider pt-2 border-t border-white/[0.02]">
-                              <span>Type: {drop.type}</span>
+                            <p className="text-xs text-slate-400 leading-relaxed">{drop.description}</p>
+                            <div className="flex items-center justify-between text-[11px] font-mono tabular-nums text-slate-400 pt-1">
+                              <span>{drop.type}</span>
                               <span>{drop.downloads} Downloads</span>
                             </div>
                           </div>
                         ))}
                       </div>
                     ) : (
-                      <div className="py-8 text-center text-zinc-500 text-xs bg-black/20 rounded-2xl">
-                        No exclusive drops created yet. Deploy audio stems, alternate mixes, or backstage access above.
+                      <div className="py-8 text-center text-slate-400 text-xs bg-[#182032] rounded-2xl">
+                        No exclusive drops created yet. Share audio stems, alternate mixes, or backstage perks above.
                       </div>
                     )}
                   </div>
@@ -2257,39 +2149,33 @@ export default function ArtistDashboard() {
 
             {activeTab === "loyalty" && (
               <div className="space-y-6">
-                
-                {/* Embedded dynamic metrics overview */}
-                <div className="p-6 rounded-3xl bg-white/[0.02] space-y-4">
-                  <div>
-                    <h3 className="text-sm font-black uppercase tracking-wider flex items-center gap-2">
-                      <Sparkles className="w-4 h-4 text-yellow-500 animate-pulse" /> Platform Loyalty Ecosystem
-                    </h3>
-                  </div>
+                <div className="p-5 sm:p-6 rounded-2xl bg-[#121824] space-y-4">
+                  <h3 className="text-base font-bold text-white">Loyalty Overview</h3>
                   
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 py-2">
-                    <div className="bg-black/40 p-4 rounded-2xl">
-                      <p className="text-[8px] font-black text-zinc-500 uppercase tracking-widest mb-1">User Engagement</p>
-                      <span className="text-xs font-black text-white uppercase">High Connectivity</span>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div className="bg-[#182032] p-4 rounded-2xl space-y-1">
+                      <p className="text-xs font-medium text-slate-400">Published Tracks</p>
+                      <span className="text-lg font-bold font-mono tabular-nums text-white">{tracks.length}</span>
                     </div>
-                    <div className="bg-black/40 p-4 rounded-2xl">
-                      <p className="text-[8px] font-black text-zinc-500 uppercase tracking-widest mb-1">Streaming Activity</p>
-                      <span className="text-xs font-black text-cyan-400 uppercase">Interactive Node</span>
+                    <div className="bg-[#182032] p-4 rounded-2xl space-y-1">
+                      <p className="text-xs font-medium text-slate-400">30-Day Streams</p>
+                      <span className="text-lg font-bold font-mono tabular-nums text-[#38BDF8]">{total30dStreams.toLocaleString()}</span>
                     </div>
-                    <div className="bg-black/40 p-4 rounded-2xl">
-                      <p className="text-[8px] font-black text-zinc-500 uppercase tracking-widest mb-1">NFT Holdings</p>
-                      <span className="text-xs font-black text-purple-400 uppercase">{nfts.length} scarce assets</span>
+                    <div className="bg-[#182032] p-4 rounded-2xl space-y-1">
+                      <p className="text-xs font-medium text-slate-400">Minted NFTs</p>
+                      <span className="text-lg font-bold font-mono tabular-nums text-[#A78BFA]">{nfts.length}</span>
                     </div>
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 gap-6">
                   {/* Collector Tier Indicator */}
-                  <div className="bg-white/[0.02] p-6 rounded-3xl">
+                  <div className="bg-[#121824] p-5 sm:p-6 rounded-2xl">
                     <CollectorTier user={userProfile} isOwnProfile={true} />
                   </div>
 
                   {/* Badge System */}
-                  <div className="bg-white/[0.02] p-6 rounded-3xl">
+                  <div className="bg-[#121824] p-5 sm:p-6 rounded-2xl">
                     <BadgeSystem user={userProfile} isOwnProfile={true} />
                   </div>
                 </div>

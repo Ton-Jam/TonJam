@@ -12,8 +12,10 @@ import {
 } from '../services/royaltyService';
 import { 
   verifyPartnershipContributionOnChain, 
+  validateMainnetAddress,
   validateTestnetAddress, 
   PARTNERSHIP_TREASURY_ADDRESS,
+  PARTNERSHIP_TREASURY_MAINNET,
   PARTNERSHIP_TREASURY_TESTNET,
   TON_NETWORK_MODE 
 } from '../services/tonService';
@@ -246,12 +248,16 @@ describe('TONJAM Phase 1 Security Remediation Suite', () => {
   });
 
   describe('7. TON Blockchain Settlement & Idempotency', () => {
+    const validDifferentSender = 'kQAREREREREREREREREREREREREREREREREREREREREREV2Z';
+
     it('verifies on-chain partnership contribution with exact parameters', async () => {
       const res = await verifyPartnershipContributionOnChain(
         'TJ-SEC-AUDIT-999',
         '50000000000', // 50 TON in nanotons
-        PARTNERSHIP_TREASURY_ADDRESS,
-        'kQB3ncyBUTjZUA5EnFKR5_EnOMI9V1tTEAAPaiU71gc4Tp6n'
+        PARTNERSHIP_TREASURY_TESTNET,
+        'kQB3ncyBUTjZUA5EnFKR5_EnOMI9V1tTEAAPaiU71gc4Tp6n',
+        undefined,
+        'testnet'
       );
 
       expect(res.verified).toBe(true);
@@ -263,8 +269,10 @@ describe('TONJAM Phase 1 Security Remediation Suite', () => {
       const res = await verifyPartnershipContributionOnChain(
         'TJ-SEC-AUDIT-999',
         '50000000000',
-        PARTNERSHIP_TREASURY_ADDRESS,
-        'kQDifferentSenderAddress_Mismatch'
+        PARTNERSHIP_TREASURY_TESTNET,
+        validDifferentSender,
+        undefined,
+        'testnet'
       );
 
       expect(res.verified).toBe(false);
@@ -275,21 +283,24 @@ describe('TONJAM Phase 1 Security Remediation Suite', () => {
       const res = await verifyPartnershipContributionOnChain(
         'TJ-SEC-AUDIT-999',
         '1000000000', // Only 1 TON instead of 50 TON
-        PARTNERSHIP_TREASURY_ADDRESS,
-        'kQB3ncyBUTjZUA5EnFKR5_EnOMI9V1tTEAAPaiU71gc4Tp6n'
+        PARTNERSHIP_TREASURY_TESTNET,
+        'kQB3ncyBUTjZUA5EnFKR5_EnOMI9V1tTEAAPaiU71gc4Tp6n',
+        undefined,
+        'testnet'
       );
 
       expect(res.verified).toBe(false);
       expect(res.status).toBe('pending');
     });
 
-    it('confirms TON network mode is testnet exclusively', () => {
-      expect(TON_NETWORK_MODE).toBe('testnet');
+    it('confirms TON network mode defaults to mainnet (-239)', () => {
+      expect(TON_NETWORK_MODE).toBe('mainnet');
     });
 
-    it('validates TON Testnet treasury address format', () => {
-      expect(PARTNERSHIP_TREASURY_ADDRESS).toBe(PARTNERSHIP_TREASURY_TESTNET);
-      expect(validateTestnetAddress(PARTNERSHIP_TREASURY_ADDRESS)).toBe(true);
+    it('validates Mainnet and Testnet treasury address formats', () => {
+      expect(PARTNERSHIP_TREASURY_ADDRESS).toBe(PARTNERSHIP_TREASURY_MAINNET);
+      expect(validateMainnetAddress(PARTNERSHIP_TREASURY_ADDRESS)).toBe(true);
+      expect(validateTestnetAddress(PARTNERSHIP_TREASURY_TESTNET)).toBe(true);
     });
   });
 });

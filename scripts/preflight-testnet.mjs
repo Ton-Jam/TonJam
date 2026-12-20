@@ -12,12 +12,17 @@ function assert(condition, message) {
 const tonConfigPath = path.join(root, 'src/lib/tonConfig.ts');
 const tonConfig = fs.readFileSync(tonConfigPath, 'utf8');
 assert(
-  tonConfig.includes("export const TON_NETWORK_MODE: TonNetwork = 'testnet'"),
-  'TON_NETWORK_MODE must stay locked to testnet during beta'
+  tonConfig.includes("TON_TESTNET_CHAIN_ID = '-3'") && tonConfig.includes("return 'testnet';"),
+  'tonConfig.ts must support TON Testnet (-3) mode'
 );
 assert(
-  tonConfig.includes('rejectMainnetChain'),
-  'rejectMainnetChain guard missing in tonConfig.ts'
+  tonConfig.includes('verifyChainMatchesNetwork'),
+  'verifyChainMatchesNetwork guard missing in tonConfig.ts'
+);
+
+assert(
+  fs.existsSync(path.join(root, 'src/contracts/tolk/TonJamCollection.gen.ts')),
+  'Generated Tolk TypeScript wrapper TonJamCollection.gen.ts missing'
 );
 
 const rulesPath = path.join(root, 'firestore.rules');
@@ -41,4 +46,4 @@ assert(
   'firebase-applet-config.json still contains placeholder projectId'
 );
 
-console.log('[TonJam Preflight] All TON Testnet (-3) and Firebase staging guards verified.');
+console.log('[TonJam Preflight] All TON Testnet (-3), Tolk wrapper, and Firebase staging guards verified.');

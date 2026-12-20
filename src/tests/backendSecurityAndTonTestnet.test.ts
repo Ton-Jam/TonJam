@@ -8,9 +8,12 @@ import {
   PARTNERSHIP_TREASURY_MAINNET,
   PARTNERSHIP_TREASURY_TESTNET,
   getActiveTonNetwork,
+  resolveTonNetwork,
   assertTestnetMode,
   isMainnetChainId,
   rejectMainnetChain,
+  verifyChainMatchesNetwork,
+  validateMainnetAddress,
   validateTestnetAddress,
 } from '../lib/tonConfig';
 import {
@@ -45,17 +48,19 @@ vi.mock('../lib/firebase-admin', () => ({
   getFirestoreAdmin: vi.fn(),
 }));
 
-describe('Production Security & TON Testnet (-3) Audit Suite', () => {
+describe('Production Security & TON Mainnet (-239) / Testnet (-3) Audit Suite', () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
 
-  describe('1. TON Testnet (-3) Exclusivity & Mainnet (-239) Blocking', () => {
-    it('enforces TON Testnet (-3) and rejects Mainnet (-239) everywhere', () => {
+  describe('1. TON Mainnet (-239) Default & Dual-Network Chain Guards', () => {
+    it('defaults to TON Mainnet (-239) while supporting Testnet (-3) chain validation', () => {
       expect(TON_TESTNET_CHAIN_ID).toBe('-3');
       expect(TON_MAINNET_CHAIN_ID).toBe('-239');
-      expect(TON_NETWORK_MODE).toBe('testnet');
-      expect(getActiveTonNetwork()).toBe('testnet');
+      expect(TON_NETWORK_MODE).toBe('mainnet');
+      expect(getActiveTonNetwork()).toBe('mainnet');
+      expect(resolveTonNetwork('mainnet')).toBe('mainnet');
+      expect(resolveTonNetwork('testnet')).toBe('testnet');
       expect(assertTestnetMode('testnet')).toBe('testnet');
       expect(assertTestnetMode('-3')).toBe('testnet');
       expect(() => assertTestnetMode('mainnet')).toThrow(/blocked/i);
@@ -67,9 +72,17 @@ describe('Production Security & TON Testnet (-3) Audit Suite', () => {
 
       expect(() => rejectMainnetChain('-239')).toThrow(/Mainnet/i);
       expect(() => rejectMainnetChain('-3')).not.toThrow();
+
+      expect(() => verifyChainMatchesNetwork('-239', 'mainnet')).not.toThrow();
+      expect(() => verifyChainMatchesNetwork('-3', 'mainnet')).toThrow(/Network mismatch/i);
+      expect(() => verifyChainMatchesNetwork('-3', 'testnet')).not.toThrow();
+      expect(() => verifyChainMatchesNetwork('-239', 'testnet')).toThrow(/Network mismatch/i);
     });
 
-    it('accepts valid Testnet addresses and rejects Mainnet treasury & non-testOnly EQ/UQ addresses', () => {
+    it('accepts valid Mainnet/Testnet addresses and isolates treasury networks cleanly', () => {
+      expect(validateMainnetAddress(PARTNERSHIP_TREASURY_MAINNET)).toBe(true);
+      expect(validateMainnetAddress(PARTNERSHIP_TREASURY_TESTNET)).toBe(false);
+
       expect(validateTestnetAddress(PARTNERSHIP_TREASURY_TESTNET)).toBe(true);
       expect(validateTestnetAddress('kQB3ncyBUTjZUA5EnFKR5_EnOMI9V1tTEAAPaiU71gc4Tp6n')).toBe(true);
       expect(validateTestnetAddress('0:1111111111111111111111111111111111111111111111111111111111111111')).toBe(true);
@@ -122,21 +135,25 @@ describe('Production Security & TON Testnet (-3) Audit Suite', () => {
       expect(() => calculateSecondarySaleBreakdown(0n, 500)).toThrow(/greater than zero/i);
     });
 
-    it('verifies smart contracts enforce fee_percentage: Int = 500 and anti-self-buy/bid guards', () => {
-      const nftContract = fs.readFileSync(
-        path.resolve(process.cwd(), 'src/contracts/nft/TonJamNFT.tact'),
+    it('verifies Tolk 1.5 smart contracts enforce DEFAULT_PLATFORM_FEE_BPS = 500, owner guards, and anti-self-buy/bid guards', () => {
+      const nftItemContract = fs.readFileSync(
+        path.resolve(process.cwd(), 'contracts/tolk/TonJamNFTItem.tolk'),
+        'utf-8'
+      );
+      const feesModule = fs.readFileSync(
+        path.resolve(process.cwd(), 'contracts/tolk/fees-management.tolk'),
         'utf-8'
       );
       const marketplaceContract = fs.readFileSync(
-        path.resolve(process.cwd(), 'src/contracts/marketplace/TonJamMarketplace.tact'),
+        path.resolve(process.cwd(), 'contracts/tolk/TonJamMarketplace.tolk'),
         'utf-8'
       );
 
-      expect(nftContract).toContain('require(ctx.sender == self.owner');
-      expect(marketplaceContract).toContain('fee_percentage: Int as uint16');
-      expect(marketplaceContract).toContain('self.fee_percentage = fee_percentage > 0 ? fee_percentage : 500');
-      expect(marketplaceContract).toContain('require(ctx.sender != l.owner');
-      expect(marketplaceContract).toContain('require(ctx.sender != a.seller');
+      expect(nftItemContract).toContain('assert (in.senderAddress == currentOwner) throw ErrorCode.OnlyOwner;');
+      expect(feesModule).toContain('const DEFAULT_PLATFORM_FEE_BPS: uint16 = 500');
+      expect(marketplaceContract).toContain('storage.feeBps');
+      expect(marketplaceContract).toContain('assert (in.senderAddress != parties.sellerAddress) throw ErrorCode.SellerCannotBuyOwnNft;');
+      expect(marketplaceContract).toContain('assert (in.senderAddress != participants.sellerAddress) throw ErrorCode.SellerCannotBid;');
     });
   });
 

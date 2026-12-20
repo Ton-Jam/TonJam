@@ -147,15 +147,17 @@ export const BottomNavigation: React.FC<BottomNavigationProps> = ({
   return (
     <nav 
       id="tonjam-bottom-navigation"
-      className={`fixed bottom-0 left-0 right-0 z-50 tj-glass-panel pb-[env(safe-area-inset-bottom,0px)] select-none transition-transform duration-200 ${
-        isHidden ? 'translate-y-full opacity-0 pointer-events-none' : 'translate-y-0 opacity-100'
+      className={`fixed bottom-0 left-0 right-0 z-50 tj-glass-panel pb-[env(safe-area-inset-bottom,0px)] select-none transform-gpu will-change-transform transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+        isHidden ? 'translate-y-full pointer-events-none' : 'translate-y-0'
       }`}
       style={{
         background: 'linear-gradient(180deg, rgba(16, 20, 29, 0.84) 0%, rgba(9, 11, 16, 0.9) 100%)',
         backdropFilter: 'blur(22px) saturate(165%)',
         WebkitBackdropFilter: 'blur(22px) saturate(165%)',
+        contain: 'layout style',
       }}
       aria-label="Bottom Navigation"
+      aria-hidden={isHidden}
     >
       <div className="w-full max-w-full h-[var(--tj-nav-height,64px)] px-1 min-[360px]:px-2 pl-[max(0.25rem,env(safe-area-inset-left,0px))] pr-[max(0.25rem,env(safe-area-inset-right,0px))] flex items-center justify-around relative">
         {tabs.map((tab) => {

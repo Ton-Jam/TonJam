@@ -186,7 +186,8 @@ describe('Artist Studio & Pinata + TON Collection Minting', () => {
     });
 
     expect(screen.getByText('Artist Studio')).toBeDefined();
-    expect(screen.getByText('Target TON Collection Contract')).toBeDefined();
+    expect(screen.getByText('Target Collection Contract')).toBeDefined();
+    fireEvent.click(screen.getByRole('button', { name: 'Testnet (-3)' }));
     expect(screen.getByText(TON_TESTNET_CONFIG.collectionAddress)).toBeDefined();
 
     // Verify 3-pillar real-time progress tracker headings
@@ -202,18 +203,22 @@ describe('Artist Studio & Pinata + TON Collection Minting', () => {
     expect(html).not.toMatch(/\bdivide-[xy]\b/);
   });
 
-  it('locks Artist Studio exclusively to TON Testnet (-3) with no Mainnet toggle', async () => {
+  it('supports switching between TON Mainnet (-239) default and TON Testnet (-3) in Artist Studio', async () => {
     render(
       <MemoryRouter>
         <ArtistStudio />
       </MemoryRouter>
     );
 
+    const mainnetBtn = screen.getByRole('button', { name: 'Mainnet (-239)' });
+    const testnetBtn = screen.getByRole('button', { name: 'Testnet (-3)' });
+    expect(mainnetBtn).toBeDefined();
+    expect(testnetBtn).toBeDefined();
+
+    fireEvent.click(testnetBtn);
     await waitFor(() => {
       expect(screen.getByText(TON_TESTNET_CONFIG.collectionAddress)).toBeDefined();
     });
-
-    expect(screen.queryByRole('button', { name: 'Mainnet' })).toBeNull();
     expect(screen.getByText(/TonJam Protocol Collection \(Testnet -3\)/i)).toBeDefined();
   });
 
@@ -246,6 +251,9 @@ describe('Artist Studio & Pinata + TON Collection Minting', () => {
     await waitFor(() => {
       expect(screen.getByText(/Pinata Ready/i)).toBeDefined();
     });
+
+    // Switch Artist Studio to Testnet (-3) to match mocked Testnet wallet
+    fireEvent.click(screen.getByRole('button', { name: 'Testnet (-3)' }));
 
     // Supply audio file via hidden input
     const audioInput = document.querySelector('input[type="file"][accept*="audio"]') as HTMLInputElement;

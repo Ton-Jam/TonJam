@@ -207,8 +207,12 @@ describe('Marketplace Radius & Library Audit Verification', () => {
       />
     );
 
-    const removeBtn = screen.getByRole('button', { name: /Remove Beta Waves from queue/i });
-    fireEvent.click(removeBtn);
+    const menuBtn = screen.getByRole('button', { name: /More options for Beta Waves/i });
+    fireEvent.pointerDown(menuBtn, { button: 0, ctrlKey: false });
+    fireEvent.click(menuBtn);
+
+    const deleteItem = screen.getByRole('menuitem', { name: /Delete/i });
+    fireEvent.click(deleteItem);
 
     expect(onRemove).toHaveBeenCalledWith('q-track-beta-2-1');
     expect(onPlay).not.toHaveBeenCalled();

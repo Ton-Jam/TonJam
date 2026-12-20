@@ -26,13 +26,12 @@ import {
 import { getAuthAdmin, getFirestoreAdmin } from './src/lib/firebase-admin';
 import { TonClient, Address } from '@ton/ton';
 import {
-    TON_NETWORK_MODE,
-    TON_TESTNET_CONFIG,
-    PARTNERSHIP_TREASURY_TESTNET,
-    TESTNET_ENDPOINT,
     assertTestnetMode,
-    rejectMainnetChain,
-    validateTestnetAddress,
+    getActiveTonNetwork,
+    getTonConfig,
+    resolveTonNetwork,
+    verifyChainMatchesNetwork,
+    validateTonAddressForNetwork,
 } from './src/lib/tonConfig';
 import {
     PLATFORM_FEE_BPS,
@@ -53,7 +52,7 @@ import {
     escapeHtml,
     serializeForScript,
     normalizeSocialLinks,
-    verifyTonTestnetTransfer,
+    verifyTonTransfer,
 } from './src/lib/serverSecurity';
 
 dotenv.config();
@@ -1357,32 +1356,52 @@ async function startServer() {
         return res.json({ price: cachedTonPrice });
     });
 
-    // Public TON Testnet (-3) Network Configuration (no secrets)
+    // Public TON Network Configuration (defaults to Mainnet -239; supports ?network=testnet -3)
     app.get('/api/ton/network-config', (req, res) => {
-        res.json({
-            network: TON_NETWORK_MODE,
-            chainId: TON_TESTNET_CONFIG.chainId,
-            chainIdStr: TON_TESTNET_CONFIG.chainIdStr,
-            endpoint: TON_TESTNET_CONFIG.endpoint,
-            treasuryAddress: TON_TESTNET_CONFIG.treasuryAddress,
-            collectionAddress: TON_TESTNET_CONFIG.collectionAddress,
-            marketplaceAddress: TON_TESTNET_CONFIG.marketplaceAddress,
-            explorerUrl: TON_TESTNET_CONFIG.explorerUrl,
-            scanUrl: TON_TESTNET_CONFIG.scanUrl,
-            platformFeeBps: PLATFORM_FEE_BPS
-        });
+        try {
+            const network = resolveTonNetwork(
+                typeof req.query.network === 'string' ? req.query.network : undefined
+            );
+            const cfg = getTonConfig(network);
+            return res.json({
+                network,
+                chainId: cfg.chainId,
+                chainIdStr: cfg.chainIdStr,
+                endpoint: cfg.endpoint,
+                treasuryAddress: cfg.treasuryAddress,
+                collectionAddress: cfg.collectionAddress,
+                marketplaceAddress: cfg.marketplaceAddress,
+                explorerUrl: cfg.explorerUrl,
+                scanUrl: cfg.scanUrl,
+                platformFeeBps: PLATFORM_FEE_BPS
+            });
+        } catch (err: any) {
+            return res.status(400).json({ error: err?.message || 'Unsupported TON network' });
+        }
     });
 
-    // Query real on-chain TON Testnet balance from trusted server endpoint
+    // Query real on-chain TON balance from trusted server endpoint
     app.get('/api/ton/balance/:address', async (req, res) => {
         const { address } = req.params;
-        if (!address || !validateTestnetAddress(address)) {
-            return res.status(400).json({ error: 'Invalid TON Testnet (-3) wallet address format' });
+        let network;
+        try {
+            network = resolveTonNetwork(
+                typeof req.query.network === 'string' ? req.query.network : undefined
+            );
+        } catch (err: any) {
+            return res.status(400).json({ error: err?.message || 'Unsupported TON network' });
+        }
+        const cfg = getTonConfig(network);
+
+        if (!address || !validateTonAddressForNetwork(address, network)) {
+            return res.status(400).json({
+                error: `Invalid ${cfg.network} (${cfg.chainIdStr}) wallet address format`
+            });
         }
 
         try {
             const client = new TonClient({
-                endpoint: process.env.TON_TESTNET_ENDPOINT || TESTNET_ENDPOINT,
+                endpoint: cfg.endpoint,
                 apiKey: process.env.TONCENTER_API_KEY || undefined,
             });
 
@@ -1394,23 +1413,23 @@ async function startServer() {
                 address,
                 balanceTON,
                 nanotons: balanceNanotons.toString(),
-                network: 'testnet',
-                chainId: -3
+                network,
+                chainId: cfg.chainId
             });
         } catch (error: any) {
             console.warn('[Server TON Balance Error]:', error?.message || error);
             res.status(502).json({
-                error: 'Failed to query TON Testnet balance',
+                error: `Failed to query ${cfg.network} balance`,
                 address,
                 balanceTON: 0,
                 nanotons: "0",
-                network: 'testnet',
-                chainId: -3
+                network,
+                chainId: cfg.chainId
             });
         }
     });
 
-    // Trusted Server-side TON Testnet (-3) Financial Transaction Verification
+    // Trusted Server-side TON Financial Transaction Verification (Mainnet -239 default, Testnet -3 supported)
     app.post('/api/ton/verify-transaction', requireAuth, async (req: AuthRequest, res) => {
         const body = req.body || {};
         const txHash = typeof body.txHash === 'string' ? body.txHash.trim() : '';
@@ -1421,27 +1440,31 @@ async function startServer() {
         const requestedNetwork = body.network;
         const requestedChainId = body.chainId;
 
+        let activeNetwork;
+        let cfg;
         try {
+            activeNetwork = resolveTonNetwork(requestedNetwork);
+            cfg = getTonConfig(activeNetwork);
             if (requestedChainId !== undefined && requestedChainId !== null) {
-                rejectMainnetChain(requestedChainId);
+                verifyChainMatchesNetwork(requestedChainId, activeNetwork);
             }
-            assertTestnetMode(requestedNetwork);
         } catch (netErr: any) {
+            const fallbackCfg = getTonConfig(getActiveTonNetwork());
             return res.status(400).json({
                 verified: false,
                 status: 'failed',
-                network: 'testnet',
-                chainId: -3,
-                error: netErr?.message || 'Mainnet transactions are strictly forbidden. Use TON Testnet (-3).'
+                network: fallbackCfg.networkId,
+                chainId: fallbackCfg.chainId,
+                error: netErr?.message || `Network mismatch. Expected ${fallbackCfg.network} (${fallbackCfg.chainIdStr}).`
             });
         }
 
-        if (!expectedRecipient || !validateTestnetAddress(expectedRecipient)) {
-            return res.status(400).json({ verified: false, status: 'failed', error: 'Valid TON Testnet (-3) recipient address is required' });
+        if (!expectedRecipient || !validateTonAddressForNetwork(expectedRecipient, activeNetwork)) {
+            return res.status(400).json({ verified: false, status: 'failed', error: `Valid ${cfg.network} (${cfg.chainIdStr}) recipient address is required` });
         }
 
-        if (expectedSender && !validateTestnetAddress(expectedSender)) {
-            return res.status(400).json({ verified: false, status: 'failed', error: 'Valid TON Testnet (-3) sender wallet address is required' });
+        if (expectedSender && !validateTonAddressForNetwork(expectedSender, activeNetwork)) {
+            return res.status(400).json({ verified: false, status: 'failed', error: `Valid ${cfg.network} (${cfg.chainIdStr}) sender wallet address is required` });
         }
 
         if (expectedNanotons !== undefined && !/^\d+$/.test(expectedNanotons)) {
@@ -1462,8 +1485,8 @@ async function startServer() {
                         verified: true,
                         status: 'confirmed',
                         txHash: lockData.settledTxHash || txHash,
-                        network: 'testnet',
-                        chainId: -3,
+                        network: lockData.network || activeNetwork,
+                        chainId: lockData.chainId || cfg.chainId,
                         timestamp: lockData.verifiedAt,
                         message: 'Transaction already verified and idempotently settled for this reference'
                     });
@@ -1477,14 +1500,14 @@ async function startServer() {
         }
 
         try {
-            const result = await verifyTonTestnetTransfer({
+            const result = await verifyTonTransfer({
                 txHash: txHash || undefined,
                 recipientAddress: expectedRecipient,
                 senderAddress: expectedSender || undefined,
                 expectedNanotons,
                 paymentReference,
-                network: 'testnet',
-                chainId: -3
+                network: activeNetwork,
+                chainId: cfg.chainId
             });
 
             if (!result.verified || !result.txHash) {
@@ -1523,8 +1546,8 @@ async function startServer() {
                     recipient: expectedRecipient,
                     sender: expectedSender || result.sender || null,
                     nanotons: result.nanotons || expectedNanotons || '0',
-                    network: 'testnet',
-                    chainId: -3,
+                    network: activeNetwork,
+                    chainId: cfg.chainId,
                     status: 'confirmed'
                 };
                 tx.set(verificationRef, payload);
@@ -1548,41 +1571,46 @@ async function startServer() {
                 verified: true,
                 status: 'confirmed',
                 txHash: settledHash,
-                network: 'testnet',
-                chainId: -3,
+                network: activeNetwork,
+                chainId: cfg.chainId,
                 timestamp: new Date().toISOString(),
-                message: 'Transaction successfully verified on TON Testnet (-3)'
+                message: `Transaction successfully verified on ${cfg.network} (${cfg.chainIdStr})`
             });
         } catch (error: any) {
             if (error?.message === 'REPLAY_CONFLICT') {
                 return res.status(409).json({ verified: false, status: 'failed', error: 'Conflict: Transaction hash replay detected' });
             }
             console.error('[Server TON Verify Error]:', error?.message || error);
-            return res.status(500).json({ verified: false, status: 'failed', error: 'TON Testnet verification RPC failure' });
+            return res.status(500).json({ verified: false, status: 'failed', error: `${cfg.network} verification RPC failure` });
         }
     });
 
-    // Trusted Atomic Marketplace Purchase Settlement (TON Testnet -3, 5% Platform Fee)
+    // Trusted Atomic Marketplace Purchase Settlement (Mainnet -239 default / Testnet -3 supported, 5% Platform Fee)
     app.post('/api/marketplace/buy', requireAuth, async (req: AuthRequest, res) => {
         const { listingId, nftId, txHash, buyerWalletAddress, paymentReference, network, chainId } = req.body || {};
         const firestoreAdmin = getFirestoreAdmin();
         if (!firestoreAdmin) return res.status(503).json({ error: 'Database service unavailable' });
 
+        let activeNetwork;
+        let cfg;
         try {
-            if (chainId !== undefined && chainId !== null) rejectMainnetChain(chainId);
-            assertTestnetMode(network);
+            activeNetwork = resolveTonNetwork(network);
+            cfg = getTonConfig(activeNetwork);
+            if (chainId !== undefined && chainId !== null) {
+                verifyChainMatchesNetwork(chainId, activeNetwork);
+            }
         } catch (err: any) {
-            return res.status(400).json({ error: err?.message || 'TON Testnet (-3) required' });
+            return res.status(400).json({ error: err?.message || 'Unsupported TON network' });
         }
 
         if (!nftId && !listingId) {
             return res.status(400).json({ error: 'nftId or listingId is required' });
         }
         if (!txHash || typeof txHash !== 'string') {
-            return res.status(400).json({ error: 'On-chain Testnet transaction hash is required before settlement' });
+            return res.status(400).json({ error: `On-chain ${cfg.network} transaction hash is required before settlement` });
         }
-        if (!buyerWalletAddress || !validateTestnetAddress(buyerWalletAddress)) {
-            return res.status(400).json({ error: 'Valid TON Testnet (-3) buyer wallet address is required' });
+        if (!buyerWalletAddress || !validateTonAddressForNetwork(buyerWalletAddress, activeNetwork)) {
+            return res.status(400).json({ error: `Valid ${cfg.network} (${cfg.chainIdStr}) buyer wallet address is required` });
         }
 
         try {
@@ -1612,17 +1640,17 @@ async function startServer() {
             const grossNanotons = parseTonToNanotons(priceTon);
             const royaltyBps = Math.round(Number(nftData?.royalty || 5) * 100);
             const breakdown = calculateSecondarySaleBreakdown(grossNanotons, royaltyBps);
-            const expectedRecipient = listingData?.sellerWallet || nftData?.owner || PARTNERSHIP_TREASURY_TESTNET;
+            const expectedRecipient = listingData?.sellerWallet || nftData?.owner || cfg.treasuryAddress;
 
             // Verify on-chain payment before settling ownership
-            const verification = await verifyTonTestnetTransfer({
+            const verification = await verifyTonTransfer({
                 txHash,
                 recipientAddress: expectedRecipient,
                 senderAddress: buyerWalletAddress,
                 minNanotons: String(breakdown.sellerProceedsNanotons),
                 paymentReference: paymentReference || undefined,
-                network: 'testnet',
-                chainId: -3,
+                network: activeNetwork,
+                chainId: cfg.chainId,
             });
 
             if (!verification.verified || !verification.txHash) {
@@ -1683,8 +1711,8 @@ async function startServer() {
                     platformFeeNanotons: breakdown.platformFeeNanotons.toString(),
                     creatorRoyaltyNanotons: breakdown.creatorRoyaltyNanotons.toString(),
                     sellerProceedsNanotons: breakdown.sellerProceedsNanotons.toString(),
-                    network: 'testnet',
-                    chainId: -3,
+                    network: activeNetwork,
+                    chainId: cfg.chainId,
                     verifiedAt: nowIso,
                 });
 
@@ -1702,8 +1730,8 @@ async function startServer() {
                     royaltyBps: breakdown.royaltyBps,
                     sellerProceedsTon: nanotonsToTonNumber(breakdown.sellerProceedsNanotons),
                     txHash: settledHash,
-                    network: 'testnet',
-                    chainId: -3,
+                    network: activeNetwork,
+                    chainId: cfg.chainId,
                     status: 'confirmed',
                     createdAt: nowIso,
                 });
@@ -1718,8 +1746,8 @@ async function startServer() {
                     creatorRoyalty: nanotonsToTonNumber(breakdown.creatorRoyaltyNanotons),
                     txHash: settledHash,
                     status: 'confirmed',
-                    network: 'testnet',
-                    chainId: -3,
+                    network: activeNetwork,
+                    chainId: cfg.chainId,
                     createdAt: nowIso,
                 });
             });
@@ -1754,18 +1782,23 @@ async function startServer() {
         const firestoreAdmin = getFirestoreAdmin();
         if (!firestoreAdmin) return res.status(503).json({ error: 'Database service unavailable' });
 
+        let activeNetwork;
+        let cfg;
         try {
-            if (chainId !== undefined && chainId !== null) rejectMainnetChain(chainId);
-            assertTestnetMode(network);
+            activeNetwork = resolveTonNetwork(network);
+            cfg = getTonConfig(activeNetwork);
+            if (chainId !== undefined && chainId !== null) {
+                verifyChainMatchesNetwork(chainId, activeNetwork);
+            }
         } catch (err: any) {
-            return res.status(400).json({ error: err?.message || 'TON Testnet (-3) required' });
+            return res.status(400).json({ error: err?.message || 'Unsupported TON network' });
         }
 
         if (!nftId || typeof nftId !== 'string') {
             return res.status(400).json({ error: 'nftId is required' });
         }
-        if (!bidderWalletAddress || !validateTestnetAddress(bidderWalletAddress)) {
-            return res.status(400).json({ error: 'Valid TON Testnet (-3) bidder wallet address required' });
+        if (!bidderWalletAddress || !validateTonAddressForNetwork(bidderWalletAddress, activeNetwork)) {
+            return res.status(400).json({ error: `Valid ${cfg.network} (${cfg.chainIdStr}) bidder wallet address required` });
         }
         if (!txHash || typeof txHash !== 'string') {
             return res.status(400).json({ error: 'Verified auction bid transaction hash is required' });
@@ -1786,13 +1819,13 @@ async function startServer() {
             const nowMs = Date.now();
             const nowIso = new Date(nowMs).toISOString();
 
-            const verification = await verifyTonTestnetTransfer({
+            const verification = await verifyTonTransfer({
                 txHash,
-                recipientAddress: TON_TESTNET_CONFIG.marketplaceAddress || PARTNERSHIP_TREASURY_TESTNET,
+                recipientAddress: cfg.marketplaceAddress || cfg.treasuryAddress,
                 senderAddress: bidderWalletAddress,
                 minNanotons: bidNanotons.toString(),
-                network: 'testnet',
-                chainId: -3,
+                network: activeNetwork,
+                chainId: cfg.chainId,
             });
             if (!verification.verified || !verification.txHash) {
                 return res.status(202).json({ accepted: false, status: verification.status, message: verification.message });
@@ -1850,8 +1883,8 @@ async function startServer() {
                     nftId,
                     settledTxHash: verification.txHash,
                     nanotons: bidNanotons.toString(),
-                    network: 'testnet',
-                    chainId: -3,
+                    network: activeNetwork,
+                    chainId: cfg.chainId,
                     verifiedAt: nowIso,
                 });
             });
@@ -1979,8 +2012,8 @@ async function startServer() {
                     royaltyBps: breakdown.royaltyBps,
                     sellerProceedsTon,
                     type: 'auction_settlement',
-                    network: 'testnet',
-                    chainId: -3,
+                    network: getActiveTonNetwork(),
+                    chainId: getTonConfig(getActiveTonNetwork()).chainId,
                     status: 'confirmed',
                     timestamp: nowIso,
                     createdAt: nowIso,
@@ -2004,8 +2037,8 @@ async function startServer() {
                     artistShare: creatorRoyaltyTon,
                     sellerProceeds: sellerProceedsTon,
                     status: 'confirmed',
-                    network: 'testnet',
-                    chainId: -3,
+                    network: getActiveTonNetwork(),
+                    chainId: getTonConfig(getActiveTonNetwork()).chainId,
                     timestamp: nowIso,
                     createdAt: nowIso,
                 });
@@ -2027,6 +2060,7 @@ async function startServer() {
                 }
 
                 // Notify winning bidder
+                const activeCfg = getTonConfig(getActiveTonNetwork());
                 const winnerNotifRef = firestoreAdmin
                     .collection('users')
                     .doc(winnerId)
@@ -2036,7 +2070,7 @@ async function startServer() {
                     userId: winnerId,
                     type: 'bid_update',
                     title: 'Auction Won & Settled',
-                    message: `You won "${nftTitle}" for ${grossTon} TON on TON Testnet. Ownership has been transferred to your vault.`,
+                    message: `You won "${nftTitle}" for ${grossTon} GRAM on ${activeCfg.network}. Ownership has been transferred to your vault.`,
                     read: false,
                     timestamp: nowIso,
                     link: `/nft/${nftId}`,
@@ -2054,7 +2088,7 @@ async function startServer() {
                         userId: previousOwnerId,
                         type: 'bid_update',
                         title: 'Auction Settled',
-                        message: `"${nftTitle}" settled for ${grossTon} TON (Net proceeds: ${sellerProceedsTon.toFixed(3)} TON).`,
+                        message: `"${nftTitle}" settled for ${grossTon} GRAM (Net proceeds: ${sellerProceedsTon.toFixed(3)} GRAM).`,
                         read: false,
                         timestamp: nowIso,
                         link: `/nft/${nftId}`,
@@ -2073,7 +2107,7 @@ async function startServer() {
                         userId: creatorId,
                         type: 'royalty_payout',
                         title: 'Creator Royalty Credited',
-                        message: `+${creatorRoyaltyTon.toFixed(3)} TON royalty from "${nftTitle}" auction settlement is ready to claim.`,
+                        message: `+${creatorRoyaltyTon.toFixed(3)} GRAM royalty from "${nftTitle}" auction settlement is ready to claim.`,
                         read: false,
                         timestamp: nowIso,
                         link: '/library?chip=Royalties',
@@ -2106,15 +2140,20 @@ async function startServer() {
         if (!firestoreAdmin) return res.status(503).json({ error: 'Database service unavailable' });
 
         const { recipientAddress, network, chainId } = req.body || {};
+        let activeNetwork;
+        let cfg;
         try {
-            if (chainId !== undefined && chainId !== null) rejectMainnetChain(chainId);
-            assertTestnetMode(network);
+            activeNetwork = resolveTonNetwork(network);
+            cfg = getTonConfig(activeNetwork);
+            if (chainId !== undefined && chainId !== null) {
+                verifyChainMatchesNetwork(chainId, activeNetwork);
+            }
         } catch (err: any) {
-            return res.status(400).json({ error: err?.message || 'TON Testnet (-3) required' });
+            return res.status(400).json({ error: err?.message || 'Unsupported TON network' });
         }
 
-        if (recipientAddress && !validateTestnetAddress(String(recipientAddress))) {
-            return res.status(400).json({ error: 'Valid TON Testnet (-3) recipient wallet address required' });
+        if (recipientAddress && !validateTonAddressForNetwork(String(recipientAddress), activeNetwork)) {
+            return res.status(400).json({ error: `Valid ${cfg.network} (${cfg.chainIdStr}) recipient wallet address required` });
         }
 
         const uid = req.user.uid;
@@ -2160,10 +2199,10 @@ async function startServer() {
                     platformFee: 0,
                     artistShare: unclaimedAmount,
                     recipientAddress: recipientAddress || null,
-                    senderAddress: 'TONJAM_ROYALTY_POOL_TESTNET',
+                    senderAddress: activeNetwork === 'mainnet' ? 'TONJAM_ROYALTY_POOL_MAINNET' : 'TONJAM_ROYALTY_POOL_TESTNET',
                     status: 'settled',
-                    network: 'testnet',
-                    chainId: -3,
+                    network: activeNetwork,
+                    chainId: cfg.chainId,
                     timestamp: nowIso,
                     createdAt: nowIso,
                 });
@@ -2177,7 +2216,7 @@ async function startServer() {
                     userId: uid,
                     type: 'royalty_payout',
                     title: 'Royalties Claimed',
-                    message: `Settled ${unclaimedAmount.toFixed(3)} GRAM / TON royalties to your payout ledger.`,
+                    message: `Settled ${unclaimedAmount.toFixed(3)} GRAM royalties to your payout ledger.`,
                     read: false,
                     timestamp: nowIso,
                     link: '/library?chip=Royalties',
@@ -2202,16 +2241,26 @@ async function startServer() {
         }
     });
 
-    // TON Testnet (-3) Collection Contract Inspection Endpoint (Read-only RPC proxy)
+    // TON Collection Contract Inspection Endpoint (Read-only RPC proxy for Mainnet -239 & Testnet -3)
     app.get('/api/ton/contract/:address', monitoringRateLimiter, async (req, res) => {
         const rawAddress = String(req.params.address || '').trim();
-        if (!validateTestnetAddress(rawAddress)) {
+        let activeNetwork;
+        try {
+            activeNetwork = resolveTonNetwork(
+                typeof req.query.network === 'string' ? req.query.network : undefined
+            );
+        } catch (err: any) {
+            return res.status(400).json({ error: err?.message || 'Unsupported TON network' });
+        }
+        const cfg = getTonConfig(activeNetwork);
+
+        if (!validateTonAddressForNetwork(rawAddress, activeNetwork)) {
             return res.status(400).json({
-                error: 'Valid TON Testnet (-3) collection contract address required',
+                error: `Valid ${cfg.network} (${cfg.chainIdStr}) collection contract address required`,
             });
         }
 
-        const rpcEndpoint = process.env.TON_TESTNET_ENDPOINT || TESTNET_ENDPOINT || TON_TESTNET_CONFIG.endpoint;
+        const rpcEndpoint = cfg.endpoint;
         const restBase = rpcEndpoint.replace(/\/jsonRPC\/?$/, '');
         const headers: Record<string, string> = { 'Content-Type': 'application/json' };
         if (process.env.TONCENTER_API_KEY) {
@@ -2274,15 +2323,15 @@ async function startServer() {
             }
 
             const canonicalAddress = Address.parse(rawAddress).toString({
-                testOnly: true,
+                testOnly: activeNetwork === 'testnet',
                 bounceable: true,
             });
 
             return res.json({
                 address: rawAddress,
                 canonicalAddress,
-                network: 'testnet',
-                chainId: -3,
+                network: activeNetwork,
+                chainId: cfg.chainId,
                 standard: 'TEP-62 / TEP-64',
                 state,
                 balanceNanotons: balanceNano,
@@ -2290,16 +2339,16 @@ async function startServer() {
                 nextItemIndex,
                 royaltyPercent,
                 codeHash: info.code ? `${String(info.code).slice(0, 16)}…` : null,
-                tonscanUrl: `${TON_TESTNET_CONFIG.scanUrl}/address/${encodeURIComponent(rawAddress)}`,
-                tonviewerUrl: `${TON_TESTNET_CONFIG.explorerUrl}/${encodeURIComponent(rawAddress)}`,
+                tonscanUrl: `${cfg.scanUrl}/address/${encodeURIComponent(rawAddress)}`,
+                tonviewerUrl: `${cfg.explorerUrl}/${encodeURIComponent(rawAddress)}`,
                 inspectedAt: new Date().toISOString(),
             });
         } catch (err: any) {
             return res.status(502).json({
-                error: 'Unable to query TON Testnet contract state right now',
-                network: 'testnet',
-                chainId: -3,
-                tonscanUrl: `${TON_TESTNET_CONFIG.scanUrl}/address/${encodeURIComponent(rawAddress)}`,
+                error: `Unable to query ${cfg.network} contract state right now`,
+                network: activeNetwork,
+                chainId: cfg.chainId,
+                tonscanUrl: `${cfg.scanUrl}/address/${encodeURIComponent(rawAddress)}`,
             });
         }
     });
@@ -3984,6 +4033,819 @@ async function startServer() {
         res.json({ success: true, message: 'Task error monitoring buffer cleared' });
     });
 
+    // =========================================================================
+    // TONJAM ADMIN CONTROL CENTER & SPONSORED CAMPAIGN MANAGEMENT API
+    // =========================================================================
+    const campaignTrackLimiter = createRateLimiter({
+        windowMs: 60_000,
+        maxRequests: 90,
+        message: 'Too many campaign tracking events.',
+    });
+    const ALLOWED_CAMPAIGN_TRANSITIONS: Record<string, string[]> = {
+        draft: ['pending_review', 'approved', 'archived'],
+        pending_review: ['approved', 'rejected', 'archived'],
+        approved: ['active', 'paused', 'archived'],
+        active: ['paused', 'expired', 'archived'],
+        paused: ['active', 'expired', 'archived'],
+        rejected: ['pending_review', 'archived'],
+        expired: ['archived'],
+        archived: [],
+    };
+    const VALID_CAMPAIGN_PLACEMENTS = new Set(['home_carousel', 'discover_feed', 'nft_banner', 'all']);
+    const VALID_CAMPAIGN_TYPES = new Set(['track', 'artist', 'nft', 'external', 'house']);
+    const VALID_ANNOUNCEMENT_CATEGORIES = new Set(['platform', 'feature', 'maintenance', 'partnership', 'promo']);
+    const VALID_ANNOUNCEMENT_SEVERITIES = new Set(['info', 'important', 'warning']);
+    const VALID_ANNOUNCEMENT_STATUSES = new Set(['draft', 'scheduled', 'published', 'archived']);
+    const VALID_TASK_CATEGORIES = new Set(['Daily', 'Music', 'Community', 'Social']);
+
+    const sanitizeServerDestinationUrl = (rawUrl: unknown, destinationType: string): string => {
+        const trimmed = String(rawUrl || '').trim().slice(0, 512);
+        if (!trimmed) return '';
+        if (destinationType === 'internal') {
+            if (trimmed.startsWith('/') && !trimmed.startsWith('//') && !trimmed.includes('\\')) {
+                return trimmed;
+            }
+            return '';
+        }
+        try {
+            const parsed = new URL(trimmed);
+            if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+                return parsed.toString();
+            }
+        } catch {
+            return '';
+        }
+        return '';
+    };
+
+    const writeAdminAuditLog = async (
+        firestoreAdmin: ReturnType<typeof getFirestoreAdmin>,
+        actorUid: string,
+        action: string,
+        targetType: 'campaign' | 'announcement' | 'featured' | 'task' | 'user' | 'verification',
+        targetId: string,
+        details: Record<string, unknown> = {},
+        reason?: string
+    ) => {
+        if (!firestoreAdmin) return;
+        const nowIso = new Date().toISOString();
+        const ref = firestoreAdmin.collection('adminAuditLogs').doc();
+        await ref.set({
+            id: ref.id,
+            actorUid,
+            action,
+            targetType,
+            targetId,
+            details,
+            ...(reason ? { reason: reason.slice(0, 500) } : {}),
+            createdAt: nowIso,
+            createdAtMs: Date.now(),
+        });
+    };
+
+    const isValidCampaignBannerUrl = (rawUrl: unknown): boolean => {
+        const trimmed = String(rawUrl || '').trim();
+        if (!trimmed || trimmed.length > 1024) return false;
+        try {
+            const parsed = new URL(trimmed);
+            if (parsed.protocol !== 'https:') return false;
+            return (
+                parsed.hostname.endsWith('firebasestorage.googleapis.com') ||
+                parsed.hostname.endsWith('storage.googleapis.com') ||
+                parsed.hostname.endsWith('firebasestorage.app') ||
+                validateSafeRemoteUrl(trimmed).valid
+            );
+        } catch {
+            return false;
+        }
+    };
+
+    // Create sponsored campaign (admin-only)
+    app.post('/api/admin/campaigns', requireAuth, requireAdmin, async (req: AuthRequest, res) => {
+        const firestoreAdmin = getFirestoreAdmin();
+        if (!firestoreAdmin) return res.status(503).json({ error: 'Database unavailable' });
+
+        try {
+            const body = req.body || {};
+            const title = String(body.title || '').trim().slice(0, 120);
+            const advertiserName = String(body.advertiserName || '').trim().slice(0, 120);
+            const description = String(body.description || '').trim().slice(0, 500);
+            const ctaLabel = String(body.ctaLabel || 'Learn More').trim().slice(0, 40);
+            const bannerUrl = String(body.bannerUrl || '').trim();
+            const mobileBannerUrl = String(body.mobileBannerUrl || '').trim();
+            const destinationType = body.destinationType === 'external' ? 'external' : 'internal';
+            const destinationUrl = sanitizeServerDestinationUrl(body.destinationUrl, destinationType);
+            const placement = VALID_CAMPAIGN_PLACEMENTS.has(body.placement) ? body.placement : 'home_carousel';
+            const campaignType = VALID_CAMPAIGN_TYPES.has(body.campaignType) ? body.campaignType : 'external';
+            const priority = Math.max(0, Math.min(100, Number(body.priority) || 50));
+            const startAtMs = Number(body.startAtMs) || Date.now();
+            const endAtMs = Number(body.endAtMs) || startAtMs + 7 * 86_400_000;
+            const paymentRequired = body.paymentRequired !== false;
+            const paymentAmountGram = Math.max(0, Number(body.paymentAmountGram) || 0);
+
+            if (!title || !advertiserName) {
+                return res.status(400).json({ error: 'Title and advertiser name are required' });
+            }
+            if (!isValidCampaignBannerUrl(bannerUrl)) {
+                return res.status(400).json({ error: 'Valid HTTPS campaign banner URL is required' });
+            }
+            if (mobileBannerUrl && !isValidCampaignBannerUrl(mobileBannerUrl)) {
+                return res.status(400).json({ error: 'Mobile banner URL must be a valid HTTPS URL' });
+            }
+            if (!destinationUrl) {
+                return res.status(400).json({ error: 'Valid destination URL is required' });
+            }
+            if (endAtMs <= startAtMs) {
+                return res.status(400).json({ error: 'End date must be after start date' });
+            }
+
+            const nowIso = new Date().toISOString();
+            const ref = firestoreAdmin.collection('sponsoredCampaigns').doc();
+            const waiverReason = String(body.waiverReason || '').trim().slice(0, 400);
+            const initialPaymentStatus = !paymentRequired && waiverReason.length >= 5 ? 'not_required' : 'unpaid';
+
+            const docData = {
+                id: ref.id,
+                title,
+                description,
+                advertiserName,
+                bannerUrl,
+                ...(mobileBannerUrl ? { mobileBannerUrl } : {}),
+                bannerStoragePath: String(body.bannerStoragePath || '').slice(0, 300),
+                bannerMimeType: String(body.bannerMimeType || '').slice(0, 64),
+                bannerSizeBytes: Math.max(0, Number(body.bannerSizeBytes) || 0),
+                ctaLabel,
+                destinationType,
+                destinationUrl,
+                campaignType,
+                placement,
+                priority,
+                startAt: new Date(startAtMs).toISOString(),
+                endAt: new Date(endAtMs).toISOString(),
+                startAtMs,
+                endAtMs,
+                status: 'draft',
+                paymentRequired: initialPaymentStatus === 'not_required' ? false : true,
+                paymentStatus: initialPaymentStatus,
+                paymentAmountGram,
+                ...(initialPaymentStatus === 'not_required'
+                    ? {
+                          paymentVerifiedBy: 'admin_waiver',
+                          paymentWaiverReason: waiverReason,
+                          paymentVerifiedAt: nowIso,
+                      }
+                    : {}),
+                impressionsCount: 0,
+                clicksCount: 0,
+                ownerUid: req.user.uid,
+                createdByUid: req.user.uid,
+                createdAt: nowIso,
+                updatedAt: nowIso,
+                schemaVersion: 2,
+            };
+
+            await ref.set(docData);
+            await writeAdminAuditLog(
+                firestoreAdmin,
+                req.user.uid,
+                'campaign.create',
+                'campaign',
+                ref.id,
+                { title, advertiserName, placement, paymentStatus: initialPaymentStatus },
+                waiverReason || undefined
+            );
+
+            return res.status(201).json({ success: true, campaign: docData });
+        } catch (err) {
+            console.error('[Admin Create Campaign Error]:', err);
+            return res.status(500).json({ error: 'Failed to create campaign' });
+        }
+    });
+
+    // Edit sponsored campaign (admin-only; cannot forge paymentStatus)
+    app.patch('/api/admin/campaigns/:id', requireAuth, requireAdmin, async (req: AuthRequest, res) => {
+        const firestoreAdmin = getFirestoreAdmin();
+        if (!firestoreAdmin) return res.status(503).json({ error: 'Database unavailable' });
+
+        const id = Array.isArray(req.params.id) ? req.params.id[0] : String(req.params.id || '');
+        const body = req.body || {};
+        try {
+            const ref = firestoreAdmin.collection('sponsoredCampaigns').doc(id);
+            const snap = await ref.get();
+            if (!snap.exists) return res.status(404).json({ error: 'Campaign not found' });
+
+            const updates: Record<string, unknown> = {
+                updatedAt: new Date().toISOString(),
+            };
+
+            if (typeof body.title === 'string' && body.title.trim()) updates.title = body.title.trim().slice(0, 120);
+            if (typeof body.description === 'string') updates.description = body.description.trim().slice(0, 500);
+            if (typeof body.advertiserName === 'string' && body.advertiserName.trim()) updates.advertiserName = body.advertiserName.trim().slice(0, 120);
+            if (typeof body.ctaLabel === 'string' && body.ctaLabel.trim()) updates.ctaLabel = body.ctaLabel.trim().slice(0, 40);
+            if (body.bannerUrl !== undefined) {
+                if (!isValidCampaignBannerUrl(body.bannerUrl)) {
+                    return res.status(400).json({ error: 'Invalid banner URL' });
+                }
+                updates.bannerUrl = String(body.bannerUrl).trim();
+            }
+            if (body.mobileBannerUrl !== undefined) {
+                if (body.mobileBannerUrl && !isValidCampaignBannerUrl(body.mobileBannerUrl)) {
+                    return res.status(400).json({ error: 'Invalid mobile banner URL' });
+                }
+                updates.mobileBannerUrl = String(body.mobileBannerUrl || '').trim();
+            }
+            if (typeof body.bannerStoragePath === 'string') updates.bannerStoragePath = body.bannerStoragePath.slice(0, 300);
+            if (body.destinationUrl !== undefined || body.destinationType !== undefined) {
+                const existing = snap.data() || {};
+                const destType = (body.destinationType || existing.destinationType) === 'external' ? 'external' : 'internal';
+                const destUrl = sanitizeServerDestinationUrl(body.destinationUrl ?? existing.destinationUrl, destType);
+                if (!destUrl) return res.status(400).json({ error: 'Invalid destination URL' });
+                updates.destinationType = destType;
+                updates.destinationUrl = destUrl;
+            }
+            if (body.placement && VALID_CAMPAIGN_PLACEMENTS.has(body.placement)) updates.placement = body.placement;
+            if (body.campaignType && VALID_CAMPAIGN_TYPES.has(body.campaignType)) updates.campaignType = body.campaignType;
+            if (body.priority !== undefined) updates.priority = Math.max(0, Math.min(100, Number(body.priority) || 50));
+            if (body.startAtMs !== undefined || body.endAtMs !== undefined) {
+                const existing = snap.data() || {};
+                const sMs = Number(body.startAtMs ?? existing.startAtMs);
+                const eMs = Number(body.endAtMs ?? existing.endAtMs);
+                if (!Number.isFinite(sMs) || !Number.isFinite(eMs) || eMs <= sMs) {
+                    return res.status(400).json({ error: 'End date must be after start date' });
+                }
+                updates.startAtMs = sMs;
+                updates.endAtMs = eMs;
+                updates.startAt = new Date(sMs).toISOString();
+                updates.endAt = new Date(eMs).toISOString();
+            }
+            if (body.paymentAmountGram !== undefined) {
+                updates.paymentAmountGram = Math.max(0, Number(body.paymentAmountGram) || 0);
+            }
+
+            await ref.update(updates);
+            await writeAdminAuditLog(firestoreAdmin, req.user.uid, 'campaign.update', 'campaign', id, {
+                fields: Object.keys(updates).filter((k) => k !== 'updatedAt'),
+            });
+
+            return res.json({ success: true, id, updates });
+        } catch (err) {
+            console.error('[Admin Update Campaign Error]:', err);
+            return res.status(500).json({ error: 'Failed to update campaign' });
+        }
+    });
+
+    // Editorial campaign status transitions (strictly separated from payment confirmation)
+    app.post('/api/admin/campaigns/:id/transition', requireAuth, requireAdmin, async (req: AuthRequest, res) => {
+        const firestoreAdmin = getFirestoreAdmin();
+        if (!firestoreAdmin) return res.status(503).json({ error: 'Database unavailable' });
+
+        const id = Array.isArray(req.params.id) ? req.params.id[0] : String(req.params.id || '');
+        const nextStatus = String(req.body?.status || '').trim();
+        const reason = String(req.body?.reason || '').trim().slice(0, 500);
+
+        try {
+            const ref = firestoreAdmin.collection('sponsoredCampaigns').doc(id);
+            const snap = await ref.get();
+            if (!snap.exists) return res.status(404).json({ error: 'Campaign not found' });
+
+            const current = snap.data() || {};
+            const fromStatus = String(current.status || 'draft');
+            const allowed = ALLOWED_CAMPAIGN_TRANSITIONS[fromStatus] || [];
+            if (!allowed.includes(nextStatus)) {
+                return res.status(409).json({
+                    error: `Illegal status transition from "${fromStatus}" to "${nextStatus}"`,
+                });
+            }
+
+            if (nextStatus === 'active') {
+                const cleared = current.paymentStatus === 'verified' || current.paymentStatus === 'not_required';
+                if (!cleared) {
+                    return res.status(409).json({
+                        error: 'Campaign cannot be published until payment is verified on-chain or waived for a house campaign.',
+                    });
+                }
+                if (typeof current.endAtMs === 'number' && current.endAtMs <= Date.now()) {
+                    return res.status(409).json({
+                        error: 'Cannot publish an expired campaign. Update the end date first.',
+                    });
+                }
+            }
+
+            const nowIso = new Date().toISOString();
+            const updates: Record<string, unknown> = {
+                status: nextStatus,
+                updatedAt: nowIso,
+            };
+            if (nextStatus === 'approved') {
+                updates.approvedByUid = req.user.uid;
+                updates.approvedAt = nowIso;
+            }
+            if (nextStatus === 'active') {
+                updates.publishedAt = nowIso;
+            }
+            if (nextStatus === 'paused') {
+                updates.pausedAt = nowIso;
+            }
+            if (nextStatus === 'archived') {
+                updates.archivedAt = nowIso;
+            }
+            if (reason && nextStatus === 'rejected') {
+                updates.rejectionReason = reason;
+            }
+
+            await ref.update(updates);
+            await writeAdminAuditLog(
+                firestoreAdmin,
+                req.user.uid,
+                `campaign.transition.${nextStatus}`,
+                'campaign',
+                id,
+                { fromStatus, toStatus: nextStatus },
+                reason || undefined
+            );
+
+            return res.json({ success: true, id, status: nextStatus });
+        } catch (err) {
+            console.error('[Admin Campaign Transition Error]:', err);
+            return res.status(500).json({ error: 'Failed to transition campaign status' });
+        }
+    });
+
+    // Grant house-campaign payment waiver (admin-only, mandatory audit reason)
+    app.post('/api/admin/campaigns/:id/waive-payment', requireAuth, requireAdmin, async (req: AuthRequest, res) => {
+        const firestoreAdmin = getFirestoreAdmin();
+        if (!firestoreAdmin) return res.status(503).json({ error: 'Database unavailable' });
+
+        const id = Array.isArray(req.params.id) ? req.params.id[0] : String(req.params.id || '');
+        const reason = String(req.body?.reason || '').trim().slice(0, 500);
+        if (reason.length < 5) {
+            return res.status(400).json({ error: 'A clear audit reason (minimum 5 characters) is required to waive payment.' });
+        }
+
+        try {
+            const ref = firestoreAdmin.collection('sponsoredCampaigns').doc(id);
+            const snap = await ref.get();
+            if (!snap.exists) return res.status(404).json({ error: 'Campaign not found' });
+
+            const nowIso = new Date().toISOString();
+            await ref.update({
+                paymentRequired: false,
+                paymentStatus: 'not_required',
+                paymentVerifiedBy: 'admin_waiver',
+                paymentWaiverReason: reason,
+                paymentVerifiedAt: nowIso,
+                updatedAt: nowIso,
+            });
+
+            await writeAdminAuditLog(
+                firestoreAdmin,
+                req.user.uid,
+                'campaign.payment.waive',
+                'campaign',
+                id,
+                { paymentStatus: 'not_required' },
+                reason
+            );
+
+            return res.json({ success: true, id, paymentStatus: 'not_required' });
+        } catch (err) {
+            console.error('[Admin Campaign Waiver Error]:', err);
+            return res.status(500).json({ error: 'Failed to grant payment waiver' });
+        }
+    });
+
+    // Verify campaign payment on-chain (STRICTLY TON Testnet -3 only; rejects Mainnet -239)
+    app.post('/api/admin/campaigns/:id/verify-payment', requireAuth, requireAdmin, async (req: AuthRequest, res) => {
+        const firestoreAdmin = getFirestoreAdmin();
+        if (!firestoreAdmin) return res.status(503).json({ error: 'Database unavailable' });
+
+        const id = Array.isArray(req.params.id) ? req.params.id[0] : String(req.params.id || '');
+        const txHash = String(req.body?.txHash || '').trim();
+        const requestedNetwork = req.body?.network || 'testnet';
+
+        if (!txHash || txHash.length < 16) {
+            return res.status(400).json({ error: 'A valid transaction hash is required.' });
+        }
+
+        // Explicitly block Mainnet (-239) and real-money transactions without authorization
+        let testnetNetwork: 'testnet';
+        try {
+            testnetNetwork = assertTestnetMode(requestedNetwork);
+        } catch (netErr: any) {
+            return res.status(403).json({
+                error: netErr?.message || 'Mainnet sponsorship payment verification is disabled.',
+            });
+        }
+
+        try {
+            const campaignRef = firestoreAdmin.collection('sponsoredCampaigns').doc(id);
+            const campaignSnap = await campaignRef.get();
+            if (!campaignSnap.exists) return res.status(404).json({ error: 'Campaign not found' });
+
+            const campaign = campaignSnap.data() || {};
+            const expectedAmountGram = Math.max(0, Number(campaign.paymentAmountGram) || 0);
+            if (expectedAmountGram <= 0) {
+                return res.status(400).json({ error: 'Campaign has no payment amount configured. Use a house waiver if free.' });
+            }
+
+            const existingLock = await firestoreAdmin.collection('verifiedTonTransactions').doc(txHash).get();
+            if (existingLock.exists) {
+                return res.status(409).json({
+                    error: 'This transaction hash has already been verified and locked against another payment.',
+                });
+            }
+
+            const testnetCfg = getTonConfig(testnetNetwork);
+            const expectedNanotons = parseTonToNanotons(expectedAmountGram);
+            const result = await verifyTonTransfer({
+                txHash,
+                recipientAddress: testnetCfg.treasuryAddress,
+                senderAddress: campaign.payerWallet || undefined,
+                expectedNanotons: expectedNanotons.toString(),
+                paymentReference: campaign.paymentReference || id,
+                network: testnetNetwork,
+                chainId: testnetCfg.chainId,
+            });
+
+            if (!result.verified || !result.txHash) {
+                await campaignRef.update({
+                    paymentStatus: 'failed',
+                    paymentNetwork: testnetNetwork,
+                    updatedAt: new Date().toISOString(),
+                });
+                return res.status(400).json({
+                    verified: false,
+                    error: (result as any).error || (result as any).message || 'Transaction could not be verified on TON Testnet.',
+                });
+            }
+
+            const settledHash = result.txHash;
+            const lockRef = firestoreAdmin.collection('verifiedTonTransactions').doc(settledHash);
+            const nowIso = new Date().toISOString();
+
+            await firestoreAdmin.runTransaction(async (tx) => {
+                const lockSnap = await tx.get(lockRef);
+                if (lockSnap.exists) {
+                    throw new Error('REPLAY_CONFLICT');
+                }
+                tx.set(lockRef, {
+                    uid: req.user.uid,
+                    purpose: 'sponsored_campaign',
+                    campaignId: id,
+                    settledTxHash: settledHash,
+                    submittedTxHash: txHash,
+                    recipient: testnetCfg.treasuryAddress,
+                    expectedNanotons: expectedNanotons.toString(),
+                    network: testnetNetwork,
+                    verifiedAt: nowIso,
+                });
+                tx.update(campaignRef, {
+                    paymentStatus: 'verified',
+                    paymentTxHash: settledHash,
+                    paymentNetwork: testnetNetwork,
+                    paymentVerifiedAt: nowIso,
+                    paymentVerifiedBy: 'onchain_verifier',
+                    updatedAt: nowIso,
+                });
+            });
+
+            await writeAdminAuditLog(
+                firestoreAdmin,
+                req.user.uid,
+                'campaign.payment.verify',
+                'campaign',
+                id,
+                { txHash: settledHash, network: testnetNetwork, amountGram: expectedAmountGram }
+            );
+
+            return res.json({
+                success: true,
+                verified: true,
+                id,
+                paymentStatus: 'verified',
+                paymentTxHash: settledHash,
+                network: testnetNetwork,
+            });
+        } catch (err: any) {
+            if (err?.message === 'REPLAY_CONFLICT') {
+                return res.status(409).json({ error: 'Transaction hash replay detected and blocked.' });
+            }
+            console.error('[Admin Campaign Verify Payment Error]:', err);
+            return res.status(500).json({ error: 'Failed to verify sponsorship payment' });
+        }
+    });
+
+    // Rate-limited public impression/click tracking for active campaigns
+    app.post('/api/campaigns/:id/track', campaignTrackLimiter, async (req, res) => {
+        const firestoreAdmin = getFirestoreAdmin();
+        if (!firestoreAdmin) return res.status(503).json({ error: 'Database unavailable' });
+
+        const id = Array.isArray(req.params.id) ? req.params.id[0] : String(req.params.id || '');
+        const rawType = req.body?.type ?? req.body?.eventType;
+        const eventType = rawType === 'click' ? 'click' : rawType === 'impression' ? 'impression' : null;
+        if (!eventType || !id) {
+            return res.status(400).json({ error: 'Invalid tracking event' });
+        }
+
+        try {
+            const campaignRef = firestoreAdmin.collection('sponsoredCampaigns').doc(id);
+            const eventRef = campaignRef.collection('events').doc();
+            const nowMs = Date.now();
+            const nowIso = new Date(nowMs).toISOString();
+            const surface = String(req.body?.placement ?? req.body?.surface ?? 'home_carousel').slice(0, 40);
+
+            let recorded = false;
+            await firestoreAdmin.runTransaction(async (tx) => {
+                const snap = await tx.get(campaignRef);
+                if (!snap.exists) return;
+                const data = snap.data() || {};
+                const eligible =
+                    data.status === 'active' &&
+                    (data.paymentStatus === 'verified' || data.paymentStatus === 'not_required') &&
+                    Number(data.startAtMs || 0) <= nowMs &&
+                    Number(data.endAtMs || 0) > nowMs;
+                if (!eligible) return;
+
+                tx.set(eventRef, {
+                    type: eventType,
+                    surface,
+                    createdAt: nowIso,
+                    createdAtMs: nowMs,
+                });
+                const field = eventType === 'click' ? 'clicksCount' : 'impressionsCount';
+                tx.update(campaignRef, {
+                    [field]: Math.max(0, Number(data[field]) || 0) + 1,
+                });
+                recorded = true;
+            });
+
+            return res.json({ success: recorded });
+        } catch (err) {
+            return res.status(500).json({ error: 'Tracking error' });
+        }
+    });
+
+    // Announcements CRUD (admin-only)
+    app.post('/api/admin/announcements', requireAuth, requireAdmin, async (req: AuthRequest, res) => {
+        const firestoreAdmin = getFirestoreAdmin();
+        if (!firestoreAdmin) return res.status(503).json({ error: 'Database unavailable' });
+        try {
+            const body = req.body || {};
+            const title = String(body.title || '').trim().slice(0, 120);
+            const message = String(body.message || '').trim().slice(0, 1000);
+            if (!title || !message) return res.status(400).json({ error: 'Title and message are required' });
+
+            const category = VALID_ANNOUNCEMENT_CATEGORIES.has(body.category) ? body.category : 'platform';
+            const severity = VALID_ANNOUNCEMENT_SEVERITIES.has(body.severity) ? body.severity : 'info';
+            const status = VALID_ANNOUNCEMENT_STATUSES.has(body.status) ? body.status : 'draft';
+            const publishAtMs = Number(body.publishAtMs) || Date.now();
+            const expiresAtMs = body.expiresAtMs ? Number(body.expiresAtMs) : undefined;
+            const nowIso = new Date().toISOString();
+            const ref = firestoreAdmin.collection('announcements').doc();
+            const destType = String(body.ctaUrl || '').startsWith('/') ? 'internal' : 'external';
+            const ctaUrl = body.ctaUrl ? sanitizeServerDestinationUrl(body.ctaUrl, destType) : undefined;
+
+            const docData = {
+                id: ref.id,
+                title,
+                message,
+                category,
+                severity,
+                status,
+                pinned: Boolean(body.pinned),
+                ...(body.ctaLabel ? { ctaLabel: String(body.ctaLabel).trim().slice(0, 40) } : {}),
+                ...(ctaUrl ? { ctaUrl } : {}),
+                publishAt: new Date(publishAtMs).toISOString(),
+                publishAtMs,
+                ...(expiresAtMs ? { expiresAt: new Date(expiresAtMs).toISOString(), expiresAtMs } : {}),
+                createdByUid: req.user.uid,
+                createdAt: nowIso,
+                updatedAt: nowIso,
+            };
+
+            await ref.set(docData);
+            await writeAdminAuditLog(firestoreAdmin, req.user.uid, 'announcement.create', 'announcement', ref.id, { title, category, status });
+            return res.status(201).json({ success: true, announcement: docData });
+        } catch (err) {
+            return res.status(500).json({ error: 'Failed to create announcement' });
+        }
+    });
+
+    app.patch('/api/admin/announcements/:id', requireAuth, requireAdmin, async (req: AuthRequest, res) => {
+        const firestoreAdmin = getFirestoreAdmin();
+        if (!firestoreAdmin) return res.status(503).json({ error: 'Database unavailable' });
+        const id = Array.isArray(req.params.id) ? req.params.id[0] : String(req.params.id || '');
+        try {
+            const ref = firestoreAdmin.collection('announcements').doc(id);
+            const snap = await ref.get();
+            if (!snap.exists) return res.status(404).json({ error: 'Announcement not found' });
+
+            const body = req.body || {};
+            const updates: Record<string, unknown> = { updatedAt: new Date().toISOString() };
+            if (typeof body.title === 'string' && body.title.trim()) updates.title = body.title.trim().slice(0, 120);
+            if (typeof body.message === 'string' && body.message.trim()) updates.message = body.message.trim().slice(0, 1000);
+            if (body.category && VALID_ANNOUNCEMENT_CATEGORIES.has(body.category)) updates.category = body.category;
+            if (body.severity && VALID_ANNOUNCEMENT_SEVERITIES.has(body.severity)) updates.severity = body.severity;
+            if (body.status && VALID_ANNOUNCEMENT_STATUSES.has(body.status)) updates.status = body.status;
+            if (body.pinned !== undefined) updates.pinned = Boolean(body.pinned);
+            if (body.ctaLabel !== undefined) updates.ctaLabel = String(body.ctaLabel || '').trim().slice(0, 40);
+            if (body.ctaUrl !== undefined) {
+                const raw = String(body.ctaUrl || '').trim();
+                updates.ctaUrl = raw ? sanitizeServerDestinationUrl(raw, raw.startsWith('/') ? 'internal' : 'external') : '';
+            }
+            if (body.publishAtMs !== undefined) {
+                const pMs = Number(body.publishAtMs);
+                if (Number.isFinite(pMs)) {
+                    updates.publishAtMs = pMs;
+                    updates.publishAt = new Date(pMs).toISOString();
+                }
+            }
+            if (body.expiresAtMs !== undefined) {
+                const eMs = Number(body.expiresAtMs);
+                if (Number.isFinite(eMs) && eMs > 0) {
+                    updates.expiresAtMs = eMs;
+                    updates.expiresAt = new Date(eMs).toISOString();
+                }
+            }
+            await ref.update(updates);
+            await writeAdminAuditLog(firestoreAdmin, req.user.uid, 'announcement.update', 'announcement', id, { fields: Object.keys(updates) });
+            return res.json({ success: true, id, updates });
+        } catch (err) {
+            return res.status(500).json({ error: 'Failed to update announcement' });
+        }
+    });
+
+    app.post('/api/admin/announcements/:id/status', requireAuth, requireAdmin, async (req: AuthRequest, res) => {
+        const firestoreAdmin = getFirestoreAdmin();
+        if (!firestoreAdmin) return res.status(503).json({ error: 'Database unavailable' });
+        const id = Array.isArray(req.params.id) ? req.params.id[0] : String(req.params.id || '');
+        const status = String(req.body?.status || '').trim();
+        if (!VALID_ANNOUNCEMENT_STATUSES.has(status)) {
+            return res.status(400).json({ error: 'Invalid announcement status' });
+        }
+        try {
+            const ref = firestoreAdmin.collection('announcements').doc(id);
+            await ref.update({ status, updatedAt: new Date().toISOString() });
+            await writeAdminAuditLog(firestoreAdmin, req.user.uid, `announcement.status.${status}`, 'announcement', id, { status });
+            return res.json({ success: true, id, status });
+        } catch (err) {
+            return res.status(500).json({ error: 'Failed to update announcement status' });
+        }
+    });
+
+    app.delete('/api/admin/announcements/:id', requireAuth, requireAdmin, async (req: AuthRequest, res) => {
+        const firestoreAdmin = getFirestoreAdmin();
+        if (!firestoreAdmin) return res.status(503).json({ error: 'Database unavailable' });
+        const id = Array.isArray(req.params.id) ? req.params.id[0] : String(req.params.id || '');
+        try {
+            await firestoreAdmin.collection('announcements').doc(id).delete();
+            await writeAdminAuditLog(firestoreAdmin, req.user.uid, 'announcement.delete', 'announcement', id);
+            return res.json({ success: true, id });
+        } catch (err) {
+            return res.status(500).json({ error: 'Failed to delete announcement' });
+        }
+    });
+
+    // Featured content curation (admin-only)
+    app.put('/api/admin/featured', requireAuth, requireAdmin, async (req: AuthRequest, res) => {
+        const firestoreAdmin = getFirestoreAdmin();
+        if (!firestoreAdmin) return res.status(503).json({ error: 'Database unavailable' });
+        try {
+            const body = req.body || {};
+            const cleanIds = (arr: unknown) =>
+                Array.isArray(arr) ? arr.map((x) => String(x || '').trim()).filter(Boolean).slice(0, 50) : [];
+            const payload = {
+                featuredTrackIds: cleanIds(body.featuredTrackIds),
+                featuredArtistIds: cleanIds(body.featuredArtistIds),
+                recommendedNftIds: cleanIds(body.recommendedNftIds),
+                homepagePromos: Array.isArray(body.homepagePromos)
+                    ? body.homepagePromos.slice(0, 20).map((p: any, idx: number) => ({
+                          id: String(p?.id || `promo_${idx}`),
+                          title: String(p?.title || '').trim().slice(0, 100),
+                          subtitle: String(p?.subtitle || '').trim().slice(0, 200),
+                          ctaLabel: String(p?.ctaLabel || 'Explore').trim().slice(0, 40),
+                          destinationUrl: sanitizeServerDestinationUrl(
+                              p?.destinationUrl,
+                              String(p?.destinationUrl || '').startsWith('/') ? 'internal' : 'external'
+                          ) || '/discover',
+                          imageUrl: p?.imageUrl ? String(p.imageUrl).trim().slice(0, 512) : '',
+                          active: p?.active !== false,
+                          order: Number.isFinite(Number(p?.order)) ? Number(p.order) : idx,
+                      }))
+                    : [],
+                updatedByUid: req.user.uid,
+                updatedAt: new Date().toISOString(),
+            };
+            await firestoreAdmin.collection('platformContent').doc('featured').set(payload);
+            await writeAdminAuditLog(firestoreAdmin, req.user.uid, 'featured.update', 'featured', 'featured', {
+                tracks: payload.featuredTrackIds.length,
+                artists: payload.featuredArtistIds.length,
+                nfts: payload.recommendedNftIds.length,
+                promos: payload.homepagePromos.length,
+            });
+            return res.json({ success: true, featured: payload });
+        } catch (err) {
+            return res.status(500).json({ error: 'Failed to update featured content' });
+        }
+    });
+
+    // Platform tasks CRUD (admin-only)
+    app.post('/api/admin/tasks', requireAuth, requireAdmin, async (req: AuthRequest, res) => {
+        const firestoreAdmin = getFirestoreAdmin();
+        if (!firestoreAdmin) return res.status(503).json({ error: 'Database unavailable' });
+        try {
+            const body = req.body || {};
+            const title = String(body.title || '').trim().slice(0, 160);
+            if (!title) return res.status(400).json({ error: 'Task title is required' });
+            const rewardAmount = Math.max(0, Number(body.rewardAmount) || 0);
+            const category = VALID_TASK_CATEGORIES.has(body.category) ? body.category : 'Daily';
+            const nowIso = new Date().toISOString();
+            const ref = firestoreAdmin.collection('tasks').doc();
+            const docData = {
+                id: ref.id,
+                title,
+                description: String(body.description || '').trim().slice(0, 600),
+                category,
+                rewardAmount,
+                reward: `${rewardAmount} TJ`,
+                total: Math.max(1, Math.round(Number(body.total) || 1)),
+                actionLabel: String(body.actionLabel || 'Start').trim().slice(0, 40),
+                actionTarget: sanitizeServerDestinationUrl(body.actionTarget || '/discover', String(body.actionTarget || '').startsWith('/') ? 'internal' : 'external') || '/discover',
+                isFeatured: Boolean(body.isFeatured),
+                isActive: body.isActive !== false,
+                createdAt: nowIso,
+                updatedAt: nowIso,
+            };
+            await ref.set(docData);
+            await writeAdminAuditLog(firestoreAdmin, req.user.uid, 'task.create', 'task', ref.id, { title, category, rewardAmount });
+            return res.status(201).json({ success: true, task: docData });
+        } catch (err) {
+            return res.status(500).json({ error: 'Failed to create task' });
+        }
+    });
+
+    app.patch('/api/admin/tasks/:id', requireAuth, requireAdmin, async (req: AuthRequest, res) => {
+        const firestoreAdmin = getFirestoreAdmin();
+        if (!firestoreAdmin) return res.status(503).json({ error: 'Database unavailable' });
+        const id = Array.isArray(req.params.id) ? req.params.id[0] : String(req.params.id || '');
+        try {
+            const ref = firestoreAdmin.collection('tasks').doc(id);
+            const snap = await ref.get();
+            if (!snap.exists) return res.status(404).json({ error: 'Task not found' });
+            const body = req.body || {};
+            const updates: Record<string, unknown> = { updatedAt: new Date().toISOString() };
+            if (typeof body.title === 'string' && body.title.trim()) updates.title = body.title.trim().slice(0, 160);
+            if (typeof body.description === 'string') updates.description = body.description.trim().slice(0, 600);
+            if (body.category && VALID_TASK_CATEGORIES.has(body.category)) updates.category = body.category;
+            if (body.rewardAmount !== undefined) {
+                const amt = Math.max(0, Number(body.rewardAmount) || 0);
+                updates.rewardAmount = amt;
+                updates.reward = `${amt} TJ`;
+            }
+            if (body.total !== undefined) updates.total = Math.max(1, Math.round(Number(body.total) || 1));
+            if (body.actionLabel !== undefined) updates.actionLabel = String(body.actionLabel || 'Start').trim().slice(0, 40);
+            if (body.actionTarget !== undefined) updates.actionTarget = String(body.actionTarget || '/discover').trim().slice(0, 256);
+            if (body.isFeatured !== undefined) updates.isFeatured = Boolean(body.isFeatured);
+            if (body.isActive !== undefined) updates.isActive = Boolean(body.isActive);
+            await ref.update(updates);
+            await writeAdminAuditLog(firestoreAdmin, req.user.uid, 'task.update', 'task', id, { fields: Object.keys(updates) });
+            return res.json({ success: true, id, updates });
+        } catch (err) {
+            return res.status(500).json({ error: 'Failed to update task' });
+        }
+    });
+
+    app.delete('/api/admin/tasks/:id', requireAuth, requireAdmin, async (req: AuthRequest, res) => {
+        const firestoreAdmin = getFirestoreAdmin();
+        if (!firestoreAdmin) return res.status(503).json({ error: 'Database unavailable' });
+        const id = Array.isArray(req.params.id) ? req.params.id[0] : String(req.params.id || '');
+        try {
+            await firestoreAdmin.collection('tasks').doc(id).delete();
+            await writeAdminAuditLog(firestoreAdmin, req.user.uid, 'task.delete', 'task', id);
+            return res.json({ success: true, id });
+        } catch (err) {
+            return res.status(500).json({ error: 'Failed to delete task' });
+        }
+    });
+
+    // Admin audit logs (read-only, admin-only)
+    app.get('/api/admin/audit-logs', requireAuth, requireAdmin, async (req: AuthRequest, res) => {
+        const firestoreAdmin = getFirestoreAdmin();
+        if (!firestoreAdmin) return res.status(503).json({ error: 'Database unavailable' });
+        try {
+            const maxLimit = Math.min(200, Math.max(1, Number(req.query.limit) || 100));
+            const snap = await firestoreAdmin
+                .collection('adminAuditLogs')
+                .orderBy('createdAtMs', 'desc')
+                .limit(maxLimit)
+                .get();
+            const logs = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+            return res.json({ logs });
+        } catch (err) {
+            return res.status(500).json({ error: 'Failed to load audit logs' });
+        }
+    });
+
     // Global Express Error Handler for Multer & Security Errors
     app.use((err: any, req: express.Request, res: express.Response, next: express.NextFunction) => {
         console.error('[Server Internal Error]:', err?.message || err);
@@ -3997,6 +4859,7 @@ async function startServer() {
     });
 
     const isVercel = !!process.env.VERCEL;
+    let viteServer: { close: () => Promise<void> } | null = null;
 
     if (process.env.NODE_ENV === 'production' && !isVercel) {
         const distPath = path.join(process.cwd(), 'dist');
@@ -4013,6 +4876,7 @@ async function startServer() {
             server: { middlewareMode: true, hmr: false, ws: false },
             appType: 'spa',
         });
+        viteServer = vite;
         app.use('/@vite/client', async (req, res, next) => {
             try {
                 const transformed = await vite.transformRequest('/@vite/client');
@@ -4043,6 +4907,36 @@ async function startServer() {
 
     // Only start the listener if this file is run directly (not as a serverless function)
     if (!isVercel) {
+        httpServer.on('error', (err: NodeJS.ErrnoException) => {
+            console.error('[Server Listen Error]:', err?.message || err);
+            if (err.code === 'EADDRINUSE') {
+                process.exit(1);
+            }
+        });
+        let shuttingDown = false;
+        const shutdown = () => {
+            if (shuttingDown) return;
+            shuttingDown = true;
+            const forceExit = setTimeout(() => process.exit(0), 2000);
+            forceExit.unref?.();
+            Promise.resolve()
+                .then(() => viteServer?.close())
+                .catch(() => {})
+                .finally(() => {
+                    httpServer.close(() => {
+                        clearTimeout(forceExit);
+                        process.exit(0);
+                    });
+                });
+        };
+        process.once('SIGTERM', shutdown);
+        process.once('SIGINT', shutdown);
+        process.on('uncaughtException', (err) => {
+            console.error('[Server UncaughtException]:', err?.stack || err?.message || err);
+        });
+        process.on('unhandledRejection', (reason: any) => {
+            console.error('[Server UnhandledRejection]:', reason?.stack || reason?.message || reason);
+        });
         httpServer.listen(PORT, '0.0.0.0', () => {
             console.log(`Server running on http://localhost:${PORT}`);
         });
@@ -4052,7 +4946,10 @@ async function startServer() {
 }
 
 // Export the app for Vercel
-const appPromise = startServer();
+const appPromise = startServer().catch((err) => {
+    console.error('[Server Startup Error]:', err?.stack || err?.message || err);
+    throw err;
+});
 export default async (req: express.Request, res: express.Response) => {
     const app = await appPromise;
     app(req, res);

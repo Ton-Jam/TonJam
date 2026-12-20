@@ -615,6 +615,7 @@ export interface Transaction {
   network?: string;
 }
 
+/** @deprecated Use canonical SponsoredCampaign (/sponsoredCampaigns) instead. */
 export interface SponsoredContent {
   id: string;
   artistId: string;
@@ -631,6 +632,151 @@ export interface SponsoredContent {
   durationDays: number;
   startDate?: string;
   endDate?: string;
+  createdAt: string;
+}
+
+export type CampaignStatus =
+  | 'draft'
+  | 'pending_review'
+  | 'approved'
+  | 'active'
+  | 'paused'
+  | 'expired'
+  | 'archived'
+  | 'rejected';
+
+export type CampaignPaymentStatus =
+  | 'unpaid'
+  | 'not_required'
+  | 'pending_verification'
+  | 'verified'
+  | 'failed'
+  | 'refunded';
+
+export type CampaignType = 'track' | 'nft' | 'announcement' | 'partner' | 'event';
+export type CampaignDestinationType = 'internal' | 'external';
+export type CampaignPlacement = 'home_carousel' | 'discover_feed' | 'all';
+
+export interface SponsoredCampaign {
+  id: string;
+  schemaVersion: 2;
+  createdByUid: string;
+  createdByRole: 'admin' | 'artist' | 'partner';
+  artistId?: string;
+  advertiserName: string;
+  sourceLegacyCollection?: 'sponsoredContent' | 'sponsoredCampaigns';
+  sourceLegacyId?: string;
+
+  type: CampaignType;
+  title: string;
+  description: string;
+  ctaLabel: string;
+  badgeLabel: string;
+  bannerUrl: string;
+  bannerStoragePath?: string;
+  bannerAspectRatio?: string;
+  bannerContentType?: string;
+  bannerSizeBytes?: number;
+
+  destinationType: CampaignDestinationType;
+  destinationUrl: string;
+  targetEntityId?: string;
+
+  placement: CampaignPlacement;
+  priority: number;
+  startAt: string;
+  endAt: string;
+  startAtMs: number;
+  endAtMs: number;
+  durationDays: number;
+
+  status: CampaignStatus;
+  reviewedByUid?: string;
+  reviewedAt?: string;
+  reviewNotes?: string;
+  publishedAt?: string;
+  pausedAt?: string;
+  archivedAt?: string;
+
+  paymentRequired: boolean;
+  paymentStatus: CampaignPaymentStatus;
+  paymentAmount: string;
+  paymentCurrency: 'GRAM' | 'JAM' | 'TON';
+  paymentNetwork?: 'testnet' | 'mainnet';
+  paymentReference?: string;
+  paymentTxHash?: string;
+  paymentSenderWallet?: string;
+  paymentRecipientWallet?: string;
+  paymentVerifiedAt?: string;
+  paymentVerifiedBy?: 'onchain_verifier' | 'admin_waiver';
+
+  impressionsCount: number;
+  clicksCount: number;
+
+  createdAt: string;
+  updatedAt: string;
+  updatedByUid: string;
+}
+
+export type AnnouncementCategory =
+  | 'platform'
+  | 'feature'
+  | 'maintenance'
+  | 'partnership'
+  | 'promo';
+
+export type AnnouncementSeverity = 'info' | 'important' | 'warning';
+export type AnnouncementStatus = 'draft' | 'scheduled' | 'published' | 'archived';
+
+export interface Announcement {
+  id: string;
+  title: string;
+  body: string;
+  category: AnnouncementCategory;
+  severity: AnnouncementSeverity;
+  status: AnnouncementStatus;
+  ctaLabel?: string;
+  destinationUrl?: string;
+  publishAt: string;
+  expiresAt?: string;
+  publishAtMs: number;
+  expiresAtMs?: number;
+  pinned: boolean;
+  createdByUid: string;
+  createdAt: string;
+  updatedAt: string;
+  updatedByUid?: string;
+}
+
+export interface HomepagePromoItem {
+  id: string;
+  title: string;
+  subtitle: string;
+  ctaLabel: string;
+  destinationUrl: string;
+  imageUrl?: string;
+  active: boolean;
+  priority: number;
+}
+
+export interface PlatformFeaturedContent {
+  featuredTrackIds: string[];
+  featuredArtistIds: string[];
+  recommendedNftIds: string[];
+  homepagePromos: HomepagePromoItem[];
+  updatedAt: string;
+  updatedByUid?: string;
+}
+
+export interface AdminAuditLog {
+  id: string;
+  actorUid: string;
+  action: string;
+  targetCollection: string;
+  targetId: string;
+  beforeStatus?: string;
+  afterStatus?: string;
+  note?: string;
   createdAt: string;
 }
 

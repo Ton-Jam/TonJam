@@ -15,6 +15,27 @@ service firebase.storage {
       return isSignedIn() && request.auth.uid == userId;
     }
 
+    function isAdmin() {
+      return isSignedIn() && (
+        request.auth.token.admin == true ||
+        request.auth.token.role == 'admin' ||
+        firestore.exists(/databases/ai-studio-800dcbae-04f3-48d9-a67a-f46db160ac91/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidCampaignBannerMime() {
+      return request.resource.contentType in [
+               'image/jpeg',
+               'image/png',
+               'image/webp',
+               'image/avif'
+             ];
+    }
+
+    function isValidCampaignBannerSize() {
+      return request.resource.size > 0 && request.resource.size <= 5 * 1024 * 1024; // Maximum 5 MB
+    }
+
     function isValidAudioMime() {
       return request.resource.contentType in [
                'audio/mpeg',
@@ -118,6 +139,13 @@ service firebase.storage {
         request.resource.size <= 2 * 1024 * 1024 &&
         request.resource.contentType == 'application/json';
       allow delete: if isOwner(userId);
+    }
+
+    // 📢 Sponsored Campaign Banners (Admin-only writes, strict MIME & <= 5 MB)
+    match /campaigns/{campaignId}/{fileName} {
+      allow read: if true;
+      allow create, update: if isAdmin() && isValidCampaignBannerMime() && isValidCampaignBannerSize();
+      allow delete: if isAdmin();
     }
   }
 }

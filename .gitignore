@@ -48,3 +48,7 @@ expo-env.d.ts
 *.pem
 *.mobileprovision
 *service-account*.json
+
+# Acton / Tolk toolchain cache & compiled BOC outputs
+.acton/
+contracts/build/

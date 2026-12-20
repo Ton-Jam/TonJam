@@ -23,13 +23,13 @@ import {
   ArrowDownUp,
   Wallet as WalletIcon
 } from 'lucide-react';
-import { TonJamBackArrow } from '@/components/icons/TonJamBackArrow';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAudio } from '@/contexts/AudioContext';
 import { useTonConnectUI, useTonAddress } from '@tonconnect/ui-react';
 import { doc, getDoc } from 'firebase/firestore';
 import { db, auth } from '@/lib/firebase';
 import { authFetch } from '@/lib/apiClient';
+import { getActiveTonNetwork, getTonConfig } from '@/lib/tonConfig';
 import { TON_LOGO, JAM_PRICE_USD, TJ_COIN_ICON } from '@/constants';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { TestnetHubModal } from '@/components/TestnetHubModal';
@@ -168,13 +168,15 @@ const Wallet: React.FC = () => {
 
     setIsClaimingRoyalty(true);
     try {
+      const activeNetwork = getActiveTonNetwork();
+      const activeConfig = getTonConfig(activeNetwork);
       const response = await authFetch('/api/royalties/claim', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           recipientAddress: userAddress,
-          network: 'testnet',
-          chainId: -3,
+          network: activeNetwork,
+          chainId: activeConfig.chainId,
         }),
       });
       const data = await response.json();
@@ -205,38 +207,15 @@ const Wallet: React.FC = () => {
   return (
     <div className="w-full min-h-screen bg-[#080D1A] text-[#F5F7FB] pb-32 animate-in fade-in duration-500">
       {/* SCREEN HEADER */}
-      <div
-        style={{
-          background: 'var(--tj-header-bg, transparent)',
-          backdropFilter: 'none',
-          WebkitBackdropFilter: 'none',
-        }}
-        className="sticky top-0 z-30 bg-transparent backdrop-blur-none backdrop-filter-none border-none shadow-none px-3 py-4"
-      >
-        <div className="w-full flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <button
-              type="button"
-              onClick={() => navigate(-1)}
-              className="min-h-[44px] min-w-[44px] flex items-center gap-1.5 text-xs font-bold text-[#FFFFFF] hover:bg-white/10 transition-colors cursor-pointer bg-transparent border-none px-2.5 py-2 rounded-full"
-              aria-label="Go back"
-            >
-              <TonJamBackArrow size="sm" />
-              <span>Back</span>
-            </button>
-            <div>
-              <h1 className="text-xl sm:text-2xl font-black text-white tracking-tight leading-tight">
-                Wallet
-              </h1>
-            </div>
-          </div>
-
-          {/* Currency Toggle */}
-          <div className="bg-[#111C30] p-1 rounded-xl flex items-center gap-1 shadow-md shadow-black/20">
+      <PageHeader
+        title="Wallet"
+        showBack={true}
+        rightContent={
+          <div className="bg-[#111C30] p-1 rounded-xl flex items-center gap-1 shadow-md shadow-black/20 shrink-0">
             <button
               type="button"
               onClick={() => setCurrencyMode('CRYPTO')}
-              className={`px-3 py-1.5 rounded-lg text-[10px] font-bold uppercase tracking-wider transition-all cursor-pointer ${
+              className={`px-2.5 sm:px-3 py-1.5 rounded-lg text-[10px] font-bold uppercase tracking-wider whitespace-nowrap transition-all cursor-pointer ${
                 currencyMode === 'CRYPTO'
                   ? 'bg-[#229ED9] text-white shadow-md shadow-[#229ED9]/25'
                   : 'text-[#94A3B8] hover:text-white'
@@ -247,7 +226,7 @@ const Wallet: React.FC = () => {
             <button
               type="button"
               onClick={() => setCurrencyMode('USD')}
-              className={`px-3 py-1.5 rounded-lg text-[10px] font-bold uppercase tracking-wider transition-all cursor-pointer ${
+              className={`px-2.5 sm:px-3 py-1.5 rounded-lg text-[10px] font-bold uppercase tracking-wider whitespace-nowrap transition-all cursor-pointer ${
                 currencyMode === 'USD'
                   ? 'bg-[#229ED9] text-white shadow-md shadow-[#229ED9]/25'
                   : 'text-[#94A3B8] hover:text-white'
@@ -256,8 +235,8 @@ const Wallet: React.FC = () => {
               USD ($)
             </button>
           </div>
-        </div>
-      </div>
+        }
+      />
 
       <div className="w-full px-2 pt-4 space-y-6">
         {/* A. WALLET CONNECTION STATUS CARD */}

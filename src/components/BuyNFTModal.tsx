@@ -21,7 +21,7 @@ import { buyNFT, getActiveListingForNFT } from '@/services/marketplaceService';
 import { updateEngagementScore } from '@/services/engagementService';
 import { GasFeeDisplay } from '@/components/GasFeeDisplay';
 import { toast } from 'sonner';
-import { rejectMainnetChain } from '@/services/tonService';
+import { verifyChainMatchesNetwork, getActiveTonNetwork, getTonConfig } from '@/services/tonService';
 import { calculateDisplaySaleBreakdown } from '@/lib/fees';
 import {
   Dialog,
@@ -96,17 +96,19 @@ const BuyNFTModal: React.FC<BuyNFTModalProps> = ({ nft, onClose }) => {
   };
 
   const handlePurchase = () => {
+    const activeNetwork = getActiveTonNetwork();
+    const netConfig = getTonConfig(activeNetwork);
     if (!userAddress) {
       setTxState('connect_wallet');
-      toast.warning('Please connect your TON Testnet wallet to purchase this NFT.');
-      addNotification('Connect your TON Testnet wallet to continue.', 'warning');
+      toast.warning(`Please connect your ${netConfig.network} wallet to purchase this NFT.`);
+      addNotification(`Connect your ${netConfig.network} wallet to continue.`, 'warning');
       handleConnectWallet();
       return;
     }
     try {
-      rejectMainnetChain(tonConnectUI?.account?.chain);
+      verifyChainMatchesNetwork(tonConnectUI?.account?.chain, activeNetwork);
     } catch (err: any) {
-      toast.error(err?.message || 'Mainnet wallet detected. Please switch to TON Testnet (-3).');
+      toast.error(err?.message || `Please switch your wallet to ${netConfig.network} (${netConfig.chainId}).`);
       return;
     }
     if (
@@ -122,17 +124,19 @@ const BuyNFTModal: React.FC<BuyNFTModalProps> = ({ nft, onClose }) => {
   };
 
   const executePurchase = async () => {
+    const activeNetwork = getActiveTonNetwork();
+    const netConfig = getTonConfig(activeNetwork);
     triggerHaptic('medium');
     setIsConfirmOpen(false);
     setTxState('pending');
     setErrorMessage(null);
     addNotification('Requesting wallet confirmation...', 'info');
     const toastId = toast.loading('Transaction Pending...', {
-      description: 'Broadcasting payment instruction to TON Testnet (-3)...',
+      description: `Broadcasting payment instruction to ${netConfig.network} (${netConfig.chainId})...`,
     });
 
     try {
-      rejectMainnetChain(tonConnectUI?.account?.chain);
+      verifyChainMatchesNetwork(tonConnectUI?.account?.chain, activeNetwork);
       const listing = await getActiveListingForNFT(nft.id);
 
       if (!listing) {
@@ -177,7 +181,7 @@ const BuyNFTModal: React.FC<BuyNFTModalProps> = ({ nft, onClose }) => {
           targetId: nft.id,
           artistName: nft.artist || nft.creator,
           paymentAmount: nft.price,
-          paymentCurrency: 'TON',
+          paymentCurrency: 'GRAM',
         }
       );
 
@@ -275,7 +279,7 @@ const BuyNFTModal: React.FC<BuyNFTModalProps> = ({ nft, onClose }) => {
                     <p className="text-[9px] font-semibold text-[#A8B7CC] uppercase tracking-wider mb-0.5">
                       Total Paid
                     </p>
-                    <p className="text-[11px] font-mono font-bold text-white">{total} TON</p>
+                    <p className="text-[11px] font-mono font-bold text-white">{total} Gram</p>
                   </div>
                 </div>
               </div>
@@ -372,21 +376,21 @@ const BuyNFTModal: React.FC<BuyNFTModalProps> = ({ nft, onClose }) => {
                     <div className="flex justify-between items-center text-[#A8B7CC]">
                       <span>NFT Price</span>
                       <span className="font-mono font-bold text-white">
-                        {price.toFixed(2)} TON
+                        {price.toFixed(2)} Gram
                       </span>
                     </div>
 
                     <div className="flex justify-between items-center text-[#A8B7CC]">
                       <span>Platform Fee (5% included)</span>
                       <span className="font-mono font-semibold text-[#229ED9]">
-                        {platformFeeIncluded.toFixed(4)} TON
+                        {platformFeeIncluded.toFixed(4)} Gram
                       </span>
                     </div>
 
                     <div className="flex justify-between items-center text-[#A8B7CC]">
                       <span>Creator Royalty ({((nft.royalty ?? 5)).toFixed(0)}% included)</span>
                       <span className="font-mono font-semibold text-[#34D399]">
-                        {creatorRoyaltyIncluded.toFixed(4)} TON
+                        {creatorRoyaltyIncluded.toFixed(4)} Gram
                       </span>
                     </div>
 
@@ -403,9 +407,9 @@ const BuyNFTModal: React.FC<BuyNFTModalProps> = ({ nft, onClose }) => {
                     <div className="flex justify-between items-center pt-1">
                       <span className="text-xs font-bold text-white">Total Payable</span>
                       <div className="flex items-center gap-1.5">
-                        <img src={TON_LOGO} className="w-4 h-4" alt="TON" />
+                        <img src={TON_LOGO} className="w-4 h-4" alt="Gram" />
                         <span className="text-base font-bold font-mono text-[#229ED9]">
-                          {total} TON
+                          {total} Gram
                         </span>
                       </div>
                     </div>
@@ -422,7 +426,7 @@ const BuyNFTModal: React.FC<BuyNFTModalProps> = ({ nft, onClose }) => {
                             {split.label || 'Creator'} {(split.percentage * 100).toFixed(0)}%
                           </span>
                           <span className="text-[11px] font-mono font-semibold text-[#34D399]">
-                            +{(split.percentage * price).toFixed(2)} TON
+                            +{(split.percentage * price).toFixed(2)} Gram
                           </span>
                         </div>
                       ))}

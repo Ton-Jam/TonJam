@@ -17,7 +17,14 @@ import {
   Flame,
   ArrowRight,
   Clock,
+  MoreVertical,
 } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem,
+} from "@/components/ui/dropdown-menu";
 import { AnimatedHeart } from "@/components/common/AnimatedHeart";
 import { Track } from "@/types";
 import { getPlaceholderImage } from "@/lib/utils";
@@ -174,59 +181,59 @@ const SwipeableQueueItem: React.FC<SwipeableQueueItemProps> = React.memo(({
           </div>
         </div>
 
-        <div className="flex items-center gap-0.5 shrink-0">
-          {index > 0 && onPlayNext && (
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                onPlayNext(index);
-              }}
-              className="min-w-[36px] min-h-[36px] flex items-center justify-center text-zinc-400 hover:text-[#00A3FF] rounded-lg hover:bg-zinc-800 border-none bg-transparent cursor-pointer transition-colors"
-              title="Play next"
-              aria-label={`Play ${track.title} next`}
+        <div className="flex items-center shrink-0" onClick={(e) => e.stopPropagation()}>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button
+                type="button"
+                onClick={(e) => e.stopPropagation()}
+                aria-label={`More options for ${track.title}`}
+                className="min-w-[40px] min-h-[40px] flex items-center justify-center text-zinc-400 hover:text-white rounded-lg hover:bg-zinc-800 border-none bg-transparent cursor-pointer transition-colors outline-none"
+              >
+                <MoreVertical className="w-4 h-4" />
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent
+              align="end"
+              sideOffset={6}
+              className="w-44 rounded-xl bg-[#101828]/95 backdrop-blur-xl p-1.5 shadow-2xl border-0 ring-0 text-slate-100 z-[120]"
+              onClick={(e) => e.stopPropagation()}
             >
-              <ArrowUpToLine className="w-3.5 h-3.5" />
-            </button>
-          )}
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              onMoveTrack(index, "up");
-            }}
-            disabled={index === 0}
-            className="min-w-[36px] min-h-[36px] flex items-center justify-center text-zinc-400 hover:text-white disabled:opacity-20 rounded-lg hover:bg-zinc-800 border-none bg-transparent cursor-pointer transition-colors"
-            title="Move Up"
-            aria-label={`Move ${track.title} up`}
-          >
-            <ChevronUp className="w-4 h-4" />
-          </button>
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              onMoveTrack(index, "down");
-            }}
-            disabled={index === totalTracks - 1}
-            className="min-w-[36px] min-h-[36px] flex items-center justify-center text-zinc-400 hover:text-white disabled:opacity-20 rounded-lg hover:bg-zinc-800 border-none bg-transparent cursor-pointer transition-colors"
-            title="Move Down"
-            aria-label={`Move ${track.title} down`}
-          >
-            <ChevronDown className="w-4 h-4" />
-          </button>
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              onRemoveTrack(index);
-            }}
-            className="min-w-[36px] min-h-[36px] flex items-center justify-center text-zinc-400 hover:text-red-400 rounded-lg hover:bg-red-500/10 transition-colors border-none bg-transparent cursor-pointer"
-            title="Remove from queue"
-            aria-label={`Remove ${track.title} from queue`}
-          >
-            <Trash2 className="w-3.5 h-3.5" />
-          </button>
+              {index > 0 && onPlayNext && (
+                <DropdownMenuItem
+                  onSelect={() => onPlayNext(index)}
+                  className="min-h-[40px] px-3 rounded-lg gap-2.5 text-xs font-semibold text-slate-100 focus:bg-white/10 focus:text-white cursor-pointer"
+                >
+                  <ArrowUpToLine className="w-4 h-4 text-[#00A3FF]" />
+                  <span>Play Next</span>
+                </DropdownMenuItem>
+              )}
+              <DropdownMenuItem
+                disabled={index === 0}
+                onSelect={() => onMoveTrack(index, "up")}
+                className="min-h-[40px] px-3 rounded-lg gap-2.5 text-xs font-semibold text-slate-100 focus:bg-white/10 focus:text-white cursor-pointer"
+              >
+                <ChevronUp className="w-4 h-4 text-[#00A3FF]" />
+                <span>Move Up</span>
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                disabled={index === totalTracks - 1}
+                onSelect={() => onMoveTrack(index, "down")}
+                className="min-h-[40px] px-3 rounded-lg gap-2.5 text-xs font-semibold text-slate-100 focus:bg-white/10 focus:text-white cursor-pointer"
+              >
+                <ChevronDown className="w-4 h-4 text-[#00A3FF]" />
+                <span>Move Down</span>
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                variant="destructive"
+                onSelect={() => onRemoveTrack(index)}
+                className="min-h-[40px] px-3 rounded-lg gap-2.5 text-xs font-semibold text-rose-400 focus:bg-rose-500/15 focus:text-rose-300 cursor-pointer"
+              >
+                <Trash2 className="w-4 h-4" />
+                <span>Delete</span>
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
       </motion.div>
     </Reorder.Item>

@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAudio } from "@/contexts/AudioContext";
 import { useNFT } from "@/contexts/NFTContext";
@@ -6,6 +6,7 @@ import MusicCard from "@/components/common/MusicCard";
 import HorizontalShelf from "@/components/common/HorizontalShelf";
 import VerticalSectionListModal from "@/components/common/VerticalSectionListModal";
 import { getPlaceholderImage } from "@/lib/utils";
+import { subscribeFeaturedContent } from "@/services/featuredContentService";
 
 export const TrendingNFTMusicSection: React.FC = () => {
   const navigate = useNavigate();
@@ -34,6 +35,14 @@ export const TrendingNFTMusicSection: React.FC = () => {
     }
   };
 
+  const [curatedNftIds, setCuratedNftIds] = useState<string[]>([]);
+
+  useEffect(() => {
+    return subscribeFeaturedContent((data) => {
+      setCuratedNftIds(data.recommendedNftIds || []);
+    });
+  }, []);
+
   const displayNFTs = useMemo(() => {
     const list =
       allNFTs && allNFTs.length > 0
@@ -41,8 +50,14 @@ export const TrendingNFTMusicSection: React.FC = () => {
         : nfts && nfts.length > 0
         ? nfts
         : [];
-    return list;
-  }, [allNFTs, nfts]);
+    if (curatedNftIds.length === 0) return list;
+    const rank = new Map(curatedNftIds.map((id, i) => [id, i]));
+    return [...list].sort((a, b) => {
+      const ra = rank.has(a.id) ? rank.get(a.id)! : Number.MAX_SAFE_INTEGER;
+      const rb = rank.has(b.id) ? rank.get(b.id)! : Number.MAX_SAFE_INTEGER;
+      return ra - rb;
+    });
+  }, [allNFTs, nfts, curatedNftIds]);
 
   const shelfNFTs = useMemo(() => {
     return displayNFTs.slice(0, 10);

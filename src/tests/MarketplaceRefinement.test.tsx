@@ -377,12 +377,12 @@ describe('NFT Marketplace UI Refinement', () => {
     );
 
     expect(screen.getByText('NFT Price')).toBeInTheDocument();
-    expect(screen.getByText('10.00 TON')).toBeInTheDocument();
+    expect(screen.getByText('10.00 Gram')).toBeInTheDocument();
     expect(screen.getByText('Platform Fee (5% included)')).toBeInTheDocument();
-    expect(screen.getAllByText('0.5000 TON').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText('0.5000 Gram').length).toBeGreaterThanOrEqual(1);
     expect(screen.getByText('Network Fee')).toBeInTheDocument();
     expect(screen.getByText('Total Payable')).toBeInTheDocument();
-    expect(screen.getByText('10.05 TON')).toBeInTheDocument();
+    expect(screen.getByText('10.05 Gram')).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: /Confirm Purchase/i }));
 

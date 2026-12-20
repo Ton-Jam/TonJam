@@ -1,118 +1,38 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ChevronRight } from 'lucide-react';
-import { collection, getDocs, query, where } from 'firebase/firestore';
-import { db } from '@/lib/firebase';
+import { ChevronRight, ExternalLink } from 'lucide-react';
 import { getPlaceholderImage } from '@/lib/utils';
 import LazyArtworkImage from '@/components/common/LazyArtworkImage';
-import { SponsoredContent } from '@/types';
-
-interface SponsoredCardItem {
-  id: string;
-  tag: string;
-  artistName: string;
-  title: string;
-  description: string;
-  imageUrl?: string;
-  ctaLabel: string;
-  link: string;
-}
-
-const PARTNER_INVITE_CARDS: SponsoredCardItem[] = [
-  {
-    id: 'partner-spotlight-1',
-    tag: 'Sponsored Slot',
-    artistName: 'TonJam Partners',
-    title: 'Promote Music & NFT Drops',
-    description: 'Feature verified releases across global listeners and TON collectors.',
-    ctaLabel: 'Apply Now',
-    link: '/partnerships',
-  },
-  {
-    id: 'partner-spotlight-2',
-    tag: 'Creator Program',
-    artistName: 'TonJam Studio',
-    title: 'Launch Verified Audio NFTs',
-    description: 'Upload studio tracks, configure royalty splits, and mint on TON.',
-    ctaLabel: 'Open Studio',
-    link: '/studio',
-  },
-  {
-    id: 'partner-spotlight-3',
-    tag: 'Community',
-    artistName: 'TonJam Global',
-    title: 'Host Live Listening Rooms',
-    description: 'Engage fans worldwide with live audio spaces and reaction feeds.',
-    ctaLabel: 'Explore JamSpace',
-    link: '/jamspace',
-  },
-];
+import {
+  sanitizeCampaignDestinationUrl,
+  subscribeActiveCampaigns,
+  trackCampaignEvent,
+} from '@/services/campaignService';
+import type { SponsoredCampaign } from '@/types';
 
 export const SponsoredBannerCarousel: React.FC = () => {
   const navigate = useNavigate();
-  const [campaigns, setCampaigns] = useState<SponsoredContent[]>([]);
+  const [campaigns, setCampaigns] = useState<SponsoredCampaign[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
-  const [isLoading, setIsLoading] = useState(true);
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   useEffect(() => {
-    let isMounted = true;
-    async function fetchCampaigns() {
-      try {
-        const q = query(
-          collection(db, 'sponsoredContent'),
-          where('status', '==', 'approved')
-        );
-        const snap = await getDocs(q);
-        if (isMounted) {
-          if (!snap.empty) {
-            const fetched: SponsoredContent[] = [];
-            const now = new Date().toISOString();
-            snap.forEach((docSnap) => {
-              const data = docSnap.data() as SponsoredContent;
-              const isAfterStart = !data.startDate || data.startDate <= now;
-              const isBeforeEnd = !data.endDate || data.endDate >= now;
-              if (isAfterStart && isBeforeEnd) {
-                fetched.push({ ...data, id: docSnap.id });
-              }
-            });
-            setCampaigns(fetched);
-          } else {
-            setCampaigns([]);
-          }
-          setIsLoading(false);
-        }
-      } catch (err) {
-        console.warn('[SponsoredBannerCarousel] Failed to load sponsoredContent:', err);
-        if (isMounted) {
-          setCampaigns([]);
-          setIsLoading(false);
-        }
-      }
-    }
-    fetchCampaigns();
-    return () => {
-      isMounted = false;
-    };
+    const unsub = subscribeActiveCampaigns('home_carousel', (items) => {
+      setCampaigns(items);
+      setCurrentIndex(0);
+    });
+    return () => unsub();
   }, []);
 
-  const cards: SponsoredCardItem[] = React.useMemo(() => {
-    if (campaigns.length > 0) {
-      return campaigns.map((c) => ({
-        id: c.id,
-        tag: 'Sponsored',
-        artistName: c.artistName,
-        title: c.title,
-        description: c.description || 'Featured release on TonJam',
-        imageUrl: c.imageUrl,
-        ctaLabel: 'View Release',
-        link: c.link || (c.targetId ? `/track/${c.targetId}` : '/marketplace'),
-      }));
+  // Track impression for the active slide once per session
+  useEffect(() => {
+    const current = campaigns[currentIndex];
+    if (current?.id) {
+      trackCampaignEvent(current.id, 'impression', 'home_carousel');
     }
-    return isLoading ? [] : PARTNER_INVITE_CARDS;
-  }, [campaigns, isLoading]);
+  }, [campaigns, currentIndex]);
 
   const scrollToIndex = useCallback((index: number) => {
     const container = scrollContainerRef.current;
@@ -127,10 +47,10 @@ export const SponsoredBannerCarousel: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    if (isPaused || cards.length <= 1) return;
+    if (isPaused || campaigns.length <= 1) return;
     timerRef.current = setInterval(() => {
       setCurrentIndex((prev) => {
-        const next = (prev + 1) % cards.length;
+        const next = (prev + 1) % campaigns.length;
         scrollToIndex(next);
         return next;
       });
@@ -139,23 +59,28 @@ export const SponsoredBannerCarousel: React.FC = () => {
     return () => {
       if (timerRef.current) clearInterval(timerRef.current);
     };
-  }, [isPaused, cards.length, scrollToIndex]);
+  }, [isPaused, campaigns.length, scrollToIndex]);
 
-  if (cards.length === 0) {
+  if (campaigns.length === 0) {
     return null;
   }
 
-  const handleCardClick = (link: string) => {
-    if (link.startsWith('http')) {
-      window.open(link, '_blank', 'noopener,noreferrer');
+  const handleCardClick = (campaign: SponsoredCampaign) => {
+    const check = sanitizeCampaignDestinationUrl(campaign.destinationUrl || '');
+    if (!check.isValid) return;
+
+    trackCampaignEvent(campaign.id, 'click', 'home_carousel');
+
+    if (check.destinationType === 'external') {
+      window.open(check.normalizedUrl, '_blank', 'noopener,noreferrer');
     } else {
-      navigate(link);
+      navigate(check.normalizedUrl);
     }
   };
 
   return (
     <section
-      className="w-full space-y-2.5 select-none text-left"
+      className="w-full space-y-2.5 select-none text-left overflow-x-clip"
       aria-label="Sponsored Content Carousel"
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
@@ -164,13 +89,13 @@ export const SponsoredBannerCarousel: React.FC = () => {
     >
       <div className="flex items-center justify-between px-3">
         <h2 className="text-base sm:text-lg font-bold text-white tracking-tight">
-          Sponsored Music
+          Sponsored
         </h2>
-        {cards.length > 1 && (
+        {campaigns.length > 1 && (
           <div className="flex items-center gap-1.5">
-            {cards.map((card, idx) => (
+            {campaigns.map((campaign, idx) => (
               <button
-                key={`dot-${card.id}`}
+                key={`dot-${campaign.id}`}
                 type="button"
                 onClick={() => {
                   setCurrentIndex(idx);
@@ -193,57 +118,67 @@ export const SponsoredBannerCarousel: React.FC = () => {
         className="flex gap-3 overflow-x-auto no-scrollbar px-3 pb-1 w-full snap-x snap-mandatory overscroll-x-contain touch-pan-x"
         style={{ WebkitOverflowScrolling: 'touch' }}
       >
-        {cards.map((card) => (
-          <div
-            key={card.id}
-            role="button"
-            tabIndex={0}
-            onClick={() => handleCardClick(card.link)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                handleCardClick(card.link);
-              }
-            }}
-            className="relative w-[272px] min-[390px]:w-[300px] sm:w-[340px] h-[132px] sm:h-[144px] shrink-0 snap-start rounded-[4px] border border-white/10 hover:border-[#00B4D8]/35 overflow-hidden cursor-pointer group transition-all"
-          >
-            <div className="absolute inset-0 z-0">
-              <LazyArtworkImage
-                src={card.imageUrl || getPlaceholderImage(card.title)}
-                alt={card.title}
-                className="w-full h-full object-cover opacity-65 group-hover:scale-[1.03] transition-transform duration-500"
-              />
-              <div className="absolute inset-0 bg-gradient-to-r from-[#061426]/95 via-[#061426]/75 to-transparent" />
+        {campaigns.map((campaign) => {
+          const isExternal = campaign.destinationType === 'external';
+          return (
+            <div
+              key={campaign.id}
+              role="button"
+              tabIndex={0}
+              onClick={() => handleCardClick(campaign)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  handleCardClick(campaign);
+                }
+              }}
+              className="relative w-[88vw] max-w-[380px] sm:max-w-[440px] lg:max-w-[480px] aspect-[16/7] min-h-[140px] shrink-0 snap-start rounded-2xl bg-[#121620] overflow-hidden cursor-pointer group transition-transform active:scale-[0.99]"
+            >
+              <div className="absolute inset-0 z-0">
+                <LazyArtworkImage
+                  src={campaign.bannerUrl || getPlaceholderImage(campaign.title)}
+                  alt={campaign.title}
+                  className="w-full h-full object-cover opacity-75 group-hover:scale-[1.03] transition-transform duration-500"
+                />
+                <div className="absolute inset-0 bg-gradient-to-r from-[#080D1A]/95 via-[#080D1A]/65 to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#080D1A]/75 via-transparent to-transparent" />
+              </div>
+
+              <div className="relative z-10 h-full p-4 flex flex-col justify-between">
+                <div className="flex items-center justify-between gap-2 min-w-0">
+                  <span className="px-2 py-0.5 rounded-md bg-[#00B4D8]/20 text-[#00B4D8] text-[9px] font-bold uppercase tracking-wider shrink-0">
+                    {campaign.badgeLabel || 'SPONSORED'}
+                  </span>
+                  <span className="text-[10px] font-medium text-white/70 truncate">
+                    {campaign.advertiserName}
+                  </span>
+                </div>
+
+                <div className="space-y-0.5 min-w-0 max-w-[85%]">
+                  <h3 className="text-sm sm:text-base font-bold text-white truncate group-hover:text-[#00B4D8] transition-colors">
+                    {campaign.title}
+                  </h3>
+                  {campaign.description && (
+                    <p className="text-[11px] text-white/75 line-clamp-1">
+                      {campaign.description}
+                    </p>
+                  )}
+                </div>
+
+                <div className="flex items-center justify-between pt-0.5">
+                  <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#00B4D8] group-hover:text-white transition-colors">
+                    <span>{campaign.ctaLabel || 'Explore'}</span>
+                    {isExternal ? (
+                      <ExternalLink className="w-3 h-3" />
+                    ) : (
+                      <ChevronRight className="w-3.5 h-3.5" />
+                    )}
+                  </span>
+                </div>
+              </div>
             </div>
-
-            <div className="relative z-10 h-full p-3.5 flex flex-col justify-between">
-              <div className="flex items-center justify-between gap-2 min-w-0">
-                <span className="px-2 py-0.5 rounded-[2px] bg-[#00B4D8]/15 text-[#00B4D8] text-[9px] font-bold uppercase tracking-wider shrink-0">
-                  {card.tag}
-                </span>
-                <span className="text-[10px] font-medium text-[#A8B7CC] truncate">
-                  {card.artistName}
-                </span>
-              </div>
-
-              <div className="space-y-0.5 min-w-0">
-                <h3 className="text-sm font-bold text-white truncate group-hover:text-[#00B4D8] transition-colors">
-                  {card.title}
-                </h3>
-                <p className="text-[11px] text-[#A8B7CC] line-clamp-1">
-                  {card.description}
-                </p>
-              </div>
-
-              <div className="flex items-center justify-between pt-0.5">
-                <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#00B4D8] group-hover:text-white transition-colors">
-                  <span>{card.ctaLabel}</span>
-                  <ChevronRight className="w-3.5 h-3.5" />
-                </span>
-              </div>
-            </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
     </section>
   );

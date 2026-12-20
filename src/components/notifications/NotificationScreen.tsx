@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { WifiOff, Search } from 'lucide-react';
+import { WifiOff, Search, Megaphone, ChevronRight } from 'lucide-react';
 import { useTonJamNotifications } from './NotificationContext';
 import { TonJamNotification, NotificationFilter, NotificationQuickAction } from './types';
 import NotificationsHeader from './NotificationsHeader';
@@ -14,6 +14,9 @@ import NotificationSettings from './NotificationSettings';
 import { useAudio } from '@/contexts/AudioContext';
 import { toast } from 'sonner';
 import { useNavigate } from 'react-router-dom';
+import { subscribeLiveAnnouncements } from '@/services/announcementService';
+import { sanitizeCampaignDestinationUrl } from '@/services/campaignService';
+import type { Announcement } from '@/types';
 
 export const NotificationScreen: React.FC = () => {
   const { 
@@ -35,6 +38,11 @@ export const NotificationScreen: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [showSettings, setShowSettings] = useState(false);
   const [visibleCount, setVisibleCount] = useState(25);
+  const [announcements, setAnnouncements] = useState<Announcement[]>([]);
+
+  useEffect(() => {
+    return subscribeLiveAnnouncements(setAnnouncements);
+  }, []);
 
   // Reset pagination when filters change
   useEffect(() => {
@@ -320,6 +328,54 @@ export const NotificationScreen: React.FC = () => {
                   )}
                 </div>
               </div>
+
+              {/* PLATFORM ANNOUNCEMENTS */}
+              {announcements.length > 0 && activeFilter === 'all' && !searchQuery.trim() && (
+                <div className="px-4 flex flex-col gap-2">
+                  <span className="text-[10px] font-bold uppercase tracking-widest text-[#00B4D8]">
+                    Platform Announcements
+                  </span>
+                  {announcements.slice(0, 3).map((ann) => (
+                    <div
+                      key={ann.id}
+                      onClick={() => {
+                        if (!ann.destinationUrl) return;
+                        const check = sanitizeCampaignDestinationUrl(ann.destinationUrl);
+                        if (!check.isValid) return;
+                        if (check.destinationType === 'external') {
+                          window.open(check.normalizedUrl, '_blank', 'noopener,noreferrer');
+                        } else {
+                          navigate(check.normalizedUrl);
+                        }
+                      }}
+                      className={`rounded-2xl bg-[#121620] p-3.5 flex items-start justify-between gap-3 ${
+                        ann.destinationUrl ? 'cursor-pointer hover:bg-[#182032] transition-colors' : ''
+                      }`}
+                    >
+                      <div className="flex items-start gap-2.5 min-w-0 flex-1">
+                        <div className="w-8 h-8 rounded-xl bg-[#00B4D8]/15 flex items-center justify-center shrink-0 mt-0.5">
+                          <Megaphone className="w-4 h-4 text-[#00B4D8]" />
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center gap-2">
+                            <span className="text-[9px] font-bold uppercase tracking-wider text-[#00B4D8]">
+                              {ann.category}
+                            </span>
+                            <span className="text-[10px] text-white/40 tabular-nums">
+                              {new Date(ann.publishAt).toLocaleDateString()}
+                            </span>
+                          </div>
+                          <p className="text-xs font-bold text-white truncate mt-0.5">{ann.title}</p>
+                          <p className="text-[11px] text-white/65 line-clamp-2 mt-0.5">{ann.body}</p>
+                        </div>
+                      </div>
+                      {ann.destinationUrl && (
+                        <ChevronRight className="w-4 h-4 text-white/40 shrink-0 mt-2" />
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
 
               {/* CONTENT AREA: SKELETON, ERROR, OR GROUPED LIST */}
               {isLoading ? (

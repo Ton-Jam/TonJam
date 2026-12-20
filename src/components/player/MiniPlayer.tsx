@@ -240,16 +240,17 @@ export const MiniPlayer: React.FC<MiniPlayerProps> = ({
   // RENDER DROPPED-DOWN (COLLAPSED) FLOATING PILL
   if (isDroppedDown) {
     return (
+      <div
+        className={`tonjam-collapsed-dock fixed right-3 sm:right-6 bottom-0 z-40 transform-gpu will-change-transform transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          isMobileNavHidden ? 'is-nav-hidden' : ''
+        }`}
+      >
       <motion.div
         initial={{ y: 40, opacity: 0, scale: 0.9 }}
         animate={{ y: 0, opacity: 1, scale: 1 }}
         exit={{ y: 40, opacity: 0, scale: 0.9 }}
         transition={{ type: "spring", stiffness: 350, damping: 25 }}
-        className={`fixed right-3 sm:right-6 z-40 transition-all duration-300 ease-in-out ${
-          isMobileNavHidden
-            ? "is-nav-hidden bottom-[calc(env(safe-area-inset-bottom,0px)+0.75rem)] lg:bottom-6"
-            : "bottom-[var(--tonjam-collapsed-player-bottom,calc(var(--tj-nav-height,64px)+env(safe-area-inset-bottom,0px)+12px))] lg:bottom-6"
-        }`}
+        className={`relative ${isMobileNavHidden ? "is-nav-hidden" : ""}`}
         id="tonjam-dropped-down-player"
       >
         <div
@@ -354,10 +355,16 @@ export const MiniPlayer: React.FC<MiniPlayerProps> = ({
           />
         </div>
       </motion.div>
+      </div>
     );
   }
   // RENDER FULL MINI PLAYER BAR
   return (
+    <div
+      className={`tonjam-player-dock fixed left-0 right-0 lg:left-64 bottom-0 z-40 transform-gpu will-change-transform transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+        isMobileNavHidden ? 'is-nav-hidden' : ''
+      }`}
+    >
     <motion.div
       layoutId="tonjam-player-container"
       drag="y"
@@ -366,10 +373,8 @@ export const MiniPlayer: React.FC<MiniPlayerProps> = ({
       onDragEnd={handleDragEnd}
       onClick={() => setFullPlayerOpen(true)}
       whileTap={{ scale: 0.995 }}
-      className={`fixed left-0 right-0 lg:left-64 text-[#FFFFFF] font-sans border-none select-none z-40 flex flex-col overflow-hidden transition-all duration-200 ease-in-out cursor-pointer ${
-        isMobileNavHidden
-          ? "is-nav-hidden bottom-0 pb-[env(safe-area-inset-bottom,0px)]"
-          : "bottom-[var(--tonjam-mini-player-bottom,calc(var(--tj-nav-height,64px)+env(safe-area-inset-bottom,0px)))] lg:bottom-0"
+      className={`relative w-full text-[#FFFFFF] font-sans border-none select-none flex flex-col overflow-hidden cursor-pointer ${
+        isMobileNavHidden ? "is-nav-hidden pb-[env(safe-area-inset-bottom,0px)]" : ""
       }`}
       style={{
         touchAction: "none",
@@ -529,6 +534,7 @@ export const MiniPlayer: React.FC<MiniPlayerProps> = ({
         </div>
       </div>
     </motion.div>
+    </div>
   );
 };
 

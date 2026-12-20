@@ -18,6 +18,7 @@ import { TrendingNFTMusicSection } from "@/components/home/TrendingNFTMusicSecti
 import { FeaturedArtistsSection } from "@/components/home/FeaturedArtistsSection";
 import { HomePlaylistsSection } from "@/components/home/HomePlaylistsCollectionsSection";
 import { SponsoredBannerCarousel } from "@/components/home/SponsoredBannerCarousel";
+import { AnnouncementStrip } from "@/components/home/AnnouncementStrip";
 import { HomeFooter } from "@/components/home/HomeFooter";
 
 export const HomePage: React.FC = () => {
@@ -197,6 +198,9 @@ export const HomePage: React.FC = () => {
             activeCategory={activeCategory}
             onSelectCategory={setActiveCategory}
           />
+
+          {/* Live Platform Announcements */}
+          <AnnouncementStrip />
 
           {/* 4. INDEPENDENT FREE-FLOATING HOME SHELVES (1 -> 7) */}
           {/* Shelf 1: Sponsored Music */}

@@ -268,8 +268,8 @@ describe('Settings Screen', () => {
       </MemoryRouter>
     );
 
-    expect(screen.getByText('TON Balance')).toBeInTheDocument();
-    expect(screen.getByText('14.25 TON')).toBeInTheDocument();
+    expect(screen.getByText('GRAM Balance')).toBeInTheDocument();
+    expect(screen.getByText('14.25 GRAM')).toBeInTheDocument();
     const disconnectButton = screen.getByRole('button', { name: /Disconnect Wallet/i });
     fireEvent.click(disconnectButton);
     await waitFor(() => {

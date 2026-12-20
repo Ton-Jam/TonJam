@@ -15,7 +15,8 @@ import { doc, setDoc } from 'firebase/firestore';
 import { db, handleFirestoreError, OperationType } from '@/lib/firebase';
 import {
   TonNetwork,
-  TON_TESTNET_CONFIG,
+  getActiveTonNetwork,
+  getTonConfig,
   validateTonAddress,
   getTonViewerUrl,
   deployTonJamCollection,
@@ -70,14 +71,17 @@ export const CollectionContractPanel: React.FC<CollectionContractPanelProps> = (
   const [isDeploying, setIsDeploying] = useState(false);
   const [deployStage, setDeployStage] = useState<string | null>(null);
 
-  const activeNetwork: TonNetwork = 'testnet';
-  const protocolConfig = TON_TESTNET_CONFIG;
+  const activeNetwork: TonNetwork = network || getActiveTonNetwork();
+  const protocolConfig = getTonConfig(activeNetwork);
+  const isTestnet = activeNetwork === 'testnet';
+  const networkLabel = isTestnet ? 'Testnet (-3)' : 'Mainnet (-239)';
+  const networkTag = isTestnet ? 'Testnet -3' : 'Mainnet -239';
   const protocolContract: StudioCollectionContract = {
     id: `protocol-${activeNetwork}`,
-    name: `TonJam Protocol Collection (Testnet -3)`,
+    name: `TonJam Protocol Collection (${networkTag})`,
     contractAddress: protocolConfig.collectionAddress,
     network: activeNetwork,
-    description: 'Configured platform Tact TonJamCollection contract ready for instant NFT minting.',
+    description: 'Configured platform Tolk TonJamCollection contract ready for instant NFT minting.',
     isProtocolDefault: true,
   };
 
@@ -97,12 +101,12 @@ export const CollectionContractPanel: React.FC<CollectionContractPanelProps> = (
   const handleApplyCustomAddress = () => {
     const trimmed = customAddressInput.trim();
     if (!validateTonAddress(trimmed, activeNetwork)) {
-      toast.error('Please enter a valid TON Testnet (-3) collection contract address');
+      toast.error(`Please enter a valid ${protocolConfig.network} (${protocolConfig.chainId}) collection contract address`);
       return;
     }
     onSelectAddress(trimmed);
     setCustomMode(false);
-    toast.success('Custom TON Testnet collection contract selected');
+    toast.success(`Custom ${protocolConfig.network} collection contract selected`);
   };
 
   const handleDeployCollection = async (e: React.FormEvent) => {
@@ -129,7 +133,7 @@ export const CollectionContractPanel: React.FC<CollectionContractPanelProps> = (
           `${colName.trim()} music NFT collection curated by ${artistName} on TonJam.`,
         seller_fee_basis_points: royaltyBps,
         fee_recipient: walletAddress,
-        network: 'TON Testnet',
+        network: protocolConfig.network,
         created_by: artistName,
       };
 
@@ -205,10 +209,10 @@ export const CollectionContractPanel: React.FC<CollectionContractPanelProps> = (
           </div>
           <div>
             <h2 className="text-sm font-bold text-white tracking-tight">
-              Target TON Collection Contract
+              Target Collection Contract
             </h2>
             <p className="text-xs text-slate-400">
-              Select a configured collection contract or deploy your own Tact smart contract.
+              Select a configured collection contract or deploy your own Tolk smart contract.
             </p>
           </div>
         </div>
@@ -220,7 +224,7 @@ export const CollectionContractPanel: React.FC<CollectionContractPanelProps> = (
               setCustomMode((prev) => !prev);
               setShowDeployForm(false);
             }}
-            className="px-3 py-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] text-xs font-semibold text-slate-200 transition-colors cursor-pointer border-0 outline-none"
+            className="px-3 py-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] text-xs font-semibold text-slate-200 transition-colors cursor-pointer outline-none"
           >
             {customMode ? 'Close Address Input' : 'Custom Address'}
           </button>
@@ -230,7 +234,7 @@ export const CollectionContractPanel: React.FC<CollectionContractPanelProps> = (
               setShowDeployForm((prev) => !prev);
               setCustomMode(false);
             }}
-            className="px-3 py-2 rounded-xl bg-[#0088CC]/20 hover:bg-[#0088CC]/30 text-xs font-semibold text-[#38BDF8] transition-colors flex items-center gap-1.5 cursor-pointer border-0 outline-none"
+            className="px-3 py-2 rounded-xl bg-[#0088CC]/20 hover:bg-[#0088CC]/30 text-xs font-semibold text-[#38BDF8] transition-colors flex items-center gap-1.5 cursor-pointer outline-none"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>Deploy Contract</span>
@@ -240,7 +244,9 @@ export const CollectionContractPanel: React.FC<CollectionContractPanelProps> = (
 
       {/* Configured & Artist Collection Selector */}
       <div className="grid grid-cols-1 gap-2.5">
-        {[protocolContract, ...compatibleCollections].map((col) => {
+        {[protocolContract, ...compatibleCollections]
+          .filter((col) => Boolean(col.contractAddress))
+          .map((col) => {
           const active = selectedAddress === col.contractAddress;
           return (
             <div
@@ -287,7 +293,7 @@ export const CollectionContractPanel: React.FC<CollectionContractPanelProps> = (
                 <button
                   type="button"
                   onClick={() => handleCopy(col.contractAddress)}
-                  className="p-2 rounded-lg bg-white/[0.05] hover:bg-white/[0.12] text-slate-300 hover:text-white transition-colors cursor-pointer border-0 outline-none"
+                  className="p-2 rounded-lg bg-white/[0.05] hover:bg-white/[0.12] text-slate-300 hover:text-white transition-colors cursor-pointer outline-none"
                   title="Copy contract address"
                 >
                   {copiedAddr === col.contractAddress ? (
@@ -315,20 +321,20 @@ export const CollectionContractPanel: React.FC<CollectionContractPanelProps> = (
       {customMode && (
         <div className="p-4 rounded-xl bg-[#0D131F] space-y-3">
           <label className="block text-xs font-semibold text-slate-300">
-            Enter Existing Testnet Collection Contract Address
+            Enter Existing {networkLabel} Collection Contract Address
           </label>
           <div className="flex flex-col sm:flex-row gap-2">
             <input
               type="text"
               value={customAddressInput}
               onChange={(e) => setCustomAddressInput(e.target.value)}
-              placeholder="kQ..."
-              className="flex-1 px-3.5 py-2.5 rounded-xl bg-[#182032] text-xs font-mono text-white placeholder:text-slate-500 border-0 outline-none"
+              placeholder={isTestnet ? 'kQ...' : 'EQ...'}
+              className="flex-1 px-3.5 py-2.5 rounded-xl bg-[#182032] text-xs font-mono text-white placeholder:text-slate-500 outline-none"
             />
             <button
               type="button"
               onClick={handleApplyCustomAddress}
-              className="px-4 py-2.5 rounded-xl bg-[#0088CC] hover:bg-[#0077B3] text-xs font-bold text-white transition-colors cursor-pointer border-0 outline-none"
+              className="px-4 py-2.5 rounded-xl bg-[#0088CC] hover:bg-[#0077B3] text-xs font-bold text-white transition-colors cursor-pointer outline-none"
             >
               Use Contract
             </button>
@@ -336,17 +342,17 @@ export const CollectionContractPanel: React.FC<CollectionContractPanelProps> = (
         </div>
       )}
 
-      {/* Deploy New Tact Collection Contract Form */}
+      {/* Deploy New Tolk Collection Contract Form */}
       {showDeployForm && (
         <form onSubmit={handleDeployCollection} className="p-4 rounded-xl bg-[#0D131F] space-y-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Sparkles className="w-4 h-4 text-[#38BDF8]" />
               <span className="text-xs font-bold text-white">
-                Deploy Dedicated TON Collection Contract (Testnet)
+                Deploy Dedicated Collection Contract ({networkTag})
               </span>
             </div>
-            <span className="text-[11px] font-mono tabular-nums text-slate-400">~0.1 TON gas</span>
+            <span className="text-[11px] font-mono tabular-nums text-slate-400">~0.1 GRAM gas</span>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -357,7 +363,7 @@ export const CollectionContractPanel: React.FC<CollectionContractPanelProps> = (
                 value={colName}
                 onChange={(e) => setColName(e.target.value)}
                 placeholder="e.g. Midnight Analog Masters Vol. 1"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#182032] text-xs text-white placeholder:text-slate-500 border-0 outline-none"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#182032] text-xs text-white placeholder:text-slate-500 outline-none"
                 required
               />
             </div>
@@ -373,7 +379,7 @@ export const CollectionContractPanel: React.FC<CollectionContractPanelProps> = (
                 step="0.5"
                 value={colRoyaltyPct}
                 onChange={(e) => setColRoyaltyPct(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#182032] text-xs font-mono tabular-nums text-white border-0 outline-none"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#182032] text-xs font-mono tabular-nums text-white outline-none"
               />
             </div>
           </div>
@@ -387,7 +393,7 @@ export const CollectionContractPanel: React.FC<CollectionContractPanelProps> = (
               value={colDescription}
               onChange={(e) => setColDescription(e.target.value)}
               placeholder="On-chain audio master collection pinned on Pinata IPFS"
-              className="w-full px-3.5 py-2.5 rounded-xl bg-[#182032] text-xs text-white placeholder:text-slate-500 border-0 outline-none"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[#182032] text-xs text-white placeholder:text-slate-500 outline-none"
             />
           </div>
 
@@ -403,7 +409,7 @@ export const CollectionContractPanel: React.FC<CollectionContractPanelProps> = (
               <button
                 type="button"
                 onClick={() => tonConnectUI.openModal()}
-                className="px-4 py-2.5 rounded-xl bg-[#0088CC] hover:bg-[#0077B3] text-xs font-bold text-white flex items-center gap-2 cursor-pointer border-0 outline-none"
+                className="px-4 py-2.5 rounded-xl bg-[#0088CC] hover:bg-[#0077B3] text-xs font-bold text-white flex items-center gap-2 cursor-pointer outline-none"
               >
                 <Wallet className="w-3.5 h-3.5" />
                 <span>Connect Wallet to Deploy</span>
@@ -412,7 +418,7 @@ export const CollectionContractPanel: React.FC<CollectionContractPanelProps> = (
               <button
                 type="submit"
                 disabled={isDeploying}
-                className="px-4 py-2.5 rounded-xl bg-[#0088CC] hover:bg-[#0077B3] disabled:opacity-60 text-xs font-bold text-white flex items-center gap-2 cursor-pointer border-0 outline-none"
+                className="px-4 py-2.5 rounded-xl bg-[#0088CC] hover:bg-[#0077B3] disabled:opacity-60 text-xs font-bold text-white flex items-center gap-2 cursor-pointer outline-none"
               >
                 {isDeploying ? (
                   <>
@@ -431,7 +437,7 @@ export const CollectionContractPanel: React.FC<CollectionContractPanelProps> = (
             <button
               type="button"
               onClick={() => setShowDeployForm(false)}
-              className="px-3 py-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] text-xs font-semibold text-slate-300 cursor-pointer border-0 outline-none"
+              className="px-3 py-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] text-xs font-semibold text-slate-300 cursor-pointer outline-none"
             >
               Cancel
             </button>
@@ -448,8 +454,10 @@ export const CollectionContractPanel: React.FC<CollectionContractPanelProps> = (
             }`}
           />
           {isSelectedValid
-            ? 'Active Contract Verified (Testnet -3)'
-            : 'Invalid or unselected contract address'}
+            ? `Active Contract Verified (${networkTag})`
+            : selectedAddress
+              ? 'Invalid contract address for active network'
+              : `No ${networkLabel} collection address configured yet`}
         </span>
         {selectedAddress && !protocolContract.contractAddress.includes(selectedAddress) && !compatibleCollections.some(c => c.contractAddress === selectedAddress) && (
           <span className="font-mono text-slate-300">{shortAddress(selectedAddress, 8, 6)}</span>

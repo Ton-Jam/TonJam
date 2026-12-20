@@ -1,0 +1,45 @@
+[package]
+name = "tonjam-contracts"
+version = "1.0.0"
+description = "TonJam Music NFT Collection, Staking Item, and TEP-62/64/66 Marketplace smart contracts in Tolk 1.5"
+license = "MIT"
+
+[toolchain]
+acton = "1.2.1"
+
+[contracts.TonJamNFTItem]
+display-name = "TonJamNFTItem"
+src = "contracts/tolk/TonJamNFTItem.tolk"
+depends = []
+
+[contracts.TonJamCollection]
+display-name = "TonJamCollection"
+src = "contracts/tolk/TonJamCollection.tolk"
+depends = ["TonJamNFTItem"]
+
+[contracts.TonJamMarketplace]
+display-name = "TonJamMarketplace"
+src = "contracts/tolk/TonJamMarketplace.tolk"
+depends = ["TonJamNFTItem"]
+
+[wrappers.tolk]
+output-dir = "contracts/wrappers"
+
+[wrappers.typescript]
+output-dir = "src/contracts/tolk"
+
+[fmt]
+indent_size = 4
+
+[test]
+include = ["tests/**/*.test.tolk"]
+
+[scripts]
+deploy-collection = "acton script scripts/tolk/deploy-collection.tolk"
+deploy-marketplace = "acton script scripts/tolk/deploy-marketplace.tolk"
+
+[import-mappings]
+acton = ".acton"
+contracts = "contracts"
+tests = "tests"
+wrappers = "contracts/wrappers"

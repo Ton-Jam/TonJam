@@ -1,4 +1,5 @@
 import { getHttpEndpoint } from '@orbs-network/ton-access';
+import { getActiveTonNetwork, getTonConfig } from '@/lib/tonConfig';
 
 export type CongestionLevel = 'low' | 'moderate' | 'high';
 export type PriorityTier = 'eco' | 'fast' | 'priority';
@@ -57,13 +58,15 @@ let lastPriceFetchTime = 0;
  */
 export async function getActiveTonEndpoint(): Promise<string> {
   if (cachedEndpoint) return cachedEndpoint;
+  const activeNetwork = getActiveTonNetwork();
+  const netConfig = getTonConfig(activeNetwork);
   try {
-    const endpoint = await getHttpEndpoint({ network: 'testnet' });
+    const endpoint = await getHttpEndpoint({ network: activeNetwork });
     cachedEndpoint = endpoint;
     return endpoint;
   } catch (err) {
-    console.warn('[tonGasService] Orbs access Testnet endpoint fallback to testnet.toncenter:', err);
-    return 'https://testnet.toncenter.com/api/v2/jsonRPC';
+    console.warn(`[tonGasService] Orbs access ${netConfig.network} endpoint fallback to toncenter:`, err);
+    return netConfig.endpoint;
   }
 }
 
@@ -153,9 +156,12 @@ export async function fetchNetworkCongestion(): Promise<NetworkCongestionData> {
       }
     }
   } catch {
-    // Secondary probe using testnet toncenter direct REST endpoint
+    // Secondary probe using active network toncenter direct REST endpoint
     try {
-      const backupRes = await fetch('https://testnet.toncenter.com/api/v2/getMasterchainInfo');
+      const restBase = getActiveTonNetwork() === 'testnet'
+        ? 'https://testnet.toncenter.com'
+        : 'https://toncenter.com';
+      const backupRes = await fetch(`${restBase}/api/v2/getMasterchainInfo`);
       const roundTrip = Math.round(performance.now() - startTime);
       latencyMs = roundTrip;
       if (backupRes.ok) {

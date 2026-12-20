@@ -43,6 +43,12 @@ import {
 } from "@/utils/audioSource";
 import { updateEngagementScore } from "@/services/engagementService";
 import { recordListeningActivity } from "@/services/recommendationService";
+import {
+  subscribeActiveCampaigns,
+  submitArtistCampaignRequest,
+  transitionCampaignStatus,
+  CANONICAL_CAMPAIGNS_COLLECTION,
+} from "@/services/campaignService";
 import { authFetch } from "@/lib/apiClient";
 import {
   db,
@@ -1314,16 +1320,32 @@ export const AudioProvider: React.FC<{ children: React.ReactNode }> = ({
         (error) => handleFirestoreError(error, OperationType.LIST, "posts"),
       );
 
-      const sponsoredUnsubscribe = onSnapshot(
-        collection(db, "sponsoredContent"),
-        (snapshot) => {
-          const sponsored = snapshot.docs.map(
-            (doc) => ({ id: doc.id, ...doc.data() }) as SponsoredContent,
-          );
-          setSponsoredPosts(sponsored);
+      const sponsoredUnsubscribe = subscribeActiveCampaigns(
+        "all",
+        (campaigns) => {
+          const mapped: SponsoredContent[] = campaigns.map((c) => ({
+            id: c.id,
+            artistId: c.artistId || c.createdByUid,
+            artistName: c.advertiserName,
+            type:
+              c.type === "track" || c.type === "nft" || c.type === "announcement"
+                ? c.type
+                : "announcement",
+            title: c.title,
+            description: c.description,
+            imageUrl: c.bannerUrl,
+            targetId: c.targetEntityId,
+            link: c.destinationUrl,
+            status: "approved",
+            paymentAmount: c.paymentAmount,
+            paymentCurrency: c.paymentCurrency === "JAM" ? "JAM" : "GRAM",
+            durationDays: c.durationDays,
+            startDate: c.startAt,
+            endDate: c.endAt,
+            createdAt: c.createdAt,
+          }));
+          setSponsoredPosts(mapped);
         },
-        (error) =>
-          handleFirestoreError(error, OperationType.LIST, "sponsoredContent"),
       );
 
       const usersUnsubscribe = onSnapshot(
@@ -5141,21 +5163,39 @@ export const AudioProvider: React.FC<{ children: React.ReactNode }> = ({
       if (!auth.currentUser)
         throw new Error("Must be logged in to submit sponsorship");
 
-      const sponsorshipData = {
-        ...data,
-        artistId: auth.currentUser.uid,
-        artistName: userProfile.name,
-        status: "pending",
-        createdAt: new Date().toISOString(),
-      };
+      const days = Math.min(365, Math.max(1, Number(data.durationDays) || 7));
+      const startAt = new Date().toISOString();
+      const endAt = new Date(Date.now() + days * 24 * 60 * 60 * 1000).toISOString();
 
-      await addDoc(collection(db, "sponsoredContent"), sponsorshipData);
+      await submitArtistCampaignRequest({
+        title: data.title || "Sponsored Release",
+        description: data.description || "",
+        advertiserName: data.artistName || userProfile.name || "TonJam Creator",
+        ctaLabel: "Explore",
+        badgeLabel: "SPONSORED",
+        type: data.type || "track",
+        bannerUrl: data.imageUrl || "",
+        destinationUrl:
+          data.link || (data.targetId ? `/track/${data.targetId}` : "/marketplace"),
+        targetEntityId: data.targetId,
+        placement: "home_carousel",
+        priority: 10,
+        startAt,
+        endAt,
+        paymentRequired: true,
+        paymentAmount: String(data.paymentAmount || "10"),
+        paymentCurrency: (data.paymentCurrency as "GRAM" | "JAM" | "TON") || "GRAM",
+      });
       addNotification(
-        "Sponsorship request submitted for consideration",
+        "Campaign submitted for editorial review. Payment is verified separately.",
         "success",
       );
     } catch (error) {
-      handleFirestoreError(error, OperationType.CREATE, "sponsoredContent");
+      handleFirestoreError(
+        error,
+        OperationType.CREATE,
+        CANONICAL_CAMPAIGNS_COLLECTION,
+      );
     } finally {
       setIsLoading(false);
     }
@@ -5165,17 +5205,27 @@ export const AudioProvider: React.FC<{ children: React.ReactNode }> = ({
     if (userProfile.role !== "admin") return;
     setIsLoading(true);
     try {
-      await updateDoc(doc(db, "sponsoredContent", id), {
-        status: "approved",
-        startDate: new Date().toISOString(),
-        endDate: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(), // Default 7 days
-      });
-      addNotification("Sponsorship approved and payment accepted", "success");
+      const target = await import("firebase/firestore").then((m) =>
+        m.getDoc(m.doc(db, CANONICAL_CAMPAIGNS_COLLECTION, id)),
+      );
+      if (!target.exists()) {
+        throw new Error("Campaign not found in canonical collection.");
+      }
+      const raw = target.data() as any;
+      await transitionCampaignStatus(
+        { id: target.id, ...raw },
+        "approved",
+        "Editorial approval granted; payment still requires verification.",
+      );
+      addNotification(
+        "Editorial approval saved. Payment must be verified separately before publishing.",
+        "info",
+      );
     } catch (error) {
       handleFirestoreError(
         error,
         OperationType.UPDATE,
-        `sponsoredContent/${id}`,
+        `${CANONICAL_CAMPAIGNS_COLLECTION}/${id}`,
       );
     } finally {
       setIsLoading(false);
@@ -5186,13 +5236,20 @@ export const AudioProvider: React.FC<{ children: React.ReactNode }> = ({
     if (userProfile.role !== "admin") return;
     setIsLoading(true);
     try {
-      await updateDoc(doc(db, "sponsoredContent", id), { status: "rejected" });
-      addNotification("Sponsorship request rejected", "info");
+      const target = await import("firebase/firestore").then((m) =>
+        m.getDoc(m.doc(db, CANONICAL_CAMPAIGNS_COLLECTION, id)),
+      );
+      if (!target.exists()) {
+        throw new Error("Campaign not found in canonical collection.");
+      }
+      const raw = target.data() as any;
+      await transitionCampaignStatus({ id: target.id, ...raw }, "rejected");
+      addNotification("Campaign request rejected", "info");
     } catch (error) {
       handleFirestoreError(
         error,
         OperationType.UPDATE,
-        `sponsoredContent/${id}`,
+        `${CANONICAL_CAMPAIGNS_COLLECTION}/${id}`,
       );
     } finally {
       setIsLoading(false);

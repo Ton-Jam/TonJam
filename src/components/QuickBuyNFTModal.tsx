@@ -14,7 +14,7 @@ import {
   RotateCcw,
 } from 'lucide-react';
 import { useTonConnectUI } from '@tonconnect/ui-react';
-import { buyNFT, monitorTransaction, rejectMainnetChain } from '@/services/tonService';
+import { buyNFT, monitorTransaction, verifyChainMatchesNetwork, getActiveTonNetwork, getTonConfig } from '@/services/tonService';
 import { calculateDisplaySaleBreakdown } from '@/lib/fees';
 import { authFetch } from '@/lib/apiClient';
 import { auth } from '@/lib/firebase';
@@ -152,7 +152,7 @@ export const QuickBuyNFTModal: React.FC<QuickBuyNFTModalProps> = ({
   const numericPrice = useMemo(() => {
     if (!nft?.price) return 0;
     if (typeof nft.price === 'number') return nft.price;
-    const cleaned = String(nft.price).replace(/,/g, '').replace(/ TON/gi, '').trim();
+    const cleaned = String(nft.price).replace(/,/g, '').replace(/\s*(TON|GRAMS?)/gi, '').trim();
     const parsed = parseFloat(cleaned);
     return isNaN(parsed) ? 0 : parsed;
   }, [nft?.price]);
@@ -225,36 +225,41 @@ export const QuickBuyNFTModal: React.FC<QuickBuyNFTModalProps> = ({
     });
 
     try {
-      rejectMainnetChain(tonConnectUI?.account?.chain);
+      const activeNetwork = getActiveTonNetwork();
+      const netConfig = getTonConfig(activeNetwork);
+      verifyChainMatchesNetwork(tonConnectUI?.account?.chain, activeNetwork);
 
       if (nft.owner === userWalletAddress) {
         throw new Error('Cannot purchase your own NFT.');
       }
 
       setTxState('pending');
-      setPendingStageText('Awaiting TON Testnet (-3) wallet signature...');
+      setPendingStageText(`Awaiting ${netConfig.network} (${netConfig.chainId}) wallet signature...`);
       setErrorMessage(null);
       addNotification(`Authorizing purchase of ${nft.title}...`, 'info');
 
       const ownerTarget = nft.owner;
-      const formattedPriceStr = `${numericPrice} TON`;
+      const formattedPriceStr = `${numericPrice} Gram`;
 
       const txHash = await buyNFT(
         tonConnectUI,
         ownerTarget,
-        formattedPriceStr,
+        String(numericPrice),
         nft.title,
-        nft.royaltySplits || []
+        nft.royaltySplits || [],
+        undefined,
+        undefined,
+        activeNetwork
       );
 
       setConfirmedTxHash(txHash || '');
-      setPendingStageText('Confirming transaction on TON Testnet (-3)...');
+      setPendingStageText(`Confirming transaction on ${netConfig.network} (${netConfig.chainId})...`);
 
       const confirmed = await monitorTransaction(
         txHash,
         (status) => {
           if (status === 'pending') {
-            setPendingStageText('Broadcasting transaction to TON Testnet...');
+            setPendingStageText(`Broadcasting transaction to ${netConfig.network}...`);
           } else if (status === 'confirming') {
             setPendingStageText('Waiting for on-chain confirmation...');
           } else if (status === 'failed') {
@@ -264,11 +269,11 @@ export const QuickBuyNFTModal: React.FC<QuickBuyNFTModalProps> = ({
         ownerTarget,
         12,
         3000,
-        { senderAddress: userWalletAddress }
+        { senderAddress: userWalletAddress, network: activeNetwork }
       );
 
       if (!confirmed) {
-        throw new Error('Transaction could not be confirmed on the TON Testnet blockchain.');
+        throw new Error(`Transaction could not be confirmed on ${netConfig.network}.`);
       }
 
       if (auth.currentUser) {
@@ -279,8 +284,8 @@ export const QuickBuyNFTModal: React.FC<QuickBuyNFTModalProps> = ({
             nftId: nft.id,
             txHash,
             buyerWalletAddress: userWalletAddress,
-            network: 'testnet',
-            chainId: -3,
+            network: activeNetwork,
+            chainId: netConfig.chainId,
           }),
         });
         const settleData = await settleRes.json().catch(() => ({}));
@@ -292,7 +297,7 @@ export const QuickBuyNFTModal: React.FC<QuickBuyNFTModalProps> = ({
       setTxState('success');
       toast.success(`Successfully collected "${nft.title}"!`, {
         id: toastId,
-        description: `Confirmed on TON Testnet for ${formattedPriceStr}. Added to your library.`,
+        description: `Confirmed on ${netConfig.network} for ${formattedPriceStr}. Added to your library.`,
       });
       addNotification(`Successfully collected ${nft.title}!`, 'success');
       if (onSuccess) {
@@ -324,7 +329,7 @@ export const QuickBuyNFTModal: React.FC<QuickBuyNFTModalProps> = ({
         audioUrl: nft.audioUrl,
         duration: 0,
         isNFT: true,
-        price: `${numericPrice} TON`,
+        price: `${numericPrice} Gram`,
       } as any);
     } else {
       addNotification('No audio stream attached to this NFT.', 'info');
@@ -531,7 +536,7 @@ export const QuickBuyNFTModal: React.FC<QuickBuyNFTModalProps> = ({
                   <span>NFT Price</span>
                   <div className="text-right">
                     <span className="font-bold text-[#F8FAFC] font-mono tabular-nums">
-                      {numericPrice.toFixed(2)} TON
+                      {numericPrice.toFixed(2)} Gram
                     </span>
                     <span className="text-[10px] text-[#7F91AA] block font-mono tabular-nums">
                       ≈ {formatFiat(numericPrice)}
@@ -543,7 +548,7 @@ export const QuickBuyNFTModal: React.FC<QuickBuyNFTModalProps> = ({
                   <span>Platform Fee (5% included)</span>
                   <div className="text-right">
                     <span className="font-mono tabular-nums text-[#F8FAFC]">
-                      {platformFee.toFixed(4)} TON
+                      {platformFee.toFixed(4)} Gram
                     </span>
                     <span className="text-[10px] text-[#7F91AA] block font-mono tabular-nums">
                       ≈ {formatFiat(platformFee)}
@@ -555,7 +560,7 @@ export const QuickBuyNFTModal: React.FC<QuickBuyNFTModalProps> = ({
                   <span>Creator Royalty (5% included)</span>
                   <div className="text-right">
                     <span className="font-mono tabular-nums text-[#34D399]">
-                      {creatorRoyalty.toFixed(4)} TON
+                      {creatorRoyalty.toFixed(4)} Gram
                     </span>
                     <span className="text-[10px] text-[#7F91AA] block font-mono tabular-nums">
                       ≈ {formatFiat(creatorRoyalty)}
@@ -567,7 +572,7 @@ export const QuickBuyNFTModal: React.FC<QuickBuyNFTModalProps> = ({
                   <span>Network Fee</span>
                   <div className="text-right">
                     <span className="font-mono tabular-nums text-[#F8FAFC]">
-                      ~{networkFee.toFixed(2)} TON
+                      ~{networkFee.toFixed(2)} Gram
                     </span>
                     <span className="text-[10px] text-[#7F91AA] block font-mono tabular-nums">
                       ≈ {formatFiat(networkFee)}
@@ -579,7 +584,7 @@ export const QuickBuyNFTModal: React.FC<QuickBuyNFTModalProps> = ({
                   <span>Total Payable</span>
                   <div className="text-right">
                     <span className="text-[#229ED9] font-mono tabular-nums text-base">
-                      {totalPayable.toFixed(2)} TON
+                      {totalPayable.toFixed(2)} Gram
                     </span>
                     <span className="text-[11px] text-[#A8B7CC] block font-mono tabular-nums font-normal">
                       ≈ {formatFiat(totalPayable)}

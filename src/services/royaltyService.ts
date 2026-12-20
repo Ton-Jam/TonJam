@@ -8,6 +8,7 @@ import {
   calculateSecondarySaleBreakdown,
   nanotonsToTonNumber,
 } from '../lib/fees';
+import { getActiveTonNetwork, getTonConfig } from '../lib/tonConfig';
 
 /**
  * Royalty Service
@@ -115,6 +116,8 @@ export async function distributeRoyalties(
 
     const txRef = doc(collection(db, 'transactions'));
     const participants = [artistId, auth.currentUser?.uid].filter(Boolean) as string[];
+    const activeNetwork = getActiveTonNetwork();
+    const activeChainId = getTonConfig(activeNetwork).chainId;
     const txData = {
       type,
       amount,
@@ -124,8 +127,8 @@ export async function distributeRoyalties(
       timestamp: new Date().toISOString(),
       serverTimestamp: serverTimestamp(),
       status: 'confirmed',
-      network: 'testnet',
-      chainId: -3,
+      network: activeNetwork,
+      chainId: activeChainId,
       participants,
       ...metadata,
     };
@@ -232,6 +235,8 @@ export async function distributeNFTRoyaltiesWithSeller(
 
     const txRef = doc(collection(db, 'transactions'));
     const participants = [artistId, sellerId, auth.currentUser?.uid].filter(Boolean) as string[];
+    const activeNetwork = getActiveTonNetwork();
+    const activeChainId = getTonConfig(activeNetwork).chainId;
     const txData = {
       type: 'nft_sale',
       amount,
@@ -242,8 +247,8 @@ export async function distributeNFTRoyaltiesWithSeller(
       timestamp: new Date().toISOString(),
       serverTimestamp: serverTimestamp(),
       status: 'confirmed',
-      network: 'testnet',
-      chainId: -3,
+      network: activeNetwork,
+      chainId: activeChainId,
       participants,
       ...metadata,
     };

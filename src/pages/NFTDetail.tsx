@@ -28,7 +28,13 @@ import { useTokenGating } from "@/hooks/useTokenGating";
 import { NFTItem, Track, NFTOffer } from "@/types";
 import { fetchNFTMetadata } from "@/services/nftService";
 import { sendTransactionSafe, getTonScanUrl, TON_NETWORK_MODE } from "@/services/tonService";
-import { rejectMainnetChain, validateTestnetAddress, TON_TESTNET_CHAIN_ID } from "@/lib/tonConfig";
+import {
+  getActiveTonNetwork,
+  verifyChainMatchesNetwork,
+  validateTonAddressForNetwork,
+  TON_MAINNET_CHAIN_ID,
+  TON_TESTNET_CHAIN_ID,
+} from "@/lib/tonConfig";
 import { priceAlertService } from "@/services/priceAlertService";
 import { db } from "@/lib/firebase";
 import { doc, onSnapshot, updateDoc, increment } from "firebase/firestore";
@@ -472,10 +478,14 @@ const NFTDetail: React.FC = () => {
       return;
     }
 
+    const activeNetwork = getActiveTonNetwork();
+    const expectedChainId = activeNetwork === "testnet" ? TON_TESTNET_CHAIN_ID : TON_MAINNET_CHAIN_ID;
+    const expectedNetworkLabel = activeNetwork === "testnet" ? "TON Testnet (-3)" : "TON Mainnet (-239)";
+
     try {
-      rejectMainnetChain(tonConnectUI?.account?.chain);
+      verifyChainMatchesNetwork(tonConnectUI?.account?.chain, activeNetwork);
     } catch (err: any) {
-      addNotification(err?.message || "Switch wallet to TON Testnet (-3).", "error");
+      addNotification(err?.message || `Switch wallet to ${expectedNetworkLabel}.`, "error");
       return;
     }
 
@@ -488,11 +498,11 @@ const NFTDetail: React.FC = () => {
       (effectiveNft as any)?.creatorAddress || creatorArtist?.walletAddress;
 
     if (!recipient) {
-      addNotification("Creator has not connected a TON Testnet wallet yet.", "warning");
+      addNotification(`Creator has not connected a ${expectedNetworkLabel} wallet yet.`, "warning");
       return;
     }
-    if (!validateTestnetAddress(recipient)) {
-      addNotification("Creator wallet is not a valid TON Testnet (-3) address.", "error");
+    if (!validateTonAddressForNetwork(recipient, activeNetwork)) {
+      addNotification(`Creator wallet is not a valid ${expectedNetworkLabel} address.`, "error");
       return;
     }
     if (userAddress && recipient.toLowerCase() === userAddress.toLowerCase()) {
@@ -500,13 +510,13 @@ const NFTDetail: React.FC = () => {
       return;
     }
 
-    addNotification(`Sending ${amount} TON (Testnet) to ${effectiveNft?.creator}...`, "info");
+    addNotification(`Sending ${amount} GRAM to ${effectiveNft?.creator}...`, "info");
     try {
       await sendTransactionSafe(
         tonConnectUI,
         {
           validUntil: Math.floor(Date.now() / 1000) + 120,
-          network: TON_TESTNET_CHAIN_ID,
+          network: expectedChainId,
           messages: [
             {
               address: recipient,
@@ -514,10 +524,10 @@ const NFTDetail: React.FC = () => {
             },
           ],
         },
-        "testnet"
+        activeNetwork
       );
       addNotification(
-        `Successfully sent ${amount} TON tip to ${effectiveNft?.creator}!`,
+        `Successfully sent ${amount} GRAM tip to ${effectiveNft?.creator}!`,
         "success"
       );
     } catch (err: any) {

@@ -2,11 +2,11 @@ import fs from 'fs';
 import path from 'path';
 import { TonClient, Address } from '@ton/ton';
 import {
-  TON_TESTNET_CONFIG,
-  TESTNET_ENDPOINT,
-  assertTestnetMode,
-  rejectMainnetChain,
-  validateTestnetAddress,
+  type TonNetwork,
+  getTonConfig,
+  resolveTonNetwork,
+  verifyChainMatchesNetwork,
+  validateTonAddressForNetwork,
 } from './tonConfig';
 
 export const MAX_AUDIO_FILE_BYTES = 50 * 1024 * 1024; // 50 MB
@@ -282,43 +282,45 @@ export interface VerifyTonTestnetOutput {
   sender?: string;
   recipient?: string;
   nanotons?: string;
-  network: 'testnet';
-  chainId: -3;
+  network: TonNetwork;
+  chainId: -239 | -3;
   message: string;
 }
 
-export async function verifyTonTestnetTransfer(
+export async function verifyTonTransfer(
   input: VerifyTonTestnetInput
 ): Promise<VerifyTonTestnetOutput> {
-  if (input.chainId !== undefined && input.chainId !== null) {
-    rejectMainnetChain(input.chainId);
-  }
-  assertTestnetMode(input.network);
+  const network: TonNetwork = resolveTonNetwork(input.network);
+  const cfg = getTonConfig(network);
 
-  if (!input.recipientAddress || !validateTestnetAddress(input.recipientAddress)) {
+  if (input.chainId !== undefined && input.chainId !== null) {
+    verifyChainMatchesNetwork(input.chainId, network);
+  }
+
+  if (!input.recipientAddress || !validateTonAddressForNetwork(input.recipientAddress, network)) {
     return {
       verified: false,
       status: 'failed',
-      network: 'testnet',
-      chainId: -3,
-      message: 'Valid TON Testnet (-3) recipient address is required.',
+      network,
+      chainId: cfg.chainId,
+      message: `Valid ${cfg.network} (${cfg.chainIdStr}) recipient address is required.`,
     };
   }
 
-  if (input.senderAddress && !validateTestnetAddress(input.senderAddress)) {
+  if (input.senderAddress && !validateTonAddressForNetwork(input.senderAddress, network)) {
     return {
       verified: false,
       status: 'failed',
-      network: 'testnet',
-      chainId: -3,
-      message: 'Valid TON Testnet (-3) sender address is required.',
+      network,
+      chainId: cfg.chainId,
+      message: `Valid ${cfg.network} (${cfg.chainIdStr}) sender address is required.`,
     };
   }
 
   const client =
     input.client ||
     new TonClient({
-      endpoint: process.env.TON_TESTNET_ENDPOINT || TESTNET_ENDPOINT || TON_TESTNET_CONFIG.endpoint,
+      endpoint: cfg.endpoint,
       apiKey: process.env.TONCENTER_API_KEY || undefined,
     });
 
@@ -373,19 +375,17 @@ export async function verifyTonTestnetTransfer(
         verified: false,
         status: 'failed',
         txHash: tx.hash().toString('hex'),
-        network: 'testnet',
-        chainId: -3,
+        network,
+        chainId: cfg.chainId,
         message: 'On-chain transaction execution aborted.',
       };
     }
 
     const matchedTxHash = tx.hash().toString('hex');
     if (input.txHash && matchedTxHash !== input.txHash) {
-      // Allow matching if expected paymentReference matches body or txHash matches directly
       if (!input.paymentReference) continue;
     }
 
-    // 5. Memo / Reference check
     if (input.paymentReference) {
       let memoMatches = false;
       if (tx.inMessage.body) {
@@ -421,17 +421,23 @@ export async function verifyTonTestnetTransfer(
       sender: info.src ? String(info.src) : input.senderAddress,
       recipient: info.dest ? String(info.dest) : input.recipientAddress,
       nanotons: inCoins.toString(),
-      network: 'testnet',
-      chainId: -3,
-      message: 'Transaction successfully verified on TON Testnet (-3).',
+      network,
+      chainId: cfg.chainId,
+      message: `Transaction successfully verified on ${cfg.network} (${cfg.chainIdStr}).`,
     };
   }
 
   return {
     verified: false,
     status: 'pending',
-    network: 'testnet',
-    chainId: -3,
-    message: 'Transaction is pending on-chain Testnet confirmation.',
+    network,
+    chainId: cfg.chainId,
+    message: `Transaction is pending on-chain ${cfg.network} confirmation.`,
   };
+}
+
+export async function verifyTonTestnetTransfer(
+  input: VerifyTonTestnetInput
+): Promise<VerifyTonTestnetOutput> {
+  return verifyTonTransfer({ ...input, network: input.network || 'testnet' });
 }

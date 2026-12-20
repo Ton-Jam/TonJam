@@ -4,7 +4,7 @@ import { useAudio } from "@/contexts/AudioContext";
 import { useTonPrice } from "@/contexts/TonPriceContext";
 import { NFTItem } from "@/types";
 import { useTonConnectUI, useTonAddress } from "@tonconnect/ui-react";
-import { placeBid, getTonBalance, monitorTransaction, rejectMainnetChain, TONJAM_MARKETPLACE_ADDRESS } from "@/services/tonService";
+import { placeBid, getTonBalance, monitorTransaction, verifyChainMatchesNetwork, getActiveTonNetwork, getTonConfig, getActiveMarketplaceAddress } from "@/services/tonService";
 import { authFetch } from "@/lib/apiClient";
 import { auth } from "@/lib/firebase";
 import { getPlaceholderImage } from "@/lib/utils";
@@ -108,9 +108,9 @@ export const BidNFTModal: React.FC<BidNFTModalProps> = ({
     if (isNaN(amount) || amount <= 0) {
       setValidationError("Please enter a valid bid amount.");
     } else if (amount < parseFloat(minBid)) {
-      setValidationError(`Minimum allowable bid is ${minBid} TON.`);
+      setValidationError(`Minimum allowable bid is ${minBid} Gram.`);
     } else if (walletBalance > 0 && amount > walletBalance) {
-      setValidationError("Bid amount exceeds available TON wallet balance.");
+      setValidationError("Bid amount exceeds available Gram wallet balance.");
     } else {
       setValidationError(null);
     }
@@ -139,17 +139,20 @@ export const BidNFTModal: React.FC<BidNFTModalProps> = ({
   const handleSubmitBid = async (e: React.FormEvent) => {
     e.preventDefault();
 
+    const activeNetwork = getActiveTonNetwork();
+    const netConfig = getTonConfig(activeNetwork);
+
     if (!userAddress) {
-      toast.error("Please connect your TON Testnet wallet to place a bid.");
-      addNotification("Connect your TON Testnet wallet to place bids.", "warning");
+      toast.error(`Please connect your ${netConfig.network} wallet to place a bid.`);
+      addNotification(`Connect your ${netConfig.network} wallet to place bids.`, "warning");
       handleConnectWallet();
       return;
     }
 
     try {
-      rejectMainnetChain(tonConnectUI?.account?.chain);
+      verifyChainMatchesNetwork(tonConnectUI?.account?.chain, activeNetwork);
     } catch (err: any) {
-      toast.error(err?.message || "Please switch your wallet to TON Testnet (-3).");
+      toast.error(err?.message || `Please switch your wallet to ${netConfig.network} (${netConfig.chainId}).`);
       return;
     }
 
@@ -172,11 +175,11 @@ export const BidNFTModal: React.FC<BidNFTModalProps> = ({
     }
 
     setIsProcessing(true);
-    addNotification(`Broadcasting bid of ${bidAmount} TON to TonJam Testnet protocol...`, "info");
+    addNotification(`Broadcasting bid of ${bidAmount} Gram to TonJam ${netConfig.network}...`, "info");
 
     try {
-      const escrowTarget = TONJAM_MARKETPLACE_ADDRESS || nft.owner || "";
-      const txHash = await placeBid(tonConnectUI, escrowTarget, bidAmount);
+      const escrowTarget = getActiveMarketplaceAddress(activeNetwork) || nft.owner || "";
+      const txHash = await placeBid(tonConnectUI, escrowTarget, bidAmount, activeNetwork, nft.contractAddress);
 
       const confirmed = await monitorTransaction(
         txHash,
@@ -184,10 +187,10 @@ export const BidNFTModal: React.FC<BidNFTModalProps> = ({
         escrowTarget,
         12,
         3000,
-        { senderAddress: userAddress }
+        { senderAddress: userAddress, network: activeNetwork }
       );
       if (!confirmed) {
-        throw new Error("Bid transaction could not be confirmed on TON Testnet (-3).");
+        throw new Error(`Bid transaction could not be confirmed on ${netConfig.network} (${netConfig.chainId}).`);
       }
 
       if (auth.currentUser) {
@@ -199,8 +202,8 @@ export const BidNFTModal: React.FC<BidNFTModalProps> = ({
             amountTon: bidAmount,
             bidderWalletAddress: userAddress,
             txHash,
-            network: 'testnet',
-            chainId: -3,
+            network: activeNetwork,
+            chainId: netConfig.chainId,
           }),
         });
         const bidData = await bidRes.json().catch(() => ({}));
@@ -220,7 +223,7 @@ export const BidNFTModal: React.FC<BidNFTModalProps> = ({
       const newHistoryItem = {
         id: `hist-${Date.now()}`,
         event: "Bid",
-        price: `${bidAmount} TON`,
+        price: `${bidAmount} Gram`,
         from: userAddress,
         to: escrowTarget || "Auction Contract",
         date: new Date().toISOString(),
@@ -233,8 +236,8 @@ export const BidNFTModal: React.FC<BidNFTModalProps> = ({
       }, true);
 
       setIsSuccess(true);
-      toast.success(`Bid of ${bidAmount} TON confirmed on TON Testnet!`);
-      addNotification(`Your bid of ${bidAmount} TON is now leading!`, "success");
+      toast.success(`Bid of ${bidAmount} Gram confirmed on ${netConfig.network}!`);
+      addNotification(`Your bid of ${bidAmount} Gram is now leading!`, "success");
 
       if (onBidPlaced) {
         onBidPlaced();
@@ -299,7 +302,7 @@ export const BidNFTModal: React.FC<BidNFTModalProps> = ({
             </div>
             <div className="flex items-center gap-2 mt-1">
               <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--tj-color-text-secondary,#C2C7CD)]">Highest Bid:</span>
-              <span className="text-xs font-mono font-black text-amber-300">{nft.price} TON</span>
+              <span className="text-xs font-mono font-black text-amber-300">{nft.price} Gram</span>
             </div>
           </div>
         </div>
@@ -346,7 +349,7 @@ export const BidNFTModal: React.FC<BidNFTModalProps> = ({
           ) : (
             <div className="text-right">
               <span className="text-[9px] text-[var(--tj-color-text-secondary,#C2C7CD)] uppercase tracking-wider block">Balance</span>
-              <span className="text-xs font-mono font-bold text-white">{walletBalance.toFixed(2)} TON</span>
+              <span className="text-xs font-mono font-bold text-white">{walletBalance.toFixed(2)} Gram</span>
             </div>
           )}
         </div>
@@ -358,7 +361,7 @@ export const BidNFTModal: React.FC<BidNFTModalProps> = ({
             </div>
             <h3 className="text-lg font-black uppercase tracking-wider text-white">Bid Confirmed</h3>
             <p className="text-xs text-slate-300 max-w-xs">
-              Your bid of <strong className="text-emerald-300 font-mono">{bidAmount} TON</strong> is now active on the TonJam ledger.
+              Your bid of <strong className="text-emerald-300 font-mono">{bidAmount} Gram</strong> is now active on the TonJam ledger.
             </p>
           </div>
         ) : (
@@ -368,7 +371,7 @@ export const BidNFTModal: React.FC<BidNFTModalProps> = ({
               <div className="flex items-center justify-between text-xs">
                 <span className="text-slate-300 font-semibold">Your Bid Magnitude</span>
                 <span className="text-[var(--tj-color-text-secondary,#C2C7CD)] font-mono text-[11px]">
-                  Min: <strong className="text-white">{minBid} TON</strong>
+                  Min: <strong className="text-white">{minBid} Gram</strong>
                 </span>
               </div>
               <div className="relative">
@@ -383,13 +386,13 @@ export const BidNFTModal: React.FC<BidNFTModalProps> = ({
                   className="w-full px-4 py-3.5 rounded-[var(--tj-radius-sm,6px)] bg-white/[0.05] text-white font-mono text-lg font-bold focus:outline-none focus:bg-white/[0.08] transition-all pr-20"
                 />
                 <span className="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-black uppercase tracking-wider text-[var(--tj-color-brand-primary,#00B4D8)]">
-                  TON
+                  GRAM
                 </span>
               </div>
               <div className="flex items-center justify-between text-[11px] text-[var(--tj-color-text-secondary,#C2C7CD)] px-1">
                 <span>{bidInUsd ? `≈ $${bidInUsd} USD` : "Live USD estimate unavailable"}</span>
                 {walletBalance > 0 && (
-                  <span>Available: <strong className="text-slate-300 font-mono">{walletBalance.toFixed(2)} TON</strong></span>
+                  <span>Available: <strong className="text-slate-300 font-mono">{walletBalance.toFixed(2)} Gram</strong></span>
                 )}
               </div>
             </div>
@@ -445,7 +448,7 @@ export const BidNFTModal: React.FC<BidNFTModalProps> = ({
                 ) : (
                   <>
                     <Gavel className="w-4 h-4" />
-                    <span>Place {bidAmount} TON Bid</span>
+                    <span>Place {bidAmount} Gram Bid</span>
                   </>
                 )}
               </button>

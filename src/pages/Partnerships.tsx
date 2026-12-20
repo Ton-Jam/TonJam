@@ -36,7 +36,7 @@ import {
   TON_NETWORK_MODE,
   getTonViewerUrl 
 } from '@/services/tonService';
-import { TON_TESTNET_CHAIN_ID, rejectMainnetChain } from '@/lib/tonConfig';
+import { getActiveTonNetwork, getTonConfig, verifyChainMatchesNetwork } from '@/lib/tonConfig';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { toast } from 'sonner';
 
@@ -57,7 +57,7 @@ export const Partnerships: React.FC = () => {
   const [category, setCategory] = useState('Ecosystem Supporter');
   const [sponsorshipTier, setSponsorshipTier] = useState('Festival Stage Sponsor');
   const [strategicScope, setStrategicScope] = useState('Record Label Onboarding');
-  const [budgetEstimate, setBudgetEstimate] = useState('1,000 - 5,000 TON');
+  const [budgetEstimate, setBudgetEstimate] = useState('1,000 - 5,000 GRAM');
   const [website, setWebsite] = useState('');
   const [message, setMessage] = useState('');
   const [contributionAmount, setContributionAmount] = useState('25');
@@ -130,7 +130,7 @@ export const Partnerships: React.FC = () => {
 
     if (activeTab === 'support') {
       if (!contributionAmount || isNaN(numAmount) || numAmount <= 0) {
-        newErrors.amount = 'Please enter a valid contribution amount greater than 0 TON.';
+        newErrors.amount = 'Please enter a valid contribution amount greater than 0 GRAM.';
       }
     }
 
@@ -222,19 +222,16 @@ export const Partnerships: React.FC = () => {
       return;
     }
 
-    // Network validation: TON Testnet (-3) exclusively
+    const activeNetwork = getActiveTonNetwork();
+    const activeConfig = getTonConfig(activeNetwork);
     const connectedChain = tonConnectUI.account?.chain;
     try {
-      rejectMainnetChain(connectedChain);
+      verifyChainMatchesNetwork(connectedChain, activeNetwork);
     } catch (netErr: any) {
-      toast.error("Mainnet Unsupported", {
-        description: netErr?.message || "Mainnet (-239) is blocked. Please switch your wallet to TON Testnet (-3)."
-      });
-      return;
-    }
-    if (connectedChain && String(connectedChain) !== TON_TESTNET_CHAIN_ID) {
-      toast.error("Wrong TON Network", {
-        description: `Connected wallet is on chain ${connectedChain}. Partnership contributions require TON Testnet (Chain: ${TON_TESTNET_CHAIN_ID}).`
+      toast.error('Wrong TON Network', {
+        description:
+          netErr?.message ||
+          `Please switch your wallet to ${activeConfig.network} (${activeConfig.chainId}).`,
       });
       return;
     }
@@ -246,9 +243,9 @@ export const Partnerships: React.FC = () => {
     setPaymentRef(ref);
 
     try {
-      // 1. Authorize transaction via partner's connected wallet to Testnet treasury
-      toast.info("Awaiting Wallet Authorization...", {
-        description: `Confirm Testnet contribution of ${numAmount} TON to TonJam Treasury in your wallet app.`
+      // 1. Authorize transaction via partner's connected wallet to Treasury
+      toast.info('Awaiting Wallet Authorization...', {
+        description: `Confirm ${activeConfig.network} contribution of ${numAmount} GRAM to TonJam Treasury in your wallet app.`,
       });
 
       const txResult = await sendPartnershipContributionTransaction(
@@ -279,19 +276,19 @@ export const Partnerships: React.FC = () => {
         txHash: submittedHash,
         status: 'pending',
         verified: false,
-        network: 'testnet',
-        chainId: -3,
+        network: activeNetwork,
+        chainId: activeConfig.chainId,
         website: website.trim() || null,
         message: message.trim() || null,
         createdAt: nowIso,
-        updatedAt: nowIso
+        updatedAt: nowIso,
       };
 
       await setDoc(doc(db, 'partnershipContributions', docId), contributionData);
 
       setVerificationStatus('verifying');
-      toast.info("Transaction Submitted to TON Testnet Relay", {
-        description: "Verifying transaction independently on TON Testnet (-3)..."
+      toast.info(`Transaction Submitted to ${activeConfig.network} Relay`, {
+        description: `Verifying transaction independently on ${activeConfig.network} (${activeConfig.chainId})...`,
       });
 
       // 3. Perform trusted server-backed blockchain verification (server atomically marks contribution verified)

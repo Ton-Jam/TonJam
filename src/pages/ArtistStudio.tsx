@@ -52,7 +52,8 @@ import {
 } from '@/services/storageService';
 import {
   TON_NETWORK_MODE,
-  TON_TESTNET_CONFIG,
+  ACTIVE_TON_CONFIG,
+  getTonConfig,
   TonNetwork,
   TonTxConfirmationUpdate,
   confirmTonTransaction,
@@ -146,10 +147,10 @@ export const ArtistStudio: React.FC = () => {
   const [droppedBannerFile, setDroppedBannerFile] = useState<File | null>(null);
   const [isDraggingBannerZone, setIsDraggingBannerZone] = useState(false);
 
-  // Infrastructure & Network State (Locked to TON Testnet -3)
+  // Infrastructure & Network State (Defaults to TON Mainnet -239; Testnet -3 toggle supported)
   const [selectedNetwork, setSelectedNetwork] = useState<TonNetwork>(TON_NETWORK_MODE);
   const [selectedContractAddress, setSelectedContractAddress] = useState<string>(
-    TON_TESTNET_CONFIG.collectionAddress
+    ACTIVE_TON_CONFIG.collectionAddress
   );
   const [pinataStatus, setPinataStatus] = useState<PinataStatus | null>(null);
   const [checkingPinata, setCheckingPinata] = useState<boolean>(true);
@@ -268,10 +269,10 @@ export const ArtistStudio: React.FC = () => {
     }
   }, [activeWallet, selectedNetwork]);
 
-  // Lock protocol contract exclusively to TON Testnet (-3)
-  const handleNetworkSwitch = (_nextNet: TonNetwork) => {
-    setSelectedNetwork('testnet');
-    setSelectedContractAddress(TON_TESTNET_CONFIG.collectionAddress);
+  const handleNetworkSwitch = (nextNet: TonNetwork) => {
+    const targetConfig = getTonConfig(nextNet);
+    setSelectedNetwork(nextNet);
+    setSelectedContractAddress(targetConfig.collectionAddress);
   };
 
   // Load Pinata configuration status
@@ -587,7 +588,7 @@ export const ArtistStudio: React.FC = () => {
       { trait_type: 'Royalty Fee', value: `${secondaryRoyaltyPct}%` },
       {
         trait_type: 'TON Network',
-        value: 'TON Testnet (-3)',
+        value: selectedNetwork === 'mainnet' ? 'TON Mainnet (-239)' : 'TON Testnet (-3)',
       },
       { trait_type: 'Collection Contract', value: selectedContractAddress },
       ...customTraits,
@@ -1368,52 +1369,53 @@ export const ArtistStudio: React.FC = () => {
   );
 
   return (
-    <div className="min-h-screen bg-[#0B0F17] text-slate-100 pb-28 selection:bg-[#0088CC]/30">
+    <div className="min-h-screen bg-[#080D1A] text-slate-100 pb-28 selection:bg-[#0088CC]/30 overflow-x-clip">
       {/* Studio Top Bar */}
-      <div className="bg-transparent backdrop-blur-none border-none shadow-none sticky top-0 z-30 px-3 py-4">
-        <div className="w-full max-w-full flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
+      <div className="bg-[#080D1A]/90 backdrop-blur-xl border-none shadow-none sticky top-0 z-30 px-3 sm:px-6 py-4">
+        <div className="w-full max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
               onClick={() => navigate(-1)}
-              className="w-10 h-10 rounded-full bg-transparent hover:bg-white/[0.08] flex items-center justify-center text-[#FFFFFF] transition-colors cursor-pointer border-0 outline-none"
+              className="w-10 h-10 min-w-[40px] min-h-[40px] rounded-full bg-transparent hover:bg-white/[0.08] flex items-center justify-center text-[#FFFFFF] transition-colors cursor-pointer border-0 outline-none focus-visible:ring-2 focus-visible:ring-[#0088CC]/60 shrink-0"
               aria-label="Go back"
             >
               <TonJamBackArrow size="sm" />
             </button>
-            <div>
-              <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-lg sm:text-xl font-extrabold tracking-tight text-white">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                <h1 className="text-lg sm:text-xl font-bold tracking-tight text-white">
                   Artist Studio
                 </h1>
-                <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-md bg-[#0088CC]/20 text-[#38BDF8]">
+                <span aria-hidden="true" className="text-slate-600 hidden sm:inline">·</span>
+                <span className="text-xs font-medium text-[#38BDF8] hidden sm:inline">
                   Pinata IPFS + TON Minting
                 </span>
               </div>
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-slate-400 truncate">
                 Pin lossless masters to Pinata IPFS and mint NFTs into configured TON contracts.
               </p>
             </div>
           </div>
 
           {/* Infrastructure Status Strip */}
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2">
             {/* Pinata Status Chip */}
             <button
               type="button"
               onClick={() => refreshPinataStatus(true)}
               disabled={checkingPinata}
-              className={`px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 transition-colors cursor-pointer border-0 outline-none ${
+              className={`min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer border-0 outline-none focus-visible:ring-2 focus-visible:ring-[#0088CC]/60 ${
                 pinataStatus?.configured
-                  ? 'bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/20'
-                  : 'bg-amber-500/15 text-amber-300 hover:bg-amber-500/20'
+                  ? 'bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/25'
+                  : 'bg-amber-500/15 text-amber-300 hover:bg-amber-500/25'
               }`}
               title="Click to verify live Pinata API credentials"
             >
               {checkingPinata ? (
-                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />
               ) : (
-                <Database className="w-3.5 h-3.5" />
+                <Database className="w-3.5 h-3.5 shrink-0" />
               )}
               <span>
                 {checkingPinata
@@ -1422,47 +1424,62 @@ export const ArtistStudio: React.FC = () => {
                   ? `Pinata Ready (${pinataStatus.authMode.toUpperCase()})`
                   : 'Pinata Unconfigured'}
               </span>
-              <RefreshCw className="w-3 h-3 opacity-70" />
+              <RefreshCw className="w-3 h-3 opacity-70 shrink-0" />
             </button>
 
-            {/* TON Network Badge (Locked to Testnet -3) */}
-            <div className="bg-[#151D2C] p-1 rounded-xl flex items-center gap-1">
+            {/* TON Network Switcher */}
+            <div className="bg-[#121824] p-1 rounded-xl flex items-center gap-1 shrink-0">
+              <button
+                type="button"
+                onClick={() => handleNetworkSwitch('mainnet')}
+                className={`min-h-[32px] px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer border-0 outline-none focus-visible:ring-2 focus-visible:ring-[#0088CC]/60 ${
+                  selectedNetwork === 'mainnet'
+                    ? 'bg-[#0088CC] text-white'
+                    : 'text-slate-400 hover:text-white'
+                }`}
+              >
+                Mainnet (-239)
+              </button>
               <button
                 type="button"
                 onClick={() => handleNetworkSwitch('testnet')}
-                className="px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer border-0 outline-none bg-[#0088CC] text-white"
+                className={`min-h-[32px] px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer border-0 outline-none focus-visible:ring-2 focus-visible:ring-[#0088CC]/60 ${
+                  selectedNetwork === 'testnet'
+                    ? 'bg-[#0088CC] text-white'
+                    : 'text-slate-400 hover:text-white'
+                }`}
               >
-                TON Testnet (-3)
+                Testnet (-3)
               </button>
             </div>
 
-            {/* TON Wallet Chip */}
+            {/* TON Wallet Button */}
             {activeWallet ? (
               <button
                 type="button"
                 onClick={() => copyQuick('wallet', activeWallet)}
-                className="px-3.5 py-2 rounded-xl bg-[#151D2C] hover:bg-[#1C273B] text-xs font-mono tabular-nums text-slate-200 flex items-center gap-2 transition-colors cursor-pointer border-0 outline-none"
+                className="min-h-[40px] px-3.5 py-2 rounded-xl bg-[#121824] hover:bg-[#182032] text-xs font-mono tabular-nums text-slate-200 flex items-center gap-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer border-0 outline-none focus-visible:ring-2 focus-visible:ring-[#0088CC]/60"
               >
-                <span className="w-2 h-2 rounded-full bg-emerald-400" />
+                <Wallet className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
                 <span>{shortAddress(activeWallet, 4, 4)}</span>
                 {walletBalanceTon !== null && (
                   <span className="text-[#38BDF8] font-bold">
-                    {walletBalanceTon.toFixed(2)} TON
+                    {walletBalanceTon.toFixed(2)} GRAM
                   </span>
                 )}
                 {copiedId === 'wallet' ? (
-                  <Check className="w-3 h-3 text-emerald-400" />
+                  <Check className="w-3 h-3 text-emerald-400 shrink-0" />
                 ) : (
-                  <Copy className="w-3 h-3 text-slate-400" />
+                  <Copy className="w-3 h-3 text-slate-400 shrink-0" />
                 )}
               </button>
             ) : (
               <button
                 type="button"
                 onClick={() => tonConnectUI.openModal()}
-                className="px-4 py-2 rounded-xl bg-[#0088CC] hover:bg-[#0077B3] text-xs font-bold text-white flex items-center gap-2 transition-colors cursor-pointer border-0 outline-none"
+                className="min-h-[40px] px-4 py-2 rounded-xl bg-[#0088CC] hover:bg-[#0077B3] text-xs font-semibold text-white flex items-center gap-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer border-0 outline-none focus-visible:ring-2 focus-visible:ring-[#0088CC]/60"
               >
-                <Wallet className="w-3.5 h-3.5" />
+                <Wallet className="w-3.5 h-3.5 shrink-0" />
                 <span>Connect Wallet</span>
               </button>
             )}
@@ -1470,37 +1487,48 @@ export const ArtistStudio: React.FC = () => {
         </div>
 
         {/* Studio Workspace Switcher */}
-        <div className="w-full max-w-full mt-4 flex items-center gap-2">
+        <div className="w-full max-w-7xl mx-auto mt-3 flex flex-wrap items-center justify-between gap-2">
+          <div className="bg-[#121824] p-1 rounded-xl flex items-center gap-1 overflow-x-auto no-scrollbar max-w-full">
+            <button
+              type="button"
+              onClick={() => setStudioTab('workbench')}
+              className={`min-h-[38px] px-4 py-2 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer border-0 outline-none focus-visible:ring-2 focus-visible:ring-[#0088CC]/60 ${
+                studioTab === 'workbench'
+                  ? 'bg-[#1D273B] text-white'
+                  : 'bg-transparent text-slate-400 hover:text-white hover:bg-white/[0.04]'
+              }`}
+            >
+              Release & Mint Workbench
+            </button>
+            <button
+              type="button"
+              onClick={() => setStudioTab('releases')}
+              className={`min-h-[38px] px-4 py-2 rounded-lg text-xs font-semibold transition-colors flex items-center gap-2 whitespace-nowrap shrink-0 cursor-pointer border-0 outline-none focus-visible:ring-2 focus-visible:ring-[#0088CC]/60 ${
+                studioTab === 'releases'
+                  ? 'bg-[#1D273B] text-white'
+                  : 'bg-transparent text-slate-400 hover:text-white hover:bg-white/[0.04]'
+              }`}
+            >
+              <span>My Studio Releases & Contracts</span>
+              <span className="font-mono tabular-nums text-[11px] text-[#38BDF8]">
+                {artistNFTs.length + artistTracks.length}
+              </span>
+            </button>
+          </div>
+
           <button
             type="button"
-            onClick={() => setStudioTab('workbench')}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer border-0 outline-none ${
-              studioTab === 'workbench'
-                ? 'bg-[#1D273B] text-white'
-                : 'bg-transparent text-slate-400 hover:text-white hover:bg-white/[0.04]'
-            }`}
+            onClick={() => navigate('/artist-dashboard')}
+            className="min-h-[38px] px-3.5 py-2 rounded-xl bg-[#121824] hover:bg-[#182032] text-xs font-semibold text-slate-200 hover:text-white flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer border-0 outline-none focus-visible:ring-2 focus-visible:ring-[#0088CC]/60"
           >
-            Release & Mint Workbench
-          </button>
-          <button
-            type="button"
-            onClick={() => setStudioTab('releases')}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition-colors flex items-center gap-2 cursor-pointer border-0 outline-none ${
-              studioTab === 'releases'
-                ? 'bg-[#1D273B] text-white'
-                : 'bg-transparent text-slate-400 hover:text-white hover:bg-white/[0.04]'
-            }`}
-          >
-            <span>My Studio Releases & Contracts</span>
-            <span className="px-2 py-0.5 rounded-md bg-[#0088CC]/20 text-[#38BDF8] font-mono tabular-nums text-[11px]">
-              {artistNFTs.length + artistTracks.length}
-            </span>
+            <span>Artist Dashboard</span>
+            <ExternalLink className="w-3.5 h-3.5 text-slate-400" />
           </button>
         </div>
       </div>
 
       {/* Main Content Container */}
-      <div className="w-full max-w-full px-2 pt-6 space-y-6">
+      <div className="w-full max-w-7xl mx-auto px-3 sm:px-6 pt-5 space-y-6">
         {/* Artist Profile Banner Identity Bar */}
         <div
           onDragOver={(e) => {
@@ -2260,11 +2288,11 @@ export const ArtistStudio: React.FC = () => {
                         </p>
                       </div>
                       <div className="text-right shrink-0">
-                        <p className="text-[10px] uppercase tracking-wider text-slate-400">
+                        <p className="text-[11px] font-medium text-slate-400">
                           {listingType === 'auction' ? 'Starting Bid' : 'Mint Price'}
                         </p>
                         <p className="text-sm font-mono font-bold tabular-nums text-[#38BDF8]">
-                          {mintPrice || '0'} TON
+                          {mintPrice || '0'} GRAM
                         </p>
                       </div>
                     </div>
@@ -2324,13 +2352,15 @@ export const ArtistStudio: React.FC = () => {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 {[
                   {
-                    id: 'env-testnet',
-                    name: 'Protocol Testnet Collection Contract',
-                    contractAddress: TON_TESTNET_CONFIG.collectionAddress,
-                    network: 'testnet' as TonNetwork,
+                    id: `env-${selectedNetwork}`,
+                    name: `Protocol ${getTonConfig(selectedNetwork).network} Collection Contract`,
+                    contractAddress: getTonConfig(selectedNetwork).collectionAddress,
+                    network: selectedNetwork as TonNetwork,
                   },
                   ...artistCollections,
-                ].map((col) => (
+                ]
+                  .filter((col) => Boolean(col.contractAddress))
+                  .map((col) => (
                   <div
                     key={col.id}
                     className="p-4 rounded-xl bg-[#182032] flex items-center justify-between gap-3"
@@ -2348,7 +2378,7 @@ export const ArtistStudio: React.FC = () => {
                       href={getTonViewerUrl(
                         col.contractAddress,
                         false,
-                        'testnet'
+                        col.network === 'all' ? selectedNetwork : col.network
                       )}
                       target="_blank"
                       rel="noopener noreferrer"
@@ -2412,7 +2442,7 @@ export const ArtistStudio: React.FC = () => {
                         <div className="min-w-0 flex-1">
                           <p className="text-xs font-bold text-white truncate">{nft.title}</p>
                           <p className="text-[11px] font-mono tabular-nums text-[#38BDF8]">
-                            {nft.price} TON · {nft.edition}
+                            {nft.price} GRAM · {nft.edition}
                           </p>
                           {nft.contractAddress && (
                             <p className="text-[10px] font-mono text-slate-400 truncate mt-0.5">

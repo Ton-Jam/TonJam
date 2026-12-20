@@ -13,7 +13,7 @@ import { useAudio } from '@/contexts/AudioContext';
 import { useNFT } from '@/contexts/NFTContext';
 import { useTonConnectUI, useTonAddress } from '@tonconnect/ui-react';
 import { uploadToPinata, uploadJSONToPinata } from '@/services/storageService';
-import { mintTonJamNFT, TONJAM_COLLECTION_ADDRESS, getTonViewerUrl } from '@/services/tonService';
+import { mintTonJamNFT, TONJAM_COLLECTION_ADDRESS, getTonViewerUrl, getActiveTonNetwork, getTonConfig } from '@/services/tonService';
 import { GasFeeEstimator } from '@/components/GasFeeEstimator';
 import { createActivityPost } from '@/services/socialService';
 import { validateFile, compressImageForNFT, getPlaceholderImage, ALLOWED_AUDIO_TYPES, ALLOWED_IMAGE_TYPES } from '@/lib/utils';
@@ -74,7 +74,11 @@ export const MintNFT: React.FC = () => {
   const [editions, setEditions] = useState(preselectedTrack?.editions || '100');
   const [lyrics, setLyrics] = useState(preselectedTrack?.lyrics || '');
   const [secondaryRoyalty, setSecondaryRoyalty] = useState('5'); // 0 - 15%
-  const [blockchain, setBlockchain] = useState<'ton-testnet'>('ton-testnet');
+  const activeNetwork = getActiveTonNetwork();
+  const activeConfig = getTonConfig(activeNetwork);
+  const [blockchain, setBlockchain] = useState<'ton-mainnet' | 'ton-testnet'>(
+    activeNetwork === 'testnet' ? 'ton-testnet' : 'ton-mainnet'
+  );
   const [termsConfirmed, setTermsConfirmed] = useState(false);
   const [metadataViewMode, setMetadataViewMode] = useState<'preview' | 'json'>('preview');
 
@@ -1563,10 +1567,10 @@ export const MintNFT: React.FC = () => {
                   <div className="grid grid-cols-1 gap-2">
                     <button
                       type="button"
-                      onClick={() => setBlockchain('ton-testnet')}
+                      onClick={() => setBlockchain(activeNetwork === 'testnet' ? 'ton-testnet' : 'ton-mainnet')}
                       className="min-h-[44px] p-2 rounded-xl text-xs font-bold transition-all border-0 cursor-pointer bg-[#00A3FF] text-white"
                     >
-                      TON Testnet (-3 Sandbox)
+                      {activeConfig.network} ({activeConfig.chainId})
                     </button>
                   </div>
                 </div>

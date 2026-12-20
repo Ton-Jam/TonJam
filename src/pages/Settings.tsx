@@ -43,6 +43,7 @@ import { useTheme } from '@/components/theme-provider';
 import { useCacheManagement } from '@/hooks/useCacheManagement';
 import { useI18n } from '@/contexts/I18nContext';
 import { useGramPrice } from '@/contexts/GramPriceContext';
+import { getActiveTonNetwork } from '@/lib/tonConfig';
 import StorageManagementModal from '@/components/StorageManagementModal';
 import { cn, validateFile, getPlaceholderImage } from '@/lib/utils';
 import { RoyaltySplit, Collaborator } from '@/types';
@@ -1266,10 +1267,10 @@ const Settings: React.FC = () => {
                           <div className="grid grid-cols-2 gap-3">
                             <div className="p-3 bg-tj-surface-elevated rounded-[8px]">
                               <span className="text-[11px] text-slate-400 block">
-                                TON Balance
+                                GRAM Balance
                               </span>
                               <span className="text-sm font-bold text-white font-mono tabular-nums">
-                                {(walletCtx?.tonBalance ?? 0).toFixed(2)} TON
+                                {(walletCtx?.tonBalance ?? 0).toFixed(2)} GRAM
                               </span>
                             </div>
                             <div className="p-3 bg-tj-surface-elevated rounded-[8px]">
@@ -1277,7 +1278,7 @@ const Settings: React.FC = () => {
                                 Network
                               </span>
                               <span className="text-sm font-bold text-[#00A3FF] uppercase">
-                                {walletCtx?.network || 'testnet'}
+                                {walletCtx?.network || getActiveTonNetwork()}
                               </span>
                             </div>
                           </div>

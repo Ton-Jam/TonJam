@@ -1,110 +1,87 @@
 import React, { useEffect, useState } from "react";
 import { motion } from "motion/react";
-import { Megaphone, ExternalLink } from "lucide-react";
-import { collection, getDocs, query, where } from "firebase/firestore";
-import { db, handleFirestoreError, OperationType } from "@/lib/firebase";
+import { Megaphone, ExternalLink, ChevronRight } from "lucide-react";
 import { getPlaceholderImage } from "@/lib/utils";
 import { useNavigate } from "react-router-dom";
-
-interface SponsoredCampaignItem {
-  id: string;
-  title: string;
-  artist: string;
-  banner: string;
-  targetUrl?: string;
-}
+import {
+  sanitizeCampaignDestinationUrl,
+  subscribeActiveCampaigns,
+  trackCampaignEvent,
+} from "@/services/campaignService";
+import type { SponsoredCampaign } from "@/types";
 
 export const SponsoredJamFeed: React.FC = () => {
   const navigate = useNavigate();
-  const [campaigns, setCampaigns] = useState<SponsoredCampaignItem[]>([]);
+  const [campaigns, setCampaigns] = useState<SponsoredCampaign[]>([]);
 
   useEffect(() => {
-    let active = true;
-    const fetchCampaigns = async () => {
-      try {
-        const q = query(
-          collection(db, "sponsoredCampaigns"),
-          where("status", "==", "active")
-        );
-        const snap = await getDocs(q);
-        if (!active) return;
-        const now = Date.now();
-        const items: SponsoredCampaignItem[] = [];
-        snap.forEach((docSnap) => {
-          const data = docSnap.data();
-          const start = data.startDate ? new Date(data.startDate).getTime() : 0;
-          const end = data.endDate ? new Date(data.endDate).getTime() : Infinity;
-          if ((!start || now >= start) && (!end || now <= end)) {
-            items.push({
-              id: docSnap.id,
-              title: data.title || data.campaignName || "Sponsored Release",
-              artist: data.artist || data.sponsorName || "",
-              banner: data.bannerUrl || data.imageUrl || getPlaceholderImage("banner"),
-              targetUrl: data.targetUrl || data.link,
-            });
-          }
-        });
-        setCampaigns(items);
-      } catch (err) {
-        handleFirestoreError(err, OperationType.LIST, "sponsoredCampaigns");
-      }
-    };
-    fetchCampaigns();
-    return () => {
-      active = false;
-    };
+    const unsub = subscribeActiveCampaigns("discover_feed", setCampaigns);
+    return () => unsub();
   }, []);
+
+  useEffect(() => {
+    campaigns.forEach((c) => {
+      trackCampaignEvent(c.id, "impression", "discover_feed");
+    });
+  }, [campaigns]);
 
   if (campaigns.length === 0) {
     return null;
   }
 
+  const handleClick = (campaign: SponsoredCampaign) => {
+    const check = sanitizeCampaignDestinationUrl(campaign.destinationUrl || "");
+    if (!check.isValid) return;
+    trackCampaignEvent(campaign.id, "click", "discover_feed");
+    if (check.destinationType === "external") {
+      window.open(check.normalizedUrl, "_blank", "noopener,noreferrer");
+    } else {
+      navigate(check.normalizedUrl);
+    }
+  };
+
   return (
-    <div className="space-y-4">
+    <div className="space-y-3 overflow-x-clip">
       <div className="flex items-center justify-between px-1">
         <div className="space-y-0.5">
-          <span className="text-[9px] font-mono font-bold text-slate-500 uppercase tracking-widest flex items-center gap-1.5">
-            <Megaphone className="w-3 h-3" /> Featured Ads
+          <span className="text-[10px] font-semibold text-white/50 uppercase tracking-widest flex items-center gap-1.5">
+            <Megaphone className="w-3 h-3 text-[#00B4D8]" /> Sponsored
           </span>
-          <h3 className="text-xs font-black uppercase tracking-[0.2em] text-white">Sponsored Jam Feed</h3>
+          <h3 className="text-sm font-bold text-white">Sponsored Jam Feed</h3>
         </div>
       </div>
 
-      <div className="flex gap-4 overflow-x-auto pb-4 scrollbar-hide px-1">
+      <div className="flex gap-3 overflow-x-auto no-scrollbar pb-2 px-1">
         {campaigns.map((item) => (
           <motion.div
             key={item.id}
             whileHover={{ y: -2 }}
-            onClick={() => {
-              if (item.targetUrl) {
-                if (item.targetUrl.startsWith("/")) {
-                  navigate(item.targetUrl);
-                } else {
-                  window.open(item.targetUrl, "_blank", "noopener,noreferrer");
-                }
-              }
-            }}
-            className="w-72 shrink-0 bg-[#0c133a] rounded-[12px] overflow-hidden group cursor-pointer"
+            onClick={() => handleClick(item)}
+            className="w-72 shrink-0 bg-[#121620] rounded-2xl overflow-hidden group cursor-pointer"
           >
-            <div className="relative h-32 w-full overflow-hidden">
+            <div className="relative aspect-[16/7] w-full overflow-hidden">
               <img
-                src={item.banner}
+                src={item.bannerUrl || getPlaceholderImage(item.title)}
                 alt={item.title}
-                className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+                className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#0c133a] to-transparent opacity-60" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#121620] to-transparent opacity-80" />
             </div>
-            <div className="p-4 flex items-center justify-between">
+            <div className="p-3.5 flex items-center justify-between gap-2">
               <div className="min-w-0">
-                <h4 className="text-xs font-bold text-white uppercase tracking-wider truncate group-hover:text-[#00B4D8] transition-colors">
+                <h4 className="text-xs font-bold text-white truncate group-hover:text-[#00B4D8] transition-colors">
                   {item.title}
                 </h4>
-                {item.artist && (
-                  <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest">{item.artist}</p>
-                )}
+                <p className="text-[10px] text-white/55 truncate">
+                  {item.advertiserName}
+                </p>
               </div>
-              <div className="text-[#00B4D8]">
-                <ExternalLink className="w-4 h-4" />
+              <div className="text-[#00B4D8] shrink-0">
+                {item.destinationType === "external" ? (
+                  <ExternalLink className="w-4 h-4" />
+                ) : (
+                  <ChevronRight className="w-4 h-4" />
+                )}
               </div>
             </div>
           </motion.div>

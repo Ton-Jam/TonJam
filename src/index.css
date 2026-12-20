@@ -1928,26 +1928,30 @@ button,
 }
 
 @media screen and (max-width: 1023.98px) {
-  #tonjam-mini-player:not(.is-nav-hidden) {
-    bottom: var(--tonjam-mini-player-bottom) !important;
+  .tonjam-player-dock:not(.is-nav-hidden) {
+    transform: translate3d(0, calc(-1 * var(--tonjam-mini-player-bottom)), 0);
   }
 
-  #tonjam-mini-player.is-nav-hidden {
-    bottom: 0 !important;
+  .tonjam-player-dock.is-nav-hidden {
+    transform: translate3d(0, 0, 0);
   }
 
-  #tonjam-dropped-down-player:not(.is-nav-hidden) {
-    bottom: var(--tonjam-collapsed-player-bottom) !important;
+  .tonjam-collapsed-dock:not(.is-nav-hidden) {
+    transform: translate3d(0, calc(-1 * var(--tonjam-collapsed-player-bottom)), 0);
   }
 
-  #tonjam-dropped-down-player.is-nav-hidden {
-    bottom: calc(env(safe-area-inset-bottom, 0px) + 0.75rem) !important;
+  .tonjam-collapsed-dock.is-nav-hidden {
+    transform: translate3d(0, calc(-1 * (env(safe-area-inset-bottom, 0px) + 0.75rem)), 0);
   }
 }
 
 @media screen and (min-width: 1024px) {
-  #tonjam-mini-player {
-    bottom: 0 !important;
+  .tonjam-player-dock {
+    transform: translate3d(0, 0, 0);
+  }
+
+  .tonjam-collapsed-dock {
+    transform: translate3d(0, -1.5rem, 0);
   }
 }
 

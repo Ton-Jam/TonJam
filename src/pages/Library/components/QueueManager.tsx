@@ -1,8 +1,14 @@
 import React from 'react';
-import { Play, Pause, ListMusic, Trash2, ArrowUp, ArrowDown, CheckCircle2 } from 'lucide-react';
+import { Play, Pause, ListMusic, Trash2, ArrowUp, ArrowDown, CheckCircle2, MoreVertical } from 'lucide-react';
 import { motion } from 'motion/react';
 import { QueueItem } from '../types';
 import { useAudio } from '@/contexts/AudioContext';
+import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem,
+} from '@/components/ui/dropdown-menu';
 
 interface QueueManagerProps {
   queue: QueueItem[];
@@ -136,48 +142,54 @@ export const QueueManager: React.FC<QueueManagerProps> = ({
                         </p>
                       </div>
 
-                      <div className="flex items-center gap-1 shrink-0">
-                        {onMoveItem && (
-                          <>
+                      <div className="flex items-center shrink-0" onClick={(e) => e.stopPropagation()}>
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
                             <button
                               type="button"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                onMoveItem(fullIndex, 'up');
-                              }}
-                              disabled={fullIndex <= 1}
-                              aria-label={`Move ${item.title} up`}
-                              className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-[var(--tj-radius-md,8px)] hover:bg-white/10 text-[var(--tj-color-text-secondary,#A8B7CC)] hover:text-white disabled:opacity-30 cursor-pointer border-0 bg-transparent transition-colors"
+                              onClick={(e) => e.stopPropagation()}
+                              aria-label={`More options for ${item.title}`}
+                              className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-[var(--tj-radius-md,8px)] hover:bg-white/10 text-[var(--tj-color-text-secondary,#A8B7CC)] hover:text-white cursor-pointer border-0 bg-transparent transition-colors outline-none"
                             >
-                              <ArrowUp className="w-4 h-4" />
+                              <MoreVertical className="w-4 h-4" />
                             </button>
-                            <button
-                              type="button"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                onMoveItem(fullIndex, 'down');
-                              }}
-                              disabled={fullIndex >= queue.length - 1}
-                              aria-label={`Move ${item.title} down`}
-                              className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-[var(--tj-radius-md,8px)] hover:bg-white/10 text-[var(--tj-color-text-secondary,#A8B7CC)] hover:text-white disabled:opacity-30 cursor-pointer border-0 bg-transparent transition-colors"
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent
+                            align="end"
+                            sideOffset={6}
+                            className="w-40 rounded-xl bg-[#101828]/95 backdrop-blur-xl p-1.5 shadow-2xl border-0 ring-0 text-slate-100"
+                            onClick={(e) => e.stopPropagation()}
+                          >
+                            {onMoveItem && (
+                              <>
+                                <DropdownMenuItem
+                                  disabled={fullIndex <= 1}
+                                  onSelect={() => onMoveItem(fullIndex, 'up')}
+                                  className="min-h-[40px] px-3 rounded-lg gap-2.5 text-xs font-semibold text-slate-100 focus:bg-white/10 focus:text-white cursor-pointer"
+                                >
+                                  <ArrowUp className="w-4 h-4 text-[#00B4D8]" />
+                                  <span>Move Up</span>
+                                </DropdownMenuItem>
+                                <DropdownMenuItem
+                                  disabled={fullIndex >= queue.length - 1}
+                                  onSelect={() => onMoveItem(fullIndex, 'down')}
+                                  className="min-h-[40px] px-3 rounded-lg gap-2.5 text-xs font-semibold text-slate-100 focus:bg-white/10 focus:text-white cursor-pointer"
+                                >
+                                  <ArrowDown className="w-4 h-4 text-[#00B4D8]" />
+                                  <span>Move Down</span>
+                                </DropdownMenuItem>
+                              </>
+                            )}
+                            <DropdownMenuItem
+                              variant="destructive"
+                              onSelect={() => onRemoveFromQueue(item.id)}
+                              className="min-h-[40px] px-3 rounded-lg gap-2.5 text-xs font-semibold text-rose-400 focus:bg-rose-500/15 focus:text-rose-300 cursor-pointer"
                             >
-                              <ArrowDown className="w-4 h-4" />
-                            </button>
-                          </>
-                        )}
-
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            onRemoveFromQueue(item.id);
-                          }}
-                          className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-[var(--tj-radius-md,8px)] hover:bg-rose-500/15 text-[var(--tj-color-text-secondary,#A8B7CC)] hover:text-rose-400 transition-all cursor-pointer border-0 bg-transparent"
-                          title="Remove from Queue"
-                          aria-label={`Remove ${item.title} from queue`}
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
+                              <Trash2 className="w-4 h-4" />
+                              <span>Delete</span>
+                            </DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
                       </div>
                     </motion.div>
                   );

@@ -740,28 +740,178 @@ service cloud.firestore {
       allow read, write: if isOwner(userId) || isAdmin();
     }
 
-    // 🚀 SPONSORED CONTENT & CAMPAIGNS
-    match /sponsoredContent/{id} {
-      allow read: if true;
-      allow create: if isSignedIn() && (
-        isAdmin() || (
-          (!incoming().keys().contains('userId') || incoming().userId == request.auth.uid) &&
-          (!incoming().keys().contains('artistId') || incoming().artistId == request.auth.uid) &&
-          (!incoming().keys().contains('status') || incoming().status == 'pending' || incoming().status == 'submitted')
-        )
-      );
-      allow update: if isAdmin();
-      allow delete: if isAdmin();
+    // Validations for Admin Control Center & Canonical Sponsored Campaigns
+    function isValidSponsoredCampaign(data) {
+      return (!data.keys().contains('id') || (data.id is string && data.id.size() > 0 && data.id.size() <= 128))
+        && (!data.keys().contains('schemaVersion') || data.schemaVersion == 2)
+        && (!data.keys().contains('createdByUid') || (data.createdByUid is string && data.createdByUid.size() <= 128))
+        && (!data.keys().contains('createdByRole') || data.createdByRole in ['admin', 'artist', 'partner'])
+        && (!data.keys().contains('advertiserName') || (data.advertiserName is string && data.advertiserName.size() >= 1 && data.advertiserName.size() <= 100))
+        && (!data.keys().contains('type') || data.type in ['track', 'nft', 'announcement', 'partner', 'event'])
+        && (!data.keys().contains('title') || (data.title is string && data.title.size() >= 1 && data.title.size() <= 120))
+        && (!data.keys().contains('description') || (data.description is string && data.description.size() <= 400))
+        && (!data.keys().contains('ctaLabel') || (data.ctaLabel is string && data.ctaLabel.size() >= 1 && data.ctaLabel.size() <= 32))
+        && (!data.keys().contains('badgeLabel') || (data.badgeLabel is string && data.badgeLabel.size() >= 1 && data.badgeLabel.size() <= 20))
+        && (!data.keys().contains('bannerUrl') || (data.bannerUrl is string && data.bannerUrl.size() <= 2048))
+        && (!data.keys().contains('bannerStoragePath') || (data.bannerStoragePath is string && data.bannerStoragePath.size() <= 512))
+        && (!data.keys().contains('bannerContentType') || data.bannerContentType in ['image/jpeg', 'image/png', 'image/webp', 'image/avif'])
+        && (!data.keys().contains('bannerSizeBytes') || (data.bannerSizeBytes is number && data.bannerSizeBytes > 0 && data.bannerSizeBytes <= 5 * 1024 * 1024))
+        && (!data.keys().contains('destinationType') || data.destinationType in ['internal', 'external'])
+        && (!data.keys().contains('destinationUrl') || (data.destinationUrl is string && data.destinationUrl.size() <= 2048))
+        && (!data.keys().contains('placement') || data.placement in ['home_carousel', 'discover_feed', 'all'])
+        && (!data.keys().contains('priority') || (data.priority is number && data.priority >= 0 && data.priority <= 100))
+        && (!data.keys().contains('startAtMs') || data.startAtMs is number)
+        && (!data.keys().contains('endAtMs') || data.endAtMs is number)
+        && (!data.keys().contains('durationDays') || (data.durationDays is number && data.durationDays >= 1 && data.durationDays <= 365))
+        && (!data.keys().contains('status') || data.status in ['draft', 'pending_review', 'approved', 'active', 'paused', 'expired', 'archived', 'rejected'])
+        && (!data.keys().contains('paymentRequired') || data.paymentRequired is bool)
+        && (!data.keys().contains('paymentStatus') || data.paymentStatus in ['unpaid', 'not_required', 'pending_verification', 'verified', 'failed', 'refunded'])
+        && (!data.keys().contains('paymentAmount') || (data.paymentAmount is string && data.paymentAmount.size() <= 40))
+        && (!data.keys().contains('paymentCurrency') || data.paymentCurrency in ['GRAM', 'JAM', 'TON'])
+        && (!data.keys().contains('paymentNetwork') || data.paymentNetwork in ['testnet', 'mainnet'])
+        && (!data.keys().contains('paymentReference') || (data.paymentReference is string && data.paymentReference.size() <= 128))
+        && (!data.keys().contains('paymentTxHash') || (data.paymentTxHash is string && data.paymentTxHash.size() <= 128))
+        && (!data.keys().contains('reviewNotes') || (data.reviewNotes is string && data.reviewNotes.size() <= 1000))
+        && (!data.keys().contains('impressionsCount') || (data.impressionsCount is number && data.impressionsCount >= 0))
+        && (!data.keys().contains('clicksCount') || (data.clicksCount is number && data.clicksCount >= 0));
     }
 
-    match /sponsoredCampaigns/{id} {
+    function isValidAnnouncement(data) {
+      return (!data.keys().contains('id') || (data.id is string && data.id.size() <= 128))
+        && (!data.keys().contains('title') || (data.title is string && data.title.size() >= 1 && data.title.size() <= 160))
+        && (!data.keys().contains('body') || (data.body is string && data.body.size() >= 1 && data.body.size() <= 1500))
+        && (!data.keys().contains('category') || data.category in ['platform', 'feature', 'maintenance', 'partnership', 'promo'])
+        && (!data.keys().contains('severity') || data.severity in ['info', 'important', 'warning'])
+        && (!data.keys().contains('status') || data.status in ['draft', 'scheduled', 'published', 'archived'])
+        && (!data.keys().contains('ctaLabel') || (data.ctaLabel is string && data.ctaLabel.size() <= 40))
+        && (!data.keys().contains('destinationUrl') || (data.destinationUrl is string && data.destinationUrl.size() <= 2048))
+        && (!data.keys().contains('pinned') || data.pinned is bool)
+        && (!data.keys().contains('publishAtMs') || data.publishAtMs is number);
+    }
+
+    function isValidPlatformContent(data) {
+      return (!data.keys().contains('featuredTrackIds') || (data.featuredTrackIds is list && data.featuredTrackIds.size() <= 20))
+        && (!data.keys().contains('featuredArtistIds') || (data.featuredArtistIds is list && data.featuredArtistIds.size() <= 20))
+        && (!data.keys().contains('recommendedNftIds') || (data.recommendedNftIds is list && data.recommendedNftIds.size() <= 20))
+        && (!data.keys().contains('homepagePromos') || (data.homepagePromos is list && data.homepagePromos.size() <= 10));
+    }
+
+    function isValidTask(data) {
+      return (!data.keys().contains('id') || (data.id is string && data.id.size() <= 128))
+        && (!data.keys().contains('title') || (data.title is string && data.title.size() >= 1 && data.title.size() <= 160))
+        && (!data.keys().contains('description') || (data.description is string && data.description.size() <= 600))
+        && (!data.keys().contains('category') || data.category in ['Daily', 'Music', 'Community', 'Social'])
+        && (!data.keys().contains('rewardAmount') || (data.rewardAmount is number && data.rewardAmount >= 0))
+        && (!data.keys().contains('isFeatured') || data.isFeatured is bool)
+        && (!data.keys().contains('isActive') || data.isActive is bool);
+    }
+
+    function isValidAuditLog(data) {
+      return data.keys().hasAll(['actorUid', 'action', 'targetCollection', 'targetId', 'createdAt'])
+        && data.actorUid is string && data.actorUid == request.auth.uid
+        && data.action is string && data.action.size() <= 80
+        && data.targetCollection is string && data.targetCollection.size() <= 80
+        && data.targetId is string && data.targetId.size() <= 128
+        && (!data.keys().contains('note') || (data.note is string && data.note.size() <= 1000));
+    }
+
+    // 🚀 SPONSORED CONTENT (LEGACY — Frozen to Admin-only writes; read-only archive after migration)
+    match /sponsoredContent/{id} {
+      allow read: if isAdmin() || (
+        resource.data.keys().contains('status') && resource.data.status == 'approved'
+      );
+      allow create, update, delete: if isAdmin();
+    }
+
+    // 🚀 SPONSORED CAMPAIGNS (CANONICAL)
+    match /sponsoredCampaigns/{campaignId} {
+      allow read: if isAdmin()
+        || (
+          resource.data.status == 'active' &&
+          resource.data.paymentStatus in ['verified', 'not_required']
+        )
+        || (isSignedIn() && resource.data.createdByUid == request.auth.uid);
+
+      allow create: if isValidId(campaignId) && isValidSponsoredCampaign(incoming()) && (
+        isAdmin() || (
+          isSignedIn() &&
+          incoming().createdByUid == request.auth.uid &&
+          incoming().createdByRole in ['artist', 'partner'] &&
+          incoming().status == 'pending_review' &&
+          incoming().paymentRequired == true &&
+          incoming().paymentStatus == 'unpaid' &&
+          incoming().impressionsCount == 0 &&
+          incoming().clicksCount == 0 &&
+          !incoming().keys().hasAny([
+            'paymentTxHash',
+            'paymentVerifiedAt',
+            'paymentVerifiedBy',
+            'reviewedByUid',
+            'reviewedAt',
+            'publishedAt',
+            'pausedAt',
+            'archivedAt'
+          ])
+        )
+      );
+
+      allow update: if isValidId(campaignId) && isValidSponsoredCampaign(incoming()) && isAdmin() && (
+        // Client updates cannot forge on-chain payment verification without an existing locked txHash;
+        // paymentStatus transitions to 'verified' must match a backend-verified record.
+        !incoming().diff(existing()).affectedKeys().hasAny(['paymentStatus', 'paymentTxHash', 'paymentVerifiedAt', 'paymentVerifiedBy']) ||
+        incoming().paymentStatus != 'verified' ||
+        (
+          incoming().keys().contains('paymentTxHash') &&
+          incoming().paymentTxHash is string &&
+          incoming().paymentTxHash.size() > 0 &&
+          exists(/databases/$(database)/documents/verifiedTonTransactions/$(incoming().paymentTxHash))
+        )
+      ) && (
+        // Active campaigns must be verified-paid or explicitly waived ('not_required')
+        incoming().status != 'active' ||
+        incoming().paymentStatus in ['verified', 'not_required']
+      );
+
+      // Soft-delete only (archive via status: 'archived') to preserve audit & payment records
+      allow delete: if false;
+
+      match /events/{eventId} {
+        allow read: if isAdmin();
+        allow create: if isValidId(eventId)
+          && incoming().keys().hasAll(['type', 'createdAt'])
+          && incoming().keys().hasOnly(['type', 'placement', 'sessionHash', 'createdAt'])
+          && incoming().type in ['impression', 'click']
+          && (!incoming().keys().contains('placement') || (incoming().placement is string && incoming().placement.size() <= 40))
+          && (!incoming().keys().contains('sessionHash') || (incoming().sessionHash is string && incoming().sessionHash.size() <= 128))
+          && exists(/databases/$(database)/documents/sponsoredCampaigns/$(campaignId));
+        allow update, delete: if false;
+      }
+    }
+
+    // 📣 ANNOUNCEMENTS
+    match /announcements/{announcementId} {
+      allow read: if isAdmin() || (resource != null && resource.data.status == 'published');
+      allow create, update: if isValidId(announcementId) && isAdmin() && isValidAnnouncement(incoming());
+      allow delete: if isValidId(announcementId) && isAdmin();
+    }
+
+    // ⭐ PLATFORM CURATED CONTENT (featured tracks, artists, NFTs, homepage promos)
+    match /platformContent/{docId} {
       allow read: if true;
-      allow write: if isAdmin();
+      allow create, update, delete: if isValidId(docId) && isAdmin() && isValidPlatformContent(incoming());
+    }
+
+    // 📜 IMMUTABLE ADMIN AUDIT LOGS
+    match /adminAuditLogs/{logId} {
+      allow read: if isAdmin();
+      allow create: if isValidId(logId) && isAdmin() && isValidAuditLog(incoming());
+      allow update, delete: if false;
     }
 
     match /tasks/{id} {
       allow read: if true;
-      allow write: if isAdmin();
+      allow create, update: if isValidId(id) && isAdmin() && isValidTask(incoming());
+      allow delete: if isValidId(id) && isAdmin();
     }
     
     match /communities/{id} {
@@ -1034,7 +1184,7 @@ service cloud.firestore {
       }
     }
 
-    // 🤝 PARTNERSHIP CONTRIBUTIONS & TRANSACTIONS (TON Testnet -3 exclusively)
+    // 🤝 PARTNERSHIP CONTRIBUTIONS & TRANSACTIONS (TON Mainnet -239 & Testnet -3)
     match /partnershipContributions/{contributionId} {
       allow read: if isSignedIn() && (
         isAdmin() ||
@@ -1045,8 +1195,11 @@ service cloud.firestore {
           (!incoming().keys().contains('userId') || incoming().userId == request.auth.uid) &&
           (!incoming().keys().contains('status') || incoming().status == 'pending' || incoming().status == 'submitted') &&
           (!incoming().keys().contains('verified') || incoming().verified == false) &&
-          (!incoming().keys().contains('network') || incoming().network == 'testnet') &&
-          (!incoming().keys().contains('treasuryAddress') || incoming().treasuryAddress == 'kQD_VZD-zU7IQ4nLBDPssEzApiFbWpV6lSmkmybWxgzLFqdk')
+          (!incoming().keys().contains('network') || incoming().network in ['mainnet', 'testnet']) &&
+          (!incoming().keys().contains('treasuryAddress') || (
+            ((!incoming().keys().contains('network') || incoming().network == 'mainnet') && incoming().treasuryAddress == 'UQD_VZD-zU7IQ4nLBDPssEzApiFbWpV6lSmkmybWxgzLFkEr') ||
+            (incoming().network == 'testnet' && incoming().treasuryAddress == 'kQD_VZD-zU7IQ4nLBDPssEzApiFbWpV6lSmkmybWxgzLFqdk')
+          ))
         )
       );
       allow update: if isAdmin();

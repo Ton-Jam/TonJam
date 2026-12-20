@@ -14,7 +14,7 @@ import { BackButton } from '@/components/BackButton';
 import MintingProgressOverlay, { MintingStep } from '@/components/MintingProgressOverlay';
 import { HowToMintTutorial } from '@/components/HowToMintTutorial';
 import { useTonConnectUI, useTonAddress } from '@tonconnect/ui-react';
-import { mintTonJamNFT } from '@/services/tonService';
+import { mintTonJamNFT, getActiveTonNetwork, getTonConfig } from '@/services/tonService';
 import { motion, AnimatePresence } from 'motion/react';
 import { toast } from 'sonner';
 
@@ -58,7 +58,7 @@ export const ArtistMinting: React.FC = () => {
     editions: '100',
     lyrics: '',
     secondaryRoyalty: '5', // Secondary marketplace royalty percentage (0-15%)
-    blockchain: 'ton-testnet' as 'ton-testnet' | 'ton-miniapp',
+    blockchain: (getActiveTonNetwork() === 'testnet' ? 'ton-testnet' : 'ton-mainnet') as 'ton-mainnet' | 'ton-testnet' | 'ton-miniapp',
     hasExclusive: false,
     exclusiveTitle: '',
     exclusiveType: 'document' as 'video' | 'track' | 'image' | 'document',
@@ -968,19 +968,27 @@ export const ArtistMinting: React.FC = () => {
                   </label>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     {[
-                      {
-                        id: 'ton-testnet',
-                        title: 'TON Testnet (-3)',
-                        desc: 'Official TON Testnet (-3) minting and smart contracts',
-                        badge: 'Active',
-                        fee: '0 TON (Testnet)'
-                      },
+                      getActiveTonNetwork() === 'testnet'
+                        ? {
+                            id: 'ton-testnet',
+                            title: 'TON Testnet (-3)',
+                            desc: 'TON Testnet (-3) minting and Tolk smart contracts',
+                            badge: 'Sandbox',
+                            fee: '~0.05 GRAM'
+                          }
+                        : {
+                            id: 'ton-mainnet',
+                            title: 'TON Mainnet (-239)',
+                            desc: 'Production TON Mainnet (-239) minting and Tolk smart contracts',
+                            badge: 'Production',
+                            fee: '~0.05 GRAM'
+                          },
                       {
                         id: 'ton-miniapp',
                         title: 'TON Mini App Storage',
-                        desc: 'Optimized Telegram wallet micro-minting protocol (Testnet)',
+                        desc: `Optimized Telegram wallet micro-minting protocol (${getTonConfig().network})`,
                         badge: 'Instant',
-                        fee: '~0.02 TON'
+                        fee: '~0.02 GRAM'
                       }
                     ].map(net => {
                       const isSelected = trackData.blockchain === net.id;
@@ -988,10 +996,10 @@ export const ArtistMinting: React.FC = () => {
                         <div
                           key={net.id}
                           onClick={() => setTrackData({ ...trackData, blockchain: net.id as any })}
-                          className={`p-4 rounded-2xl border cursor-pointer transition-all relative ${
+                          className={`p-4 rounded-2xl cursor-pointer transition-all relative ${
                             isSelected
-                              ? 'bg-[#0052FF]/20 border-[#0052FF] text-white'
-                              : 'bg-white/5 border-white/10 hover:border-white/20 text-slate-300'
+                              ? 'bg-[#0052FF]/20 text-white'
+                              : 'bg-white/5 hover:bg-white/10 text-slate-300'
                           }`}
                         >
                           <div className="flex justify-between items-center mb-1">

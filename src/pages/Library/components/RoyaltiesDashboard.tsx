@@ -19,7 +19,7 @@ import { useTonAddress } from '@tonconnect/ui-react';
 import { db } from '@/lib/firebase';
 import { collection, doc, getDoc, getDocs, limit, orderBy, query, where } from 'firebase/firestore';
 import { authFetch } from '@/lib/apiClient';
-import { TON_TESTNET_CONFIG } from '@/lib/tonConfig';
+import { getActiveTonNetwork, getTonConfig } from '@/lib/tonConfig';
 
 const { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Legend } = RechartsPrimitive as any;
 
@@ -267,8 +267,11 @@ export const RoyaltiesDashboard: React.FC = () => {
       return;
     }
 
+    const activeNetwork = getActiveTonNetwork();
+    const activeConfig = getTonConfig(activeNetwork);
+
     if (!payoutWallet) {
-      toast.error('Wallet Required', 'Connect your TON Testnet wallet to claim royalties.');
+      toast.error('Wallet Required', `Connect your ${activeConfig.network} wallet to claim royalties.`);
       return;
     }
 
@@ -279,8 +282,8 @@ export const RoyaltiesDashboard: React.FC = () => {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           recipientAddress: payoutWallet,
-          network: 'testnet',
-          chainId: -3,
+          network: activeNetwork,
+          chainId: activeConfig.chainId,
         }),
       });
 
@@ -519,17 +522,19 @@ export const RoyaltiesDashboard: React.FC = () => {
             </div>
             <div className="p-3 rounded-xl bg-[#111F36] flex items-center justify-between">
               <span className="text-slate-400">Active Chain</span>
-              <span className="font-mono text-[#00B4D8]">TON Testnet (-3)</span>
+              <span className="font-mono text-[#00B4D8]">
+                {getTonConfig().network} ({getTonConfig().chainId})
+              </span>
             </div>
           </div>
 
           <a
-            href={TON_TESTNET_CONFIG.scanUrl}
+            href={getTonConfig().scanUrl}
             target="_blank"
             rel="noopener noreferrer"
             className="min-h-[44px] w-full rounded-xl bg-[#111F36] hover:bg-[#132B49] text-slate-200 text-xs font-bold flex items-center justify-center gap-2 transition-colors"
           >
-            <span>Open TON Testnet Explorer</span>
+            <span>Open {getTonConfig().network} Explorer</span>
             <ExternalLink className="w-3.5 h-3.5" />
           </a>
         </div>

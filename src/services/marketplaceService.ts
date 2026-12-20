@@ -15,16 +15,18 @@ import {
   buyNFTFromMarketplace,
   cancelNFTListing,
   monitorTransaction,
-  TONJAM_MARKETPLACE_ADDRESS,
+  getActiveTonNetwork,
+  getActiveMarketplaceAddress,
+  getTonConfig,
   validateTonAddress,
-  rejectMainnetChain,
+  verifyChainMatchesNetwork,
 } from './tonService';
 import { parseTonToNanotons } from '../lib/fees';
 import { authFetch } from '../lib/apiClient';
 import { TonConnectUI } from '@tonconnect/ui-react';
 
 /**
- * Lists an NFT for sale in the marketplace (TON Testnet -3).
+ * Lists an NFT for sale in the marketplace on the active TON network (Mainnet -239 default).
  */
 export const listNFT = async (
   tonConnectUI: TonConnectUI,
@@ -32,21 +34,29 @@ export const listNFT = async (
   price: string
 ): Promise<string> => {
   if (!auth.currentUser) throw new Error('User must be authenticated');
-  if (!nft.contractAddress || !validateTonAddress(nft.contractAddress, 'testnet')) {
-    throw new Error('Valid TON Testnet (-3) NFT contract address is required to list');
+  const activeNetwork = getActiveTonNetwork();
+  const netConfig = getTonConfig(activeNetwork);
+
+  if (!nft.contractAddress || !validateTonAddress(nft.contractAddress, activeNetwork)) {
+    throw new Error(`Valid ${netConfig.network} (${netConfig.chainId}) NFT contract address is required to list`);
   }
   const priceNanotons = parseTonToNanotons(price);
   if (priceNanotons <= 0n) {
-    throw new Error('Listing price must be greater than 0 TON');
+    throw new Error('Listing price must be greater than 0 Gram');
   }
 
-  rejectMainnetChain(tonConnectUI?.account?.chain);
+  verifyChainMatchesNetwork(tonConnectUI?.account?.chain, activeNetwork);
 
-  // 1. Initiate TON Testnet blockchain listing transaction
-  const txHash = await listNFTOnMarketplace(tonConnectUI, nft.contractAddress, price);
+  const marketplaceAddress = getActiveMarketplaceAddress(activeNetwork);
+  const txHash = await listNFTOnMarketplace(
+    tonConnectUI,
+    nft.contractAddress,
+    price,
+    marketplaceAddress,
+    activeNetwork
+  );
   const sellerWallet = tonConnectUI?.account?.address || nft.owner || '';
 
-  // 2. Create listing record in Firestore
   const listingRef = doc(collection(db, 'listings'));
   const listingId = listingRef.id;
   const nowIso = new Date().toISOString();
@@ -59,8 +69,8 @@ export const listNFT = async (
     sellerWallet,
     price: String(price),
     status: 'active',
-    network: 'testnet',
-    chainId: -3,
+    network: activeNetwork,
+    chainId: netConfig.chainId,
     txHash,
     createdAt: nowIso,
     updatedAt: nowIso,
@@ -68,7 +78,6 @@ export const listNFT = async (
 
   await setDoc(listingRef, listing);
 
-  // 3. Update NFT listing metadata in Firestore
   const nftRef = doc(db, 'nfts', nft.id);
   await updateDoc(nftRef, {
     listingType: 'fixed',
@@ -81,7 +90,7 @@ export const listNFT = async (
 };
 
 /**
- * Purchases a listed NFT on TON Testnet (-3) and settles atomically on the server
+ * Purchases a listed NFT on the active TON network and settles atomically on the server
  * only after independent on-chain confirmation.
  */
 export const buyNFT = async (
@@ -95,12 +104,16 @@ export const buyNFT = async (
     throw new Error('Listing is no longer active or already sold.');
   }
 
+  const activeNetwork = getActiveTonNetwork();
+  const netConfig = getTonConfig(activeNetwork);
+  const marketplaceAddress = getActiveMarketplaceAddress(activeNetwork);
+
   const buyerWallet = tonConnectUI?.account?.address || '';
-  if (!buyerWallet || !validateTonAddress(buyerWallet, 'testnet')) {
-    throw new Error('Valid TON Testnet (-3) wallet address is required to purchase.');
+  if (!buyerWallet || !validateTonAddress(buyerWallet, activeNetwork)) {
+    throw new Error(`Valid ${netConfig.network} (${netConfig.chainId}) wallet address is required to purchase.`);
   }
 
-  rejectMainnetChain(tonConnectUI?.account?.chain);
+  verifyChainMatchesNetwork(tonConnectUI?.account?.chain, activeNetwork);
 
   const sellerUid = listing.sellerId || nft.ownerId;
   if (sellerUid && sellerUid === auth.currentUser.uid) {
@@ -114,16 +127,21 @@ export const buyNFT = async (
 
   const sellerWallet = (listing as any).sellerWallet || nft.owner || '';
 
-  // 1. Broadcast TON Testnet payment
   let txHash: string;
   if (
     nft.contractAddress &&
-    validateTonAddress(nft.contractAddress, 'testnet') &&
-    TONJAM_MARKETPLACE_ADDRESS &&
-    validateTonAddress(TONJAM_MARKETPLACE_ADDRESS, 'testnet') &&
+    validateTonAddress(nft.contractAddress, activeNetwork) &&
+    marketplaceAddress &&
+    validateTonAddress(marketplaceAddress, activeNetwork) &&
     nft.contractAddress !== sellerWallet
   ) {
-    txHash = await buyNFTFromMarketplace(tonConnectUI, nft.contractAddress, listing.price);
+    txHash = await buyNFTFromMarketplace(
+      tonConnectUI,
+      nft.contractAddress,
+      listing.price,
+      marketplaceAddress,
+      activeNetwork
+    );
   } else {
     const royaltyBps = Math.round(Number(nft.royalty ?? 5) * 100);
     txHash = await sendSplitBuyTransaction(
@@ -133,30 +151,29 @@ export const buyNFT = async (
       nft.title,
       nft.royaltySplits || [],
       (nft as any).creatorAddress,
-      royaltyBps
+      royaltyBps,
+      activeNetwork
     );
   }
 
   const targetVerificationAddress =
-    sellerWallet && validateTonAddress(sellerWallet, 'testnet')
+    sellerWallet && validateTonAddress(sellerWallet, activeNetwork)
       ? sellerWallet
-      : TONJAM_MARKETPLACE_ADDRESS;
+      : marketplaceAddress;
 
-  // 2. Poll until confirmed on TON Testnet
   const confirmed = await monitorTransaction(
     txHash,
     () => {},
     targetVerificationAddress,
     12,
     3000,
-    { senderAddress: buyerWallet }
+    { senderAddress: buyerWallet, network: activeNetwork }
   );
 
   if (!confirmed) {
-    throw new Error('TON Testnet payment could not be confirmed on-chain.');
+    throw new Error(`${netConfig.network} payment could not be confirmed on-chain.`);
   }
 
-  // 3. Atomically settle listing + NFT ownership + royalty ledger on trusted server
   const settleRes = await authFetch('/api/marketplace/buy', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -165,8 +182,8 @@ export const buyNFT = async (
       nftId: listing.nftId,
       txHash,
       buyerWalletAddress: buyerWallet,
-      network: 'testnet',
-      chainId: -3,
+      network: activeNetwork,
+      chainId: netConfig.chainId,
     }),
   });
 
@@ -193,10 +210,12 @@ export const cancelListing = async (
     throw new Error('Only the seller can cancel the listing');
   }
 
-  rejectMainnetChain(tonConnectUI?.account?.chain);
+  const activeNetwork = getActiveTonNetwork();
+  const marketplaceAddress = getActiveMarketplaceAddress(activeNetwork);
+  verifyChainMatchesNetwork(tonConnectUI?.account?.chain, activeNetwork);
 
-  if (nft.contractAddress && validateTonAddress(nft.contractAddress, 'testnet')) {
-    await cancelNFTListing(tonConnectUI, nft.contractAddress);
+  if (nft.contractAddress && validateTonAddress(nft.contractAddress, activeNetwork)) {
+    await cancelNFTListing(tonConnectUI, nft.contractAddress, marketplaceAddress, activeNetwork);
   }
 
   const nowIso = new Date().toISOString();

@@ -289,16 +289,16 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
   const artistId = location.pathname.split('/')[2];
   const activeArtist = useMemo(() => artists.find(a => a.uid === artistId), [artists, artistId]);
   
-  const [isHeaderHidden, setIsHeaderHidden] = useState(false);
-  const [isScrolled, setIsScrolled] = useState(false);
-  
-  useEffect(() => {
-    setIsHeaderHidden(false);
-    setIsMobileNavHidden(false);
-    setIsScrolled(typeof window !== 'undefined' ? window.scrollY > 15 : false);
-  }, [location.pathname]);
   const [isMobileNavHidden, setIsMobileNavHidden] = useState(false);
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
+  const isMobileNavHiddenRef = useRef(false);
+  const scrollRafRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    isMobileNavHiddenRef.current = false;
+    setIsMobileNavHidden(false);
+    lastScrollYRef.current = typeof window !== 'undefined' ? Math.max(0, window.scrollY) : 0;
+  }, [location.pathname]);
 
   // Detect any open page-level, Radix dialog/sheet, or TON Connect modals in the DOM
   useEffect(() => {
@@ -457,40 +457,68 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
 
   useEffect(() => {
     if (isFullPlayerOpen) {
-      setIsHeaderHidden(false);
+      isMobileNavHiddenRef.current = false;
       setIsMobileNavHidden(false);
       document.documentElement.style.setProperty('--header-height', '64px');
     }
   }, [isFullPlayerOpen]);
 
   useEffect(() => {
-    // Scroll handling to roll up header and hide bottom navigation on scroll down without redundant re-renders
-    const handleScroll = () => {
-      const currentScrollY = window.scrollY;
+    const HIDE_DELTA = 18;
+    const SHOW_DELTA = 14;
+    const TOP_REVEAL_Y = 32;
+    const MIN_HIDE_Y = 80;
+    const BOTTOM_GUARD_PX = 24;
+
+    const updateNavVisibility = () => {
+      scrollRafRef.current = null;
+      const rawScrollY = window.scrollY || document.documentElement.scrollTop || 0;
+      const currentScrollY = Math.max(0, rawScrollY);
+      const maxScrollY = Math.max(
+        0,
+        (document.documentElement.scrollHeight || 0) - window.innerHeight
+      );
+
+      // Ignore rubber-band / overscroll bounce at the bottom edge so the bar doesn't flicker
+      if (maxScrollY > 0 && currentScrollY >= maxScrollY - BOTTOM_GUARD_PX) {
+        lastScrollYRef.current = currentScrollY;
+        return;
+      }
+
       const prevScrollY = lastScrollYRef.current;
       const delta = currentScrollY - prevScrollY;
 
-      setIsScrolled(currentScrollY > 15);
-
-      if (currentScrollY <= 20) {
-        setIsHeaderHidden(false);
-        setIsMobileNavHidden(false);
-      } else if (delta >= 6 && currentScrollY > 40) {
-        setIsHeaderHidden(true); // Roll up header on scroll down
-        setIsMobileNavHidden(true); // Hide bottom nav on scroll down
-      } else if (delta <= -6) {
-        setIsHeaderHidden(false); // Roll down header on scroll up
-        setIsMobileNavHidden(false); // Reveal bottom nav on scroll up
+      let nextHidden = isMobileNavHiddenRef.current;
+      if (currentScrollY <= TOP_REVEAL_Y) {
+        nextHidden = false;
+        lastScrollYRef.current = currentScrollY;
+      } else if (delta >= HIDE_DELTA && currentScrollY > MIN_HIDE_Y) {
+        nextHidden = true;
+        lastScrollYRef.current = currentScrollY;
+      } else if (delta <= -SHOW_DELTA) {
+        nextHidden = false;
+        lastScrollYRef.current = currentScrollY;
       }
 
-      if (Math.abs(delta) >= 6 || currentScrollY <= 20) {
-        lastScrollYRef.current = currentScrollY;
+      if (nextHidden !== isMobileNavHiddenRef.current) {
+        isMobileNavHiddenRef.current = nextHidden;
+        setIsMobileNavHidden(nextHidden);
       }
     };
 
+    const handleScroll = () => {
+      if (scrollRafRef.current !== null) return;
+      scrollRafRef.current = window.requestAnimationFrame(updateNavVisibility);
+    };
+
+    lastScrollYRef.current = Math.max(0, window.scrollY || 0);
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => {
       window.removeEventListener('scroll', handleScroll);
+      if (scrollRafRef.current !== null) {
+        window.cancelAnimationFrame(scrollRafRef.current);
+        scrollRafRef.current = null;
+      }
     };
   }, []);
 

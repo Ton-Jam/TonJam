@@ -1,20 +1,35 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAudio } from '@/contexts/AudioContext';
 import MusicCard from '@/components/common/MusicCard';
 import HorizontalShelf from '@/components/common/HorizontalShelf';
 import VerticalSectionListModal from '@/components/common/VerticalSectionListModal';
 import { getPlaceholderImage } from '@/lib/utils';
+import { subscribeFeaturedContent } from '@/services/featuredContentService';
 
 export const TrendingMusicSection: React.FC = () => {
   const navigate = useNavigate();
   const { allTracks, currentTrack, isPlaying, playTrack, togglePlay } = useAudio();
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [curatedTrackIds, setCuratedTrackIds] = useState<string[]>([]);
+
+  useEffect(() => {
+    return subscribeFeaturedContent((data) => {
+      setCuratedTrackIds(data.featuredTrackIds || []);
+    });
+  }, []);
 
   const allTrendingTracks = useMemo(() => {
     if (!allTracks || allTracks.length === 0) return [];
-    return [...allTracks].sort((a, b) => (b.playCount || 0) - (a.playCount || 0));
-  }, [allTracks]);
+    const sorted = [...allTracks].sort((a, b) => (b.playCount || 0) - (a.playCount || 0));
+    if (curatedTrackIds.length === 0) return sorted;
+    const rank = new Map(curatedTrackIds.map((id, i) => [id, i]));
+    return sorted.sort((a, b) => {
+      const ra = rank.has(a.id) ? rank.get(a.id)! : Number.MAX_SAFE_INTEGER;
+      const rb = rank.has(b.id) ? rank.get(b.id)! : Number.MAX_SAFE_INTEGER;
+      return ra - rb;
+    });
+  }, [allTracks, curatedTrackIds]);
 
   const trendingTracks = useMemo(() => {
     return allTrendingTracks.slice(0, 10);

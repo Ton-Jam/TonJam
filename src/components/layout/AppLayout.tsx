@@ -39,26 +39,64 @@ export const AppLayout: React.FC<AppLayoutProps> = ({
   const [isQueueOpen, setIsQueueOpen] = useState(false);
   const [isNavHidden, setIsNavHidden] = useState(false);
   const lastScrollYRef = useRef(0);
+  const isNavHiddenRef = useRef(false);
+  const scrollRafRef = useRef<number | null>(null);
   const navigate = useNavigate();
 
   useEffect(() => {
-    const handleScroll = () => {
-      const currentScrollY = window.scrollY;
-      const delta = currentScrollY - lastScrollYRef.current;
-      if (currentScrollY <= 20) {
-        setIsNavHidden(false);
-      } else if (delta >= 6 && currentScrollY > 40) {
-        setIsNavHidden(true);
-      } else if (delta <= -6) {
-        setIsNavHidden(false);
-      }
-      if (Math.abs(delta) >= 6 || currentScrollY <= 20) {
+    const HIDE_DELTA = 18;
+    const SHOW_DELTA = 14;
+    const TOP_REVEAL_Y = 32;
+    const MIN_HIDE_Y = 80;
+    const BOTTOM_GUARD_PX = 24;
+
+    const updateNavVisibility = () => {
+      scrollRafRef.current = null;
+      const rawScrollY = window.scrollY || document.documentElement.scrollTop || 0;
+      const currentScrollY = Math.max(0, rawScrollY);
+      const maxScrollY = Math.max(
+        0,
+        (document.documentElement.scrollHeight || 0) - window.innerHeight
+      );
+
+      if (maxScrollY > 0 && currentScrollY >= maxScrollY - BOTTOM_GUARD_PX) {
         lastScrollYRef.current = currentScrollY;
+        return;
+      }
+
+      const delta = currentScrollY - lastScrollYRef.current;
+      let nextHidden = isNavHiddenRef.current;
+      if (currentScrollY <= TOP_REVEAL_Y) {
+        nextHidden = false;
+        lastScrollYRef.current = currentScrollY;
+      } else if (delta >= HIDE_DELTA && currentScrollY > MIN_HIDE_Y) {
+        nextHidden = true;
+        lastScrollYRef.current = currentScrollY;
+      } else if (delta <= -SHOW_DELTA) {
+        nextHidden = false;
+        lastScrollYRef.current = currentScrollY;
+      }
+
+      if (nextHidden !== isNavHiddenRef.current) {
+        isNavHiddenRef.current = nextHidden;
+        setIsNavHidden(nextHidden);
       }
     };
 
+    const handleScroll = () => {
+      if (scrollRafRef.current !== null) return;
+      scrollRafRef.current = window.requestAnimationFrame(updateNavVisibility);
+    };
+
+    lastScrollYRef.current = Math.max(0, window.scrollY || 0);
     window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      if (scrollRafRef.current !== null) {
+        window.cancelAnimationFrame(scrollRafRef.current);
+        scrollRafRef.current = null;
+      }
+    };
   }, []);
 
   return (

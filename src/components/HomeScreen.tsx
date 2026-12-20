@@ -7,6 +7,7 @@ import { useNFT } from "@/contexts/NFTContext";
 import { useTask } from "@/contexts/TaskContext";
 import { collection, limit, onSnapshot, query } from "firebase/firestore";
 import { db, handleFirestoreError, OperationType } from "@/lib/firebase";
+import { subscribeActiveCampaigns } from "@/services/campaignService";
 import { getPlaceholderImage } from "@/lib/utils";
 import confetti from "canvas-confetti";
 import { Button } from "@/components/ui/button";
@@ -56,25 +57,21 @@ const HomeScreen: React.FC = () => {
   const [promoIndex, setPromoIndex] = useState(0);
 
   useEffect(() => {
-    const promoQ = query(collection(db, "sponsoredContent"), limit(10));
-    const unsubPromos = onSnapshot(
-      promoQ,
-      (snap) => {
-        const now = new Date().toISOString();
-        const active: any[] = [];
-        snap.forEach((docSnap) => {
-          const data = docSnap.data() as any;
-          const approved = data.status === "approved" || data.active === true;
-          const afterStart = !data.startDate || data.startDate <= now;
-          const beforeEnd = !data.endDate || data.endDate >= now;
-          if (approved && afterStart && beforeEnd) {
-            active.push({ id: docSnap.id, ...data });
-          }
-        });
-        setSponsoredPromos(active);
-      },
-      (error) => handleFirestoreError(error, OperationType.LIST, "sponsoredContent")
-    );
+    const unsubPromos = subscribeActiveCampaigns("home_carousel", (items) => {
+      setSponsoredPromos(
+        items.map((c) => ({
+          id: c.id,
+          title: c.title,
+          description: c.description,
+          artistName: c.advertiserName,
+          imageUrl: c.bannerUrl,
+          bannerUrl: c.bannerUrl,
+          link: c.destinationUrl,
+          ctaText: c.ctaLabel,
+          status: c.status,
+        }))
+      );
+    });
 
     const spacesQ = query(collection(db, "liveStreams"), limit(5));
     const unsubSpaces = onSnapshot(

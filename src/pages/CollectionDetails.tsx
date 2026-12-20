@@ -27,7 +27,7 @@ import { NFTItem, Track } from '@/types';
 import { db, handleFirestoreError, OperationType } from '@/lib/firebase';
 import { doc, getDoc, collection, query, where, getDocs } from 'firebase/firestore';
 import { TON_LOGO } from '@/constants';
-import { TON_TESTNET_CONFIG, TESTNET_COLLECTION_ADDRESS } from '@/lib/tonConfig';
+import { ACTIVE_TON_CONFIG, getActiveTonNetwork, getTonConfig } from '@/lib/tonConfig';
 
 export interface DetailedCollection {
   id: string;
@@ -181,9 +181,12 @@ export const CollectionDetails: React.FC = () => {
     return items;
   }, [activeCollection, remoteItems, contextNFTs, searchQuery]);
 
+  const activeNetwork = getActiveTonNetwork();
+  const activeConfig = getTonConfig(activeNetwork);
+
   const handleCopyAddress = (e: React.MouseEvent) => {
     e.stopPropagation();
-    const targetAddr = activeCollection?.contractAddress || TESTNET_COLLECTION_ADDRESS;
+    const targetAddr = activeCollection?.contractAddress || activeConfig.collectionAddress;
     if (!targetAddr) return;
     navigator.clipboard.writeText(targetAddr);
     setCopied(true);
@@ -192,7 +195,7 @@ export const CollectionDetails: React.FC = () => {
   };
 
   const handleInspectContract = async (forceRefresh = false) => {
-    const targetAddr = (activeCollection?.contractAddress || TESTNET_COLLECTION_ADDRESS || '').trim();
+    const targetAddr = (activeCollection?.contractAddress || activeConfig.collectionAddress || '').trim();
     if (!targetAddr) return;
 
     if (showInspector && !forceRefresh && contractInspection?.address === targetAddr) {
@@ -203,16 +206,16 @@ export const CollectionDetails: React.FC = () => {
     setShowInspector(true);
     setIsInspectingContract(true);
     try {
-      const response = await fetch(`/api/ton/contract/${encodeURIComponent(targetAddr)}`);
+      const response = await fetch(`/api/ton/contract/${encodeURIComponent(targetAddr)}?network=${activeNetwork}`);
       const data = await response.json();
       if (!response.ok) {
         setContractInspection({
           address: targetAddr,
-          network: 'testnet',
-          chainId: -3,
+          network: activeNetwork,
+          chainId: activeConfig.chainId,
           standard: 'TEP-62 / TEP-64',
           state: 'unavailable',
-          tonscanUrl: data?.tonscanUrl || `${TON_TESTNET_CONFIG.scanUrl}/address/${encodeURIComponent(targetAddr)}`,
+          tonscanUrl: data?.tonscanUrl || `${activeConfig.scanUrl}/address/${encodeURIComponent(targetAddr)}`,
           error: data?.error || 'Contract RPC probe unavailable',
         });
       } else {
@@ -221,12 +224,12 @@ export const CollectionDetails: React.FC = () => {
     } catch {
       setContractInspection({
         address: targetAddr,
-        network: 'testnet',
-        chainId: -3,
+        network: activeNetwork,
+        chainId: activeConfig.chainId,
         standard: 'TEP-62 / TEP-64',
         state: 'unavailable',
-        tonscanUrl: `${TON_TESTNET_CONFIG.scanUrl}/address/${encodeURIComponent(targetAddr)}`,
-        error: 'Network error querying TON Testnet (-3)',
+        tonscanUrl: `${activeConfig.scanUrl}/address/${encodeURIComponent(targetAddr)}`,
+        error: `Network error querying ${activeConfig.network} (${activeConfig.chainId})`,
       });
     } finally {
       setIsInspectingContract(false);
@@ -397,7 +400,7 @@ export const CollectionDetails: React.FC = () => {
             <div className="space-y-1">
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="text-[10px] font-mono font-black uppercase tracking-wider text-blue-400 bg-blue-500/10 px-2 py-0.5 rounded-[4px]">
-                  TON Testnet (-3) Collection
+                  {activeConfig.network} ({activeConfig.chainId}) Collection
                 </span>
                 {activeCollection.verified && (
                   <span className="flex items-center gap-1 text-[10px] font-bold text-cyan-300 bg-cyan-500/10 px-2 py-0.5 rounded-[4px]">
@@ -432,8 +435,8 @@ export const CollectionDetails: React.FC = () => {
             >
               {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
               <span>
-                {(activeCollection.contractAddress || TESTNET_COLLECTION_ADDRESS).slice(0, 8)}...
-                {(activeCollection.contractAddress || TESTNET_COLLECTION_ADDRESS).slice(-4)}
+                {(activeCollection.contractAddress || activeConfig.collectionAddress || 'Not Configured').slice(0, 8)}
+                {(activeCollection.contractAddress || activeConfig.collectionAddress) ? `...${(activeCollection.contractAddress || activeConfig.collectionAddress).slice(-4)}` : ''}
               </span>
             </button>
             <button
@@ -456,7 +459,9 @@ export const CollectionDetails: React.FC = () => {
                     <Cpu className="w-4 h-4" />
                   </div>
                   <div>
-                    <h3 className="text-sm font-bold text-white">TON Testnet (-3) Collection Contract</h3>
+                    <h3 className="text-sm font-bold text-white">
+                      {activeConfig.network} ({activeConfig.chainId}) Collection Contract
+                    </h3>
                     <p className="text-[11px] text-slate-400 font-mono">
                       {contractInspection?.standard || 'TEP-62 / TEP-64'} · Live TonCenter Inspection
                     </p>
@@ -474,12 +479,12 @@ export const CollectionDetails: React.FC = () => {
                     <span>Sync RPC</span>
                   </button>
                   <a
-                    href={contractInspection?.tonscanUrl || `${TON_TESTNET_CONFIG.scanUrl}/address/${encodeURIComponent(activeCollection.contractAddress || TESTNET_COLLECTION_ADDRESS)}`}
+                    href={contractInspection?.tonscanUrl || `${activeConfig.scanUrl}/address/${encodeURIComponent(activeCollection.contractAddress || activeConfig.collectionAddress)}`}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="min-h-[44px] px-3 rounded-lg bg-[#00B4D8]/15 hover:bg-[#00B4D8]/25 text-[#00B4D8] text-xs font-bold flex items-center gap-1.5"
                   >
-                    <span>TonScan Testnet</span>
+                    <span>TonScan ({activeNetwork === 'testnet' ? 'Testnet' : 'Mainnet'})</span>
                     <ExternalLink className="w-3.5 h-3.5" />
                   </a>
                 </div>
@@ -528,7 +533,7 @@ export const CollectionDetails: React.FC = () => {
 
               {contractInspection?.error && (
                 <p className="text-xs text-amber-300">
-                  {contractInspection.error} — You can inspect directly on Testnet TonScan.
+                  {contractInspection.error} — You can inspect directly on {activeConfig.network} TonScan.
                 </p>
               )}
             </div>

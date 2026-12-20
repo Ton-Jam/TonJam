@@ -194,11 +194,14 @@ describe('Phase C & Phase D Roadmap Verification Suite', () => {
       expect(screen.getByText(/1\/2 Offline Ready/i)).toBeInTheDocument();
     });
 
-    const moveDownFirst = screen.getByRole('button', { name: /Move First Echo down/i });
-    expect(moveDownFirst.className).toContain('min-w-[44px]');
-    expect(moveDownFirst.className).toContain('min-h-[44px]');
+    const menuBtn = screen.getByRole('button', { name: /More options for First Echo/i });
+    expect(menuBtn.className).toContain('min-w-[44px]');
+    expect(menuBtn.className).toContain('min-h-[44px]');
 
-    fireEvent.click(moveDownFirst);
+    fireEvent.pointerDown(menuBtn, { button: 0, ctrlKey: false });
+    fireEvent.click(menuBtn);
+    const moveDownItem = await screen.findByRole('menuitem', { name: /Move Down/i });
+    fireEvent.click(moveDownItem);
     expect(mockSetQueue).toHaveBeenCalledWith([queueTracks[1], queueTracks[0]]);
 
     const offlineOnlyBtn = screen.getByRole('button', { name: /Offline Ready Only/i });
@@ -262,7 +265,7 @@ describe('Phase C & Phase D Roadmap Verification Suite', () => {
       expect(screen.getByText('active')).toBeInTheDocument();
       expect(screen.getByText('3.1415 TON')).toBeInTheDocument();
       expect(screen.getByText('12')).toBeInTheDocument();
-      expect(screen.getByRole('link', { name: /TonScan Testnet/i })).toHaveAttribute(
+      expect(screen.getByRole('link', { name: /TonScan/i })).toHaveAttribute(
         'href',
         expect.stringContaining('https://testnet.tonscan.org/address/')
       );
@@ -321,6 +324,7 @@ describe('Phase C & Phase D Roadmap Verification Suite', () => {
 
     expect(hasNftSalesCreatedAt).toBe(true);
     expect(hasAuctionListingIdx).toBe(true);
+    expect(fs.existsSync(path.resolve(process.cwd(), 'scripts/preflight-production.mjs'))).toBe(true);
     expect(fs.existsSync(path.resolve(process.cwd(), 'scripts/preflight-testnet.mjs'))).toBe(true);
     expect(fs.existsSync(path.resolve(process.cwd(), '.github/workflows/ci.yml'))).toBe(true);
   });

@@ -5,9 +5,9 @@ import { isTonConnectConnected, safeOpenTonConnectModal } from '@/lib/tonConnect
 import { 
   getTonBalance, 
   getJettonBalance, 
-  TON_NETWORK_MODE, 
+  getActiveTonNetwork,
+  getActiveCollectionAddress,
   TonNetwork,
-  TONJAM_COLLECTION_ADDRESS 
 } from '@/services/tonService';
 
 export interface WalletContextType {
@@ -89,18 +89,20 @@ export const WalletProvider: React.FC<{ children: ReactNode }> = ({ children }) 
 
   const isConnected = !!address || !!wallet || !!evmAddress;
 
-  // Detect active network strictly against TON Testnet (-3)
+  // Detect connected wallet chain against active TON network (Mainnet -239 by default, Testnet -3 when configured)
+  const expectedNetwork: TonNetwork = getActiveTonNetwork();
   const walletChain = wallet?.account?.chain ? String(wallet.account.chain) : '';
   const isWalletOnMainnet = walletChain === '-239' || walletChain === String((CHAIN as any)?.MAINNET || '-239');
   const isWalletOnTestnet = Boolean(wallet) && !isWalletOnMainnet;
-  const network: TonNetwork = TON_NETWORK_MODE;
+  const network: TonNetwork = expectedNetwork;
 
-  const expectedNetwork: TonNetwork = 'testnet';
-  const isTestnet = isWalletOnTestnet || !wallet;
-  const isMainnet = isWalletOnMainnet;
-  const networkMismatch = Boolean(wallet && isWalletOnMainnet);
+  const isMainnet = expectedNetwork === 'mainnet' ? isWalletOnMainnet || !wallet : isWalletOnMainnet;
+  const isTestnet = expectedNetwork === 'testnet' ? isWalletOnTestnet || !wallet : isWalletOnTestnet;
+  const networkMismatch = Boolean(
+    wallet && (expectedNetwork === 'mainnet' ? !isWalletOnMainnet : isWalletOnMainnet)
+  );
 
-  // Fetch real on-chain balance whenever address or network changes
+  // Fetch real on-chain balance whenever address or active network changes
   const refreshBalance = useCallback(async () => {
     if (!address) {
       setTonBalance(0);
@@ -114,12 +116,15 @@ export const WalletProvider: React.FC<{ children: ReactNode }> = ({ children }) 
     setBalanceError(null);
 
     try {
-      const realBalance = await getTonBalance(address);
+      const realBalance = await getTonBalance(address, expectedNetwork);
       setTonBalance(realBalance);
 
-      // Attempt to retrieve Jetton balance if master is set
+      // Attempt to retrieve Jetton balance if master is configured for the active network
       try {
-        const jBalance = await getJettonBalance(address, TONJAM_COLLECTION_ADDRESS);
+        const collectionAddress = getActiveCollectionAddress(expectedNetwork);
+        const jBalance = collectionAddress
+          ? await getJettonBalance(address, collectionAddress, expectedNetwork)
+          : 0;
         setJettonBalance(jBalance);
       } catch {
         setJettonBalance(0);
@@ -131,7 +136,7 @@ export const WalletProvider: React.FC<{ children: ReactNode }> = ({ children }) 
     } finally {
       setIsLoadingBalance(false);
     }
-  }, [address]);
+  }, [address, expectedNetwork]);
 
   useEffect(() => {
     refreshBalance();

@@ -13,7 +13,7 @@ import { BackButton } from '@/components/BackButton';
 import MintingProgressOverlay, { MintingStep } from '@/components/MintingProgressOverlay';
 import { GoogleDriveImportModal } from '@/components/GoogleDriveImportModal';
 import { useTonConnectUI, useTonAddress } from '@tonconnect/ui-react';
-import { mintTonJamNFT } from '@/services/tonService';
+import { mintTonJamNFT, getActiveTonNetwork } from '@/services/tonService';
 import { motion, AnimatePresence } from 'motion/react';
 import { toast } from 'sonner';
 
@@ -69,7 +69,7 @@ export const CreateAlbum: React.FC = () => {
     price: '5.0',
     editions: '500',
     secondaryRoyalty: '5',
-    blockchain: 'ton-testnet' as 'ton-testnet' | 'ton-miniapp'
+    blockchain: (getActiveTonNetwork() === 'testnet' ? 'ton-testnet' : 'ton-mainnet') as 'ton-mainnet' | 'ton-testnet' | 'ton-miniapp'
   });
 
   // Tracklist State
@@ -1075,8 +1075,10 @@ export const CreateAlbum: React.FC = () => {
                   </label>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     {[
-                      { id: 'ton-testnet', title: 'TON Testnet (-3)', badge: 'Active', fee: 'Free (Test)' },
-                      { id: 'ton-miniapp', title: 'Mini App Storage', badge: 'Instant', fee: '~0.02 TON' },
+                      getActiveTonNetwork() === 'testnet'
+                        ? { id: 'ton-testnet', title: 'TON Testnet (-3)', badge: 'Sandbox', fee: '~0.05 GRAM' }
+                        : { id: 'ton-mainnet', title: 'TON Mainnet (-239)', badge: 'Production', fee: '~0.05 GRAM' },
+                      { id: 'ton-miniapp', title: 'Mini App Storage', badge: 'Instant', fee: '~0.02 GRAM' },
                     ].map(net => (
                       <div
                         key={net.id}

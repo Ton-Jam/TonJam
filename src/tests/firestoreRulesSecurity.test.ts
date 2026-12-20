@@ -113,11 +113,11 @@ describe('Firestore & Storage Rules Least-Privilege Security Audit', () => {
       expect(subBlock).toContain('allow read: if isSignedIn()');
     });
 
-    it('enforces TON Testnet (-3) treasury address on partnershipContributions and rejects Mainnet treasury', () => {
+    it('enforces network-matched Mainnet (-239) and Testnet (-3) treasury addresses on partnershipContributions', () => {
       const partnerBlock = extractRuleBlock(firestoreRules, 'match /partnershipContributions/{contributionId}');
+      expect(partnerBlock).toContain(PARTNERSHIP_TREASURY_MAINNET);
       expect(partnerBlock).toContain(PARTNERSHIP_TREASURY_TESTNET);
-      expect(partnerBlock).not.toContain(PARTNERSHIP_TREASURY_MAINNET);
-      expect(partnerBlock).toContain("incoming().network == 'testnet'");
+      expect(partnerBlock).toContain("incoming().network in ['mainnet', 'testnet']");
       expect(partnerBlock).toContain('allow update: if isAdmin();');
     });
 

@@ -1,18 +1,36 @@
 import { TonConnectUI } from '@tonconnect/ui-react';
-import { TonClient, Address, beginCell, toNano, Cell, contractAddress } from '@ton/ton';
-import { TonJamCollection, storeStateInit as storeCollectionInit } from '../contracts/nft/TonJamNFT_TonJamCollection';
-import { TonJamMarketplace, storeStateInit as storeMarketplaceInit } from '../contracts/marketplace/TonJamMarketplace_TonJamMarketplace';
+import {
+  Address,
+  beginCell,
+  Cell,
+  Dictionary,
+  storeStateInit,
+  toNano,
+} from '@ton/core';
+import { TonClient } from '@ton/ton';
+import { TonJamCollection } from '../contracts/tolk/TonJamCollection.gen';
+import { TonJamNFTItem } from '../contracts/tolk/TonJamNFTItem.gen';
+import { TonJamMarketplace } from '../contracts/tolk/TonJamMarketplace.gen';
 import {
   TON_NETWORK_MODE,
+  ACTIVE_TON_CONFIG,
+  TON_MAINNET_CONFIG,
   TON_TESTNET_CONFIG,
   PARTNERSHIP_TREASURY_TESTNET,
   PARTNERSHIP_TREASURY_MAINNET,
+  MAINNET_ENDPOINT,
   TESTNET_ENDPOINT,
   getActiveTonNetwork,
+  resolveTonNetwork,
+  getTonConfig,
+  verifyChainMatchesNetwork,
+  validateTonAddressForNetwork,
+  validateMainnetAddress,
+  validateTestnetAddress,
   assertTestnetMode,
   rejectMainnetChain,
   isMainnetChainId,
-  validateTestnetAddress,
+  isTestnetChainId,
   type TonNetwork,
 } from '../lib/tonConfig';
 import {
@@ -25,19 +43,41 @@ import { auth } from '../lib/firebase';
 export type { TonNetwork };
 export {
   getActiveTonNetwork,
+  resolveTonNetwork,
+  getTonConfig,
   TON_NETWORK_MODE,
+  ACTIVE_TON_CONFIG,
+  TON_MAINNET_CONFIG,
   TON_TESTNET_CONFIG,
   PARTNERSHIP_TREASURY_TESTNET,
   PARTNERSHIP_TREASURY_MAINNET,
+  MAINNET_ENDPOINT,
+  TESTNET_ENDPOINT,
+  verifyChainMatchesNetwork,
+  validateTonAddressForNetwork,
+  validateMainnetAddress,
+  validateTestnetAddress,
   assertTestnetMode,
   rejectMainnetChain,
   isMainnetChainId,
-  validateTestnetAddress,
+  isTestnetChainId,
 };
 
-export const PARTNERSHIP_TREASURY_ADDRESS = TON_TESTNET_CONFIG.treasuryAddress;
-export const TONJAM_COLLECTION_ADDRESS = TON_TESTNET_CONFIG.collectionAddress;
-export const TONJAM_MARKETPLACE_ADDRESS = TON_TESTNET_CONFIG.marketplaceAddress;
+export const PARTNERSHIP_TREASURY_ADDRESS = ACTIVE_TON_CONFIG.treasuryAddress;
+export const TONJAM_COLLECTION_ADDRESS = ACTIVE_TON_CONFIG.collectionAddress;
+export const TONJAM_MARKETPLACE_ADDRESS = ACTIVE_TON_CONFIG.marketplaceAddress;
+
+export const getActiveTreasuryAddress = (
+  network: TonNetwork = getActiveTonNetwork()
+): string => getTonConfig(network).treasuryAddress;
+
+export const getActiveCollectionAddress = (
+  network: TonNetwork = getActiveTonNetwork()
+): string => getTonConfig(network).collectionAddress;
+
+export const getActiveMarketplaceAddress = (
+  network: TonNetwork = getActiveTonNetwork()
+): string => getTonConfig(network).marketplaceAddress;
 
 const TONCENTER_API_KEY =
   (typeof process !== 'undefined' ? process.env?.TONCENTER_API_KEY : '') ||
@@ -46,21 +86,13 @@ const TONCENTER_API_KEY =
 
 export const verifyWalletNetwork = (
   tonConnectUI: TonConnectUI,
-  expectedNetwork: string = TON_NETWORK_MODE
+  expectedNetwork: string = getActiveTonNetwork()
 ) => {
-  assertTestnetMode(expectedNetwork);
+  const targetNetwork = resolveTonNetwork(expectedNetwork);
   const wallet = tonConnectUI?.wallet || (tonConnectUI as any)?.connector?.wallet;
   if (!wallet) return;
   const rawChain = wallet.account?.chain;
-  if (rawChain !== undefined && rawChain !== null) {
-    rejectMainnetChain(rawChain);
-    const chainStr = String(rawChain).trim();
-    if (chainStr !== '-3' && chainStr.toLowerCase() !== 'testnet') {
-      throw new Error(
-        `Network mismatch: Connected wallet chain (${chainStr}) is not TON Testnet (-3). Please switch your wallet to Testnet.`
-      );
-    }
-  }
+  verifyChainMatchesNetwork(rawChain, targetNetwork);
 };
 
 export const extractTxHashFromBoc = (boc?: string): string => {
@@ -83,9 +115,10 @@ export const extractTxHashFromBoc = (boc?: string): string => {
 export const sendTransactionSafe = async (
   tonConnectUI: TonConnectUI,
   transaction: any,
-  expectedNetwork: TonNetwork = 'testnet'
+  expectedNetwork: TonNetwork = getActiveTonNetwork()
 ) => {
-  assertTestnetMode(expectedNetwork);
+  const targetNetwork = resolveTonNetwork(expectedNetwork);
+  const netLabel = targetNetwork === 'mainnet' ? 'TON Mainnet' : 'TON Testnet';
 
   const isConnected = Boolean(
     tonConnectUI &&
@@ -99,11 +132,10 @@ export const sendTransactionSafe = async (
     } catch (e) {
       console.warn('Failed to open TON Connect modal:', e);
     }
-    throw new Error('Wallet is not connected. Please connect your TON Testnet wallet to send transactions.');
+    throw new Error(`Wallet is not connected. Please connect your ${netLabel} wallet to send transactions.`);
   }
 
-  // Strictly enforce TON Testnet (-3)
-  verifyWalletNetwork(tonConnectUI, 'testnet');
+  verifyWalletNetwork(tonConnectUI, targetNetwork);
 
   try {
     return await tonConnectUI.sendTransaction(transaction);
@@ -119,7 +151,7 @@ export const sendTransactionSafe = async (
       try {
         tonConnectUI?.openModal?.();
       } catch {}
-      throw new Error('Wallet is not connected. Please connect your TON Testnet wallet to send transactions.');
+      throw new Error(`Wallet is not connected. Please connect your ${netLabel} wallet to send transactions.`);
     }
     throw error;
   }
@@ -127,54 +159,58 @@ export const sendTransactionSafe = async (
 
 export const validateTonAddress = (
   address: string,
-  network: string = 'testnet'
+  network: string = getActiveTonNetwork()
 ): boolean => {
-  assertTestnetMode(network);
-  return validateTestnetAddress(address);
+  const targetNetwork = resolveTonNetwork(network);
+  return validateTonAddressForNetwork(address, targetNetwork);
 };
 
-export const getTonEndpoint = (network: string = 'testnet'): string => {
-  assertTestnetMode(network);
-  return TESTNET_ENDPOINT;
+export const getTonEndpoint = (network: string = getActiveTonNetwork()): string => {
+  const targetNetwork = resolveTonNetwork(network);
+  return getTonConfig(targetNetwork).endpoint;
 };
 
-export const TON_ENDPOINT = getTonEndpoint('testnet');
+export const TON_ENDPOINT = getTonEndpoint(getActiveTonNetwork());
 
 export const getTonViewerUrl = (
   addressOrTx: string,
   isTx = false,
-  network: string = 'testnet'
+  network: string = getActiveTonNetwork()
 ): string => {
-  assertTestnetMode(network);
+  const targetNetwork = resolveTonNetwork(network);
+  const baseUrl = getTonConfig(targetNetwork).explorerUrl;
   const clean = encodeURIComponent(addressOrTx.trim());
   if (isTx) {
-    return `https://testnet.tonviewer.com/transaction/${clean}`;
+    return `${baseUrl}/transaction/${clean}`;
   }
-  return `https://testnet.tonviewer.com/${clean}`;
+  return `${baseUrl}/${clean}`;
 };
 
 export const getTonScanUrl = (
   addressOrTx: string,
   isTx = false,
-  network: string = 'testnet'
+  network: string = getActiveTonNetwork()
 ): string => {
-  assertTestnetMode(network);
+  const targetNetwork = resolveTonNetwork(network);
+  const baseUrl = getTonConfig(targetNetwork).scanUrl;
   const clean = encodeURIComponent(addressOrTx.trim());
   if (isTx) {
-    return `https://testnet.tonscan.org/tx/${clean}`;
+    return `${baseUrl}/tx/${clean}`;
   }
-  return `https://testnet.tonscan.org/address/${clean}`;
+  return `${baseUrl}/address/${clean}`;
 };
 
 export const getJettonBalance = async (
   walletAddress: string,
-  jettonMasterAddress: string
+  jettonMasterAddress: string,
+  network: TonNetwork = getActiveTonNetwork()
 ): Promise<number> => {
   try {
     if (!walletAddress || !jettonMasterAddress) return 0;
+    const targetNetwork = resolveTonNetwork(network);
 
     const client = new TonClient({
-      endpoint: getTonEndpoint('testnet'),
+      endpoint: getTonEndpoint(targetNetwork),
       apiKey: TONCENTER_API_KEY || undefined,
     });
 
@@ -202,10 +238,10 @@ export const getJettonBalance = async (
 
 export const getTonBalance = async (
   walletAddress: string,
-  network: TonNetwork = 'testnet'
+  network: TonNetwork = getActiveTonNetwork()
 ): Promise<number> => {
   try {
-    assertTestnetMode(network);
+    const targetNetwork = resolveTonNetwork(network);
     if (!walletAddress || typeof walletAddress !== 'string') return 0;
 
     let parsedAddress: Address;
@@ -216,7 +252,7 @@ export const getTonBalance = async (
     }
 
     const client = new TonClient({
-      endpoint: getTonEndpoint('testnet'),
+      endpoint: getTonEndpoint(targetNetwork),
       apiKey: TONCENTER_API_KEY || undefined,
     });
 
@@ -224,7 +260,7 @@ export const getTonBalance = async (
     const nano = BigInt(balance.toString());
     return Number(nano) / 1e9;
   } catch (error) {
-    console.warn('[tonService] Error fetching real TON Testnet balance from chain:', error);
+    console.warn('[tonService] Error fetching balance from TON RPC:', error);
     return 0;
   }
 };
@@ -232,15 +268,17 @@ export const getTonBalance = async (
 export const checkNFTOwnership = async (
   walletAddress: string,
   collectionAddress: string,
-  nftItemIndex?: number
+  nftItemIndex?: number,
+  network: TonNetwork = getActiveTonNetwork()
 ): Promise<boolean> => {
   try {
     if (!walletAddress || !collectionAddress) return false;
+    const targetNetwork = resolveTonNetwork(network);
     const userAddr = Address.parse(walletAddress);
     const collAddr = Address.parse(collectionAddress);
 
     const client = new TonClient({
-      endpoint: getTonEndpoint('testnet'),
+      endpoint: getTonEndpoint(targetNetwork),
       apiKey: TONCENTER_API_KEY || undefined,
     });
 
@@ -267,32 +305,39 @@ export const checkNFTOwnership = async (
 export const listNFTOnMarketplace = async (
   tonConnectUI: TonConnectUI,
   nftAddress: string,
-  price: string
+  price: string,
+  marketplaceAddress?: string,
+  network: TonNetwork = getActiveTonNetwork()
 ): Promise<string> => {
-  if (!TONJAM_MARKETPLACE_ADDRESS || !validateTonAddress(TONJAM_MARKETPLACE_ADDRESS)) {
-    throw new Error('TonJam Marketplace contract is not configured or deployed on TON Testnet.');
+  const targetNetwork = resolveTonNetwork(network);
+  const netLabel = targetNetwork === 'mainnet' ? 'TON Mainnet' : 'TON Testnet';
+  const mktAddr = (marketplaceAddress || getActiveMarketplaceAddress(targetNetwork) || '').trim();
+
+  if (!mktAddr || !validateTonAddress(mktAddr, targetNetwork)) {
+    throw new Error(`TonJam Marketplace contract is not configured or deployed on ${netLabel}.`);
   }
-  if (!nftAddress || !validateTonAddress(nftAddress)) {
-    throw new Error('Invalid TON Testnet NFT contract address provided for listing.');
+  if (!nftAddress || !validateTonAddress(nftAddress, targetNetwork)) {
+    throw new Error(`Invalid ${netLabel} NFT contract address provided for listing.`);
   }
 
   const priceInNanotons = parseTonToNanotons(price);
   if (priceInNanotons <= 0n) {
-    throw new Error('Listing price must be greater than 0 TON.');
+    throw new Error('Listing price must be greater than 0 Gram.');
   }
 
   const forwardPayload = beginCell().storeCoins(priceInNanotons).endCell();
 
-  const body = beginCell()
-    .storeUint(0x5fcc3d14, 32)
-    .storeUint(0, 64)
-    .storeAddress(Address.parse(TONJAM_MARKETPLACE_ADDRESS))
-    .storeAddress(Address.parse(TONJAM_MARKETPLACE_ADDRESS))
-    .storeBit(false)
-    .storeCoins(toNano('0.05'))
-    .storeBit(true)
-    .storeRef(forwardPayload)
-    .endCell();
+  const body = TonJamNFTItem.createCellOfTransferNft({
+    queryId: 0n,
+    newOwner: Address.parse(mktAddr),
+    responseDestination: Address.parse(mktAddr),
+    customPayload: null,
+    forwardAmount: toNano('0.05'),
+    forwardPayload: {
+      $: 'PayloadInRef',
+      value: { ref: forwardPayload.beginParse() },
+    },
+  });
 
   const transaction = {
     validUntil: Math.floor(Date.now() / 1000) + 120,
@@ -305,20 +350,26 @@ export const listNFTOnMarketplace = async (
     ],
   };
 
-  const result = await sendTransactionSafe(tonConnectUI, transaction, 'testnet');
+  const result = await sendTransactionSafe(tonConnectUI, transaction, targetNetwork);
   return extractTxHashFromBoc(result.boc);
 };
 
 export const buyNFTFromMarketplace = async (
   tonConnectUI: TonConnectUI,
   nftAddress: string,
-  price: string
+  price: string,
+  marketplaceAddress?: string,
+  network: TonNetwork = getActiveTonNetwork()
 ): Promise<string> => {
-  if (!TONJAM_MARKETPLACE_ADDRESS || !validateTonAddress(TONJAM_MARKETPLACE_ADDRESS)) {
-    throw new Error('TonJam Marketplace contract is not configured or deployed on TON Testnet.');
+  const targetNetwork = resolveTonNetwork(network);
+  const netLabel = targetNetwork === 'mainnet' ? 'TON Mainnet' : 'TON Testnet';
+  const mktAddr = (marketplaceAddress || getActiveMarketplaceAddress(targetNetwork) || '').trim();
+
+  if (!mktAddr || !validateTonAddress(mktAddr, targetNetwork)) {
+    throw new Error(`TonJam Marketplace contract is not configured or deployed on ${netLabel}.`);
   }
-  if (!nftAddress || !validateTonAddress(nftAddress)) {
-    throw new Error('Invalid TON Testnet NFT contract address provided for purchase.');
+  if (!nftAddress || !validateTonAddress(nftAddress, targetNetwork)) {
+    throw new Error(`Invalid ${netLabel} NFT contract address provided for purchase.`);
   }
 
   const priceInNanotons = parseTonToNanotons(price);
@@ -326,33 +377,32 @@ export const buyNFTFromMarketplace = async (
     throw new Error('Purchase price must be positive.');
   }
 
-  // Matches TonJamMarketplace.tact: buyer attaches listing price (+ gas buffer)
+  // Matches TonJamMarketplace.tolk: buyer attaches listing price + gas buffer
   const totalAmount = priceInNanotons + toNano('0.08');
 
-  const body = beginCell()
-    .storeUint(112407828, 32)
-    .storeUint(0, 64)
-    .storeAddress(Address.parse(nftAddress))
-    .endCell();
+  const body = TonJamMarketplace.createCellOfBuyNft({
+    queryId: 0n,
+    nftAddress: Address.parse(nftAddress),
+  });
 
   const transaction = {
     validUntil: Math.floor(Date.now() / 1000) + 120,
     messages: [
       {
-        address: TONJAM_MARKETPLACE_ADDRESS,
+        address: mktAddr,
         amount: totalAmount.toString(),
         payload: body.toBoc().toString('base64'),
       },
     ],
   };
 
-  const result = await sendTransactionSafe(tonConnectUI, transaction, 'testnet');
+  const result = await sendTransactionSafe(tonConnectUI, transaction, targetNetwork);
   return extractTxHashFromBoc(result.boc);
 };
 
 /**
- * Direct purchase on TON Testnet with standardized 5% platform fee + optional creator royalty split.
- * Total attached across messages === gross price in nanotons.
+ * Direct purchase on TON with standardized 5% platform fee + optional creator royalty split.
+ * Total attached across messages === gross price in nanograms.
  */
 export const buyNFT = async (
   tonConnectUI: TonConnectUI,
@@ -361,19 +411,24 @@ export const buyNFT = async (
   _nftTitle: string,
   _royaltySplits: any[] = [],
   creatorAddress?: string,
-  royaltyBps?: number
+  royaltyBps?: number,
+  network: TonNetwork = getActiveTonNetwork()
 ): Promise<string> => {
-  if (!ownerAddress || !validateTonAddress(ownerAddress)) {
-    throw new Error('Invalid TON Testnet NFT seller wallet address for purchase.');
+  const targetNetwork = resolveTonNetwork(network);
+  const netLabel = targetNetwork === 'mainnet' ? 'TON Mainnet' : 'TON Testnet';
+  const treasuryAddress = getActiveTreasuryAddress(targetNetwork);
+
+  if (!ownerAddress || !validateTonAddress(ownerAddress, targetNetwork)) {
+    throw new Error(`Invalid ${netLabel} NFT seller wallet address for purchase.`);
   }
 
   const grossNanotons = parseTonToNanotons(price);
   if (grossNanotons <= 0n) {
-    throw new Error('NFT purchase price must be greater than 0 TON.');
+    throw new Error('NFT purchase price must be greater than 0 Gram.');
   }
 
   const hasSeparateCreator =
-    Boolean(creatorAddress && validateTonAddress(creatorAddress)) &&
+    Boolean(creatorAddress && validateTonAddress(creatorAddress, targetNetwork)) &&
     Address.parse(creatorAddress!).toRawString() !== Address.parse(ownerAddress).toRawString();
 
   const breakdown = calculateSecondarySaleBreakdown(
@@ -390,7 +445,7 @@ export const buyNFT = async (
 
   if (breakdown.platformFeeNanotons > 0n) {
     messages.push({
-      address: PARTNERSHIP_TREASURY_TESTNET,
+      address: treasuryAddress,
       amount: breakdown.platformFeeNanotons.toString(),
     });
   }
@@ -407,39 +462,44 @@ export const buyNFT = async (
     messages,
   };
 
-  const result = await sendTransactionSafe(tonConnectUI, transaction, 'testnet');
+  const result = await sendTransactionSafe(tonConnectUI, transaction, targetNetwork);
   return extractTxHashFromBoc(result.boc);
 };
 
 export const cancelNFTListing = async (
   tonConnectUI: TonConnectUI,
-  nftAddress: string
+  nftAddress: string,
+  marketplaceAddress?: string,
+  network: TonNetwork = getActiveTonNetwork()
 ): Promise<string> => {
-  if (!TONJAM_MARKETPLACE_ADDRESS || !validateTonAddress(TONJAM_MARKETPLACE_ADDRESS)) {
-    throw new Error('TonJam Marketplace contract is not configured or deployed on TON Testnet.');
+  const targetNetwork = resolveTonNetwork(network);
+  const netLabel = targetNetwork === 'mainnet' ? 'TON Mainnet' : 'TON Testnet';
+  const mktAddr = (marketplaceAddress || getActiveMarketplaceAddress(targetNetwork) || '').trim();
+
+  if (!mktAddr || !validateTonAddress(mktAddr, targetNetwork)) {
+    throw new Error(`TonJam Marketplace contract is not configured or deployed on ${netLabel}.`);
   }
-  if (!nftAddress || !validateTonAddress(nftAddress)) {
-    throw new Error('Invalid TON Testnet NFT contract address provided for cancelling listing.');
+  if (!nftAddress || !validateTonAddress(nftAddress, targetNetwork)) {
+    throw new Error(`Invalid ${netLabel} NFT contract address provided for cancelling listing.`);
   }
 
-  const body = beginCell()
-    .storeUint(1393330205, 32)
-    .storeUint(0, 64)
-    .storeAddress(Address.parse(nftAddress))
-    .endCell();
+  const body = TonJamMarketplace.createCellOfCancelSale({
+    queryId: 0n,
+    nftAddress: Address.parse(nftAddress),
+  });
 
   const transaction = {
     validUntil: Math.floor(Date.now() / 1000) + 120,
     messages: [
       {
-        address: TONJAM_MARKETPLACE_ADDRESS,
+        address: mktAddr,
         amount: toNano('0.05').toString(),
         payload: body.toBoc().toString('base64'),
       },
     ],
   };
 
-  const result = await sendTransactionSafe(tonConnectUI, transaction, 'testnet');
+  const result = await sendTransactionSafe(tonConnectUI, transaction, targetNetwork);
   return extractTxHashFromBoc(result.boc);
 };
 
@@ -447,6 +507,7 @@ export interface MintTonNftOptions {
   collectionAddress?: string;
   network?: TonNetwork;
   gasAmountTon?: string;
+  forwardAmountTon?: string;
 }
 
 export const mintTonJamNFT = async (
@@ -459,18 +520,17 @@ export const mintTonJamNFT = async (
     throw new Error('Receiver address and metadata URL are required for NFT minting');
   }
 
-  const targetNetwork = assertTestnetMode(options?.network || 'testnet');
+  const targetNetwork = resolveTonNetwork(options?.network);
+  const netLabel = targetNetwork === 'mainnet' ? 'TON Mainnet' : 'TON Testnet';
   const collAddress = (
-    options?.collectionAddress || TON_TESTNET_CONFIG.collectionAddress || ''
+    options?.collectionAddress || getActiveCollectionAddress(targetNetwork) || ''
   ).trim();
 
   if (!collAddress || !validateTonAddress(collAddress, targetNetwork)) {
     throw new Error(
-      'TonJam Collection contract address is invalid or not configured for TON Testnet (-3).'
+      `TonJam Collection contract address is invalid or not configured for ${netLabel} (${getTonConfig(targetNetwork).chainId}).`
     );
   }
-
-  const content = beginCell().storeStringTail(metadataUrl).endCell();
 
   let parsedReceiver: Address;
   try {
@@ -483,12 +543,12 @@ export const mintTonJamNFT = async (
     }
   }
 
-  const body = beginCell()
-    .storeUint(1048761405, 32)
-    .storeUint(0, 64)
-    .storeAddress(parsedReceiver)
-    .storeRef(content)
-    .endCell();
+  const body = TonJamCollection.createCellOfMintNft({
+    queryId: BigInt(Date.now()),
+    ownerAddress: parsedReceiver,
+    forwardAmount: toNano(options?.forwardAmountTon || '0.02'),
+    content: metadataUrl,
+  });
 
   const transaction = {
     validUntil: Math.floor(Date.now() / 1000) + 120,
@@ -511,24 +571,41 @@ export const mintNFT = async (tonConnectUI: TonConnectUI, metadata: any): Promis
   if (!receiver || !metadataUrl) {
     throw new Error('Recipient address and metadata URL required for minting');
   }
-  const res = await mintTonJamNFT(tonConnectUI, receiver, metadataUrl);
+  const res = await mintTonJamNFT(tonConnectUI, receiver, metadataUrl, {
+    network: metadata.network,
+    collectionAddress: metadata.collectionAddress,
+  });
   return Boolean(res);
 };
 
 export const placeBid = async (
   tonConnectUI: TonConnectUI,
   contractAddress: string,
-  amount: string
+  amount: string,
+  network: TonNetwork = getActiveTonNetwork(),
+  nftAddress?: string
 ): Promise<string> => {
-  const destAddress = contractAddress || TONJAM_MARKETPLACE_ADDRESS;
-  if (!destAddress || !validateTonAddress(destAddress)) {
-    throw new Error('Valid TON Testnet auction or marketplace address is required for bidding.');
+  const targetNetwork = resolveTonNetwork(network);
+  const netLabel = targetNetwork === 'mainnet' ? 'TON Mainnet' : 'TON Testnet';
+  const destAddress = (contractAddress || getActiveMarketplaceAddress(targetNetwork) || '').trim();
+  if (!destAddress || !validateTonAddress(destAddress, targetNetwork)) {
+    throw new Error(`Valid ${netLabel} auction or marketplace address is required for bidding.`);
   }
 
   const bidNanotons = parseTonToNanotons(amount);
   if (bidNanotons <= 0n) {
-    throw new Error('Bid amount must be greater than 0 TON.');
+    throw new Error('Bid amount must be greater than 0 Gram.');
   }
+
+  const payload =
+    nftAddress && validateTonAddress(nftAddress, targetNetwork)
+      ? TonJamMarketplace.createCellOfPlaceBid({
+          queryId: BigInt(Date.now()),
+          nftAddress: Address.parse(nftAddress),
+        })
+          .toBoc()
+          .toString('base64')
+      : undefined;
 
   const transaction = {
     validUntil: Math.floor(Date.now() / 1000) + 120,
@@ -536,73 +613,96 @@ export const placeBid = async (
       {
         address: destAddress,
         amount: bidNanotons.toString(),
+        ...(payload ? { payload } : {}),
       },
     ],
   };
 
-  const result = await sendTransactionSafe(tonConnectUI, transaction, 'testnet');
+  const result = await sendTransactionSafe(tonConnectUI, transaction, targetNetwork);
   return extractTxHashFromBoc(result.boc);
 };
 
 export const acceptBid = async (
   tonConnectUI: TonConnectUI,
-  contractAddress: string
+  contractAddress: string,
+  network: TonNetwork = getActiveTonNetwork(),
+  nftAddress?: string
 ): Promise<{ boc: string; txHash: string }> => {
-  if (!contractAddress || !validateTonAddress(contractAddress)) {
+  const targetNetwork = resolveTonNetwork(network);
+  const netLabel = targetNetwork === 'mainnet' ? 'TON Mainnet' : 'TON Testnet';
+  if (!contractAddress || !validateTonAddress(contractAddress, targetNetwork)) {
     throw new Error(
-      'Valid TON Testnet auction or settlement contract address is required to accept bids on-chain.'
+      `Valid ${netLabel} auction or settlement contract address is required to accept bids on-chain.`
     );
   }
+
+  const payload =
+    nftAddress && validateTonAddress(nftAddress, targetNetwork)
+      ? TonJamMarketplace.createCellOfResolveAuction({
+          queryId: BigInt(Date.now()),
+          nftAddress: Address.parse(nftAddress),
+        })
+          .toBoc()
+          .toString('base64')
+      : undefined;
 
   const transaction = {
     validUntil: Math.floor(Date.now() / 1000) + 120,
     messages: [
       {
         address: contractAddress,
-        amount: '10000000',
+        amount: toNano('0.08').toString(),
+        ...(payload ? { payload } : {}),
       },
     ],
   };
 
-  const result = await sendTransactionSafe(tonConnectUI, transaction, 'testnet');
+  const result = await sendTransactionSafe(tonConnectUI, transaction, targetNetwork);
   const txHash = extractTxHashFromBoc(result.boc);
   return { boc: result.boc, txHash };
 };
 
-export const depositTON = async (tonConnectUI: TonConnectUI, amount: string): Promise<boolean> => {
+export const depositTON = async (
+  tonConnectUI: TonConnectUI,
+  amount: string,
+  network: TonNetwork = getActiveTonNetwork()
+): Promise<boolean> => {
+  const targetNetwork = resolveTonNetwork(network);
   const nanotons = parseTonToNanotons(amount);
   const transaction = {
     validUntil: Math.floor(Date.now() / 1000) + 120,
     messages: [
       {
-        address: PARTNERSHIP_TREASURY_TESTNET,
+        address: getActiveTreasuryAddress(targetNetwork),
         amount: nanotons.toString(),
         payload: 'te6cckEBAQEAAgAAAEQ=',
       },
     ],
   };
 
-  await sendTransactionSafe(tonConnectUI, transaction, 'testnet');
+  await sendTransactionSafe(tonConnectUI, transaction, targetNetwork);
   return true;
 };
 
 export const purchaseJAM = async (
   tonConnectUI: TonConnectUI,
   amount: string,
-  _jamAmount: string
+  _jamAmount: string,
+  network: TonNetwork = getActiveTonNetwork()
 ): Promise<boolean> => {
+  const targetNetwork = resolveTonNetwork(network);
   const nanotons = parseTonToNanotons(amount);
   const transaction = {
     validUntil: Math.floor(Date.now() / 1000) + 120,
     messages: [
       {
-        address: PARTNERSHIP_TREASURY_TESTNET,
+        address: getActiveTreasuryAddress(targetNetwork),
         amount: nanotons.toString(),
       },
     ],
   };
 
-  await sendTransactionSafe(tonConnectUI, transaction, 'testnet');
+  await sendTransactionSafe(tonConnectUI, transaction, targetNetwork);
   return true;
 };
 
@@ -610,6 +710,7 @@ export interface DeployTonCollectionOptions {
   network?: TonNetwork;
   royaltyNumerator?: number;
   gasAmountTon?: string;
+  commonContentBaseUrl?: string;
 }
 
 export const deployTonJamCollection = async (
@@ -620,33 +721,59 @@ export const deployTonJamCollection = async (
     : 'https://tonjam.app/collection.json',
   options?: DeployTonCollectionOptions
 ): Promise<string> => {
-  const targetNetwork = assertTestnetMode(options?.network || 'testnet');
+  const targetNetwork = resolveTonNetwork(options?.network);
   const owner = Address.parse(ownerAddress);
-  const content = beginCell().storeStringTail(metadataUrl).endCell();
   const royaltyBps = BigInt(
     Math.max(0, Math.min(1500, Math.round(options?.royaltyNumerator ?? PLATFORM_FEE_BPS)))
   );
-  const royaltyParams = {
-    $$type: 'RoyaltyParams' as const,
-    numerator: royaltyBps,
-    denominator: 10000n,
-    destination: owner,
-  };
 
-  const col = await TonJamCollection.init(owner, content, royaltyParams);
-  const stateInit = { ...col, $$type: 'StateInit' as const };
-  const address = contractAddress(0, stateInit).toString({
-    testOnly: true,
+  const collectionMetadata = beginCell().storeUint(0x01, 8).storeStringTail(metadataUrl).endCell();
+
+  const col = TonJamCollection.fromStorage({
+    adminAddress: owner,
+    nextItemIndex: 0n,
+    content: {
+      ref: {
+        $: 'CollectionContent',
+        collectionMetadata,
+        commonContent: options?.commonContentBaseUrl || 'https://gateway.pinata.cloud/ipfs/',
+      },
+    },
+    nftItemCode: TonJamNFTItem.CodeCell,
+    royaltyParams: {
+      ref: {
+        $: 'RoyaltyParams',
+        numerator: royaltyBps,
+        denominator: 10000n,
+        royaltyAddress: owner,
+      },
+    },
+    mintPaused: false,
+  });
+
+  const address = col.address.toString({
+    testOnly: targetNetwork === 'testnet',
     bounceable: true,
   });
+
+  const stateInitCell = beginCell()
+    .store(
+      storeStateInit({
+        code: col.init!.code,
+        data: col.init!.data,
+        special: null,
+        libraries: null,
+      })
+    )
+    .endCell();
 
   const deployTransaction = {
     validUntil: Math.floor(Date.now() / 1000) + 120,
     messages: [
       {
         address,
-        amount: toNano(options?.gasAmountTon || '0.1').toString(),
-        stateInit: beginCell().store(storeCollectionInit(stateInit)).endCell().toBoc().toString('base64'),
+        amount: toNano(options?.gasAmountTon || '0.15').toString(),
+        stateInit: stateInitCell.toBoc().toString('base64'),
       },
     ],
   };
@@ -662,35 +789,53 @@ export const deployTonJamCollection = async (
 export const deployTonJamMarketplace = async (
   tonConnectUI: TonConnectUI,
   ownerAddress: string,
-  feeDestinationAddress: string = PARTNERSHIP_TREASURY_TESTNET
+  feeDestinationAddress?: string,
+  network: TonNetwork = getActiveTonNetwork()
 ): Promise<string> => {
+  const targetNetwork = resolveTonNetwork(network);
   const owner = Address.parse(ownerAddress);
-  const feeDestination = Address.parse(feeDestinationAddress);
+  const feeDestination = Address.parse(feeDestinationAddress || getActiveTreasuryAddress(targetNetwork));
   const feePercentage = BigInt(PLATFORM_FEE_BPS); // 500 bps = 5%
 
-  const marketplace = await TonJamMarketplace.init(owner, feeDestination, feePercentage);
-  const stateInit = { ...marketplace, $$type: 'StateInit' as const };
-  const address = contractAddress(0, stateInit).toString({
-    testOnly: true,
+  const marketplace = TonJamMarketplace.fromStorage({
+    adminAddress: owner,
+    feeDestination,
+    feeBps: feePercentage,
+    paused: false,
+    totalEscrowGrams: 0n,
+    listings: Dictionary.empty(),
+    auctions: Dictionary.empty(),
+    escrows: Dictionary.empty(),
+  });
+
+  const address = marketplace.address.toString({
+    testOnly: targetNetwork === 'testnet',
     bounceable: true,
   });
+
+  const stateInitCell = beginCell()
+    .store(
+      storeStateInit({
+        code: marketplace.init!.code,
+        data: marketplace.init!.data,
+        special: null,
+        libraries: null,
+      })
+    )
+    .endCell();
 
   const deployTransaction = {
     validUntil: Math.floor(Date.now() / 1000) + 120,
     messages: [
       {
         address,
-        amount: toNano('0.1').toString(),
-        stateInit: beginCell()
-          .store(storeMarketplaceInit(stateInit))
-          .endCell()
-          .toBoc()
-          .toString('base64'),
+        amount: toNano('0.15').toString(),
+        stateInit: stateInitCell.toBoc().toString('base64'),
       },
     ],
   };
 
-  await sendTransactionSafe(tonConnectUI, deployTransaction, 'testnet');
+  await sendTransactionSafe(tonConnectUI, deployTransaction, targetNetwork);
 
   if (typeof localStorage !== 'undefined') {
     localStorage.setItem('tonjam_marketplace_address', address);
@@ -700,20 +845,22 @@ export const deployTonJamMarketplace = async (
 
 export const subscribePremium = async (
   tonConnectUI: TonConnectUI,
-  amount: string
+  amount: string,
+  network: TonNetwork = getActiveTonNetwork()
 ): Promise<boolean> => {
+  const targetNetwork = resolveTonNetwork(network);
   const nanotons = parseTonToNanotons(amount);
   const transaction = {
     validUntil: Math.floor(Date.now() / 1000) + 120,
     messages: [
       {
-        address: PARTNERSHIP_TREASURY_TESTNET,
+        address: getActiveTreasuryAddress(targetNetwork),
         amount: nanotons.toString(),
       },
     ],
   };
 
-  await sendTransactionSafe(tonConnectUI, transaction, 'testnet');
+  await sendTransactionSafe(tonConnectUI, transaction, targetNetwork);
   return true;
 };
 
@@ -722,8 +869,11 @@ export const getEstimatedGasFee = async (): Promise<number> => {
 };
 
 export const simulateTransaction = async (
-  transaction: any
+  transaction: any,
+  network: TonNetwork = getActiveTonNetwork()
 ): Promise<{ success: boolean; message: string }> => {
+  const targetNetwork = resolveTonNetwork(network);
+  const netLabel = targetNetwork === 'mainnet' ? 'TON Mainnet' : 'TON Testnet';
   try {
     const validMessages = Array.isArray(transaction?.messages) && transaction.messages.length > 0;
     const allAddressesValid =
@@ -732,7 +882,7 @@ export const simulateTransaction = async (
     return {
       success: Boolean(allAddressesValid),
       message: allAddressesValid
-        ? 'Transaction payload verified and ready to sign on TON Testnet.'
+        ? `Transaction payload verified and ready to sign on ${netLabel}.`
         : 'Invalid transaction payload: missing destination address or amount.',
     };
   } catch {
@@ -747,6 +897,7 @@ export interface ServerVerifyTransactionParams {
   expectedNanotons?: string;
   paymentReference?: string;
   referenceId?: string;
+  network?: TonNetwork;
 }
 
 export interface ServerVerifyTransactionResult {
@@ -754,16 +905,15 @@ export interface ServerVerifyTransactionResult {
   status: 'created' | 'pending' | 'confirmed' | 'failed' | 'expired';
   txHash?: string;
   chainId?: number;
-  network?: 'testnet';
+  network?: TonNetwork;
   message?: string;
 }
 
-/**
- * Verifies a TON Testnet transaction independently via the authenticated backend route.
- */
 export const verifyTonTransactionOnServer = async (
   params: ServerVerifyTransactionParams
 ): Promise<ServerVerifyTransactionResult> => {
+  const targetNetwork = resolveTonNetwork(params.network);
+  const config = getTonConfig(targetNetwork);
   const idToken = await auth.currentUser?.getIdToken().catch(() => null);
   const res = await fetch('/api/ton/verify-transaction', {
     method: 'POST',
@@ -773,8 +923,8 @@ export const verifyTonTransactionOnServer = async (
     },
     body: JSON.stringify({
       ...params,
-      network: 'testnet',
-      chainId: -3,
+      network: targetNetwork,
+      chainId: config.chainId,
     }),
   });
 
@@ -789,10 +939,6 @@ export const verifyTonTransactionOnServer = async (
   return data as ServerVerifyTransactionResult;
 };
 
-/**
- * Strict transaction monitor: queries Testnet RPC or server verification endpoint.
- * Never returns true on timeout or missing proof/address.
- */
 export const monitorTransaction = async (
   txId: string,
   onStatusChange: (status: 'pending' | 'confirming' | 'success' | 'failed') => void,
@@ -803,8 +949,10 @@ export const monitorTransaction = async (
     senderAddress?: string;
     expectedNanotons?: string;
     paymentReference?: string;
+    network?: TonNetwork;
   }
 ): Promise<boolean> => {
+  const targetNetwork = resolveTonNetwork(expectedParams?.network);
   try {
     onStatusChange('pending');
 
@@ -815,7 +963,6 @@ export const monitorTransaction = async (
 
     onStatusChange('confirming');
 
-    // Prefer authenticated server-side verification when recipient address & token are present
     if (address && typeof fetch === 'function' && auth.currentUser) {
       for (let attempt = 0; attempt < maxAttempts; attempt++) {
         const result = await verifyTonTransactionOnServer({
@@ -824,6 +971,7 @@ export const monitorTransaction = async (
           senderAddress: expectedParams?.senderAddress,
           expectedNanotons: expectedParams?.expectedNanotons,
           paymentReference: expectedParams?.paymentReference,
+          network: targetNetwork,
         });
 
         if (result.verified && result.status === 'confirmed') {
@@ -842,14 +990,13 @@ export const monitorTransaction = async (
       return false;
     }
 
-    // Fallback direct Testnet RPC check ONLY if target address is supplied
     if (!address) {
       onStatusChange('failed');
       return false;
     }
 
     const client = new TonClient({
-      endpoint: getTonEndpoint('testnet'),
+      endpoint: getTonEndpoint(targetNetwork),
       apiKey: TONCENTER_API_KEY || undefined,
     });
     const parsedAddress = Address.parse(address);
@@ -885,11 +1032,13 @@ export const waitForTransactionConfirmation = async (
   address: string,
   maxWaitMs: number = 30000,
   pollIntervalMs: number = 3000,
-  expectedTxHash?: string
+  expectedTxHash?: string,
+  network: TonNetwork = getActiveTonNetwork()
 ): Promise<boolean> => {
+  const targetNetwork = resolveTonNetwork(network);
   const startTime = Date.now();
   const client = new TonClient({
-    endpoint: getTonEndpoint('testnet'),
+    endpoint: getTonEndpoint(targetNetwork),
     apiKey: TONCENTER_API_KEY || undefined,
   });
 
@@ -932,7 +1081,7 @@ export interface TonTxConfirmationUpdate {
 export const confirmTonTransaction = async (
   targetAddress: string,
   expectedTxHash: string,
-  network: TonNetwork = 'testnet',
+  network: TonNetwork = getActiveTonNetwork(),
   options?: {
     maxAttempts?: number;
     pollIntervalMs?: number;
@@ -940,7 +1089,7 @@ export const confirmTonTransaction = async (
     signal?: AbortSignal;
   }
 ): Promise<TonTxConfirmationUpdate> => {
-  assertTestnetMode(network);
+  const targetNetwork = resolveTonNetwork(network);
   const maxAttempts = options?.maxAttempts ?? 6;
   const pollIntervalMs = options?.pollIntervalMs ?? 2000;
   const startMs = Date.now();
@@ -966,7 +1115,7 @@ export const confirmTonTransaction = async (
   }
 
   const client = new TonClient({
-    endpoint: getTonEndpoint('testnet'),
+    endpoint: getTonEndpoint(targetNetwork),
     apiKey: TONCENTER_API_KEY || undefined,
   });
 
@@ -1006,7 +1155,7 @@ export const confirmTonTransaction = async (
         }
       }
     } catch (err) {
-      console.warn('[tonService] TON Testnet confirmation poll warning:', err);
+      console.warn('[tonService] TON confirmation poll warning:', err);
     }
 
     if (attempt < maxAttempts) {
@@ -1031,18 +1180,20 @@ export const getTonPrice = async (): Promise<number> => {
 export const stakeMusicNFT = async (
   tonConnectUI: TonConnectUI,
   nftAddress: string,
-  lockPeriodDays: number = 30
+  lockPeriodDays: number = 30,
+  network: TonNetwork = getActiveTonNetwork()
 ): Promise<boolean> => {
-  if (!nftAddress || !validateTonAddress(nftAddress)) {
-    throw new Error('A valid, deployed TON Testnet Music NFT contract address is required for staking.');
+  const targetNetwork = resolveTonNetwork(network);
+  const netLabel = targetNetwork === 'mainnet' ? 'TON Mainnet' : 'TON Testnet';
+  if (!nftAddress || !validateTonAddress(nftAddress, targetNetwork)) {
+    throw new Error(`A valid, deployed ${netLabel} Music NFT contract address is required for staking.`);
   }
 
-  const lockPeriodSeconds = lockPeriodDays * 86400;
-  const body = beginCell()
-    .storeUint(0x5a2d67ef, 32)
-    .storeUint(0, 64)
-    .storeUint(lockPeriodSeconds, 32)
-    .endCell();
+  const lockPeriodSeconds = BigInt(Math.max(1, Math.floor(lockPeriodDays * 86400)));
+  const body = TonJamNFTItem.createCellOfStakeNft({
+    queryId: BigInt(Date.now()),
+    lockPeriod: lockPeriodSeconds,
+  });
 
   const transaction = {
     validUntil: Math.floor(Date.now() / 1000) + 120,
@@ -1055,19 +1206,24 @@ export const stakeMusicNFT = async (
     ],
   };
 
-  await sendTransactionSafe(tonConnectUI, transaction, 'testnet');
+  await sendTransactionSafe(tonConnectUI, transaction, targetNetwork);
   return true;
 };
 
 export const unstakeMusicNFT = async (
   tonConnectUI: TonConnectUI,
-  nftAddress: string
+  nftAddress: string,
+  network: TonNetwork = getActiveTonNetwork()
 ): Promise<boolean> => {
-  if (!nftAddress || !validateTonAddress(nftAddress)) {
-    throw new Error('A valid, deployed TON Testnet Music NFT contract address is required for unstaking.');
+  const targetNetwork = resolveTonNetwork(network);
+  const netLabel = targetNetwork === 'mainnet' ? 'TON Mainnet' : 'TON Testnet';
+  if (!nftAddress || !validateTonAddress(nftAddress, targetNetwork)) {
+    throw new Error(`A valid, deployed ${netLabel} Music NFT contract address is required for unstaking.`);
   }
 
-  const body = beginCell().storeUint(0x738d22ef, 32).storeUint(0, 64).endCell();
+  const body = TonJamNFTItem.createCellOfUnstakeNft({
+    queryId: BigInt(Date.now()),
+  });
 
   const transaction = {
     validUntil: Math.floor(Date.now() / 1000) + 120,
@@ -1080,21 +1236,26 @@ export const unstakeMusicNFT = async (
     ],
   };
 
-  await sendTransactionSafe(tonConnectUI, transaction, 'testnet');
+  await sendTransactionSafe(tonConnectUI, transaction, targetNetwork);
   return true;
 };
 
 export const claimNFTStakingRewards = async (
   tonConnectUI: TonConnectUI,
-  nftAddress: string
+  nftAddress: string,
+  network: TonNetwork = getActiveTonNetwork()
 ): Promise<boolean> => {
-  if (!nftAddress || !validateTonAddress(nftAddress)) {
+  const targetNetwork = resolveTonNetwork(network);
+  const netLabel = targetNetwork === 'mainnet' ? 'TON Mainnet' : 'TON Testnet';
+  if (!nftAddress || !validateTonAddress(nftAddress, targetNetwork)) {
     throw new Error(
-      'A valid, deployed TON Testnet Music NFT contract address is required for claiming rewards.'
+      `A valid, deployed ${netLabel} Music NFT contract address is required for claiming rewards.`
     );
   }
 
-  const body = beginCell().storeUint(0x3a19e8fc, 32).storeUint(0, 64).endCell();
+  const body = TonJamNFTItem.createCellOfClaimStakingRewards({
+    queryId: BigInt(Date.now()),
+  });
 
   const transaction = {
     validUntil: Math.floor(Date.now() / 1000) + 120,
@@ -1107,7 +1268,7 @@ export const claimNFTStakingRewards = async (
     ],
   };
 
-  await sendTransactionSafe(tonConnectUI, transaction, 'testnet');
+  await sendTransactionSafe(tonConnectUI, transaction, targetNetwork);
   return true;
 };
 
@@ -1115,13 +1276,18 @@ export const sendPartnershipContributionTransaction = async (
   tonConnectUI: TonConnectUI,
   amountTon: number,
   paymentReference: string,
-  treasuryAddress: string = PARTNERSHIP_TREASURY_TESTNET
+  treasuryAddress?: string,
+  network: TonNetwork = getActiveTonNetwork()
 ): Promise<{ boc: string; txHash: string; paymentReference: string; nanotons: string }> => {
+  const targetNetwork = resolveTonNetwork(network);
+  const netLabel = targetNetwork === 'mainnet' ? 'TON Mainnet' : 'TON Testnet';
+  const resolvedTreasury = (treasuryAddress || getActiveTreasuryAddress(targetNetwork)).trim();
+
   if (!amountTon || isNaN(amountTon) || amountTon <= 0) {
-    throw new Error('Invalid contribution amount. Amount must be greater than 0 TON.');
+    throw new Error('Invalid contribution amount. Amount must be greater than 0 Gram.');
   }
-  if (!treasuryAddress || !validateTestnetAddress(treasuryAddress)) {
-    throw new Error('Treasury receiving address is not configured or invalid TON Testnet format.');
+  if (!resolvedTreasury || !validateTonAddress(resolvedTreasury, targetNetwork)) {
+    throw new Error(`Treasury receiving address is not configured or invalid ${netLabel} format.`);
   }
 
   const nanotons = parseTonToNanotons(amountTon.toString()).toString();
@@ -1135,14 +1301,14 @@ export const sendPartnershipContributionTransaction = async (
     validUntil: Math.floor(Date.now() / 1000) + 300,
     messages: [
       {
-        address: treasuryAddress,
+        address: resolvedTreasury,
         amount: nanotons,
         payload: commentCell.toBoc().toString('base64'),
       },
     ],
   };
 
-  const result = await sendTransactionSafe(tonConnectUI, transaction, 'testnet');
+  const result = await sendTransactionSafe(tonConnectUI, transaction, targetNetwork);
   const txHash = extractTxHashFromBoc(result.boc);
   return {
     boc: result.boc,
@@ -1152,30 +1318,23 @@ export const sendPartnershipContributionTransaction = async (
   };
 };
 
-/**
- * Verifies a TON Testnet partnership contribution strictly on-chain.
- * Validates:
- * 1. Mandatory expected sender wallet address
- * 2. TON Testnet (-3) exclusively
- * 3. Valid Testnet treasury recipient
- * 4. Exact expected nanotons amount
- * 5. Required paymentReference memo/comment
- * 6. Successful non-aborted execution
- * 7. Server-side atomic replay lock via /api/ton/verify-transaction when authenticated,
- *    or deterministic Testnet RPC match in unit test environments.
- */
 export const verifyPartnershipContributionOnChain = async (
   paymentReference: string,
   expectedNanotons: string,
   treasuryAddress: string,
   expectedSenderAddress?: string,
-  expectedTxHash?: string
+  expectedTxHash?: string,
+  network: TonNetwork = getActiveTonNetwork()
 ): Promise<{
   verified: boolean;
   txHash?: string;
   message: string;
   status: 'verified' | 'pending' | 'unverified';
 }> => {
+  const targetNetwork = resolveTonNetwork(network);
+  const config = getTonConfig(targetNetwork);
+  const netLabel = targetNetwork === 'mainnet' ? 'TON Mainnet' : 'TON Testnet';
+
   try {
     if (!expectedSenderAddress || !expectedSenderAddress.trim()) {
       return {
@@ -1185,11 +1344,11 @@ export const verifyPartnershipContributionOnChain = async (
       };
     }
 
-    if (!treasuryAddress || !validateTestnetAddress(treasuryAddress)) {
+    if (!treasuryAddress || !validateTonAddress(treasuryAddress, targetNetwork)) {
       return {
         verified: false,
         status: 'unverified',
-        message: 'Invalid TON Testnet treasury receiving address configured.',
+        message: `Invalid ${netLabel} treasury receiving address configured.`,
       };
     }
 
@@ -1215,7 +1374,6 @@ export const verifyPartnershipContributionOnChain = async (
       };
     }
 
-    // If running in browser with an authenticated Firebase session, prefer trusted server verification
     if (typeof window !== 'undefined' && auth.currentUser && expectedTxHash) {
       const serverCheck = await verifyTonTransactionOnServer({
         txHash: expectedTxHash,
@@ -1224,20 +1382,21 @@ export const verifyPartnershipContributionOnChain = async (
         expectedNanotons,
         paymentReference,
         referenceId: paymentReference,
+        network: targetNetwork,
       });
       if (serverCheck.verified && serverCheck.status === 'confirmed') {
         return {
           verified: true,
           status: 'verified',
           txHash: serverCheck.txHash || expectedTxHash,
-          message: serverCheck.message || 'Transaction verified on TON Testnet.',
+          message: serverCheck.message || `Transaction verified on ${netLabel}.`,
         };
       }
       if (serverCheck.status === 'failed' || serverCheck.status === 'expired') {
         return {
           verified: false,
           status: 'unverified',
-          message: serverCheck.message || 'Transaction verification failed on TON Testnet.',
+          message: serverCheck.message || `Transaction verification failed on ${netLabel}.`,
         };
       }
       return {
@@ -1245,12 +1404,12 @@ export const verifyPartnershipContributionOnChain = async (
         status: 'pending',
         message:
           serverCheck.message ||
-          'Transaction submission received, pending TON Testnet confirmation.',
+          `Transaction submission received, pending ${netLabel} confirmation.`,
       };
     }
 
     const client = new TonClient({
-      endpoint: getTonEndpoint('testnet'),
+      endpoint: getTonEndpoint(targetNetwork),
       apiKey: TONCENTER_API_KEY || undefined,
     });
 
@@ -1326,7 +1485,7 @@ export const verifyPartnershipContributionOnChain = async (
           verified: true,
           status: 'verified',
           txHash,
-          message: 'Transaction conclusively verified on TON Testnet (-3).',
+          message: `Transaction conclusively verified on ${netLabel} (${config.chainId}).`,
         };
       }
 
@@ -1339,13 +1498,13 @@ export const verifyPartnershipContributionOnChain = async (
       verified: false,
       status: 'pending',
       message:
-        'Transaction submission received, but pending on-chain Testnet confirmation. Please allow a few seconds for block inclusion.',
+        `Transaction submission received, but pending on-chain ${netLabel} confirmation. Please allow a few seconds for block inclusion.`,
     };
   } catch (err: any) {
     return {
       verified: false,
       status: 'unverified',
-      message: err?.message || 'Failed to verify transaction on TON Testnet.',
+      message: err?.message || `Failed to verify transaction on ${netLabel}.`,
     };
   }
 };
@@ -1384,15 +1543,17 @@ export const createTransactionLifecycleRecord = (
     senderAddress?: string;
     recipientAddress?: string;
     contractAddress?: string;
+    network?: TonNetwork;
     metadata?: Record<string, any>;
   }
 ): BlockchainTransactionRecord => {
   const id = `tx_${Date.now()}_${Math.random().toString(36).substring(2, 8)}`;
+  const targetNetwork = resolveTonNetwork(details.network);
   return {
     id,
     status: 'created',
     type,
-    network: 'testnet',
+    network: targetNetwork,
     ...details,
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
@@ -1404,6 +1565,7 @@ export const updateTransactionLifecycleState = (
   nextState: BlockchainTransactionState,
   updates?: { txHash?: string; error?: string; metadata?: Record<string, any> }
 ): BlockchainTransactionRecord => {
+  const targetNetwork = resolveTonNetwork(record.network);
   const updated: BlockchainTransactionRecord = {
     ...record,
     status: nextState,
@@ -1412,8 +1574,8 @@ export const updateTransactionLifecycleState = (
 
   if (updates?.txHash) {
     updated.txHash = updates.txHash;
-    updated.explorerUrl = getTonViewerUrl(updates.txHash, true, 'testnet');
-    updated.scanUrl = getTonScanUrl(updates.txHash, true, 'testnet');
+    updated.explorerUrl = getTonViewerUrl(updates.txHash, true, targetNetwork);
+    updated.scanUrl = getTonScanUrl(updates.txHash, true, targetNetwork);
   }
   if (updates?.error) {
     updated.error = updates.error;

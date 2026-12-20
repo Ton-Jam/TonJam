@@ -690,6 +690,139 @@
         "createdAt": { "type": "string", "format": "date-time" }
       },
       "required": ["id", "userId", "postId"]
+    },
+    "SponsoredCampaign": {
+      "title": "SponsoredCampaign",
+      "description": "Canonical sponsored campaign with decoupled editorial status and payment verification",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "schemaVersion": { "type": "number" },
+        "createdByUid": { "type": "string", "maxLength": 128 },
+        "createdByRole": { "type": "string", "enum": ["admin", "artist", "partner"] },
+        "advertiserName": { "type": "string", "maxLength": 100 },
+        "type": { "type": "string", "enum": ["track", "nft", "announcement", "partner", "event"] },
+        "title": { "type": "string", "maxLength": 120 },
+        "description": { "type": "string", "maxLength": 400 },
+        "ctaLabel": { "type": "string", "maxLength": 32 },
+        "badgeLabel": { "type": "string", "maxLength": 20 },
+        "bannerUrl": { "type": "string", "maxLength": 2048 },
+        "bannerStoragePath": { "type": "string", "maxLength": 512 },
+        "bannerContentType": { "type": "string", "enum": ["image/jpeg", "image/png", "image/webp", "image/avif"] },
+        "bannerSizeBytes": { "type": "number" },
+        "destinationType": { "type": "string", "enum": ["internal", "external"] },
+        "destinationUrl": { "type": "string", "maxLength": 2048 },
+        "placement": { "type": "string", "enum": ["home_carousel", "discover_feed", "all"] },
+        "priority": { "type": "number" },
+        "startAt": { "type": "string", "format": "date-time" },
+        "endAt": { "type": "string", "format": "date-time" },
+        "startAtMs": { "type": "number" },
+        "endAtMs": { "type": "number" },
+        "durationDays": { "type": "number" },
+        "status": { "type": "string", "enum": ["draft", "pending_review", "approved", "active", "paused", "expired", "archived", "rejected"] },
+        "paymentRequired": { "type": "boolean" },
+        "paymentStatus": { "type": "string", "enum": ["unpaid", "not_required", "pending_verification", "verified", "failed", "refunded"] },
+        "paymentAmount": { "type": "string", "maxLength": 40 },
+        "paymentCurrency": { "type": "string", "enum": ["GRAM", "JAM", "TON"] },
+        "paymentNetwork": { "type": "string", "enum": ["testnet", "mainnet"] },
+        "paymentReference": { "type": "string", "maxLength": 128 },
+        "paymentTxHash": { "type": "string", "maxLength": 128 },
+        "impressionsCount": { "type": "number" },
+        "clicksCount": { "type": "number" },
+        "reviewNotes": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "updatedByUid": { "type": "string", "maxLength": 128 }
+      },
+      "required": ["id", "schemaVersion", "createdByUid", "createdByRole", "advertiserName", "type", "title", "description", "ctaLabel", "badgeLabel", "bannerUrl", "destinationType", "destinationUrl", "placement", "priority", "startAt", "endAt", "startAtMs", "endAtMs", "durationDays", "status", "paymentRequired", "paymentStatus", "paymentAmount", "paymentCurrency", "impressionsCount", "clicksCount", "createdAt", "updatedAt", "updatedByUid"]
+    },
+    "CampaignEvent": {
+      "title": "CampaignEvent",
+      "description": "Sponsored campaign impression or click tracking event",
+      "type": "object",
+      "properties": {
+        "type": { "type": "string", "enum": ["impression", "click"] },
+        "placement": { "type": "string", "maxLength": 40 },
+        "sessionHash": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["type", "createdAt"]
+    },
+    "Announcement": {
+      "title": "Announcement",
+      "description": "Platform announcement, feature release, maintenance notice, partnership, or promo",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 160 },
+        "body": { "type": "string", "maxLength": 1500 },
+        "category": { "type": "string", "enum": ["platform", "feature", "maintenance", "partnership", "promo"] },
+        "severity": { "type": "string", "enum": ["info", "important", "warning"] },
+        "status": { "type": "string", "enum": ["draft", "scheduled", "published", "archived"] },
+        "ctaLabel": { "type": "string", "maxLength": 40 },
+        "destinationUrl": { "type": "string", "maxLength": 2048 },
+        "publishAt": { "type": "string", "format": "date-time" },
+        "expiresAt": { "type": "string", "format": "date-time" },
+        "publishAtMs": { "type": "number" },
+        "expiresAtMs": { "type": "number" },
+        "pinned": { "type": "boolean" },
+        "createdByUid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "title", "body", "category", "severity", "status", "publishAt", "publishAtMs", "pinned", "createdByUid", "createdAt", "updatedAt"]
+    },
+    "PlatformFeaturedContent": {
+      "title": "PlatformFeaturedContent",
+      "description": "Admin-curated featured tracks, artists, NFTs, and homepage promo slots",
+      "type": "object",
+      "properties": {
+        "featuredTrackIds": { "type": "array" },
+        "featuredArtistIds": { "type": "array" },
+        "recommendedNftIds": { "type": "array" },
+        "homepagePromos": { "type": "array" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "updatedByUid": { "type": "string", "maxLength": 128 }
+      },
+      "required": ["featuredTrackIds", "featuredArtistIds", "recommendedNftIds", "homepagePromos", "updatedAt"]
+    },
+    "Task": {
+      "title": "Task",
+      "description": "Platform task and reward definition managed by admins",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 160 },
+        "description": { "type": "string", "maxLength": 600 },
+        "category": { "type": "string", "enum": ["Daily", "Music", "Community", "Social"] },
+        "reward": { "type": "string", "maxLength": 60 },
+        "rewardAmount": { "type": "number" },
+        "total": { "type": "number" },
+        "actionLabel": { "type": "string", "maxLength": 40 },
+        "actionTarget": { "type": "string", "maxLength": 256 },
+        "isFeatured": { "type": "boolean" },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "title", "description", "category", "reward", "rewardAmount"]
+    },
+    "AdminAuditLog": {
+      "title": "AdminAuditLog",
+      "description": "Immutable record of administrative actions and campaign lifecycle transitions",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "actorUid": { "type": "string", "maxLength": 128 },
+        "action": { "type": "string", "maxLength": 80 },
+        "targetCollection": { "type": "string", "maxLength": 80 },
+        "targetId": { "type": "string", "maxLength": 128 },
+        "beforeStatus": { "type": "string", "maxLength": 64 },
+        "afterStatus": { "type": "string", "maxLength": 64 },
+        "note": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "actorUid", "action", "targetCollection", "targetId", "createdAt"]
     }
   },
   "firestore": {
@@ -883,7 +1016,31 @@
     },
     "/verifiedTonTransactions/{txHash}": {
       "schema": "Transaction",
-      "description": "Server-side replay-locked TON Testnet (-3) verified transactions"
+      "description": "Server-side replay-locked TON verified transactions"
+    },
+    "/sponsoredCampaigns/{campaignId}": {
+      "schema": "SponsoredCampaign",
+      "description": "Canonical sponsored campaigns with decoupled editorial approval and payment confirmation"
+    },
+    "/sponsoredCampaigns/{campaignId}/events/{eventId}": {
+      "schema": "CampaignEvent",
+      "description": "Campaign impression and click events"
+    },
+    "/announcements/{announcementId}": {
+      "schema": "Announcement",
+      "description": "Platform announcements, feature updates, maintenance notices, partnerships, and promos"
+    },
+    "/platformContent/{docId}": {
+      "schema": "PlatformFeaturedContent",
+      "description": "Admin-curated featured tracks, artists, NFTs, and homepage promotional content"
+    },
+    "/tasks/{taskId}": {
+      "schema": "Task",
+      "description": "Platform tasks and reward definitions"
+    },
+    "/adminAuditLogs/{logId}": {
+      "schema": "AdminAuditLog",
+      "description": "Immutable administrative audit log entries"
     }
   }
 }

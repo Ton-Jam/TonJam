@@ -1,37 +1,44 @@
 import React, { useMemo, useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { 
-  Shield, 
-  TrendingUp, 
-  Activity, 
-  Coins, 
-  ArrowLeft, 
-  ExternalLink, 
-  Search,
-  Filter,
-  SearchIcon,
+import {
+  Shield,
+  TrendingUp,
+  Activity,
+  Coins,
+  ExternalLink,
   Rocket,
   Settings as SettingsIcon,
   CheckCircle2,
   AlertCircle,
-  XCircle,
   Clock,
-  Mail,
-  UserCheck
+  UserCheck,
+  FileText,
+  Sparkles,
+  Megaphone,
+  LayoutGrid,
+  Award,
+  Wallet,
 } from 'lucide-react';
 import { useAudio } from '@/contexts/AudioContext';
 import { TON_LOGO } from '@/constants';
-import { ButtonGroupInput } from '@/components/ButtonGroupInput';
-import { Button } from '@/components/ui/button';
 import { useTonConnectUI, useTonAddress } from '@tonconnect/ui-react';
-import { deployTonJamCollection, deployTonJamMarketplace, TONJAM_COLLECTION_ADDRESS, TONJAM_MARKETPLACE_ADDRESS } from '@/services/tonService';
+import {
+  deployTonJamCollection,
+  deployTonJamMarketplace,
+  TONJAM_COLLECTION_ADDRESS,
+  TONJAM_MARKETPLACE_ADDRESS,
+} from '@/services/tonService';
 import { toast } from 'sonner';
 import { db, handleFirestoreError, OperationType } from '@/lib/firebase';
 import { authFetch } from '@/lib/apiClient';
-import { SponsoredContent, UserProfile, TreasuryStats, GrantAllocation } from '@/types';
-import { collection, onSnapshot, query, orderBy } from 'firebase/firestore';
+import { AdminAuditLog, UserProfile, TreasuryStats } from '@/types';
+import { collection, onSnapshot, query, orderBy, limit } from 'firebase/firestore';
 import { governanceService } from '@/services/governanceService';
 import { treasuryService } from '@/services/treasuryService';
+import { subscribeAuditLogs } from '@/services/campaignService';
+import { SponsoredCampaignManager } from '@/components/admin/SponsoredCampaignManager';
+import { AnnouncementManager } from '@/components/admin/AnnouncementManager';
+import { ContentManager } from '@/components/admin/ContentManager';
+import { TaskManager } from '@/components/admin/TaskManager';
 
 function normalizeAdminSocialLinks(req: any): Array<{ platform: string; url: string }> {
   const result: Array<{ platform: string; url: string }> = [];
@@ -60,52 +67,107 @@ function normalizeAdminSocialLinks(req: any): Array<{ platform: string; url: str
   return result;
 }
 
+type AdminTab =
+  | 'overview'
+  | 'campaigns'
+  | 'announcements'
+  | 'content'
+  | 'tasks'
+  | 'verifications'
+  | 'users'
+  | 'treasury'
+  | 'withdrawals'
+  | 'audit';
+
 const AdminDashboard: React.FC = () => {
-  const navigate = useNavigate();
-  const [activeTab, setActiveTab] = useState('overview');
-  const { transactions, approveSponsorship, rejectSponsorship } = useAudio();
+  const [activeTab, setActiveTab] = useState<AdminTab>('overview');
+  const { transactions } = useAudio();
   const safeTransactions = transactions || [];
   const [tonConnectUI] = useTonConnectUI();
   const userAddress = useTonAddress();
-  
+
   const [isDeployingCollection, setIsDeployingCollection] = useState(false);
   const [isDeployingMarketplace, setIsDeployingMarketplace] = useState(false);
-  const [deployedCollection, setDeployedCollection] = useState(localStorage.getItem('tonjam_collection_address') || TONJAM_COLLECTION_ADDRESS);
-  const [deployedMarketplace, setDeployedMarketplace] = useState(localStorage.getItem('tonjam_marketplace_address') || TONJAM_MARKETPLACE_ADDRESS);
+  const [deployedCollection, setDeployedCollection] = useState(
+    localStorage.getItem('tonjam_collection_address') || TONJAM_COLLECTION_ADDRESS
+  );
+  const [deployedMarketplace, setDeployedMarketplace] = useState(
+    localStorage.getItem('tonjam_marketplace_address') || TONJAM_MARKETPLACE_ADDRESS
+  );
 
   const [verificationRequests, setVerificationRequests] = useState<any[]>([]);
   const [isVerifying, setIsVerifying] = useState<string | null>(null);
   const [reviewerNotesMap, setReviewerNotesMap] = useState<Record<string, string>>({});
 
-  const pendingVerificationsCount = useMemo(() => {
-    return verificationRequests.filter(req => req.status === 'pending').length;
-  }, [verificationRequests]);
+  const pendingVerificationsCount = useMemo(
+    () => verificationRequests.filter((req) => req.status === 'pending').length,
+    [verificationRequests]
+  );
 
-  const [allSponsorships, setAllSponsorships] = useState<SponsoredContent[]>([]);
   const [allUsers, setAllUsers] = useState<UserProfile[]>([]);
   const [updatingUserUid, setUpdatingUserUid] = useState<string | null>(null);
   const [selectedRoles, setSelectedRoles] = useState<Record<string, string>>({});
   const [roleFilter, setRoleFilter] = useState('all');
   const [minTransactions, setMinTransactions] = useState(0);
+  const [ledgerSearch, setLedgerSearch] = useState('');
 
   const filteredUsers = useMemo(() => {
-    return allUsers.filter(user => {
+    return allUsers.filter((user) => {
       const matchesRole = roleFilter === 'all' || user.role === roleFilter;
       const matchesActivity = (user.transactions?.length || 0) >= minTransactions;
       return matchesRole && matchesActivity;
     });
   }, [allUsers, roleFilter, minTransactions]);
-  
+
+  const filteredTransactions = useMemo(() => {
+    const q = ledgerSearch.trim().toLowerCase();
+    if (!q) return safeTransactions.slice(0, 50);
+    return safeTransactions
+      .filter(
+        (tx) =>
+          String(tx.trackTitle || '').toLowerCase().includes(q) ||
+          String(tx.recipientAddress || '').toLowerCase().includes(q) ||
+          String(tx.id || '').toLowerCase().includes(q)
+      )
+      .slice(0, 50);
+  }, [safeTransactions, ledgerSearch]);
+
   const [treasuryStats, setTreasuryStats] = useState<TreasuryStats | null>(null);
   const [allProposals, setAllProposals] = useState<any[]>([]);
   const [isExecuting, setIsExecuting] = useState<string | null>(null);
+  const [auditLogs, setAuditLogs] = useState<AdminAuditLog[]>([]);
 
   useEffect(() => {
     const unsubStats = treasuryService.subscribeToStats(setTreasuryStats);
     const unsubProposals = governanceService.getProposals(setAllProposals);
+    const unsubAudit = subscribeAuditLogs(setAuditLogs);
     return () => {
       unsubStats();
       unsubProposals();
+      unsubAudit();
+    };
+  }, []);
+
+  useEffect(() => {
+    const unsubUsers = onSnapshot(
+      query(collection(db, 'users'), limit(200)),
+      (snap) => {
+        setAllUsers(snap.docs.map((d) => ({ uid: d.id, ...d.data() } as UserProfile)));
+      },
+      (error) => handleFirestoreError(error, OperationType.LIST, 'users')
+    );
+
+    const unsubVerifications = onSnapshot(
+      query(collection(db, 'verificationRequests'), orderBy('submittedAt', 'desc'), limit(100)),
+      (snap) => {
+        setVerificationRequests(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
+      },
+      (error) => handleFirestoreError(error, OperationType.LIST, 'verificationRequests')
+    );
+
+    return () => {
+      unsubUsers();
+      unsubVerifications();
     };
   }, []);
 
@@ -113,7 +175,6 @@ const AdminDashboard: React.FC = () => {
     const recipientId = proposal.recipientId || proposal.creatorId;
     const recipientName = proposal.recipientName || proposal.creatorName || 'Unknown Recipient';
     const amount = Number(proposal.requestedAmount ?? proposal.amount ?? 0);
-
     if (!recipientId || amount <= 0) {
       toast.error('Proposal is missing a valid recipient or grant amount');
       return;
@@ -137,43 +198,6 @@ const AdminDashboard: React.FC = () => {
     }
   };
 
-  useEffect(() => {
-    const unsub = onSnapshot(
-      query(collection(db, 'sponsoredContent'), orderBy('createdAt', 'desc')),
-      (snap) => {
-        const data = snap.docs.map(doc => ({ id: doc.id, ...doc.data() } as SponsoredContent));
-        setAllSponsorships(data);
-      },
-      (error) => handleFirestoreError(error, OperationType.LIST, 'sponsoredContent')
-    );
-    return () => unsub();
-  }, []);
-
-  useEffect(() => {
-    const unsub = onSnapshot(
-      collection(db, 'users'),
-      (snap) => {
-        const data = snap.docs.map(doc => ({ uid: doc.id, ...doc.data() } as UserProfile));
-        setAllUsers(data);
-      },
-      (error) => handleFirestoreError(error, OperationType.LIST, 'users')
-    );
-
-    const unsubVerifications = onSnapshot(
-      query(collection(db, 'verificationRequests'), orderBy('submittedAt', 'desc')),
-      (snap) => {
-        const data = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-        setVerificationRequests(data);
-      },
-      (error) => handleFirestoreError(error, OperationType.LIST, 'verificationRequests')
-    );
-
-    return () => {
-      unsub();
-      unsubVerifications();
-    };
-  }, []);
-
   const submitVerificationDecision = async (
     request: any,
     decision: 'approved' | 'needs_revision' | 'rejected',
@@ -182,44 +206,30 @@ const AdminDashboard: React.FC = () => {
     setIsVerifying(request.id);
     const notes = reviewerNotesMap[request.id]?.trim() || defaultNotes;
     try {
-      const res = await authFetch(`/api/admin/verifications/${encodeURIComponent(request.id)}/decision`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ decision, feedback: notes }),
-      });
+      const res = await authFetch(
+        `/api/admin/verifications/${encodeURIComponent(request.id)}/decision`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ decision, feedback: notes }),
+        }
+      );
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         throw new Error(data?.error || `Failed to update verification (${decision})`);
       }
-      if (decision === 'approved') {
-        toast.success(`Artist ${request.artistName} verified!`);
-      } else if (decision === 'needs_revision') {
-        toast.success(`Revision requested for ${request.artistName}`);
-      } else {
-        toast.success('Verification rejected');
-      }
+      toast.success(
+        decision === 'approved'
+          ? `Artist ${request.artistName} verified!`
+          : decision === 'needs_revision'
+            ? `Revision requested for ${request.artistName}`
+            : 'Verification rejected'
+      );
     } catch (error: any) {
-      console.error(error);
       toast.error(error?.message || 'Failed to update verification decision');
     } finally {
       setIsVerifying(null);
     }
-  };
-
-  const handleApproveVerification = async (request: any) => {
-    await submitVerificationDecision(request, 'approved', 'Verified by administrator');
-  };
-
-  const handleRequestRevision = async (request: any) => {
-    await submitVerificationDecision(
-      request,
-      'needs_revision',
-      'Please update your social links and resubmit for verification.'
-    );
-  };
-
-  const handleRejectVerification = async (request: any) => {
-    await submitVerificationDecision(request, 'rejected', 'Verification request declined');
   };
 
   const handleRoleChange = async (userId: string, newRole: string) => {
@@ -231,12 +241,9 @@ const AdminDashboard: React.FC = () => {
         body: JSON.stringify({ role: newRole }),
       });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        throw new Error(data?.error || 'Failed to update user role');
-      }
+      if (!res.ok) throw new Error(data?.error || 'Failed to update user role');
       toast.success(`Role updated successfully to ${newRole}`);
     } catch (error: any) {
-      console.error(error);
       toast.error(error?.message || 'Failed to update user role');
     } finally {
       setUpdatingUserUid(null);
@@ -245,24 +252,22 @@ const AdminDashboard: React.FC = () => {
 
   const handleDeployCollection = async () => {
     if (!userAddress) {
-      toast.error("Please connect your wallet first");
+      toast.error('Please connect your wallet first');
       return;
     }
     const metadataUrl = import.meta.env.VITE_COLLECTION_METADATA_URL;
     if (!metadataUrl) {
-      toast.error("Collection metadata URL (VITE_COLLECTION_METADATA_URL) is not configured.");
+      toast.error('Collection metadata URL (VITE_COLLECTION_METADATA_URL) is not configured.');
       return;
     }
-    
     setIsDeployingCollection(true);
     try {
       const address = await deployTonJamCollection(tonConnectUI, userAddress, metadataUrl);
       setDeployedCollection(address);
       localStorage.setItem('tonjam_collection_address', address);
-      toast.success("Collection contract deployment initiated!");
-    } catch (error) {
-      console.error(error);
-      toast.error("Failed to deploy collection contract");
+      toast.success('Collection contract deployment initiated!');
+    } catch {
+      toast.error('Failed to deploy collection contract');
     } finally {
       setIsDeployingCollection(false);
     }
@@ -270,19 +275,17 @@ const AdminDashboard: React.FC = () => {
 
   const handleDeployMarketplace = async () => {
     if (!userAddress) {
-      toast.error("Please connect your wallet first");
+      toast.error('Please connect your wallet first');
       return;
     }
-    
     setIsDeployingMarketplace(true);
     try {
       const address = await deployTonJamMarketplace(tonConnectUI, userAddress, userAddress);
       setDeployedMarketplace(address);
       localStorage.setItem('tonjam_marketplace_address', address);
-      toast.success("Marketplace contract deployment initiated!");
-    } catch (error) {
-      console.error(error);
-      toast.error("Failed to deploy marketplace contract");
+      toast.success('Marketplace contract deployment initiated!');
+    } catch {
+      toast.error('Failed to deploy marketplace contract');
     } finally {
       setIsDeployingMarketplace(false);
     }
@@ -291,650 +294,638 @@ const AdminDashboard: React.FC = () => {
   const platformStats = useMemo(() => {
     const totalVolume = safeTransactions.reduce((acc, tx) => acc + tx.amount, 0);
     const totalFees = safeTransactions.reduce((acc, tx) => acc + tx.platformFee, 0);
-    const streamCount = safeTransactions.filter(tx => tx.type === 'stream').length;
-    const saleCount = safeTransactions.filter(tx => tx.type === 'nft_sale').length;
-
+    const streamCount = safeTransactions.filter((tx) => tx.type === 'stream').length;
+    const saleCount = safeTransactions.filter((tx) => tx.type === 'nft_sale').length;
     return {
       totalVolume: totalVolume.toFixed(4),
       totalFees: totalFees.toFixed(4),
       streamCount,
-      saleCount
+      saleCount,
     };
   }, [safeTransactions]);
 
+  const tabs: Array<{ id: AdminTab; label: string; badge?: number; icon: React.ReactNode }> = [
+    { id: 'overview', label: 'Overview', icon: <Activity className="h-3.5 w-3.5" /> },
+    { id: 'campaigns', label: 'Campaigns', icon: <Sparkles className="h-3.5 w-3.5" /> },
+    { id: 'announcements', label: 'Announcements', icon: <Megaphone className="h-3.5 w-3.5" /> },
+    { id: 'content', label: 'Content', icon: <LayoutGrid className="h-3.5 w-3.5" /> },
+    { id: 'tasks', label: 'Tasks', icon: <Award className="h-3.5 w-3.5" /> },
+    {
+      id: 'verifications',
+      label: 'Verifications',
+      badge: pendingVerificationsCount,
+      icon: <UserCheck className="h-3.5 w-3.5" />,
+    },
+    { id: 'users', label: 'Users', icon: <Shield className="h-3.5 w-3.5" /> },
+    { id: 'treasury', label: 'Treasury', icon: <Coins className="h-3.5 w-3.5" /> },
+    { id: 'withdrawals', label: 'Withdrawals', icon: <Wallet className="h-3.5 w-3.5" /> },
+    { id: 'audit', label: 'Audit Log', icon: <FileText className="h-3.5 w-3.5" /> },
+  ];
+
   return (
-    <div className="min-h-screen bg-background pb-4 pt-4 px-4 animate-in fade-in duration-700">
-      <div className="w-full max-w-full">
-        <header className="mb-4">
-          <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8">
-            <div className="flex items-center gap-2 bg-muted/50 p-1 rounded-[4px]">
-              <button 
-                onClick={() => setActiveTab('overview')}
-                className={`px-4 py-2 rounded-[4px] text-[10px] font-bold uppercase tracking-widest transition-all ${activeTab === 'overview' ? 'bg-primary text-white shadow-sm' : 'text-muted-foreground hover:text-foreground'}`}
-              >
-                Overview
-              </button>
-              <button 
-                onClick={() => setActiveTab('withdrawals')}
-                className={`px-4 py-2 rounded-[4px] text-[10px] font-bold uppercase tracking-widest transition-all ${activeTab === 'withdrawals' ? 'bg-primary text-white shadow-sm' : 'text-muted-foreground hover:text-foreground'}`}
-              >
-                Withdrawals
-              </button>
-              <button 
-                onClick={() => setActiveTab('sponsorships')}
-                className={`px-4 py-2 rounded-[4px] text-[10px] font-bold uppercase tracking-widest transition-all ${activeTab === 'sponsorships' ? 'bg-primary text-white shadow-sm' : 'text-muted-foreground hover:text-foreground'}`}
-              >
-                Sponsorships
-              </button>
-              <button 
-                onClick={() => setActiveTab('tasks')}
-                className={`px-4 py-2 rounded-[4px] text-[10px] font-bold uppercase tracking-widest transition-all ${activeTab === 'tasks' ? 'bg-primary text-white shadow-sm' : 'text-muted-foreground hover:text-foreground'}`}
-              >
-                Tasks
-              </button>
-              <button 
-                onClick={() => setActiveTab('users')}
-                className={`px-4 py-2 rounded-[4px] text-[10px] font-bold uppercase tracking-widest transition-all ${activeTab === 'users' ? 'bg-primary text-white shadow-sm' : 'text-muted-foreground hover:text-foreground'}`}
-              >
-                Users
-              </button>
-              <button 
-                onClick={() => setActiveTab('verifications')}
-                className={`px-4 py-2 rounded-[4px] text-[10px] font-bold uppercase tracking-widest transition-all flex items-center gap-1.5 ${activeTab === 'verifications' ? 'bg-primary text-white shadow-sm' : 'text-muted-foreground hover:text-foreground'}`}
-              >
-                Verifications
-                {pendingVerificationsCount > 0 && (
-                  <span className="px-1.5 py-0.5 rounded-full text-[8px] bg-amber-500/20 text-amber-400 font-bold leading-none">
-                    {pendingVerificationsCount}
-                  </span>
-                )}
-              </button>
-              <button 
-                onClick={() => setActiveTab('treasury')}
-                className={`px-4 py-2 rounded-[4px] text-[10px] font-bold uppercase tracking-widest transition-all ${activeTab === 'treasury' ? 'bg-primary text-white shadow-sm' : 'text-muted-foreground hover:text-foreground'}`}
-              >
-                Treasury
-              </button>
-            </div>
-          </div>
-          
-          <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+    <div className="min-h-screen bg-[#080D1A] text-white px-4 pt-5 pb-28 overflow-x-clip">
+      <div className="mx-auto w-full max-w-6xl space-y-5">
+        {/* Header */}
+        <header className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
-              <div className="flex items-center gap-4 mb-4">
-                <div className="w-2 h-2 rounded-full bg-red-500 animate-pulse"></div>
-                <span className="text-[9px] font-bold text-red-500 uppercase tracking-[0.5em]">Platform Governance</span>
-              </div>
-              <h1 className="text-[32px] font-bold text-foreground tracking-tighter uppercase flex items-center gap-4">
-                Admin Console <Shield className="h-8 w-8 text-muted-foreground/30" />
+              <p className="text-[11px] font-bold uppercase tracking-[0.25em] text-[#00B4D8]">
+                TonJam Control Center
+              </p>
+              <h1 className="mt-1 flex items-center gap-2.5 text-2xl sm:text-3xl font-bold tracking-tight text-white">
+                Admin Dashboard
+                <Shield className="h-6 w-6 text-white/30" />
               </h1>
             </div>
-            
-            <div className="flex items-center gap-4">
-              <div className="glass px-4 py-4 rounded-[4px] flex items-center gap-4">
-                <div className="text-right">
-                  <p className="text-[8px] font-bold text-muted-foreground/50 uppercase tracking-widest">Platform Balance</p>
-                  <p className="text-lg font-bold text-foreground tracking-tighter">{platformStats.totalFees} TON</p>
-                </div>
-                <img src={TON_LOGO} className="w-6 h-6" alt="" />
+
+            <div className="flex items-center gap-3 rounded-2xl bg-[#121620] px-4 py-3">
+              <div className="text-right">
+                <p className="text-[10px] font-semibold uppercase tracking-wider text-white/45">
+                  Platform Fees
+                </p>
+                <p className="text-base font-bold text-white tabular-nums">
+                  {platformStats.totalFees} GRAM
+                </p>
               </div>
+              <img src={TON_LOGO} className="h-6 w-6" alt="TON" />
             </div>
           </div>
+
+          {/* Scrollable single-line tab bar */}
+          <nav
+            aria-label="Admin sections"
+            className="flex items-center gap-1.5 overflow-x-auto no-scrollbar rounded-2xl bg-[#121620] p-1.5"
+          >
+            {tabs.map((tab) => {
+              const active = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl px-3.5 py-2 text-xs font-semibold transition-colors ${
+                    active
+                      ? 'bg-[#00B4D8] text-[#080D1A]'
+                      : 'text-white/65 hover:bg-[#182032] hover:text-white'
+                  }`}
+                >
+                  {tab.icon}
+                  {tab.label}
+                  {typeof tab.badge === 'number' && tab.badge > 0 && (
+                    <span
+                      className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold leading-none tabular-nums ${
+                        active ? 'bg-[#080D1A]/20 text-[#080D1A]' : 'bg-amber-500/20 text-amber-300'
+                      }`}
+                    >
+                      {tab.badge}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </nav>
         </header>
 
+        {/* Overview */}
         {activeTab === 'overview' && (
-          <>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 mb-4">
-          {[
-            { label: 'Total Volume', value: `${platformStats.totalVolume} TON`, icon: <TrendingUp className="h-4 w-4" />, color: 'blue' },
-            { label: 'Revenue (Fees)', value: `${platformStats.totalFees} TON`, icon: <Coins className="h-4 w-4" />, color: 'green' },
-            { label: 'Total Streams', value: platformStats.streamCount.toLocaleString(), icon: <Activity className="h-4 w-4" />, color: 'purple' },
-            { label: 'NFT Transactions', value: platformStats.saleCount.toLocaleString(), icon: <Shield className="h-4 w-4" />, color: 'amber' },
-            { 
-              label: 'Pending Verifications', 
-              value: pendingVerificationsCount.toLocaleString(), 
-              icon: <UserCheck className="h-4 w-4" />, 
-              color: pendingVerificationsCount > 0 ? 'amber' : 'blue',
-              action: () => setActiveTab('verifications')
-            },
-          ].map((stat, i) => (
-            <div 
-              key={i} 
-              onClick={stat.action}
-              className={`glass border border-border/50 bg-foreground/[0.02] rounded-[4px] p-4 ${stat.action ? 'cursor-pointer hover:bg-foreground/[0.04] transition-all' : ''}`}
-            >
-              <div className={`w-8 h-8 rounded-[4px] flex items-center justify-center mb-4 bg-${stat.color}-500/10 text-${stat.color}-500`}>
-                {stat.icon}
-              </div>
-              <p className="text-[8px] font-bold text-muted-foreground/50 uppercase tracking-widest mb-4">{stat.label}</p>
-              <h3 className="text-xl font-bold text-foreground tracking-tighter metric">{stat.value}</h3>
-            </div>
-          ))}
-            </div>
-          </>
-        )}
-
-        {/* Contract Management */}
-        {activeTab === 'overview' && (
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4">
-          <div className="glass border border-border/50 bg-foreground/[0.02] rounded-[4px] p-4">
-            <div className="flex items-center justify-between mb-4">
-              <div>
-                <h3 className="text-xs font-bold text-foreground uppercase tracking-widest">NFT Collection Contract</h3>
-              </div>
-              <Rocket className="h-4 w-4 text-muted-foreground/30" />
-            </div>
-            
-            <div className="space-y-4">
-              <div className="bg-muted/30 p-4 rounded-[4px] border border-border/30">
-                <p className="text-[7px] font-bold text-muted-foreground/50 uppercase mb-2">Deployed Address</p>
-                <p className="text-[10px] font-mono text-foreground break-all">
-                  {deployedCollection.startsWith('EQB_') ? (
-                    <span className="text-amber-500 flex items-center gap-2">
-                      <AlertCircle className="h-3 w-3" /> Not Deployed (Placeholder)
-                    </span>
-                  ) : (
-                    <span className="text-green-500 flex items-center gap-2">
-                      <CheckCircle2 className="h-3 w-3" /> {deployedCollection}
-                    </span>
-                  )}
-                </p>
-              </div>
-              
-              <Button 
-                onClick={handleDeployCollection}
-                disabled={isDeployingCollection}
-                className="w-full py-6 bg-foreground text-background hover:bg-foreground/90 rounded-[4px] text-[10px] font-bold uppercase tracking-widest transition-all"
-              >
-                {isDeployingCollection ? "Deploying..." : "Deploy Collection Contract"}
-              </Button>
-            </div>
-          </div>
-
-          <div className="glass border border-border/50 bg-foreground/[0.02] rounded-[4px] p-4">
-            <div className="flex items-center justify-between mb-4">
-              <div>
-                <h3 className="text-xs font-bold text-foreground uppercase tracking-widest">Marketplace Contract</h3>
-              </div>
-              <SettingsIcon className="h-4 w-4 text-muted-foreground/30" />
-            </div>
-            
-            <div className="space-y-4">
-              <div className="bg-muted/30 p-4 rounded-[4px] border border-border/30">
-                <p className="text-[7px] font-bold text-muted-foreground/50 uppercase mb-2">Deployed Address</p>
-                <p className="text-[10px] font-mono text-foreground break-all">
-                  {deployedMarketplace.startsWith('EQB_') ? (
-                    <span className="text-amber-500 flex items-center gap-2">
-                      <AlertCircle className="h-3 w-3" /> Not Deployed (Placeholder)
-                    </span>
-                  ) : (
-                    <span className="text-green-500 flex items-center gap-2">
-                      <CheckCircle2 className="h-3 w-3" /> {deployedMarketplace}
-                    </span>
-                  )}
-                </p>
-              </div>
-              
-              <Button 
-                onClick={handleDeployMarketplace}
-                disabled={isDeployingMarketplace}
-                className="w-full py-6 bg-foreground text-background hover:bg-foreground/90 rounded-[4px] text-[10px] font-bold uppercase tracking-widest transition-all"
-              >
-                {isDeployingMarketplace ? "Deploying..." : "Deploy Marketplace Contract"}
-              </Button>
-            </div>
-          </div>
-        </div>
-        )}
-
-        {activeTab === 'withdrawals' && (
-          <div className="glass border border-border/50 bg-foreground/[0.02] rounded-[4px] p-6">
-            <h2 className="text-sm font-bold text-foreground uppercase tracking-widest mb-6">Platform Withdrawals</h2>
-            <div className="space-y-4">
-              <div className="flex items-center justify-between p-4 bg-muted/30 rounded-lg">
-                <div>
-                  <p className="text-xs font-bold text-foreground">Pending Withdrawals</p>
-                  <p className="text-[10px] text-muted-foreground">Process pending artist earnings</p>
-                </div>
-                <Button className="bg-blue-600 hover:bg-blue-500 text-white">Process All</Button>
-              </div>
-              {/* Add withdrawal list here */}
-            </div>
-          </div>
-        )}
-
-        {activeTab === 'sponsorships' && (
-          <div className="glass border border-border/50 bg-foreground/[0.02] rounded-[4px] p-6">
-            <div className="flex items-center justify-between mb-6">
-              <div>
-                <h2 className="text-sm font-bold text-foreground uppercase tracking-widest">Sponsored Content Management</h2>
-              </div>
-              <div className="flex items-center gap-2">
-                <div className="px-3 py-1 bg-blue-500/10 text-blue-500 rounded-full text-[10px] font-bold uppercase tracking-widest">
-                  {allSponsorships.filter(s => s.status === 'pending').length} Pending
-                </div>
-              </div>
-            </div>
-
-            <div className="space-y-4">
-              {allSponsorships.length > 0 ? (
-                allSponsorships.map((s) => (
-                  <div key={s.id} className="flex flex-col md:flex-row items-start md:items-center gap-4 p-4 bg-muted/30 rounded-xl border border-border/30 group hover:bg-muted/50 transition-all">
-                    <div className="w-16 h-16 rounded-lg overflow-hidden flex-shrink-0">
-                      <img src={s.imageUrl} className="w-full h-full object-cover" alt="" />
-                    </div>
-                    
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2 mb-1">
-                        <span className={`text-[8px] font-black uppercase px-2 py-0.5 rounded ${
-                          s.status === 'approved' ? 'bg-green-500/10 text-green-500' : 
-                          s.status === 'pending' ? 'bg-amber-500/10 text-amber-500' : 
-                          'bg-red-500/10 text-red-500'
-                        }`}>
-                          {s.status}
-                        </span>
-                        <span className="text-[8px] font-bold text-muted-foreground uppercase tracking-widest">
-                          {s.type}
-                        </span>
-                      </div>
-                      <h3 className="text-sm font-bold text-foreground truncate">{s.title}</h3>
-                      <p className="text-[10px] text-muted-foreground uppercase tracking-widest mt-1">
-                        By {s.artistName} • {s.paymentAmount} {s.paymentCurrency} • {s.durationDays} Days
-                      </p>
-                    </div>
-
-                    {s.status === 'pending' && (
-                      <div className="flex items-center gap-2">
-                        <Button 
-                          onClick={() => rejectSponsorship(s.id)}
-                          variant="outline" 
-                          className="h-9 px-4 rounded-lg border-red-500/20 text-red-500 hover:bg-red-500/10"
-                        >
-                          <XCircle className="w-4 h-4 mr-2" /> Reject
-                        </Button>
-                        <Button 
-                          onClick={() => approveSponsorship(s.id)}
-                          className="h-9 px-4 rounded-lg bg-green-600 hover:bg-green-500 text-white"
-                        >
-                          <CheckCircle2 className="w-4 h-4 mr-2" /> Approve & Pay
-                        </Button>
-                      </div>
-                    )}
-
-                    {s.status === 'approved' && (
-                      <div className="flex items-center gap-2 text-green-500 text-[10px] font-bold uppercase tracking-widest">
-                        <Clock className="w-3 h-3" /> Active until {new Date(s.endDate || '').toLocaleDateString()}
-                      </div>
-                    )}
+          <div className="space-y-5">
+            <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
+              {[
+                { label: 'Total Volume', value: `${platformStats.totalVolume} GRAM`, icon: <TrendingUp className="h-4 w-4" />, tone: 'text-[#00B4D8]' },
+                { label: 'Revenue (Fees)', value: `${platformStats.totalFees} GRAM`, icon: <Coins className="h-4 w-4" />, tone: 'text-emerald-300' },
+                { label: 'Total Streams', value: platformStats.streamCount.toLocaleString(), icon: <Activity className="h-4 w-4" />, tone: 'text-sky-300' },
+                { label: 'NFT Sales', value: platformStats.saleCount.toLocaleString(), icon: <Shield className="h-4 w-4" />, tone: 'text-white' },
+                {
+                  label: 'Pending Verifications',
+                  value: pendingVerificationsCount.toLocaleString(),
+                  icon: <UserCheck className="h-4 w-4" />,
+                  tone: pendingVerificationsCount > 0 ? 'text-amber-300' : 'text-white',
+                  onClick: () => setActiveTab('verifications'),
+                },
+              ].map((stat) => (
+                <div
+                  key={stat.label}
+                  onClick={stat.onClick}
+                  className={`rounded-2xl bg-[#121620] p-4 space-y-2 ${
+                    stat.onClick ? 'cursor-pointer hover:bg-[#182032] transition-colors' : ''
+                  }`}
+                >
+                  <div className={`inline-flex h-8 w-8 items-center justify-center rounded-xl bg-[#182032] ${stat.tone}`}>
+                    {stat.icon}
                   </div>
-                ))
-              ) : (
-                <div className="py-12 text-center">
-                  <Rocket className="w-12 h-12 text-muted-foreground/20 mx-auto mb-4" />
-                  <p className="text-[10px] font-bold text-muted-foreground/50 uppercase tracking-widest">No sponsorship requests found</p>
+                  <p className="text-[11px] font-medium uppercase tracking-wider text-white/45">
+                    {stat.label}
+                  </p>
+                  <p className="text-lg font-bold text-white tabular-nums">{stat.value}</p>
                 </div>
-              )}
+              ))}
             </div>
-          </div>
-        )}
 
-        {activeTab === 'tasks' && (
-          <div className="glass border border-border/50 bg-foreground/[0.02] rounded-[4px] p-6">
-            <h2 className="text-sm font-bold text-foreground uppercase tracking-widest mb-6">Task Management</h2>
-            <div className="space-y-4">
-              <div className="p-4 bg-muted/30 rounded-lg">
-                <p className="text-xs font-bold text-foreground mb-4">Add New Platform Task</p>
-                {/* Add task creation form here */}
-                <p className="text-[10px] text-muted-foreground">Task creation form will be implemented here.</p>
+            {/* Quick actions */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              {[
+                { label: 'Manage Campaigns', desc: 'Upload banners & verify', tab: 'campaigns' as AdminTab },
+                { label: 'Announcements', desc: 'Schedule platform notices', tab: 'announcements' as AdminTab },
+                { label: 'Featured Content', desc: 'Tracks, artists & NFTs', tab: 'content' as AdminTab },
+                { label: 'Audit Trail', desc: `${auditLogs.length} recorded actions`, tab: 'audit' as AdminTab },
+              ].map((q) => (
+                <button
+                  key={q.tab}
+                  type="button"
+                  onClick={() => setActiveTab(q.tab)}
+                  className="rounded-2xl bg-[#121620] p-4 text-left hover:bg-[#182032] transition-colors"
+                >
+                  <p className="text-xs font-bold text-white">{q.label}</p>
+                  <p className="mt-1 text-[11px] text-white/50">{q.desc}</p>
+                </button>
+              ))}
+            </div>
+
+            {/* Contracts (preserved read-only/admin actions) */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              <div className="rounded-2xl bg-[#121620] p-5 space-y-4">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-white">
+                    NFT Collection Contract
+                  </h3>
+                  <Rocket className="h-4 w-4 text-white/30" />
+                </div>
+                <div className="rounded-xl bg-[#080D1A] p-3.5">
+                  <p className="text-[10px] uppercase tracking-wider text-white/45 mb-1">
+                    Deployed Address
+                  </p>
+                  <p className="text-xs font-mono break-all">
+                    {deployedCollection.startsWith('EQB_') ? (
+                      <span className="inline-flex items-center gap-1.5 text-amber-300">
+                        <AlertCircle className="h-3.5 w-3.5" /> Not Deployed (Placeholder)
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1.5 text-emerald-300">
+                        <CheckCircle2 className="h-3.5 w-3.5" /> {deployedCollection}
+                      </span>
+                    )}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleDeployCollection}
+                  disabled={isDeployingCollection}
+                  className="w-full rounded-xl bg-[#182032] py-3 text-xs font-semibold text-white hover:bg-[#1f2942] disabled:opacity-50"
+                >
+                  {isDeployingCollection ? 'Deploying...' : 'Deploy Collection Contract'}
+                </button>
               </div>
-              {/* Add task list here */}
+
+              <div className="rounded-2xl bg-[#121620] p-5 space-y-4">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-white">
+                    Marketplace Contract
+                  </h3>
+                  <SettingsIcon className="h-4 w-4 text-white/30" />
+                </div>
+                <div className="rounded-xl bg-[#080D1A] p-3.5">
+                  <p className="text-[10px] uppercase tracking-wider text-white/45 mb-1">
+                    Deployed Address
+                  </p>
+                  <p className="text-xs font-mono break-all">
+                    {deployedMarketplace.startsWith('EQB_') ? (
+                      <span className="inline-flex items-center gap-1.5 text-amber-300">
+                        <AlertCircle className="h-3.5 w-3.5" /> Not Deployed (Placeholder)
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1.5 text-emerald-300">
+                        <CheckCircle2 className="h-3.5 w-3.5" /> {deployedMarketplace}
+                      </span>
+                    )}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleDeployMarketplace}
+                  disabled={isDeployingMarketplace}
+                  className="w-full rounded-xl bg-[#182032] py-3 text-xs font-semibold text-white hover:bg-[#1f2942] disabled:opacity-50"
+                >
+                  {isDeployingMarketplace ? 'Deploying...' : 'Deploy Marketplace Contract'}
+                </button>
+              </div>
             </div>
           </div>
         )}
 
+        {activeTab === 'campaigns' && <SponsoredCampaignManager />}
+        {activeTab === 'announcements' && <AnnouncementManager />}
+        {activeTab === 'content' && <ContentManager />}
+        {activeTab === 'tasks' && <TaskManager />}
+
+        {/* Withdrawals */}
+        {activeTab === 'withdrawals' && (
+          <div className="rounded-2xl bg-[#121620] p-6 space-y-4">
+            <h2 className="text-base font-bold text-white">Platform Withdrawals</h2>
+            <div className="rounded-xl bg-[#080D1A] p-8 text-center">
+              <Wallet className="mx-auto mb-3 h-8 w-8 text-white/25" />
+              <p className="text-sm font-semibold text-white/75">No pending withdrawal requests</p>
+              <p className="mt-1 text-xs text-white/45">
+                Artist payout requests will appear here once submitted and queued for verification.
+              </p>
+            </div>
+          </div>
+        )}
+
+        {/* Users */}
         {activeTab === 'users' && (
-          <div className="glass border border-border/50 bg-foreground/[0.02] rounded-[4px] p-6 mb-4">
-            <h2 className="text-sm font-bold text-foreground uppercase tracking-widest mb-6">User Role Management</h2>
-            <div className="flex gap-4 mb-4">
-              <select value={roleFilter} onChange={(e) => setRoleFilter(e.target.value)} className="bg-muted p-2 rounded text-[10px] uppercase font-bold text-muted-foreground outline-none border border-border/20">
-                <option value="all">All Roles</option>
-                <option value="user">Collector</option>
-                <option value="artist">Artist</option>
-                <option value="admin">Admin</option>
-              </select>
-              <select value={minTransactions} onChange={(e) => setMinTransactions(parseInt(e.target.value))} className="bg-muted p-2 rounded text-[10px] uppercase font-bold text-muted-foreground outline-none border border-border/20">
-                <option value={0}>Any Activity</option>
-                <option value={1}>Active (&gt;0 txs)</option>
-                <option value={10}>Very Active (&gt;10 txs)</option>
-              </select>
-            </div>
-            <div className="space-y-4">
-              {filteredUsers.length > 0 ? (
-                <div className="overflow-x-auto no-scrollbar">
-                  <table className="w-full text-left border-collapse min-w-[800px]">
-                    <thead>
-                      <tr className="border-b border-border/50">
-                        <th className="pb-4 text-[8px] font-bold text-muted-foreground/50 uppercase tracking-widest px-2">User details</th>
-                        <th className="pb-4 text-[8px] font-bold text-muted-foreground/50 uppercase tracking-widest px-2">Role</th>
-                        <th className="pb-4 text-[8px] font-bold text-muted-foreground/50 uppercase tracking-widest px-2 text-right">Actions</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {filteredUsers.map((user) => (
-                        <tr key={user.uid} className="border-b border-border/50 hover:bg-foreground/[0.01] transition-colors">
-                          <td className="py-4 px-2">
-                            <div className="flex items-center gap-3">
-                              {user.avatar ? (
-                                <img src={user.avatar} className="w-8 h-8 rounded-full bg-muted object-cover" alt="" />
-                              ) : (
-                                <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center text-[10px] font-bold uppercase">{user.name?.charAt(0)}</div>
-                              )}
-                              <div>
-                                <p className="text-xs font-bold text-foreground">{user.name}</p>
-                                <p className="text-[10px] text-muted-foreground">@{user.username || user.uid.substring(0, 8)}</p>
-                              </div>
-                            </div>
-                          </td>
-                          <td className="py-4 px-2">
-                            <span className={`text-[10px] font-bold uppercase px-3 py-1 rounded-full ${
-                              user.role === 'admin' ? 'bg-red-500/10 text-red-500' :
-                              user.role === 'artist' ? 'bg-purple-500/10 text-purple-400' :
-                              'bg-blue-500/10 text-blue-400'
-                            }`}>
-                              {user.role || 'user'}
-                            </span>
-                          </td>
-                          <td className="py-4 px-2 text-right flex items-center justify-end gap-2">
-                            <select 
-                              value={selectedRoles[user.uid] || user.role || 'user'} 
-                              onChange={(e) => setSelectedRoles({...selectedRoles, [user.uid]: e.target.value})}
-                              disabled={updatingUserUid === user.uid}
-                              className="bg-transparent border border-border/50 p-2 text-xs rounded-lg text-foreground uppercase outline-none focus:border-blue-500/50 hover:bg-foreground/5 transition-colors disabled:opacity-50"
-                            >
-                              <option value="user" className="bg-background text-foreground">User</option>
-                              <option value="artist" className="bg-background text-foreground">Artist</option>
-                              <option value="admin" className="bg-background text-foreground">Admin</option>
-                            </select>
-                            {selectedRoles[user.uid] && selectedRoles[user.uid] !== user.role && (
-                              <Button 
-                                size="sm" 
-                                onClick={() => handleRoleChange(user.uid, selectedRoles[user.uid])}
-                                disabled={updatingUserUid === user.uid}
-                              >
-                                {updatingUserUid === user.uid ? 'Saving...' : 'Save'}
-                              </Button>
-                            )}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              ) : (
-                <div className="py-12 text-center">
-                  <p className="text-[10px] font-bold text-muted-foreground/50 uppercase tracking-widest">No users found</p>
-                </div>
-              )}
-            </div>
-          </div>
-        )}
-
-        {activeTab === 'verifications' && (
-          <div className="glass border border-border/50 bg-foreground/[0.02] rounded-[4px] p-6 mb-4">
-            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
-              <div>
-                <h2 className="text-sm font-bold text-foreground uppercase tracking-widest">Artist Verification Requests</h2>
-              </div>
-              <div className="flex items-center gap-2">
-                <div className="px-3 py-1 bg-amber-500/10 text-amber-500 rounded-full text-[10px] font-bold uppercase tracking-widest flex items-center gap-1.5">
-                  <Clock className="w-3 h-3" />
-                  {pendingVerificationsCount} Pending
-                </div>
-                <div className="px-3 py-1 bg-muted text-muted-foreground rounded-full text-[10px] font-bold uppercase tracking-widest">
-                  {verificationRequests.length} Total
-                </div>
+          <div className="rounded-2xl bg-[#121620] p-5 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h2 className="text-base font-bold text-white">User Role Management</h2>
+              <div className="flex gap-2">
+                <select
+                  value={roleFilter}
+                  onChange={(e) => setRoleFilter(e.target.value)}
+                  className="rounded-xl bg-[#080D1A] px-3 py-2 text-xs text-white outline-none"
+                >
+                  <option value="all">All Roles</option>
+                  <option value="user">Collector</option>
+                  <option value="artist">Artist</option>
+                  <option value="admin">Admin</option>
+                </select>
+                <select
+                  value={minTransactions}
+                  onChange={(e) => setMinTransactions(parseInt(e.target.value, 10) || 0)}
+                  className="rounded-xl bg-[#080D1A] px-3 py-2 text-xs text-white outline-none"
+                >
+                  <option value={0}>Any Activity</option>
+                  <option value={1}>Active (&gt;0 txs)</option>
+                  <option value={10}>Very Active (&gt;10 txs)</option>
+                </select>
               </div>
             </div>
-            <div className="space-y-4">
-              {verificationRequests.length > 0 ? (
-                verificationRequests.map((req) => (
-                  <div key={req.id} className="p-5 bg-muted/30 rounded-xl border border-border/30 flex flex-col gap-4">
-                    <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
-                      <div className="space-y-2">
-                         <div className="flex items-center gap-2.5">
-                           <span className={`text-[8px] font-black uppercase px-2.5 py-0.5 rounded-full ${
-                             req.status === 'approved' ? 'bg-green-500/10 text-green-500' : 
-                             req.status === 'pending' ? 'bg-amber-500/10 text-amber-500' : 
-                             req.status === 'needs_revision' ? 'bg-orange-500/10 text-orange-400' :
-                             'bg-red-500/10 text-red-500'
-                           }`}>
-                             {req.status === 'needs_revision' ? 'Needs Revision' : req.status}
-                           </span>
-                           <span className="text-sm font-bold text-foreground">{req.artistName}</span>
-                           <span className="text-[10px] text-muted-foreground font-mono">UID: {req.userId?.substring(0, 8)}...</span>
-                         </div>
-                         <p className="text-[11px] text-muted-foreground font-medium">
-                           <span className="font-bold text-foreground/80">{req.metadata?.genre || req.genre || 'Genre'}</span> • {req.metadata?.bio || req.bio || 'No bio provided'}
-                         </p>
-                         {req.statement && (
-                           <p className="text-[10px] text-zinc-400 italic">
-                             Statement: "{req.statement}"
-                           </p>
-                         )}
-                         <div className="flex flex-wrap gap-3 pt-1">
-                           {normalizeAdminSocialLinks(req).map((s, sIdx) => (
-                             <a key={sIdx} href={s.url} target="_blank" rel="noreferrer" className="text-[10px] text-blue-400 hover:underline flex items-center gap-1 uppercase font-bold">
-                               {s.platform} <ExternalLink className="w-2.5 h-2.5" />
-                             </a>
-                           ))}
-                           {req.portfolioUrl && (
-                             <a href={req.portfolioUrl} target="_blank" rel="noreferrer" className="text-[10px] text-purple-400 hover:underline flex items-center gap-1 uppercase font-bold">
-                               Portfolio <ExternalLink className="w-2.5 h-2.5" />
-                             </a>
-                           )}
-                         </div>
-                      </div>
 
-                      {(req.reviewerNotes || req.feedback) && (
-                        <div className="p-2.5 rounded-lg bg-black/20 text-[10px] text-zinc-300 md:max-w-xs">
-                          <span className="font-bold text-zinc-400 uppercase tracking-wider block">Reviewer Note:</span>
-                          "{req.reviewerNotes || req.feedback}"
+            {filteredUsers.length === 0 ? (
+              <p className="rounded-xl bg-[#080D1A] p-8 text-center text-xs text-white/45">
+                No users found
+              </p>
+            ) : (
+              <div className="space-y-2">
+                {filteredUsers.map((user) => (
+                  <div
+                    key={user.uid}
+                    className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-[#080D1A] p-3.5"
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      {user.avatar ? (
+                        <img
+                          src={user.avatar}
+                          className="h-9 w-9 rounded-full object-cover"
+                          alt={user.name}
+                        />
+                      ) : (
+                        <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#182032] text-xs font-bold uppercase text-white">
+                          {user.name?.charAt(0) || '?'}
                         </div>
                       )}
+                      <div className="min-w-0">
+                        <p className="truncate text-xs font-bold text-white">{user.name}</p>
+                        <p className="truncate text-[11px] text-white/50">
+                          @{user.username || user.uid.slice(0, 8)}
+                        </p>
+                      </div>
                     </div>
-                    
+
+                    <div className="flex items-center gap-2">
+                      <span
+                        className={`rounded-md px-2 py-1 text-[10px] font-bold uppercase ${
+                          user.role === 'admin'
+                            ? 'bg-rose-500/15 text-rose-300'
+                            : user.role === 'artist'
+                              ? 'bg-sky-500/15 text-sky-300'
+                              : 'bg-white/10 text-white/70'
+                        }`}
+                      >
+                        {user.role || 'user'}
+                      </span>
+                      <select
+                        value={selectedRoles[user.uid] || user.role || 'user'}
+                        onChange={(e) =>
+                          setSelectedRoles((prev) => ({ ...prev, [user.uid]: e.target.value }))
+                        }
+                        disabled={updatingUserUid === user.uid}
+                        className="rounded-xl bg-[#182032] px-2.5 py-1.5 text-xs text-white outline-none disabled:opacity-50"
+                      >
+                        <option value="user">User</option>
+                        <option value="artist">Artist</option>
+                        <option value="admin">Admin</option>
+                      </select>
+                      {selectedRoles[user.uid] && selectedRoles[user.uid] !== user.role && (
+                        <button
+                          type="button"
+                          onClick={() => handleRoleChange(user.uid, selectedRoles[user.uid])}
+                          disabled={updatingUserUid === user.uid}
+                          className="rounded-xl bg-[#00B4D8] px-3 py-1.5 text-xs font-semibold text-[#080D1A] disabled:opacity-50"
+                        >
+                          {updatingUserUid === user.uid ? 'Saving...' : 'Save'}
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Artist Verifications */}
+        {activeTab === 'verifications' && (
+          <div className="rounded-2xl bg-[#121620] p-5 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h2 className="text-base font-bold text-white">Artist Verification Requests</h2>
+              <div className="flex items-center gap-2 text-xs">
+                <span className="inline-flex items-center gap-1 rounded-lg bg-amber-500/15 px-2.5 py-1 font-semibold text-amber-300 tabular-nums">
+                  <Clock className="h-3 w-3" /> {pendingVerificationsCount} Pending
+                </span>
+                <span className="rounded-lg bg-[#182032] px-2.5 py-1 text-white/65 tabular-nums">
+                  {verificationRequests.length} Total
+                </span>
+              </div>
+            </div>
+
+            {verificationRequests.length === 0 ? (
+              <p className="rounded-xl bg-[#080D1A] p-8 text-center text-xs text-white/45">
+                No verification requests in queue
+              </p>
+            ) : (
+              <div className="space-y-3">
+                {verificationRequests.map((req) => (
+                  <div key={req.id} className="rounded-xl bg-[#080D1A] p-4 space-y-3">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span
+                        className={`rounded-md px-2 py-0.5 text-[10px] font-bold uppercase ${
+                          req.status === 'approved'
+                            ? 'bg-emerald-500/15 text-emerald-300'
+                            : req.status === 'pending'
+                              ? 'bg-amber-500/15 text-amber-300'
+                              : req.status === 'needs_revision'
+                                ? 'bg-orange-500/15 text-orange-300'
+                                : 'bg-rose-500/15 text-rose-300'
+                        }`}
+                      >
+                        {req.status === 'needs_revision' ? 'Needs Revision' : req.status}
+                      </span>
+                      <span className="text-sm font-bold text-white">{req.artistName}</span>
+                      <span className="font-mono text-[11px] text-white/45">
+                        UID: {req.userId?.slice(0, 8)}...
+                      </span>
+                    </div>
+
+                    <p className="text-xs text-white/65">
+                      {req.metadata?.genre || req.genre || 'Genre'} ·{' '}
+                      {req.metadata?.bio || req.bio || 'No bio provided'}
+                    </p>
+
+                    <div className="flex flex-wrap gap-3">
+                      {normalizeAdminSocialLinks(req).map((s, idx) => (
+                        <a
+                          key={idx}
+                          href={s.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 text-[11px] font-semibold uppercase text-[#00B4D8] hover:underline"
+                        >
+                          {s.platform} <ExternalLink className="h-3 w-3" />
+                        </a>
+                      ))}
+                    </div>
+
                     {req.status === 'pending' && (
-                      <div className="pt-3 border-t border-border/20 flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
+                      <div className="flex flex-col sm:flex-row gap-2 pt-2">
                         <input
                           type="text"
-                          placeholder="Optional reviewer notes / revision instructions..."
+                          placeholder="Optional reviewer note..."
                           value={reviewerNotesMap[req.id] || ''}
-                          onChange={(e) => setReviewerNotesMap(prev => ({ ...prev, [req.id]: e.target.value }))}
-                          className="flex-1 px-3 py-2 text-xs bg-background/50 border border-border/40 rounded-lg text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:border-primary"
+                          onChange={(e) =>
+                            setReviewerNotesMap((prev) => ({ ...prev, [req.id]: e.target.value }))
+                          }
+                          className="min-w-0 flex-1 rounded-xl bg-[#121620] px-3 py-2 text-xs text-white placeholder:text-white/35 outline-none"
                         />
-                        <div className="flex items-center gap-2 shrink-0">
-                          <Button 
-                            variant="outline" 
-                            size="sm"
-                            onClick={() => handleRejectVerification(req)}
+                        <div className="flex items-center gap-1.5">
+                          <button
+                            type="button"
                             disabled={isVerifying === req.id}
-                            className="border-red-500/20 text-red-500 hover:bg-red-500/10 text-[10px] uppercase font-bold h-9 px-3"
+                            onClick={() =>
+                              submitVerificationDecision(
+                                req,
+                                'rejected',
+                                'Verification request declined'
+                              )
+                            }
+                            className="rounded-xl bg-rose-500/15 px-3 py-2 text-xs font-semibold text-rose-300"
                           >
                             Reject
-                          </Button>
-                          <Button 
-                            variant="outline"
-                            size="sm"
-                            onClick={() => handleRequestRevision(req)}
+                          </button>
+                          <button
+                            type="button"
                             disabled={isVerifying === req.id}
-                            className="border-orange-500/30 text-orange-400 hover:bg-orange-500/10 text-[10px] uppercase font-bold h-9 px-3"
+                            onClick={() =>
+                              submitVerificationDecision(
+                                req,
+                                'needs_revision',
+                                'Please update your social links and resubmit.'
+                              )
+                            }
+                            className="rounded-xl bg-orange-500/15 px-3 py-2 text-xs font-semibold text-orange-300"
                           >
-                            Request Revision
-                          </Button>
-                          <Button 
-                            size="sm"
-                            onClick={() => handleApproveVerification(req)}
+                            Revision
+                          </button>
+                          <button
+                            type="button"
                             disabled={isVerifying === req.id}
-                            className="bg-green-600 hover:bg-green-500 text-white text-[10px] uppercase font-bold h-9 px-4"
+                            onClick={() =>
+                              submitVerificationDecision(
+                                req,
+                                'approved',
+                                'Verified by administrator'
+                              )
+                            }
+                            className="rounded-xl bg-emerald-500 px-3 py-2 text-xs font-semibold text-[#080D1A]"
                           >
-                            {isVerifying === req.id ? 'Approving...' : 'Approve & Verify'}
-                          </Button>
+                            {isVerifying === req.id ? 'Saving...' : 'Verify'}
+                          </button>
                         </div>
                       </div>
                     )}
                   </div>
-                ))
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Treasury */}
+        {activeTab === 'treasury' && (
+          <div className="space-y-4">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <div className="rounded-2xl bg-[#121620] p-4">
+                <p className="text-[11px] uppercase tracking-wider text-white/50">Treasury Balance</p>
+                <p className="mt-1 text-xl font-bold text-white tabular-nums">
+                  {treasuryStats?.balance?.toFixed(2) || '0.00'} GRAM
+                </p>
+              </div>
+              <div className="rounded-2xl bg-[#121620] p-4">
+                <p className="text-[11px] uppercase tracking-wider text-white/50">Fees Collected</p>
+                <p className="mt-1 text-xl font-bold text-emerald-300 tabular-nums">
+                  +{treasuryStats?.totalFeesCollected?.toFixed(2) || '0.00'} GRAM
+                </p>
+              </div>
+              <div className="rounded-2xl bg-[#121620] p-4">
+                <p className="text-[11px] uppercase tracking-wider text-white/50">Grants Allocated</p>
+                <p className="mt-1 text-xl font-bold text-amber-300 tabular-nums">
+                  {treasuryStats?.totalGrantsAllocated?.toFixed(2) || '0.00'} GRAM
+                </p>
+              </div>
+            </div>
+
+            <div className="rounded-2xl bg-[#121620] p-5 space-y-3">
+              <h2 className="text-base font-bold text-white">Treasury Governance Proposals</h2>
+              {allProposals.filter(
+                (p) => (p.category === 'Treasury' || p.category === 'Artist Spotlight') && p.status === 'passed'
+              ).length === 0 ? (
+                <p className="rounded-xl bg-[#080D1A] p-8 text-center text-xs text-white/45">
+                  No executable treasury proposals found
+                </p>
               ) : (
-                <div className="py-12 text-center text-muted-foreground/50 uppercase font-bold text-[10px] tracking-widest">
-                  No verification requests in queue
-                </div>
+                allProposals
+                  .filter(
+                    (p) =>
+                      (p.category === 'Treasury' || p.category === 'Artist Spotlight') &&
+                      p.status === 'passed'
+                  )
+                  .map((p) => (
+                    <div
+                      key={p.id}
+                      className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-[#080D1A] p-4"
+                    >
+                      <div>
+                        <p className="text-sm font-bold text-white">{p.title}</p>
+                        <p className="text-xs text-white/55">
+                          Proposed by {p.creatorName} · {p.forVotes} For / {p.againstVotes} Against
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        disabled={isExecuting === p.id}
+                        onClick={() => handleExecuteTreasury(p)}
+                        className="rounded-xl bg-[#00B4D8] px-4 py-2 text-xs font-semibold text-[#080D1A] disabled:opacity-50"
+                      >
+                        {isExecuting === p.id ? 'Executing...' : 'Execute & Distribute'}
+                      </button>
+                    </div>
+                  ))
               )}
             </div>
           </div>
         )}
 
-        {activeTab === 'treasury' && (
-          <div className="space-y-4 mb-4">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div className="glass border border-border/50 bg-foreground/[0.02] rounded-[4px] p-4">
-                <p className="text-[8px] font-bold text-muted-foreground/50 uppercase tracking-widest mb-2">Treasury Balance</p>
-                <h3 className="text-xl font-bold text-foreground tracking-tighter">{treasuryStats?.balance?.toFixed(2) || '0.00'} TON</h3>
-              </div>
-              <div className="glass border border-border/50 bg-foreground/[0.02] rounded-[4px] p-4">
-                <p className="text-[8px] font-bold text-muted-foreground/50 uppercase tracking-widest mb-2">Fees Collected</p>
-                <h3 className="text-xl font-bold text-green-500 tracking-tighter">+{treasuryStats?.totalFeesCollected?.toFixed(2) || '0.00'} TON</h3>
-              </div>
-              <div className="glass border border-border/50 bg-foreground/[0.02] rounded-[4px] p-4">
-                <p className="text-[8px] font-bold text-muted-foreground/50 uppercase tracking-widest mb-2">Grants Allocated</p>
-                <h3 className="text-xl font-bold text-amber-500 tracking-tighter">{treasuryStats?.totalGrantsAllocated?.toFixed(2) || '0.00'} TON</h3>
-              </div>
+        {/* Audit Log */}
+        {activeTab === 'audit' && (
+          <div className="rounded-2xl bg-[#121620] p-5 space-y-4">
+            <div>
+              <h2 className="text-base font-bold text-white">Immutable Admin Audit Log</h2>
+              <p className="text-xs text-white/55">
+                Every campaign approval, payment verification, waiver, announcement, and curation change is recorded permanently.
+              </p>
             </div>
-
-            <div className="glass border border-border/50 bg-foreground/[0.02] rounded-[4px] p-6">
-              <h2 className="text-sm font-bold text-foreground uppercase tracking-widest mb-6">Treasury Governance Proposals</h2>
-              <div className="space-y-4">
-                {allProposals.filter(p => p.category === 'Treasury' || p.category === 'Artist Spotlight').length > 0 ? (
-                  allProposals
-                    .filter(p => (p.category === 'Treasury' || p.category === 'Artist Spotlight') && p.status === 'passed')
-                    .map((p) => (
-                    <div key={p.id} className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 p-4 bg-muted/30 rounded-xl border border-border/30">
-                      <div>
-                        <div className="flex items-center gap-2 mb-1">
-                          <span className="text-[8px] bg-green-500/10 text-green-500 px-2 py-0.5 rounded uppercase font-bold">Passed</span>
-                          <span className="text-[8px] text-muted-foreground uppercase font-bold">{p.category}</span>
-                        </div>
-                        <h3 className="text-sm font-bold text-foreground">{p.title}</h3>
-                        <p className="text-[10px] text-muted-foreground">Proposed by {p.creatorName} • {p.forVotes} For / {p.againstVotes} Against</p>
-                      </div>
-                      <Button 
-                        disabled={isExecuting === p.id}
-                        onClick={() => handleExecuteTreasury(p)}
-                        className="bg-primary hover:bg-primary/90 text-primary-foreground text-[10px] font-bold uppercase py-2 px-6 rounded-lg h-auto"
-                      >
-                        {isExecuting === p.id ? 'Executing...' : 'Execute & Distribute'}
-                      </Button>
+            {auditLogs.length === 0 ? (
+              <div className="rounded-xl bg-[#080D1A] p-8 text-center text-xs text-white/45">
+                No audit entries recorded yet
+              </div>
+            ) : (
+              <div className="space-y-2">
+                {auditLogs.map((log) => (
+                  <div
+                    key={log.id}
+                    className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#080D1A] px-4 py-3 text-xs"
+                  >
+                    <div className="min-w-0 flex-1 space-y-0.5">
+                      <p className="font-semibold text-white">
+                        {log.action.replace(/_/g, ' ')}
+                        <span className="ml-2 font-mono text-[11px] text-[#00B4D8]">
+                          {log.targetId}
+                        </span>
+                      </p>
+                      {log.note && <p className="text-[11px] text-white/55 truncate">{log.note}</p>}
                     </div>
-                  ))
-                ) : (
-                  <div className="py-12 text-center">
-                    <p className="text-[10px] font-bold text-muted-foreground/50 uppercase tracking-widest">No executable treasury proposals found</p>
+                    <div className="text-right text-[11px] text-white/45 tabular-nums">
+                      <p>{new Date(log.createdAt).toLocaleString()}</p>
+                      <p className="font-mono">by {log.actorUid.slice(0, 8)}</p>
+                    </div>
                   </div>
-                )}
-                
-                {allProposals.filter(p => (p.category === 'Treasury' || p.category === 'Artist Spotlight') && p.status === 'executed').length > 0 && (
-                   <div className="pt-6 border-t border-border/30">
-                     <h3 className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mb-4">Executed Grants</h3>
-                     <div className="space-y-2 opacity-60">
-                        {allProposals
-                          .filter(p => (p.category === 'Treasury' || p.category === 'Artist Spotlight') && p.status === 'executed')
-                          .slice(0, 5)
-                          .map(p => (
-                          <div key={p.id} className="flex items-center justify-between p-3 bg-muted/10 rounded-lg text-xs">
-                             <span className="font-medium text-foreground">{p.title}</span>
-                             <span className="text-muted-foreground text-[10px] uppercase font-bold">Distributed</span>
-                          </div>
-                        ))}
-                     </div>
-                   </div>
-                )}
+                ))}
               </div>
-            </div>
+            )}
           </div>
         )}
 
-        {/* Transaction Master Ledger */}
-        <div className="glass border border-border/50 bg-foreground/[0.02] rounded-[4px] p-4">
-          <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-4">
-            <div>
-              <h3 className="text-xs font-bold text-foreground uppercase tracking-widest">Global Transaction Ledger</h3>
+        {/* Transaction Ledger */}
+        {activeTab === 'overview' && (
+          <div className="rounded-2xl bg-[#121620] p-5 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h3 className="text-sm font-bold text-white">Global Transaction Ledger</h3>
+              <input
+                value={ledgerSearch}
+                onChange={(e) => setLedgerSearch(e.target.value)}
+                placeholder="Search track or address..."
+                className="w-full sm:w-64 rounded-xl bg-[#080D1A] px-3 py-2 text-xs text-white placeholder:text-white/35 outline-none"
+              />
             </div>
-            
-            <div className="flex items-center gap-4 w-full md:w-auto">
-              <div className="relative flex-1 md:w-64">
-                <ButtonGroupInput 
-                  placeholder="Search Hash/Address..." 
-                  className="w-full"
-                  inputClassName="bg-muted/50 border-border py-4 text-[10px] outline-none text-foreground placeholder:text-muted-foreground/50 dark:placeholder:text-neutral-500"
-                />
-              </div>
-              <Button variant="outline" className="p-4 bg-muted/50 rounded-[4px] text-muted-foreground hover:text-foreground transition-all">
-                <Filter className="h-3.5 w-3.5" />
-              </Button>
-            </div>
-          </div>
 
-          <div className="overflow-x-auto no-scrollbar">
-            <table className="w-full text-left border-collapse min-w-[800px]">
-              <thead>
-                <tr className="border-b border-border/50">
-                  <th className="pb-4 text-[8px] font-bold text-muted-foreground/50 uppercase tracking-widest">Timestamp</th>
-                  <th className="pb-4 text-[8px] font-bold text-muted-foreground/50 uppercase tracking-widest">Type</th>
-                  <th className="pb-4 text-[8px] font-bold text-muted-foreground/50 uppercase tracking-widest">Asset</th>
-                  <th className="pb-4 text-[8px] font-bold text-muted-foreground/50 uppercase tracking-widest">Total Amount</th>
-                  <th className="pb-4 text-[8px] font-bold text-muted-foreground/50 uppercase tracking-widest">Platform Fee</th>
-                  <th className="pb-4 text-[8px] font-bold text-muted-foreground/50 uppercase tracking-widest">Artist Share</th>
-                  <th className="pb-4 text-[8px] font-bold text-muted-foreground/50 uppercase tracking-widest">Recipient</th>
-                  <th className="pb-4 text-[8px] font-bold text-muted-foreground/50 uppercase tracking-widest text-right">Explorer</th>
-                </tr>
-              </thead>
-              <tbody>
-                {transactions.length > 0 ? (
-                  transactions.map((tx) => (
-                    <tr key={tx.id} className="border-b border-border/50 hover:bg-foreground/[0.01] transition-colors group">
-                      <td className="py-4 text-[9px] text-muted-foreground font-mono">
-                        {new Date(tx.timestamp).toLocaleTimeString()}
-                      </td>
-                      <td className="py-4">
-                        <span className={`text-[7px] font-bold uppercase px-4 py-4 rounded-[4px] ${tx.type === 'stream' ? 'bg-blue-500/10 text-blue-400' : 'bg-purple-500/10 text-purple-400'}`}>
-                          {(tx.type || 'transaction').replace('_', ' ')}
-                        </span>
-                      </td>
-                      <td className="py-4">
-                        <p className="text-[9px] font-bold text-foreground uppercase truncate max-w-[100px]">{tx.trackTitle || 'Unknown'}</p>
-                      </td>
-                      <td className="py-4 text-[9px] font-mono text-foreground">{tx.amount} TON</td>
-                      <td className="py-4 text-[9px] font-mono text-amber-500">+{tx.platformFee}</td>
-                      <td className="py-4 text-[9px] font-mono text-green-400">+{tx.artistShare}</td>
-                      <td className="py-4">
-                        <p className="text-[7px] font-mono text-muted-foreground">{tx.recipientAddress ? `${tx.recipientAddress.slice(0, 6)}...${tx.recipientAddress.slice(-4)}` : 'Unknown'}</p>
-                      </td>
-                      <td className="py-4 text-right">
-                        <button className="p-4 bg-muted/50 rounded-[4px] text-muted-foreground/50 hover:text-blue-400 transition-all">
-                          <ExternalLink className="h-3 w-3" />
-                        </button>
+            <div className="overflow-x-auto no-scrollbar">
+              <table className="w-full min-w-[700px] text-left">
+                <thead>
+                  <tr className="text-[10px] font-semibold uppercase tracking-wider text-white/45">
+                    <th className="pb-3 pr-3">Time</th>
+                    <th className="pb-3 pr-3">Type</th>
+                    <th className="pb-3 pr-3">Asset</th>
+                    <th className="pb-3 pr-3">Amount</th>
+                    <th className="pb-3 pr-3">Fee</th>
+                    <th className="pb-3 pr-3">Artist Share</th>
+                    <th className="pb-3">Recipient</th>
+                  </tr>
+                </thead>
+                <tbody className="text-xs tabular-nums">
+                  {filteredTransactions.length === 0 ? (
+                    <tr>
+                      <td colSpan={7} className="py-8 text-center text-white/40">
+                        No transactions recorded in the current epoch.
                       </td>
                     </tr>
-                  ))
-                ) : (
-                  <tr>
-                    <td colSpan={8} className="py-4 text-center">
-                      <p className="text-[9px] font-bold text-muted-foreground/30 uppercase tracking-[0.5em]">Zero activity detected in the current epoch.</p>
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
+                  ) : (
+                    filteredTransactions.map((tx) => (
+                      <tr key={tx.id} className="hover:bg-[#182032]/60 transition-colors">
+                        <td className="py-2.5 pr-3 font-mono text-[11px] text-white/55">
+                          {new Date(tx.timestamp).toLocaleTimeString()}
+                        </td>
+                        <td className="py-2.5 pr-3">
+                          <span className="rounded-md bg-[#182032] px-2 py-0.5 text-[10px] font-semibold uppercase text-[#00B4D8]">
+                            {(tx.type || 'tx').replace('_', ' ')}
+                          </span>
+                        </td>
+                        <td className="py-2.5 pr-3 max-w-[140px] truncate text-white">
+                          {tx.trackTitle || 'Unknown'}
+                        </td>
+                        <td className="py-2.5 pr-3 font-mono text-white">{tx.amount} GRAM</td>
+                        <td className="py-2.5 pr-3 font-mono text-amber-300">+{tx.platformFee}</td>
+                        <td className="py-2.5 pr-3 font-mono text-emerald-300">+{tx.artistShare}</td>
+                        <td className="py-2.5 font-mono text-[11px] text-white/55">
+                          {tx.recipientAddress
+                            ? `${tx.recipientAddress.slice(0, 6)}...${tx.recipientAddress.slice(-4)}`
+                            : 'Unknown'}
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
           </div>
-        </div>
+        )}
       </div>
     </div>
   );
