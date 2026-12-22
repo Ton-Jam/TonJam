@@ -76,7 +76,7 @@ export const LivestreamHub: React.FC = () => {
               TonJam Live Stages
             </h1>
             <p className="text-xs sm:text-sm text-zinc-400 mt-1">
-              Experience real-time music streams, tip artists in TON, and unlock NFT holder privileges
+              Experience real-time music streams, tip artists in GRAM, and unlock NFT holder privileges
             </p>
           </div>
 
@@ -147,7 +147,7 @@ export const LivestreamHub: React.FC = () => {
 
                   <span className="text-xs font-bold text-amber-400 flex items-center gap-1 bg-amber-500/10 px-3 py-2 rounded-xl">
                     <Coins className="w-3.5 h-3.5" />
-                    <span>{featuredStream.totalTipsTon} TON Tipped</span>
+                    <span>{featuredStream.totalTipsTon} GRAM Tipped</span>
                   </span>
                 </div>
               </div>
@@ -281,7 +281,7 @@ export const LivestreamHub: React.FC = () => {
 
                       <span className="text-amber-400 font-bold flex items-center gap-1 shrink-0">
                         <Coins className="w-3 h-3" />
-                        <span>{item.totalTipsTon} TON</span>
+                        <span>{item.totalTipsTon} GRAM</span>
                       </span>
                     </div>
                   </div>

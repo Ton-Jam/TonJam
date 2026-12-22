@@ -245,7 +245,7 @@ export const NFTSection: React.FC<NFTSectionProps> = ({
                     <div>
                       <span className="text-[9px] font-bold text-slate-400 uppercase tracking-wide block">Floor Price</span>
                       <span className="text-xs font-black text-slate-100 flex items-center gap-1">
-                        {nft.price || '0'} TON
+                        {nft.price || '0'} GRAM
                       </span>
                     </div>
                     <div className="text-right">

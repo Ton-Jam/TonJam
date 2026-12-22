@@ -28,7 +28,7 @@ export const HowToMintTutorial: React.FC<HowToMintTutorialProps> = ({
   
   // Interactive step 3 royalty slider simulation state
   const [demoRoyalty, setDemoRoyalty] = useState<number>(7.5);
-  const [demoSalePrice, setDemoSalePrice] = useState<number>(10); // 10 TON
+  const [demoSalePrice, setDemoSalePrice] = useState<number>(10); // 10 GRAM
 
   // Interactive step 4 IPFS/TON simulation toggle
   const [simulatedIpfsStatus, setSimulatedIpfsStatus] = useState<boolean>(true);
@@ -307,17 +307,17 @@ export const HowToMintTutorial: React.FC<HowToMintTutorialProps> = ({
                         {/* Calculated Earnings Breakdown */}
                         <div className="grid grid-cols-2 gap-3 text-xs">
                           <div className="p-2.5 bg-white/5 rounded-xl border border-white/5">
-                            <span className="text-[9px] text-slate-400 uppercase font-bold block">If resale price = 10 TON</span>
+                            <span className="text-[9px] text-slate-400 uppercase font-bold block">If resale price = 10 GRAM</span>
                             <span className="font-mono font-bold text-white flex items-center gap-1 mt-0.5">
                               <img src={TON_LOGO} alt="TON" className="w-3 h-3 object-contain" />
-                              10.0 TON
+                              10.0 GRAM
                             </span>
                           </div>
                           <div className="p-2.5 bg-amber-500/10 rounded-xl border border-amber-500/20">
                             <span className="text-[9px] text-amber-400 uppercase font-bold block">Your Automatic Royalty Payout</span>
                             <span className="font-mono font-black text-amber-300 flex items-center gap-1 mt-0.5">
                               <img src={TON_LOGO} alt="TON" className="w-3 h-3 object-contain" />
-                              {((10 * demoRoyalty) / 100).toFixed(2)} TON
+                              {((10 * demoRoyalty) / 100).toFixed(2)} GRAM
                             </span>
                           </div>
                         </div>

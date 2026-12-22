@@ -128,7 +128,7 @@ export const NFTTransactionHistoryModal: React.FC<NFTTransactionHistoryModalProp
               
               <div className="flex items-center gap-1.5 mt-2">
                 <img src={TON_LOGO} className="w-3 h-3" alt="TON" />
-                <span className="text-xs font-black text-blue-400">{nft.price || '0'} TON</span>
+                <span className="text-xs font-black text-blue-400">{nft.price || '0'} GRAM</span>
               </div>
             </div>
           </div>
@@ -196,7 +196,7 @@ export const NFTTransactionHistoryModal: React.FC<NFTTransactionHistoryModalProp
                       {item.price && (
                         <div className="flex items-center gap-1">
                           <img src={TON_LOGO} className="w-2.5 h-2.5" alt="TON" />
-                          <span className="text-[10px] font-black text-zinc-300">{item.price} TON</span>
+                          <span className="text-[10px] font-black text-zinc-300">{item.price} GRAM</span>
                         </div>
                       )}
                     </div>

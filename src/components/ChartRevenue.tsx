@@ -69,7 +69,7 @@ export function ChartRevenue() {
     <Card className="border-neutral-500/10 bg-foreground/[0.02] text-foreground">
       <CardHeader>
         <CardTitle className="text-foreground">Revenue Breakdown</CardTitle>
-        <CardDescription className="text-muted-foreground">Monthly revenue analysis (TON)</CardDescription>
+        <CardDescription className="text-muted-foreground">Monthly revenue analysis (GRAM)</CardDescription>
       </CardHeader>
       <CardContent>
         <ChartContainer config={chartConfig} className="aspect-auto h-[300px] w-full">

@@ -43,7 +43,7 @@ export const PriceAlertModal: React.FC<PriceAlertModalProps> = ({ isOpen, onClos
   const { addPriceAlert, removePriceAlert, simulatePriceDrop } = useNotification();
   
   const currentPriceNum = useMemo(() => {
-    return parseFloat(nft.price?.replace(' TON', '').trim() || "0") || 10;
+    return parseFloat(nft.price?.replace(/\s*(TON|GRAMS?)/gi, '').trim() || "0") || 10;
   }, [nft.price]);
 
   // Load any existing active alert for this user and NFT
@@ -116,7 +116,7 @@ export const PriceAlertModal: React.FC<PriceAlertModalProps> = ({ isOpen, onClos
       }
 
       addNotification(
-        `Price alert ${existingAlert ? 'updated' : 'activated'} for "${nft.title}" at ${targetPrice} TON`,
+        `Price alert ${existingAlert ? 'updated' : 'activated'} for "${nft.title}" at ${targetPrice} GRAM`,
         "success"
       );
       onClose();
@@ -223,7 +223,7 @@ export const PriceAlertModal: React.FC<PriceAlertModalProps> = ({ isOpen, onClos
               </p>
               <div className="flex items-center gap-1.5 text-xs text-emerald-400 font-mono font-bold mt-1">
                 <Coins className="w-3.5 h-3.5 text-emerald-400" />
-                <span>Current Floor: {currentPriceNum} TON</span>
+                <span>Current Floor: {currentPriceNum} GRAM</span>
               </div>
             </div>
           </div>
@@ -255,12 +255,12 @@ export const PriceAlertModal: React.FC<PriceAlertModalProps> = ({ isOpen, onClos
             <div className="space-y-1.5">
               <div className="flex items-center justify-between px-0.5">
                 <Label htmlFor="targetPrice" className="text-[10px] font-black uppercase tracking-widest text-zinc-400">
-                  Target Price (TON)
+                  Target Price (GRAM)
                 </Label>
                 {discountPercent > 0 && condition === 'below' && (
                   <span className="text-[10px] font-mono font-bold text-emerald-400 flex items-center gap-0.5">
                     <ArrowDownRight className="w-3 h-3" />
-                    Save {potentialSavings.toFixed(2)} TON (-{discountPercent}%)
+                    Save {potentialSavings.toFixed(2)} GRAM (-{discountPercent}%)
                   </span>
                 )}
               </div>

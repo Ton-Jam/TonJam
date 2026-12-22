@@ -57,8 +57,8 @@ export const TopBuyers: React.FC<TopBuyersProps> = ({
 
               {/* Volume metrics */}
               <div className="text-right">
-                <span className="text-[8px] font-medium text-white/50 uppercase tracking-wider block">TON Spent</span>
-                <span className="text-xs font-semibold text-[#0088CC] font-mono">{buyer.tonSpent} TON</span>
+                <span className="text-[8px] font-medium text-white/50 uppercase tracking-wider block">GRAM Spent</span>
+                <span className="text-xs font-semibold text-[#0088CC] font-mono">{buyer.tonSpent} GRAM</span>
               </div>
             </div>
           );

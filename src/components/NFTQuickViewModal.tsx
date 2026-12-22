@@ -148,7 +148,7 @@ const NFTQuickViewModal: React.FC<NFTQuickViewModalProps> = ({ nft, isOpen, onCl
                 <div className="flex justify-between items-center">
                   <div>
                     <p className="text-[9px] font-bold text-foreground/30 uppercase tracking-widest mb-2">Current Price</p>
-                    <p className="text-xl font-bold text-foreground tracking-tighter">{nft.price} TON</p>
+                    <p className="text-xl font-bold text-foreground tracking-tighter">{nft.price} GRAM</p>
                   </div>
                   <div className="text-right">
                     <p className="text-[9px] font-bold text-foreground/30 uppercase tracking-widest mb-2">Royalty</p>

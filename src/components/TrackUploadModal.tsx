@@ -533,7 +533,7 @@ const TrackUploadModal: React.FC<TrackUploadModalProps> = ({ isOpen, onClose }) 
                   </div>
 
                   <div className="space-y-2">
-                    <label className="text-[9px] font-bold text-muted-foreground/50 uppercase tracking-widest">Streaming Price (TON)</label>
+                    <label className="text-[9px] font-bold text-muted-foreground/50 uppercase tracking-widest">Streaming Price (GRAM)</label>
                     <input 
                       type="number" 
                       id="streaming-price"
@@ -626,7 +626,7 @@ const TrackUploadModal: React.FC<TrackUploadModalProps> = ({ isOpen, onClose }) 
                       <div className="grid grid-cols-2 gap-4">
                         <div className="space-y-2">
                           <label className="text-[9px] font-bold text-muted-foreground/50 uppercase tracking-widest">
-                            {formData.listingType === 'auction' ? 'Starting Bid (TON)' : 'Mint Price (TON)'}
+                            {formData.listingType === 'auction' ? 'Starting Bid (GRAM)' : 'Mint Price (GRAM)'}
                           </label>
                           <input 
                             type="number" 
@@ -790,7 +790,7 @@ const TrackUploadModal: React.FC<TrackUploadModalProps> = ({ isOpen, onClose }) 
                   </div>
                   <div className="p-2 bg-background/40 rounded-[4px] border border-blue-500/30">
                     <p className="text-[8px] font-bold text-muted-foreground/50 uppercase tracking-widest mb-2">Network Fee</p>
-                    <p className="text-xs font-bold text-foreground uppercase">~0.02 TON</p>
+                    <p className="text-xs font-bold text-foreground uppercase">~0.02 GRAM</p>
                   </div>
                 </div>
 

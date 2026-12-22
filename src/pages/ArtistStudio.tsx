@@ -691,10 +691,10 @@ export const ArtistStudio: React.FC = () => {
         return 'Please connect your TON wallet to sign the minting transaction.';
       }
       if (!validateTonAddress(selectedContractAddress, selectedNetwork)) {
-        return `Selected collection contract address is invalid for TON ${selectedNetwork}.`;
+        return `Selected collection contract address is invalid for GRAM ${selectedNetwork}.`;
       }
       if (!mintPrice || parseFloat(mintPrice) <= 0) {
-        return 'Mint price must be greater than 0 TON.';
+        return 'Mint price must be greater than 0 GRAM.';
       }
       if (!editions || parseInt(editions, 10) < 1) {
         return 'Edition supply must be at least 1.';
@@ -2025,7 +2025,7 @@ export const ArtistStudio: React.FC = () => {
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                   <div className="space-y-1.5">
                     <label className="block text-[11px] font-semibold text-slate-400">
-                      Mint Price (TON)
+                      Mint Price (GRAM)
                     </label>
                     <input
                       type="number"

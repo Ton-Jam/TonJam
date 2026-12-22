@@ -350,7 +350,7 @@ export const TipArtistModal: React.FC<TipArtistModalProps> = ({ artist, track, o
                     }`}
                   >
                     <div className="w-4 h-4 rounded-full bg-white/20 flex items-center justify-center text-[10px] font-black">💎</div>
-                    <span>TON</span>
+                    <span>GRAM</span>
                   </button>
 
                   <button

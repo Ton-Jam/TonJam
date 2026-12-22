@@ -18,8 +18,8 @@ export interface NFTData {
   title: string;
   creator: string;
   imageUrl: string;
-  price: string; // Floor Price in TON
-  highestBid?: string; // Highest Bid in TON
+  price: string; // Floor Price in GRAM
+  highestBid?: string; // Highest Bid in GRAM
   ownersCount?: number;
   supplyTotal?: number;
   supplyMinted?: number;
@@ -105,8 +105,8 @@ export const NFTCard: React.FC<{
           {nft.highestBid && <span>Highest Bid</span>}
         </div>
         <div className="flex justify-between items-baseline font-mono text-[12px] font-black text-white">
-          <span className="text-emerald-400">{nft.price} TON</span>
-          {nft.highestBid && <span className="text-blue-400">{nft.highestBid} TON</span>}
+          <span className="text-emerald-400">{nft.price} GRAM</span>
+          {nft.highestBid && <span className="text-blue-400">{nft.highestBid} GRAM</span>}
         </div>
       </div>
 
@@ -164,7 +164,7 @@ export const FeaturedNFTCard: React.FC<{
         <div className="flex items-center gap-3 shrink-0">
           <div className="text-right">
             <p className="text-[10px] text-[#9AA0AE] uppercase tracking-wider">Mint Price</p>
-            <p className="text-base font-black text-emerald-400 font-mono">{nft.price} TON</p>
+            <p className="text-base font-black text-emerald-400 font-mono">{nft.price} GRAM</p>
           </div>
           <button onClick={() => onMint?.(nft)} className="py-2.5 px-5 bg-blue-600 hover:bg-blue-500 text-white font-black text-xs uppercase tracking-widest rounded-lg shadow-lg active:scale-95 transition-transform">
             Mint Now
@@ -194,11 +194,11 @@ export const TrendingNFTCard: React.FC<{
       <div className="min-w-0 flex-1">
         <h4 className="text-[13px] font-bold text-white truncate">{nft.title}</h4>
         <div className="flex items-center gap-1 text-[11px] text-[#9AA0AE]">
-          <span>{nft.price} TON floor</span>
+          <span>{nft.price} GRAM floor</span>
         </div>
       </div>
       <div className="text-right shrink-0">
-        <p className="text-[11px] font-mono font-bold text-white">{nft.volume24h || '0.00'} TON</p>
+        <p className="text-[11px] font-mono font-bold text-white">{nft.volume24h || '0.00'} GRAM</p>
         <span className={`text-[9px] font-mono font-black ${isUp ? 'text-emerald-400' : 'text-red-400'}`}>
           {isUp ? '+' : ''}{nft.volumeChange?.toFixed(1) || '0.0'}%
         </span>
@@ -244,7 +244,7 @@ export const AuctionCard: React.FC<{
       <div className="mt-3 flex justify-between items-center bg-white/[0.02] p-2.5 rounded-[6px]">
         <div>
           <span className="text-[9px] uppercase tracking-wider text-[#9AA0AE] block">Current Bid</span>
-          <span className="text-sm font-black text-blue-400 font-mono">{nft.highestBid || nft.price} TON</span>
+          <span className="text-sm font-black text-blue-400 font-mono">{nft.highestBid || nft.price} GRAM</span>
         </div>
         <div className="text-right">
           <span className="text-[9px] uppercase tracking-wider text-[#9AA0AE] block">Time Left</span>
@@ -276,8 +276,8 @@ export const FloorPriceCard: React.FC<{
         </span>
       </div>
       <div className="mt-2 flex justify-between items-baseline">
-        <span className="text-lg font-black text-white font-mono">{floorPrice} TON</span>
-        <span className="text-[10px] text-[#9AA0AE] font-mono">Vol: {volume24h} TON</span>
+        <span className="text-lg font-black text-white font-mono">{floorPrice} GRAM</span>
+        <span className="text-[10px] text-[#9AA0AE] font-mono">Vol: {volume24h} GRAM</span>
       </div>
     </div>
   );
@@ -302,7 +302,7 @@ export const BidCard: React.FC<{
       </div>
       <div className="flex items-center gap-2.5 shrink-0">
         <div className="text-right font-mono">
-          <span className="block text-[11px] font-black text-emerald-400">{nft.highestBid} TON</span>
+          <span className="block text-[11px] font-black text-emerald-400">{nft.highestBid} GRAM</span>
           <span className="text-[9px] text-[#9AA0AE]/70">{nft.bidTime || 'Just now'}</span>
         </div>
         {onAccept && (
@@ -378,11 +378,11 @@ export const CollectionCard: React.FC<{
       <div className="mt-2.5 pt-2 border-t border-white/5 flex justify-between font-mono text-[10px] text-[#9AA0AE]">
         <div>
           <span>Floor</span>
-          <span className="block font-black text-white mt-0.5">{collection.floorPrice} TON</span>
+          <span className="block font-black text-white mt-0.5">{collection.floorPrice} GRAM</span>
         </div>
         <div className="text-right">
           <span>Volume</span>
-          <span className="block font-black text-blue-400 mt-0.5">{collection.totalVolume} TON</span>
+          <span className="block font-black text-blue-400 mt-0.5">{collection.totalVolume} GRAM</span>
         </div>
       </div>
     </motion.div>
@@ -408,7 +408,7 @@ export const MintCard: React.FC<{
         <div className="min-w-0 flex-1">
           <span className="text-[8px] font-black uppercase bg-purple-600 text-white px-2 py-0.5 rounded-full inline-block">MINTING LAUNCHPAD</span>
           <h4 className="text-[14px] font-bold text-white mt-1 truncate">{nft.title}</h4>
-          <p className="text-[11px] text-emerald-400 font-mono font-black mt-0.5">{nft.price} TON</p>
+          <p className="text-[11px] text-emerald-400 font-mono font-black mt-0.5">{nft.price} GRAM</p>
         </div>
       </div>
 
@@ -452,7 +452,7 @@ export const MarketplaceAnalyticsCard: React.FC<{
       <div className="grid grid-cols-2 gap-4 font-mono text-[11px] text-[#9AA0AE]">
         <div>
           <span>Total volume</span>
-          <span className="block text-sm font-black text-white mt-1">{totalVolume} TON</span>
+          <span className="block text-sm font-black text-white mt-1">{totalVolume} GRAM</span>
         </div>
         <div>
           <span>Sales count</span>

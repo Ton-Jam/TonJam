@@ -224,7 +224,7 @@ const TrendingNFTs: React.FC = () => {
                     <p className="text-[8px] text-white/30 font-black uppercase tracking-widest leading-none">
                       {nft.listingType === 'auction' ? 'MIN BID' : 'PRICE'}
                     </p>
-                    <p className="text-xs font-black text-white leading-none">{nft.price} TON</p>
+                    <p className="text-xs font-black text-white leading-none">{nft.price} GRAM</p>
                   </div>
 
                   <Button 

@@ -64,7 +64,7 @@ const SongRequestsTab: React.FC<SongRequestsTabProps> = ({ artistId, isOwnProfil
   const handleTip = async (id: string, amount: string | undefined) => {
     try {
       await updateDoc(doc(db, 'songRequests', id), { hasTipped: true });
-      addNotification(`Tipped ${amount || '1.0'} TON to the artist!`, 'success');
+      addNotification(`Tipped ${amount || '1.0'} GRAM to the artist!`, 'success');
     } catch (error) {
       console.error("Error updating tip status:", error);
       addNotification("Failed to send tip", "error");
@@ -130,7 +130,7 @@ const SongRequestsTab: React.FC<SongRequestsTabProps> = ({ artistId, isOwnProfil
               />
             </div>
             <div>
-              <label className="block text-[10px] font-black uppercase tracking-widest text-white/40 mb-2">Tip Amount (TON)</label>
+              <label className="block text-[10px] font-black uppercase tracking-widest text-white/40 mb-2">Tip Amount (GRAM)</label>
               <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                   <img src={TON_LOGO} alt="TON" className="w-4 h-4 opacity-50" />
@@ -192,7 +192,7 @@ const SongRequestsTab: React.FC<SongRequestsTabProps> = ({ artistId, isOwnProfil
                   {request.tipAmount && parseFloat(request.tipAmount) > 0 && (
                     <div className="flex items-center gap-1.5 bg-amber-500/10 border border-amber-500/20 px-3 py-1.5 rounded-full shadow-[0_0_10px_rgba(245,158,11,0.1)]">
                       <img src={TON_LOGO} alt="TON" className="w-3 h-3" />
-                      <span className="text-[10px] font-black text-amber-500 uppercase tracking-widest">{request.tipAmount} TON Tip</span>
+                      <span className="text-[10px] font-black text-amber-500 uppercase tracking-widest">{request.tipAmount} GRAM Tip</span>
                     </div>
                   )}
                   

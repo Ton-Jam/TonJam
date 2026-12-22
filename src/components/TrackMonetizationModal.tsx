@@ -207,7 +207,7 @@ const TrackMonetizationModal: React.FC<TrackMonetizationModalProps> = ({ track, 
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div className="space-y-2">
-                    <Label className="text-[10px] font-black text-white/60 uppercase tracking-widest ml-1">Mint Price (TON)</Label>
+                    <Label className="text-[10px] font-black text-white/60 uppercase tracking-widest ml-1">Mint Price (GRAM)</Label>
                     <div className="relative">
                       <Input 
                         {...register('price')}

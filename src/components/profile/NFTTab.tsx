@@ -89,7 +89,7 @@ export const NFTTab: React.FC<NFTTabProps> = ({ onSelectNFT, nfts }) => {
                 <div className="mt-3.5 pt-2.5 flex items-center justify-between text-[11px]">
                   <span className="text-slate-400 uppercase tracking-wider font-bold">Valuation</span>
                   <span className="font-bold text-[#0052FF] font-mono">
-                    {nft.valueTon > 0 ? `${nft.valueTon} TON` : 'Unlisted'}
+                    {nft.valueTon > 0 ? `${nft.valueTon} GRAM` : 'Unlisted'}
                   </span>
                 </div>
               </div>

@@ -470,7 +470,7 @@ export const MusicNftCard: React.FC<MusicNftCardProps> = ({
 
           <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-black/60 backdrop-blur-md text-[10px] font-mono font-bold text-white shadow-sm">
             <img src={TON_LOGO} alt="TON" className="w-3 h-3 object-contain" />
-            <span>{nft.price ? `${nft.price} TON` : 'Unlisted'}</span>
+            <span>{nft.price ? `${nft.price} GRAM` : 'Unlisted'}</span>
           </div>
         </div>
 

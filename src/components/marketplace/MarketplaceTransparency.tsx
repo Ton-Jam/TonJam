@@ -81,7 +81,7 @@ export const MarketplaceTransparency: React.FC<MarketplaceTransparencyProps> = (
           <div>
             <h4 className="text-xs font-semibold text-[var(--tj-color-text-primary,#FFFFFF)]">Instant & Low Cost</h4>
             <p className="text-[11px] text-[var(--tj-color-text-secondary,#C2C7CD)]">
-              Sub-second finality with average gas fees under 0.005 TON.
+              Sub-second finality with average gas fees under 0.005 GRAM.
             </p>
           </div>
         </div>

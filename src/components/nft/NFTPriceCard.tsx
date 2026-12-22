@@ -158,7 +158,7 @@ export const NFTPriceCard: React.FC<NFTPriceCardProps> = ({
               {formattedTon}
             </motion.span>
             <span className="text-base sm:text-lg font-black text-[var(--tj-color-brand-primary,#00B4D8)] uppercase tracking-wider">
-              TON
+              GRAM
             </span>
           </div>
 
@@ -182,7 +182,7 @@ export const NFTPriceCard: React.FC<NFTPriceCardProps> = ({
                     Highest Bid
                   </span>
                   <span className="text-sm font-black font-mono tabular-nums text-white">
-                    {highestOfferPrice > 0 ? `${highestOfferPrice} TON` : `${formattedTon} TON`}
+                    {highestOfferPrice > 0 ? `${highestOfferPrice} GRAM` : `${formattedTon} GRAM`}
                   </span>
                 </div>
                 <AuctionCountdownTimer nft={nft} variant="compact" className="items-end" />

@@ -35,7 +35,7 @@ export const MarketplaceHero: React.FC<MarketplaceHeroProps> = ({
   };
 
   const coverImage = featuredNFT.coverUrl || featuredNFT.imageUrl || getPlaceholderImage(featuredNFT.title);
-  const formattedPrice = featuredNFT.price ? (featuredNFT.price.includes("TON") ? featuredNFT.price : `${featuredNFT.price} TON`) : "15.0 TON";
+  const formattedPrice = featuredNFT.price ? (/\b(TON|GRAMS?)\b/i.test(featuredNFT.price) ? featuredNFT.price.replace(/\bTON\b/gi, "GRAM") : `${featuredNFT.price} GRAM`) : "15.0 GRAM";
 
   return (
     <div

@@ -75,7 +75,7 @@ export const TrendingSection: React.FC<TrendingSectionProps> = ({
       title: 'Trending NFT',
       icon: Gem,
       name: trendingNft?.title || 'Sound Wave #01',
-      subtitle: `${trendingNft?.price || '0.5'} TON`,
+      subtitle: `${trendingNft?.price || '0.5'} GRAM`,
       coverUrl: trendingNft?.imageUrl || trendingNft?.coverUrl || '',
       badge: 'TOP BID',
       action: () => trendingNft && navigate(`/nft/${trendingNft.id}`)
@@ -85,7 +85,7 @@ export const TrendingSection: React.FC<TrendingSectionProps> = ({
       title: 'Trending Collection',
       icon: LayoutGrid,
       name: trendingCollection?.name || 'TonJam Genesis',
-      subtitle: `Floor: ${trendingCollection?.floorPrice || '1.2'} TON`,
+      subtitle: `Floor: ${trendingCollection?.floorPrice || '1.2'} GRAM`,
       coverUrl: trendingCollection?.coverUrl || '',
       badge: 'NFT CLASS',
       action: () => trendingCollection && navigate(`/marketplace`)

@@ -321,7 +321,7 @@ export const MintNFT: React.FC = () => {
       return false;
     }
     if (!price || parseFloat(price) <= 0) {
-      toast.error('Please specify a valid mint price in TON');
+      toast.error('Please specify a valid mint price in GRAM');
       return false;
     }
     if (!editions || parseInt(editions) < 1) {
@@ -535,7 +535,7 @@ export const MintNFT: React.FC = () => {
 
       toast.success(`"${title}" successfully minted as an NFT on TON!`, {
         id: toastId,
-        description: `Supply: ${editions} edition${Number(editions) > 1 ? 's' : ''} • Price: ${price} TON. Recorded on TON blockchain.`
+        description: `Supply: ${editions} edition${Number(editions) > 1 ? 's' : ''} • Price: ${price} GRAM. Recorded on TON blockchain.`
       });
     } catch (err: any) {
       console.error('Minting error:', err);
@@ -1044,7 +1044,7 @@ export const MintNFT: React.FC = () => {
                 {/* Mint Price */}
                 <div className="space-y-1.5">
                   <label className="text-xs font-bold text-zinc-300 flex items-center justify-between">
-                    <span>Initial Mint Price (TON) <span className="text-rose-400">*</span></span>
+                    <span>Initial Mint Price (GRAM) <span className="text-rose-400">*</span></span>
                     <span className="text-[10px] text-[#00A3FF] font-mono">
                       ≈ ${(parseFloat(price || '0') * 5.4).toFixed(2)} USD
                     </span>
@@ -1060,7 +1060,7 @@ export const MintNFT: React.FC = () => {
                       className="w-full min-h-[44px] bg-zinc-800/80 text-white pl-4 pr-16 py-2.5 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#00A3FF]/60 border-0"
                     />
                     <span className="absolute right-4 top-3 text-xs font-mono font-black text-[#00A3FF]">
-                      TON
+                      GRAM
                     </span>
                   </div>
                 </div>
@@ -1473,7 +1473,7 @@ export const MintNFT: React.FC = () => {
                       <span>{rarityTier}</span>
                     </div>
                     <div className="absolute top-2.5 right-2.5 bg-[#00A3FF] text-white px-2.5 py-1 rounded-lg text-[10px] font-mono font-bold">
-                      {price} TON
+                      {price} GRAM
                     </div>
                     
                     {/* Audio Play Trigger */}
@@ -1710,7 +1710,7 @@ export const MintNFT: React.FC = () => {
                     <div className="flex items-center gap-2 mt-1 text-[10px] font-mono text-emerald-400 font-bold">
                       <span>Supply: {mintedNFT.supply}</span>
                       <span>•</span>
-                      <span>Price: {mintedNFT.price} TON</span>
+                      <span>Price: {mintedNFT.price} GRAM</span>
                     </div>
                   </div>
                 </div>

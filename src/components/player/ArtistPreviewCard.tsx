@@ -97,10 +97,10 @@ export const ArtistPreviewCard: React.FC<ArtistPreviewCardProps> = React.memo(({
           type="button"
           onClick={() => setShowTipModal(true)}
           className="min-h-[40px] flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-zinc-900 hover:bg-zinc-800 text-amber-300 hover:text-white text-xs font-semibold transition-all active:scale-95 border-none cursor-pointer"
-          title="Tip Artist in TON"
+          title="Tip Artist in GRAM"
         >
           <Coins className="w-3.5 h-3.5 text-amber-400 fill-amber-400/20" />
-          <span>Tip TON</span>
+          <span>Tip GRAM</span>
         </button>
 
         {artistId && (

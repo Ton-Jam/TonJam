@@ -34,7 +34,7 @@ const PlaceOfferModal: React.FC<PlaceOfferModalProps> = ({ nft, onClose }) => {
     }
 
     if (parseFloat(offerAmount) <= 0) {
-      addNotification(`Offer must be greater than 0 TON`, "warning");
+      addNotification(`Offer must be greater than 0 GRAM`, "warning");
       return;
     }
     setIsConfirmOpen(true);
@@ -69,7 +69,7 @@ const PlaceOfferModal: React.FC<PlaceOfferModalProps> = ({ nft, onClose }) => {
       };
       
       updateNFT(nft.id, { offers: [localOffer, ...(nft.offers || [])] });
-      addNotification(`Offer of ${offerAmount} TON placed!`, "success");
+      addNotification(`Offer of ${offerAmount} GRAM placed!`, "success");
       onClose();
     } catch (e) {
       console.error(e);
@@ -99,7 +99,7 @@ const PlaceOfferModal: React.FC<PlaceOfferModalProps> = ({ nft, onClose }) => {
                   placeholder="0.0"
                   className="w-full bg-muted/50 py-3 px-4 rounded-[4px] text-lg font-bold text-foreground outline-none transition-all"
                 />
-                <span className="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-bold text-muted-foreground">TON</span>
+                <span className="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-bold text-muted-foreground">GRAM</span>
               </div>
           </div>
 

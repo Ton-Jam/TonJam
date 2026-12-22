@@ -100,7 +100,7 @@ const ManageNFTModal: React.FC<ManageNFTModalProps> = ({ nft, isOpen, onClose })
                 <div className="space-y-4 animate-in slide-in-from-top-2 duration-300">
                   <div>
                     <label className="text-[7px] font-bold text-white/20 uppercase tracking-widest mb-1.5 block flex items-center gap-2">
-                      Opening_Bid (TON)
+                      Opening_Bid (GRAM)
                     </label>
                     <input 
                       type="number" 
@@ -146,7 +146,7 @@ const ManageNFTModal: React.FC<ManageNFTModalProps> = ({ nft, isOpen, onClose })
               ) : (
                 <div className="animate-in slide-in-from-top-2 duration-300">
                   <label className="text-[7px] font-bold text-white/20 uppercase tracking-widest mb-1.5 block flex items-center gap-2">
-                    Target_Value (TON)
+                    Target_Value (GRAM)
                   </label>
                   <input 
                     type="number" 

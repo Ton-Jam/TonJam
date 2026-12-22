@@ -109,7 +109,7 @@ export const LiveTourManager: React.FC<LiveTourManagerProps> = ({
     venue: '',
     location: '',
     ticketUrl: '',
-    ticketPrice: '20 TON',
+    ticketPrice: '20 GRAM',
     ticketStatus: 'General On-Sale',
     vipPerk: '',
     bannerImageUrl: getPlaceholderImage('banner')
@@ -210,7 +210,7 @@ export const LiveTourManager: React.FC<LiveTourManagerProps> = ({
           getPlaceholderImage('banner'),
         status: new Date(formData.date!) >= new Date() ? 'upcoming' : 'past',
         ticketStatus: formData.ticketStatus || 'General On-Sale',
-        ticketPrice: formData.ticketPrice || '20 TON',
+        ticketPrice: formData.ticketPrice || '20 GRAM',
         subscribersCount: 0,
         vipPerk: formData.vipPerk || ''
       };
@@ -228,7 +228,7 @@ export const LiveTourManager: React.FC<LiveTourManagerProps> = ({
       venue: '',
       location: '',
       ticketUrl: '',
-      ticketPrice: '20 TON',
+      ticketPrice: '20 GRAM',
       ticketStatus: 'General On-Sale',
       vipPerk: '',
       bannerImageUrl: getPlaceholderImage('banner')
@@ -412,7 +412,7 @@ export const LiveTourManager: React.FC<LiveTourManagerProps> = ({
                       venue: '',
                       location: '',
                       ticketUrl: '',
-                      ticketPrice: '20 TON',
+                      ticketPrice: '20 GRAM',
                       ticketStatus: 'General On-Sale',
                       vipPerk: '',
                       bannerImageUrl: getPlaceholderImage('banner')
@@ -688,7 +688,7 @@ export const LiveTourManager: React.FC<LiveTourManagerProps> = ({
                           rel="noopener noreferrer"
                           className="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white font-black text-[10px] uppercase tracking-wider rounded-xl transition-all shadow-lg shadow-blue-600/20 flex items-center gap-1.5 active:scale-95"
                         >
-                          <Ticket className="w-3.5 h-3.5" /> Get Tickets ({evt.ticketPrice || 'TON'})
+                          <Ticket className="w-3.5 h-3.5" /> Get Tickets ({evt.ticketPrice || 'GRAM'})
                         </a>
                       )}
 
@@ -883,7 +883,7 @@ export const LiveTourManager: React.FC<LiveTourManagerProps> = ({
                       type="text"
                       value={formData.ticketPrice || ''}
                       onChange={(e) => setFormData({ ...formData, ticketPrice: e.target.value })}
-                      placeholder="e.g. 20 TON / $95"
+                      placeholder="e.g. 20 GRAM / $95"
                       className="w-full bg-black/50 border border-white/10 rounded-xl px-3.5 py-2.5 text-xs text-white outline-none focus:border-blue-500"
                     />
                   </div>

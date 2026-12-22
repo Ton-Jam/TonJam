@@ -53,7 +53,7 @@ const BidModal: React.FC<BidModalProps> = ({ nft, onClose, onBidPlaced }) => {
     if (isNaN(amount)) {
       setValidationError("Please enter a valid numeric magnitude.");
     } else if (amount < parseFloat(minBid)) {
-      setValidationError(`Minimum allowable bid is ${minBid} GRAMS.`);
+      setValidationError(`Minimum allowable bid is ${minBid} GRAM.`);
     } else if (amount > walletBalance) {
       setValidationError("Magnitude exceeds available wallet liquidity.");
     } else {
@@ -88,8 +88,8 @@ const BidModal: React.FC<BidModalProps> = ({ nft, onClose, onBidPlaced }) => {
     }
 
     if (parseFloat(bidAmount) < parseFloat(minBid)) {
-      toast.warning(`Minimum bid is ${minBid} TON`);
-      addNotification(`Minimum bid is ${minBid} GRAMS`, "warning");
+      toast.warning(`Minimum bid is ${minBid} GRAM`);
+      addNotification(`Minimum bid is ${minBid} GRAM`, "warning");
       return;
     }
     setIsConfirmOpen(true);
@@ -99,7 +99,7 @@ const BidModal: React.FC<BidModalProps> = ({ nft, onClose, onBidPlaced }) => {
     setIsConfirmOpen(false);
     setIsProcessing(true);
     addNotification("Broadcasting bid to neural relay...", "info");
-    const toastId = toast.loading(`Submitting bid of ${bidAmount} TON for "${nft.title}"...`, {
+    const toastId = toast.loading(`Submitting bid of ${bidAmount} GRAM for "${nft.title}"...`, {
       description: "Please confirm the transaction in your TON wallet..."
     });
     
@@ -115,11 +115,11 @@ const BidModal: React.FC<BidModalProps> = ({ nft, onClose, onBidPlaced }) => {
       };
       /* Update NFT with new offer and update current price to reflect highest bid */
       updateNFT(nft.id, { price: bidAmount, offers: [newOffer, ...(nft.offers || [])] });
-      toast.success(`🎉 Bid of ${bidAmount} TON placed for "${nft.title}"!`, {
+      toast.success(`🎉 Bid of ${bidAmount} GRAM placed for "${nft.title}"!`, {
         id: toastId,
         description: "Your offer is now the active highest bid."
       });
-      addNotification(`Bid of ${bidAmount} GRAMS placed!`, "success", 5000, `Your offer for "${nft.title}" is now the active high watermark.`);
+      addNotification(`Bid of ${bidAmount} GRAM placed!`, "success", 5000, `Your offer for "${nft.title}" is now the active high watermark.`);
       if (onBidPlaced) {
         onBidPlaced();
       }

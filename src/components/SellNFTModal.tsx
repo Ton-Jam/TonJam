@@ -38,7 +38,7 @@ const SellNFTModal: React.FC<SellNFTModalProps> = ({ nft, onClose }) => {
 
     const priceNum = parseFloat(price);
     if (isNaN(priceNum) || priceNum <= 0) {
-      addNotification("Please specify a valid price greater than 0 TON.", "warning");
+      addNotification("Please specify a valid price greater than 0 GRAM.", "warning");
       return;
     }
 
@@ -52,7 +52,7 @@ const SellNFTModal: React.FC<SellNFTModalProps> = ({ nft, onClose }) => {
     try {
       if (listingType === 'fixed') {
         await listNFT(tonConnectUI, nft, price);
-        addNotification(`Asset listed for fixed price of ${price} TON.`, "success");
+        addNotification(`Asset listed for fixed price of ${price} GRAM.`, "success");
       } else {
         const auctionEnd = newEndDate 
           ? new Date(newEndDate).toISOString() 
@@ -129,7 +129,7 @@ const SellNFTModal: React.FC<SellNFTModalProps> = ({ nft, onClose }) => {
             <div className="space-y-3">
               <div className="space-y-1.5">
                 <label className="text-[9px] font-bold text-slate-400 uppercase tracking-widest ml-1">
-                  {listingType === 'fixed' ? 'Listing Price (TON)' : 'Starting Bid (TON)'}
+                  {listingType === 'fixed' ? 'Listing Price (GRAM)' : 'Starting Bid (GRAM)'}
                 </label>
                 <div className="relative">
                   <img src={TON_LOGO} className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4" alt="TON" />

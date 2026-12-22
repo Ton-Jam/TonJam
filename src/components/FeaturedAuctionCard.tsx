@@ -41,8 +41,8 @@ export const FeaturedAuctionCard: React.FC<FeaturedAuctionCardProps> = ({
       creator: nft?.creator || nft?.artist || 'Artist',
       imageUrl: nft?.imageUrl || nft?.coverUrl || getPlaceholderImage('nft'),
       audioUrl: nft?.audioUrl || '',
-      currentBid: nft?.currentBid || nft?.price || '0 TON',
-      floorPrice: nft?.floorPrice || nft?.price || '0 TON',
+      currentBid: nft?.currentBid || nft?.price || '0 GRAM',
+      floorPrice: nft?.floorPrice || nft?.price || '0 GRAM',
       endTime: nft?.auctionEndTime || nft?.auctionEndsAt || '',
       owner: nft?.owner || '',
       price: nft?.price || nft?.currentBid || '0',
@@ -94,7 +94,7 @@ export const FeaturedAuctionCard: React.FC<FeaturedAuctionCardProps> = ({
   const recentBids = useMemo(() => {
     if (nft?.offers && nft.offers.length > 0) {
       return nft.offers.slice(0, 3).map((offer, idx) => ({
-        amount: `${offer.price} TON`,
+        amount: `${offer.price} GRAM`,
         bidder: offer.offerer ? `${offer.offerer.slice(0, 4)}...${offer.offerer.slice(-4)}` : `Bidder #${idx + 1}`,
         time: offer.timestamp || '',
       }));

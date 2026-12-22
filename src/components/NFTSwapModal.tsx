@@ -106,7 +106,7 @@ export const NFTSwapModal: React.FC<NFTSwapModalProps> = ({ nft, isOpen, onClose
             <h4 className="text-xs font-bold text-white truncate">{nft.title}</h4>
             <p className="text-[10px] text-[#9AA0AE]">{nft.artist}</p>
           </div>
-          <span className="text-xs font-black text-emerald-400">{nft.price || "12.5"} TON</span>
+          <span className="text-xs font-black text-emerald-400">{nft.price || "12.5"} GRAM</span>
         </div>
 
         {/* Receive Token Selector */}

@@ -1132,7 +1132,7 @@ export const ArtistMinting: React.FC = () => {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">
-                      Minting Price (GRAM/TON)
+                      Minting Price (GRAM)
                     </label>
                     <input 
                       type="number" 
@@ -1227,7 +1227,7 @@ export const ArtistMinting: React.FC = () => {
                       <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
                         <div className="bg-white/5 p-2.5 rounded-xl">
                           <span className="text-[9px] text-slate-400 block uppercase font-bold">Listing Price</span>
-                          <span className="font-mono font-black text-blue-400 text-sm">{trackData.price} TON</span>
+                          <span className="font-mono font-black text-blue-400 text-sm">{trackData.price} GRAM</span>
                         </div>
                         <div className="bg-white/5 p-2.5 rounded-xl">
                           <span className="text-[9px] text-slate-400 block uppercase font-bold">Max Supply</span>

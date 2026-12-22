@@ -81,7 +81,7 @@ const CustomNftTooltip = ({ active, payload, label }: any) => {
         <div className="flex items-center gap-2 text-[#FFC857]">
           <span className="w-2 h-2 rounded-full bg-[#FFC857]" />
           <span className="text-zinc-300">Volume:</span>
-          <span className="font-mono font-bold text-white">{payload[0]?.value?.toLocaleString()} TON</span>
+          <span className="font-mono font-bold text-white">{payload[0]?.value?.toLocaleString()} GRAM</span>
         </div>
         {payload[1] && (
           <div className="flex items-center gap-2 text-[#34D399]">
@@ -252,7 +252,7 @@ export const ArtistAnalyticsDashboard: React.FC<ArtistAnalyticsDashboardProps> =
             </div>
           </div>
           <p className="text-xl sm:text-2xl font-black text-white tabular-nums tracking-tight">
-            {summary.nftVolumeTON.toLocaleString()} <span className="text-xs font-bold text-zinc-400">TON</span>
+            {summary.nftVolumeTON.toLocaleString()} <span className="text-xs font-bold text-zinc-400">GRAM</span>
           </p>
           <div className="flex items-center gap-1 mt-1 text-[11px] text-[#FFC857] font-bold">
             <ArrowUpRight className="w-3 h-3" />
@@ -273,7 +273,7 @@ export const ArtistAnalyticsDashboard: React.FC<ArtistAnalyticsDashboardProps> =
             </div>
           </div>
           <p className="text-xl sm:text-2xl font-black text-[#34D399] tabular-nums tracking-tight">
-            {summary.totalRoyaltiesTON.toLocaleString()} <span className="text-xs font-bold text-zinc-400">TON</span>
+            {summary.totalRoyaltiesTON.toLocaleString()} <span className="text-xs font-bold text-zinc-400">GRAM</span>
           </p>
           <div className="flex items-center gap-1 mt-1 text-[11px] text-zinc-400 font-medium">
             <span>8% secondary cut</span>
@@ -456,7 +456,7 @@ export const ArtistAnalyticsDashboard: React.FC<ArtistAnalyticsDashboardProps> =
               <div className="flex items-center gap-4 text-xs font-medium text-zinc-400">
                 <div className="flex items-center gap-1.5">
                   <span className="w-2.5 h-2.5 rounded-full bg-[#FFC857]" />
-                  <span>Volume (TON)</span>
+                  <span>Volume (GRAM)</span>
                 </div>
                 <div className="flex items-center gap-1.5">
                   <span className="w-2.5 h-2.5 rounded-full bg-[#34D399]" />

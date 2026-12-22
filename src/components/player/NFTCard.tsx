@@ -35,9 +35,9 @@ export const NFTCard: React.FC<NFTCardProps> = React.memo(({
   const isNFT = Boolean(track.isNFT || matchedNFT);
   const rawPrice = matchedNFT?.price || track.nftPrice || track.price;
   const priceDisplay = rawPrice
-    ? String(rawPrice).toUpperCase().includes("TON")
-      ? String(rawPrice)
-      : `${rawPrice} TON`
+    ? /\b(TON|GRAMS?)\b/i.test(String(rawPrice))
+      ? String(rawPrice).replace(/\bTON\b/gi, "GRAM")
+      : `${rawPrice} GRAM`
     : "Not Listed";
   const collectionName =
     matchedNFT?.nftCollection || track.nftCollection || track.album || `${track.artist} Releases`;

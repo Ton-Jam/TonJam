@@ -347,7 +347,7 @@ export const DiscographyTab: React.FC<DiscographyTabProps> = ({
                     </div>
                   )}
                   <div className="absolute bottom-2 right-2 bg-[#0098EA] text-white px-2 py-0.5 rounded-lg text-[10px] font-mono font-bold shadow-md">
-                    {nft.price || '0'} TON
+                    {nft.price || '0'} GRAM
                   </div>
                 </div>
 

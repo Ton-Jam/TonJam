@@ -176,7 +176,7 @@ const NFTMetadataManager: React.FC<NFTMetadataManagerProps> = ({ artistTracks, o
 
                           <div className="space-y-2">
                             <label className="flex items-center gap-2 text-[9px] font-bold text-muted-foreground uppercase tracking-widest">
-                              <Coins className="w-3 h-3" /> NFT Price (TON)
+                              <Coins className="w-3 h-3" /> NFT Price (GRAM)
                             </label>
                             <input 
                               type="number"

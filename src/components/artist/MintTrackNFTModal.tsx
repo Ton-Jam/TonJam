@@ -468,7 +468,7 @@ export const MintTrackNFTModal: React.FC<MintTrackNFTModalProps> = ({
     }
     const priceNum = parseFloat(price);
     if (!Number.isFinite(priceNum) || priceNum <= 0) {
-      return 'Mint price must be greater than 0 TON.';
+      return 'Mint price must be greater than 0 GRAM.';
     }
     const editionsNum = parseInt(editions, 10);
     if (!Number.isFinite(editionsNum) || editionsNum < 1) {
@@ -927,7 +927,7 @@ export const MintTrackNFTModal: React.FC<MintTrackNFTModalProps> = ({
                   </div>
                   <h3 className="text-base font-black text-white truncate">{mintedNFT.title}</h3>
                   <p className="text-xs text-slate-400">
-                    {mintedNFT.price} TON · {mintedNFT.edition} · {mintedNFT.rarity}
+                    {mintedNFT.price} GRAM · {mintedNFT.edition} · {mintedNFT.rarity}
                   </p>
                 </div>
               </div>
@@ -1337,7 +1337,7 @@ export const MintTrackNFTModal: React.FC<MintTrackNFTModalProps> = ({
                       htmlFor="mint-price-ton"
                       className="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1"
                     >
-                      {listingType === 'auction' ? 'Starting Bid (TON)' : 'Price (TON)'}
+                      {listingType === 'auction' ? 'Starting Bid (GRAM)' : 'Price (GRAM)'}
                     </label>
                     <input
                       id="mint-price-ton"
@@ -1413,7 +1413,7 @@ export const MintTrackNFTModal: React.FC<MintTrackNFTModalProps> = ({
                         Est. Gas
                       </span>
                       <span className="text-xs font-bold text-sky-300">
-                        ~{estimatedGasTon.toFixed(3)} TON
+                        ~{estimatedGasTon.toFixed(3)} GRAM
                       </span>
                     </div>
                   )}

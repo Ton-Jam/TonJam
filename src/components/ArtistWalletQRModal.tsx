@@ -237,7 +237,7 @@ export const ArtistWalletQRModal: React.FC<ArtistWalletQRModalProps> = ({
         {/* Hidden Accessibility Title & Description */}
         <DialogTitle className="sr-only">Send Tip & QR Code for {artist.name}</DialogTitle>
         <DialogDescription className="sr-only">
-          Send tips or donations in TON or GRAM directly to {artist.name}'s wallet, or scan the custom QR code.
+          Send tips or donations in GRAM or GRAM directly to {artist.name}'s wallet, or scan the custom QR code.
         </DialogDescription>
 
         {/* Modal Header */}
@@ -252,7 +252,7 @@ export const ArtistWalletQRModal: React.FC<ArtistWalletQRModalProps> = ({
                 {artist.verified && <CheckCircle2 className="w-3.5 h-3.5 text-blue-400 fill-blue-400" />}
               </h3>
               <p className="text-xs text-neutral-400">
-                Donate in TON or GRAM directly on-chain
+                Donate in GRAM or GRAM directly on-chain
               </p>
             </div>
           </div>

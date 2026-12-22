@@ -32,27 +32,27 @@ export const NFTNotificationPreview: React.FC<NFTNotificationPreviewProps> = ({
     switch (preview.event) {
       case 'bid':
         return {
-          label: preview.amountTon ? `Top Bid: ${preview.amountTon} TON` : 'New Bid Placed',
+          label: preview.amountTon ? `Top Bid: ${preview.amountTon} GRAM` : 'New Bid Placed',
           color: 'text-[#9B7CFF] bg-[#9B7CFF]/15 border-[#9B7CFF]/20',
         };
       case 'sale':
         return {
-          label: preview.amountTon ? `Sold for ${preview.amountTon} TON` : 'Sale Confirmed',
+          label: preview.amountTon ? `Sold for ${preview.amountTon} GRAM` : 'Sale Confirmed',
           color: 'text-[#34D399] bg-[#34D399]/15 border-[#34D399]/20',
         };
       case 'outbid':
         return {
-          label: preview.amountTon ? `Outbid: ${preview.amountTon} TON` : 'Outbid Alert',
+          label: preview.amountTon ? `Outbid: ${preview.amountTon} GRAM` : 'Outbid Alert',
           color: 'text-[#FFC857] bg-[#FFC857]/15 border-[#FFC857]/20',
         };
       case 'minted':
         return {
-          label: preview.amountTon ? `Mint: ${preview.amountTon} TON` : 'New Mint',
+          label: preview.amountTon ? `Mint: ${preview.amountTon} GRAM` : 'New Mint',
           color: 'text-[#229ED9] bg-[#229ED9]/15 border-[#229ED9]/20',
         };
       default:
         return {
-          label: preview.amountTon ? `${preview.amountTon} TON` : 'NFT Market Event',
+          label: preview.amountTon ? `${preview.amountTon} GRAM` : 'NFT Market Event',
           color: 'text-[#9B7CFF] bg-[#9B7CFF]/15 border-[#9B7CFF]/20',
         };
     }

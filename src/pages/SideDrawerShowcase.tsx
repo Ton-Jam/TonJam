@@ -280,7 +280,7 @@ export const SideDrawerShowcase: React.FC = () => {
                   <img src={APP_LOGO} alt="TonJam" className="w-7 h-7 object-contain" />
                   <span className="font-black text-sm tracking-tight text-white">TonJam</span>
                   <span className="text-[9px] font-mono font-bold text-[#229ED9] bg-[#229ED9]/15 px-1.5 py-0.2 rounded-md">
-                    TON
+                    GRAM
                   </span>
                 </div>
                 <div className="text-[10px] font-bold text-slate-500">Preview</div>
@@ -330,7 +330,7 @@ export const SideDrawerShowcase: React.FC = () => {
                     <DrawerNavigationItem icon={Upload} label="Upload Track" isActive={false} onClick={() => {}} />
                   </>
                 ) : (
-                  <DrawerNavigationItem icon={Sparkles} label="Become a Creator" subtitle="Mint tracks & earn TON" isActive={false} onClick={() => {}} />
+                  <DrawerNavigationItem icon={Sparkles} label="Become a Creator" subtitle="Mint tracks & earn GRAM" isActive={false} onClick={() => {}} />
                 )}
               </DrawerSection>
 

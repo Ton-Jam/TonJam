@@ -187,7 +187,7 @@ export const NFTBidTracker: React.FC<NFTBidTrackerProps> = ({ nft, className }) 
                 {displayPrice.toLocaleString(undefined, { minimumFractionDigits: 1, maximumFractionDigits: 4 })}
               </motion.span>
               <span className="text-xs font-black text-blue-500 uppercase tracking-widest">
-                TON
+                GRAM
               </span>
             </div>
             <p className="text-[8.5px] font-mono text-zinc-500">
@@ -288,7 +288,7 @@ export const NFTBidTracker: React.FC<NFTBidTrackerProps> = ({ nft, className }) 
 
                       <div className="text-right">
                         <span className="text-[11px] font-black text-foreground font-mono">
-                          {offer.price} TON
+                          {offer.price} GRAM
                         </span>
                         <span className="text-[6.5px] font-mono text-zinc-600 block mt-0.5 uppercase tracking-widest">
                           {offer.timestamp || "Active"}

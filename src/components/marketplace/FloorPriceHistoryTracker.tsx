@@ -131,7 +131,7 @@ export const FloorPriceHistoryTracker: React.FC<FloorPriceHistoryTrackerProps> =
                   </div>
                   <div className="text-right shrink-0">
                     <p className="text-xs font-mono font-black text-white">
-                      {col.floorPrice} TON
+                      {col.floorPrice} GRAM
                     </p>
                     <span className="text-[8px] font-black uppercase tracking-widest text-slate-500 block mt-0.5">
                       Floor Price
@@ -172,7 +172,7 @@ export const FloorPriceHistoryTracker: React.FC<FloorPriceHistoryTrackerProps> =
                   </span>
                   <span className="text-xs font-mono font-black text-white flex items-center gap-1">
                     <Coins className="w-3.5 h-3.5 text-amber-500" />
-                    {activeCollection.volume} TON
+                    {activeCollection.volume} GRAM
                   </span>
                 </div>
                 <div className="text-left">
@@ -255,7 +255,7 @@ export const FloorPriceHistoryTracker: React.FC<FloorPriceHistoryTrackerProps> =
                   30D High
                 </span>
                 <p className="text-xs font-mono font-bold text-white">
-                  {stats.high} TON
+                  {stats.high} GRAM
                 </p>
               </div>
               <div className="text-left">
@@ -263,7 +263,7 @@ export const FloorPriceHistoryTracker: React.FC<FloorPriceHistoryTrackerProps> =
                   30D Low
                 </span>
                 <p className="text-xs font-mono font-bold text-slate-400">
-                  {stats.low} TON
+                  {stats.low} GRAM
                 </p>
               </div>
             </div>

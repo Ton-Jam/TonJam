@@ -125,7 +125,7 @@ export const FloorPriceAnalytics: React.FC<{
       <div className="mt-2.5 pt-2.5 border-t border-white/5 flex justify-between items-baseline font-mono text-[11px] text-[#9AA0AE]">
         <div>
           <span>Current Floor</span>
-          <span className="block text-base font-black text-white mt-1">{currentFloor} TON</span>
+          <span className="block text-base font-black text-white mt-1">{currentFloor} GRAM</span>
         </div>
         <div className="text-right">
           <span>7D Change</span>
@@ -134,7 +134,7 @@ export const FloorPriceAnalytics: React.FC<{
           </span>
         </div>
       </div>
-      <p className="text-[9px] text-[#9AA0AE] font-mono">24h volume: {volume24h} TON</p>
+      <p className="text-[9px] text-[#9AA0AE] font-mono">24h volume: {volume24h} GRAM</p>
     </div>
   );
 };
@@ -150,7 +150,7 @@ export const MarketplaceVolume: React.FC<{
         <span className="text-[10px] uppercase font-black tracking-widest text-[#9AA0AE]">Volume Volatility</span>
         <span className="text-[9px] text-blue-400 font-mono">24h Peak</span>
       </div>
-      <h3 className="text-lg font-black font-mono">{metric.value} TON</h3>
+      <h3 className="text-lg font-black font-mono">{metric.value} GRAM</h3>
       <div className="mt-4 space-y-1">
         <div className="flex justify-between text-[9px] text-[#9AA0AE] font-mono">
           <span>Low</span>
@@ -182,7 +182,7 @@ export const TopSellers: React.FC<{
               <span className="font-mono text-[11px] font-bold text-white/30 w-5 text-center">{s.rank}</span>
               <span className="font-bold text-white truncate">{s.name}</span>
             </div>
-            <span className="font-mono text-emerald-400 font-bold">{s.volume} TON</span>
+            <span className="font-mono text-emerald-400 font-bold">{s.volume} GRAM</span>
           </div>
         ))}
       </div>
@@ -208,7 +208,7 @@ export const TopBuyers: React.FC<{
               <span className="font-mono text-[11px] font-bold text-white/30 w-5 text-center">{b.rank}</span>
               <span className="font-bold text-white truncate">{b.name}</span>
             </div>
-            <span className="font-mono text-blue-400 font-bold">{b.volume} TON</span>
+            <span className="font-mono text-blue-400 font-bold">{b.volume} GRAM</span>
           </div>
         ))}
       </div>
@@ -234,7 +234,7 @@ export const TopCollections: React.FC<{
               <span className="font-mono text-[11px] font-bold text-white/30 w-5 text-center">{c.rank}</span>
               <span className="font-bold text-white truncate">{c.name}</span>
             </div>
-            <span className="font-mono text-white font-bold">{c.volume} TON</span>
+            <span className="font-mono text-white font-bold">{c.volume} GRAM</span>
           </div>
         ))}
       </div>

@@ -296,7 +296,7 @@ const TrackOptionsModal: React.FC<TrackOptionsModalProps> = ({ track, onClose, o
     {
       id: 'tip',
       icon: Coins,
-      label: 'Tip Artist (TON / GRAM)',
+      label: 'Tip Artist (GRAM)',
       color: 'text-white',
       iconColor: 'text-amber-400',
       action: () => handleAction('tip'),

@@ -121,7 +121,7 @@ const TrendingNFTCard: React.FC<TrendingNFTCardProps> = ({ nft, onClick }) => {
           }}
         >
           <span className="text-blue-400 font-bold">{nft.price || '—'}</span>
-          {nft.price && <span className="text-white/40">TON</span>}
+          {nft.price && <span className="text-white/40">GRAM</span>}
         </div>
       </div>
     </motion.div>

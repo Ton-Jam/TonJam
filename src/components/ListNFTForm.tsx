@@ -45,7 +45,7 @@ export const listNFTFormSchema = z.object({
     .refine((val) => {
       const num = parseFloat(val);
       return !isNaN(num) && num > 0;
-    }, 'Price must be a positive number in TON (greater than 0)'),
+    }, 'Price must be a positive number in GRAM (greater than 0)'),
   royaltyPercentage: z
     .number()
     .min(0, 'Royalty percentage cannot be negative')
@@ -75,7 +75,7 @@ export const listNFTFormSchema = z.object({
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ['startingBid'],
-        message: 'Starting bid must be a positive number in TON',
+        message: 'Starting bid must be a positive number in GRAM',
       });
     }
   }
@@ -394,7 +394,7 @@ export const ListNFTForm: React.FC<ListNFTFormProps> = ({
             <p className="text-xs text-slate-400 truncate">{createdNFT.artist || 'Artist'}</p>
             <div className="flex items-center gap-1 mt-2 text-emerald-400 font-black text-xs">
               <Coins className="w-3.5 h-3.5" />
-              <span>{createdNFT.price} TON</span>
+              <span>{createdNFT.price} GRAM</span>
             </div>
           </div>
         </div>
@@ -729,7 +729,7 @@ export const ListNFTForm: React.FC<ListNFTFormProps> = ({
       <div className="bg-slate-950/60 border border-slate-800/80 rounded-2xl p-4 space-y-4">
         <div className="flex items-center justify-between">
           <h3 className="text-xs font-black uppercase tracking-widest text-emerald-400 flex items-center gap-1.5">
-            <Coins className="w-3.5 h-3.5" /> Market Listing & Price (TON)
+            <Coins className="w-3.5 h-3.5" /> Market Listing & Price (GRAM)
           </h3>
 
           <div className="flex bg-slate-900 p-1 rounded-xl border border-slate-800">
@@ -756,7 +756,7 @@ export const ListNFTForm: React.FC<ListNFTFormProps> = ({
 
         {listingType === 'fixed' ? (
           <div>
-            <label className="text-xs font-bold text-slate-300 block mb-1">Listing Price (TON) *</label>
+            <label className="text-xs font-bold text-slate-300 block mb-1">Listing Price (GRAM) *</label>
             <div className="relative">
               <input
                 type="number"
@@ -775,7 +775,7 @@ export const ListNFTForm: React.FC<ListNFTFormProps> = ({
               />
               <div className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-1.5 bg-slate-800 px-2.5 py-1 rounded-lg text-xs font-bold text-emerald-400 border border-slate-700">
                 <img src={TON_LOGO} alt="TON" className="w-3.5 h-3.5 object-contain" />
-                <span>TON</span>
+                <span>GRAM</span>
               </div>
             </div>
             {fieldErrors.price ? (
@@ -791,7 +791,7 @@ export const ListNFTForm: React.FC<ListNFTFormProps> = ({
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="text-xs font-bold text-slate-300 block mb-1">Starting Bid (TON) *</label>
+              <label className="text-xs font-bold text-slate-300 block mb-1">Starting Bid (GRAM) *</label>
               <div className="relative">
                 <input
                   type="number"
@@ -808,7 +808,7 @@ export const ListNFTForm: React.FC<ListNFTFormProps> = ({
                     (touched.startingBid || formError) && fieldErrors.startingBid ? 'border-red-500/80' : 'border-slate-800 focus:border-emerald-500'
                   } rounded-xl pl-3.5 pr-16 py-2.5 text-xs font-bold text-white focus:outline-none`}
                 />
-                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-emerald-400">TON</span>
+                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-emerald-400">GRAM</span>
               </div>
               {fieldErrors.startingBid && (
                 <p className="text-[11px] text-red-400 font-medium mt-1.5 flex items-center gap-1">
@@ -997,7 +997,7 @@ export const ListNFTForm: React.FC<ListNFTFormProps> = ({
           ) : (
             <>
               <Sparkles className="w-4 h-4" />
-              <span>Mint & List NFT ({listingType === 'fixed' ? `${price || '0'} TON` : `Auction`})</span>
+              <span>Mint & List NFT ({listingType === 'fixed' ? `${price || '0'} GRAM` : `Auction`})</span>
             </>
           )}
         </button>

@@ -140,7 +140,7 @@ const FanLeaderboardWidget: React.FC<FanLeaderboardWidgetProps> = ({ artistId })
                   <div className="grid grid-cols-2 gap-4">
                     <div>
                       <p className="text-caption uppercase">Volume</p>
-                      <p className="text-sm font-black text-success font-mono">{fan.spent.toFixed(2)} <span className="text-[10px]">TON</span></p>
+                      <p className="text-sm font-black text-success font-mono">{fan.spent.toFixed(2)} <span className="text-[10px]">GRAM</span></p>
                     </div>
                     <div>
                       <p className="text-caption uppercase">Artifacts</p>
@@ -170,7 +170,7 @@ const FanLeaderboardWidget: React.FC<FanLeaderboardWidgetProps> = ({ artistId })
                       </div>
                     </div>
                     <div className="text-right">
-                      <p className="text-xs font-black text-success font-mono">{fan.spent.toFixed(2)} TON</p>
+                      <p className="text-xs font-black text-success font-mono">{fan.spent.toFixed(2)} GRAM</p>
                       <p className="text-caption uppercase">Total Value</p>
                     </div>
                   </div>

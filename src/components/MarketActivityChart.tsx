@@ -183,7 +183,7 @@ export const MarketActivityChart: React.FC<MarketActivityChartProps> = ({
             <p className="text-[10px] font-black text-white uppercase tracking-tight">{data.event}</p>
             <div className="flex items-baseline gap-1.5">
               <span className="text-lg font-black text-white font-mono">{data.price}</span>
-              <span className="text-[10px] font-bold text-blue-400">TON</span>
+              <span className="text-[10px] font-bold text-blue-400">GRAM</span>
             </div>
           </div>
         </div>
@@ -228,8 +228,8 @@ export const MarketActivityChart: React.FC<MarketActivityChartProps> = ({
 
       <div className="grid grid-cols-3 gap-4">
         {[
-          { label: "Avg Sale", value: stats.avgSale, unit: "TON" },
-          { label: "Highest Bid", value: stats.maxBid, unit: "TON" },
+          { label: "Avg Sale", value: stats.avgSale, unit: "GRAM" },
+          { label: "Highest Bid", value: stats.maxBid, unit: "GRAM" },
           { label: "Data Points", value: stats.totalEvents, unit: "LOGS" }
         ].map((stat, i) => (
           <motion.div 

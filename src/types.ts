@@ -251,7 +251,7 @@ export interface SongRequest {
   songTitle: string;
   description?: string;
   status: 'pending' | 'accepted' | 'fulfilled' | 'rejected';
-  tipAmount?: string; // in TON
+  tipAmount?: string; // in GRAM
   hasTipped?: boolean;
   createdAt: string;
 }

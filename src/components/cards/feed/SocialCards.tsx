@@ -55,7 +55,7 @@ export interface EventData {
   organizer: string;
   date: string; // e.g. "JULY 12"
   location: string;
-  price?: string; // e.g. "2 TON" or "Free"
+  price?: string; // e.g. "2 GRAM" or "Free"
   imageUrl?: string;
 }
 

@@ -164,8 +164,8 @@ export const useMarketplace = () => {
         snapshot.forEach((docSnap) => {
           const data = docSnap.data();
           const rawPrice =
-            data.price !== undefined && data.price !== null ? String(data.price) : "0 TON";
-          const formattedPrice = rawPrice.includes("TON") ? rawPrice : `${rawPrice} TON`;
+            data.price !== undefined && data.price !== null ? String(data.price) : "0 GRAM";
+          const formattedPrice = /\b(TON|GRAMS?)\b/i.test(rawPrice) ? rawPrice.replace(/\bTON\b/gi, "GRAM") : `${rawPrice} GRAM`;
           const colId = data.collectionId || data.albumId || "";
           if (colId) {
             counts[colId] = (counts[colId] || 0) + 1;
@@ -344,10 +344,10 @@ export const useMarketplace = () => {
             sellerName: data.sellerName || data.artistName || "Creator",
             sellerAddress: data.sellerAddress || "",
             price: data.price
-              ? String(data.price).includes("TON")
-                ? String(data.price)
-                : `${data.price} TON`
-              : "0 TON",
+              ? /\b(TON|GRAMS?)\b/i.test(String(data.price))
+                ? String(data.price).replace(/\bTON\b/gi, "GRAM")
+                : `${data.price} GRAM`
+              : "0 GRAM",
             timestamp: ts,
           };
         });
@@ -669,12 +669,12 @@ export const useMarketplace = () => {
         return {
           id: nft.id,
           nft,
-          currentBid: nft.currentBid || nft.price || "0 TON",
-          minimumNextBid: `${minNextNumeric.toFixed(2).replace(/\.00$/, "")} TON`,
+          currentBid: nft.currentBid || nft.price || "0 GRAM",
+          minimumNextBid: `${minNextNumeric.toFixed(2).replace(/\.00$/, "")} GRAM`,
           highestBidder: nft.highestBidder || "",
           startsAt: nft.auctionStartTime || "",
           endsAt: nft.auctionEndTime || "",
-          minIncrement: `${increment} TON`,
+          minIncrement: `${increment} GRAM`,
           watchers: Number(nft.watchers || 0),
           bidsCount: Number(nft.bidsCount || 0),
           status,
@@ -682,7 +682,7 @@ export const useMarketplace = () => {
           recentBids: (nft.offers || []).slice(0, 3).map((o) => ({
             id: o.id,
             bidder: o.offerer,
-            amount: o.price.includes("TON") ? o.price : `${o.price} TON`,
+            amount: /\b(TON|GRAMS?)\b/i.test(o.price) ? o.price.replace(/\bTON\b/gi, "GRAM") : `${o.price} GRAM`,
             timestamp: o.timestamp,
           })),
         };
@@ -739,19 +739,19 @@ export const useMarketplace = () => {
     let list = firestoreCollections.map((c) => {
       const colNFTs = allNFTs.filter((n) => n.collectionId === c.id);
       const prices = colNFTs.map((n) => parseTonValue(n.price)).filter((p) => p > 0);
-      const computedFloor = prices.length > 0 ? `${Math.min(...prices)} TON` : undefined;
+      const computedFloor = prices.length > 0 ? `${Math.min(...prices)} GRAM` : undefined;
       return {
         ...c,
         itemCount: collectionNFTCounts[c.id] ?? (colNFTs.length || c.itemCount || 0),
         floorPrice: c.floorPrice
-          ? c.floorPrice.includes("TON")
-            ? c.floorPrice
-            : `${c.floorPrice} TON`
+          ? /\b(TON|GRAMS?)\b/i.test(c.floorPrice)
+            ? c.floorPrice.replace(/\bTON\b/gi, "GRAM")
+            : `${c.floorPrice} GRAM`
           : computedFloor,
         volume: c.volume
-          ? c.volume.includes("TON")
-            ? c.volume
-            : `${c.volume} TON`
+          ? /\b(TON|GRAMS?)\b/i.test(c.volume)
+            ? c.volume.replace(/\bTON\b/gi, "GRAM")
+            : `${c.volume} GRAM`
           : undefined,
       };
     });
@@ -837,14 +837,14 @@ export const useMarketplace = () => {
     const uniqueOwners = new Set(allNFTs.map((n) => n.owner).filter(Boolean)).size;
 
     return {
-      volumeTotal: `${totalSalesVol.toFixed(1)} TON`,
+      volumeTotal: `${totalSalesVol.toFixed(1)} GRAM`,
       volumeChange24h: "0%",
       dailySalesCount: recentSales.length,
       weeklySalesCount: recentSales.length,
       monthlySalesCount: recentSales.length,
       totalOwners: uniqueOwners,
-      floorPrice: `${minPrice.toFixed(1)} TON`,
-      highestSale: `${highestSale.toFixed(1)} TON`,
+      floorPrice: `${minPrice.toFixed(1)} GRAM`,
+      highestSale: `${highestSale.toFixed(1)} GRAM`,
     };
   }, [allNFTs, recentSales]);
 

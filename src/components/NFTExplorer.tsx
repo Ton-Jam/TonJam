@@ -195,7 +195,7 @@ export const NFTExplorer: React.FC = () => {
 
     // Add text (volume)
     nodes.append('text')
-      .text(d => `${d.totalVolume.toLocaleString()} TON`)
+      .text(d => `${d.totalVolume.toLocaleString()} GRAM`)
       .attr('text-anchor', 'middle')
       .attr('dy', '1.2em')
       .style('fill', '#38bdf8') // cyan-400
@@ -313,11 +313,11 @@ export const NFTExplorer: React.FC = () => {
               <div className="grid grid-cols-2 gap-2 mb-4">
                 <div className="bg-white/5 rounded-lg p-2">
                   <div className="text-[10px] text-slate-500 uppercase tracking-widest font-bold mb-1">Volume</div>
-                  <div className="text-sm font-mono text-cyan-400 font-bold">{selectedCollection.totalVolume.toLocaleString()} TON</div>
+                  <div className="text-sm font-mono text-cyan-400 font-bold">{selectedCollection.totalVolume.toLocaleString()} GRAM</div>
                 </div>
                 <div className="bg-white/5 rounded-lg p-2">
                   <div className="text-[10px] text-slate-500 uppercase tracking-widest font-bold mb-1">Floor</div>
-                  <div className="text-sm font-mono text-emerald-400 font-bold">{selectedCollection.floorPrice} TON</div>
+                  <div className="text-sm font-mono text-emerald-400 font-bold">{selectedCollection.floorPrice} GRAM</div>
                 </div>
               </div>
               

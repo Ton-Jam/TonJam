@@ -820,7 +820,7 @@ export const LivestreamChat: React.FC<LivestreamChatProps> = ({
                       {isTip && (
                         <span className="px-1.5 py-0.2 rounded bg-amber-500 text-slate-950 text-[9px] font-black uppercase tracking-wider flex items-center gap-0.5 shadow-sm">
                           <Coins className="w-2.5 h-2.5" />
-                          <span>{msg.tipAmount} {msg.currency || 'TON'} TIP</span>
+                          <span>{msg.tipAmount} {!msg.currency || msg.currency === 'TON' ? 'GRAM' : msg.currency} TIP</span>
                         </span>
                       )}
                       {isQA && (

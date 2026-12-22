@@ -152,20 +152,20 @@ export const ModalProvider: React.FC<{ children: React.ReactNode }> = ({ childre
               <Gift className="w-12 h-12 text-emerald-400" />
             </div>
             <p className="text-xs text-center text-slate-400">
-              Support this artist directly with TON tipping or verify their credentials.
+              Support this artist directly with GRAM tipping or verify their credentials.
             </p>
             <div className="grid grid-cols-2 gap-2 pt-2">
               <button 
-                onClick={() => { toast.success('Tipped 1 TON!'); closeModal(); }}
+                onClick={() => { toast.success('Tipped 1 GRAM!'); closeModal(); }}
                 className="py-2.5 px-4 bg-emerald-500 hover:bg-emerald-600 rounded-xl text-xs font-bold text-white transition-all active:scale-95"
               >
-                Tip 1 TON
+                Tip 1 GRAM
               </button>
               <button 
-                onClick={() => { toast.success('Tipped 5 TON!'); closeModal(); }}
+                onClick={() => { toast.success('Tipped 5 GRAM!'); closeModal(); }}
                 className="py-2.5 px-4 bg-emerald-600 hover:bg-emerald-700 rounded-xl text-xs font-bold text-white transition-all active:scale-95"
               >
-                Tip 5 TON
+                Tip 5 GRAM
               </button>
             </div>
           </div>

@@ -194,8 +194,8 @@ export const CreatorDashboard: React.FC = () => {
         trackTitle: 'NFT Catalog',
         type: 'sales',
         title: `${sales.length} Verified NFT Sale${sales.length > 1 ? 's' : ''}`,
-        description: `Total recorded marketplace volume of ${totalSaleVol.toFixed(2)} TON across your releases.`,
-        metric: `${totalSaleVol.toFixed(2)} TON Volume`,
+        description: `Total recorded marketplace volume of ${totalSaleVol.toFixed(2)} GRAM across your releases.`,
+        metric: `${totalSaleVol.toFixed(2)} GRAM Volume`,
         timeAgo: 'Live',
         isNew: !readMilestoneIds['m-sales-total'],
       });
@@ -370,9 +370,9 @@ export const CreatorDashboard: React.FC = () => {
         artist: nftItem.creator || userProfile?.name || 'Artist',
         coverUrl: nftItem.imageUrl || trackMatch?.coverUrl || getPlaceholderImage(`nft-${nftItem.id}`),
         plays: Number(trackMatch?.playCount ?? (trackMatch as any)?.plays ?? 0) || 0,
-        floorPrice: nftItem.price ? `${nftItem.price} TON` : '—',
-        tradeVolume: `${tradeVolume.toFixed(2)} TON`,
-        royaltyEarned: `${royaltyEarned.toFixed(2)} TON`,
+        floorPrice: nftItem.price ? `${nftItem.price} GRAM` : '—',
+        tradeVolume: `${tradeVolume.toFixed(2)} GRAM`,
+        royaltyEarned: `${royaltyEarned.toFixed(2)} GRAM`,
         mintedCount: nftItem.minted ?? 0,
         totalSupply: nftItem.supply ?? 1,
         trackObj: trackMatch || ({
@@ -668,7 +668,7 @@ export const CreatorDashboard: React.FC = () => {
 
           <div className="flex items-center justify-between text-[10px] text-zinc-400 pt-1 border-t border-white/5">
             <span>Primary Mint Sales</span>
-            <span className="font-mono font-bold text-white">{metrics.primarySales} TON</span>
+            <span className="font-mono font-bold text-white">{metrics.primarySales} GRAM</span>
           </div>
         </div>
 
@@ -763,7 +763,7 @@ export const CreatorDashboard: React.FC = () => {
                 <Area 
                   type="monotone" 
                   dataKey="volume" 
-                  name="Trade Vol (TON)"
+                  name="Trade Vol (GRAM)"
                   stroke="#F59E0B" 
                   strokeWidth={3}
                   fillOpacity={1} 

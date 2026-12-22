@@ -275,7 +275,7 @@ export const NFTBlockchainMetadata: React.FC<NFTBlockchainMetadataProps> = ({ nf
                         {item.price && parseFloat(item.price) > 0 ? (
                           <div className="flex items-center justify-end gap-1 font-mono font-black text-xs text-white">
                             <span>{item.price}</span>
-                            <span className="text-[9px] text-blue-400">TON</span>
+                            <span className="text-[9px] text-blue-400">GRAM</span>
                           </div>
                         ) : (
                           <span className="text-[10px] text-slate-500 font-mono">--</span>

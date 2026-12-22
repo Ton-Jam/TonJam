@@ -63,10 +63,10 @@ export const ActivityTab: React.FC<ActivityTabProps> = ({ activities: propActivi
             id: `sale-${d.id}`,
             type: 'nft_purchase',
             title: 'NFT Purchased',
-            description: `Collected "${data.nftTitle || 'NFT'}" for ${data.price || 0} TON`,
+            description: `Collected "${data.nftTitle || 'NFT'}" for ${data.price || 0} GRAM`,
             timestamp: dt ? dt.toLocaleDateString() : 'Recently',
             rawDate: dt ? dt.toISOString() : undefined,
-            metadata: { nftId: data.nftId, price: `${data.price || 0} TON` },
+            metadata: { nftId: data.nftId, price: `${data.price || 0} GRAM` },
           };
         });
         if (purchaseEvents.length > 0) {

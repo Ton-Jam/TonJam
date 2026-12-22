@@ -35,7 +35,7 @@ export const RecentlyMinted: React.FC<RecentlyMintedProps> = ({ nfts }) => {
       <div className="-mx-3 flex gap-3 sm:gap-4 overflow-x-auto no-scrollbar pb-2 px-3 sm:mx-0 sm:px-0 scroll-smooth">
         {nfts.slice(0, 8).map((nft) => {
           const artwork = nft.coverUrl || nft.imageUrl || getPlaceholderImage(nft.title);
-          const priceFormatted = nft.price ? (nft.price.includes("TON") ? nft.price : `${nft.price} TON`) : "2.0 TON";
+          const priceFormatted = nft.price ? (/\b(TON|GRAMS?)\b/i.test(nft.price) ? nft.price.replace(/\bTON\b/gi, "GRAM") : `${nft.price} GRAM`) : "2.0 GRAM";
 
           return (
             <div

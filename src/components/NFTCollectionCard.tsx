@@ -102,7 +102,7 @@ const NFTCollectionCard: React.FC<NFTCollectionCardProps> = ({
           </span>
           <p className="text-[12px] leading-[17px] font-bold text-cyan-400 font-mono flex items-center gap-1 mt-0.5">
             <img src={TON_LOGO} className="w-3 h-3 object-contain inline" alt="" />
-            {floorPrice} TON
+            {floorPrice} GRAM
           </p>
         </div>
         <button

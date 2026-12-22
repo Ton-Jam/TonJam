@@ -128,7 +128,7 @@ export const NFTCollection: React.FC<NFTCollectionProps> = ({ nfts, totalFloorVa
             <h2 className="section-title text-[var(--tj-color-text-primary,#F8FAFC)]">Music NFT Vault</h2>
           </div>
           <p className="text-xs text-[var(--tj-color-text-secondary,#A8B7CC)] max-w-sm">
-            Decentralized audio artifacts secured on The Open Network (TON). Earn active royalty rewards.
+            Decentralized audio artifacts secured on The Open Network (GRAM). Earn active royalty rewards.
           </p>
         </div>
 
@@ -145,7 +145,7 @@ export const NFTCollection: React.FC<NFTCollectionProps> = ({ nfts, totalFloorVa
             <span className="text-[10px] text-[var(--tj-color-text-muted,#7F91AA)] uppercase font-mono font-bold tracking-wider">Est. Vault Value</span>
             <p className="text-base font-black text-amber-400 font-mono leading-none flex items-center gap-1 tabular-nums">
               <Coins className="w-4 h-4 shrink-0" />
-              <span>{displayTotalFloorValue.toFixed(2)} TON</span>
+              <span>{displayTotalFloorValue.toFixed(2)} GRAM</span>
             </p>
           </div>
         </div>
@@ -271,7 +271,7 @@ export const NFTCollection: React.FC<NFTCollectionProps> = ({ nfts, totalFloorVa
                           <span className="text-[var(--tj-color-text-muted,#7F91AA)] text-[10px] uppercase tracking-wider font-bold">Floor Price</span>
                           <p className="font-bold text-amber-400 flex items-center gap-1 tabular-nums">
                             <Tag className="w-3 h-3 text-amber-500 shrink-0" />
-                            <span>{nft.floorPriceTon} TON</span>
+                            <span>{nft.floorPriceTon} GRAM</span>
                           </p>
                         </div>
                         <div className="space-y-0.5 text-right">
@@ -371,7 +371,7 @@ export const NFTCollection: React.FC<NFTCollectionProps> = ({ nfts, totalFloorVa
                           <span className="text-[var(--tj-color-text-muted,#7F91AA)] text-[10px] uppercase tracking-wider font-bold block leading-none">Floor Price</span>
                           <p className="font-bold text-amber-400 text-xs flex items-center gap-1 leading-none tabular-nums">
                             <Tag className="w-3 h-3 text-amber-500 shrink-0" />
-                            <span>{nft.floorPriceTon} TON</span>
+                            <span>{nft.floorPriceTon} GRAM</span>
                           </p>
                         </div>
                         <div className="space-y-0.5 text-right">
@@ -548,7 +548,7 @@ export const NFTCollection: React.FC<NFTCollectionProps> = ({ nfts, totalFloorVa
                 <div className="bg-slate-950 rounded-xl p-3 flex justify-between items-center text-[10px] font-mono">
                   <div className="space-y-0.5">
                     <span className="text-slate-500 text-[8px] uppercase tracking-wider block font-bold">Estimated Network Fee</span>
-                    <span className="text-amber-400 font-bold">0.05 TON</span>
+                    <span className="text-amber-400 font-bold">0.05 GRAM</span>
                   </div>
                   <div className="space-y-0.5 text-right">
                     <span className="text-slate-500 text-[8px] uppercase tracking-wider block font-bold">TON Blockchain</span>
@@ -659,7 +659,7 @@ export const NFTCollection: React.FC<NFTCollectionProps> = ({ nfts, totalFloorVa
                   <div className="text-right self-end sm:self-center">
                     {tx.price && (
                       <p className="text-xs font-black text-amber-400 font-mono">
-                        {tx.price} TON
+                        {tx.price} GRAM
                       </p>
                     )}
                     <p className="text-[8px] text-slate-400 font-bold uppercase tracking-tight mt-0.5">{tx.date}</p>

@@ -29,7 +29,7 @@ export const BuyNFTButton: React.FC<BuyNFTButtonProps> = ({
       setIsPurchasing(false);
       toast.success(
         'NFT Purchased',
-        `Successfully collected "${nftName}" for ${priceTon} TON. Asset added to your wallet.`
+        `Successfully collected "${nftName}" for ${priceTon} GRAM. Asset added to your wallet.`
       );
       if (onSuccess) onSuccess();
     }, 1500);
@@ -48,7 +48,7 @@ export const BuyNFTButton: React.FC<BuyNFTButtonProps> = ({
         ) : (
           <>
             <Gem className="w-4 h-4" />
-            <span>Collect for {priceTon} TON</span>
+            <span>Collect for {priceTon} GRAM</span>
             <ArrowRight className="w-3.5 h-3.5 ml-0.5" />
           </>
         )}
@@ -58,7 +58,7 @@ export const BuyNFTButton: React.FC<BuyNFTButtonProps> = ({
         isOpen={isConfirmOpen}
         onClose={() => setIsConfirmOpen(false)}
         onConfirm={handleConfirmPurchase}
-        nft={{ id: nftId, title: nftName, price: `${priceTon} TON` }}
+        nft={{ id: nftId, title: nftName, price: `${priceTon} GRAM` }}
         isProcessing={isPurchasing}
         title="Confirm NFT Collection"
         description={`Review price breakdown and local currency equivalent for "${nftName}".`}

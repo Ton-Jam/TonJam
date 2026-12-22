@@ -31,7 +31,7 @@ export const MusicCard: React.FC<MusicCardProps> = ({
   artistVerified = false,
   imageUrl,
   price,
-  currency = 'TON',
+  currency = 'GRAM',
   type = 'track',
   edition,
   badge,

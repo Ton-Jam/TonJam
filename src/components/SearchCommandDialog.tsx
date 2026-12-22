@@ -100,7 +100,7 @@ export function SearchCommandDialog() {
               >
                 <ShoppingBag className="mr-2 h-4 w-4 text-emerald-500" />
                 <span>{nft.title}</span>
-                <span className="ml-auto text-[10px] font-mono">{nft.price} TON</span>
+                <span className="ml-auto text-[10px] font-mono">{nft.price} GRAM</span>
               </CommandItem>
             ))}
           </CommandGroup>

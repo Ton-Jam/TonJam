@@ -264,7 +264,7 @@ export default function NFTLaunchpad() {
               userId: user?.uid || 'guest',
               type: 'track_upload',
               title: `🚀 LIVE NOW: ${drop.title}`,
-              message: `The countdown ended! "${drop.title}" by ${drop.artist} is now available for minting (${drop.priceTon} TON).`,
+              message: `The countdown ended! "${drop.title}" by ${drop.artist} is now available for minting (${drop.priceTon} GRAM).`,
               link: '/launchpad',
               metadata: { dropId: drop.id }
             });
@@ -461,7 +461,7 @@ export default function NFTLaunchpad() {
         imageUrl: drop.coverUrl,
         coverUrl: drop.coverUrl,
         audioUrl: drop.audioPreviewUrl || '',
-        price: `${drop.priceTon} TON`,
+        price: `${drop.priceTon} GRAM`,
         rarity: "Launchpad Genesis Master",
         edition: `#${drop.mintedCount + 1} of ${drop.supply}`,
         supply: drop.supply,
@@ -710,7 +710,7 @@ export default function NFTLaunchpad() {
                   <Sparkles className="w-3 h-3" /> Featured Genesis Drop
                 </div>
                 <div className="absolute bottom-3 right-3 bg-neutral-900 px-3 py-1.5 rounded-xl text-xs font-mono font-bold text-white shadow-lg">
-                  {featuredDrop.priceTon} TON
+                  {featuredDrop.priceTon} GRAM
                 </div>
               </div>
 
@@ -935,7 +935,7 @@ export default function NFTLaunchpad() {
                         />
                         <div className="absolute top-3 left-3 bg-black/70 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider text-[#00E5FF] flex items-center gap-1">
                           <DollarSign className="h-3 w-3" />
-                          {drop.priceTon} TON
+                          {drop.priceTon} GRAM
                         </div>
                         
                         {/* Top Right: Genre & Notify Me Bell Toggle */}
@@ -1054,7 +1054,7 @@ export default function NFTLaunchpad() {
                             className="flex-1 py-3 bg-gradient-to-r from-emerald-500 to-teal-400 hover:opacity-90 text-black rounded-2xl text-xs font-black uppercase tracking-widest transition-all shadow-lg flex items-center justify-center gap-2 cursor-pointer"
                           >
                             <Zap className="w-4 h-4 fill-current" />
-                            Mint for {drop.priceTon} TON
+                            Mint for {drop.priceTon} GRAM
                           </button>
                         ) : isWhitelisted ? (
                           <div className="flex-1 py-3 bg-emerald-500/10 text-emerald-400 rounded-2xl text-center text-xs font-black uppercase tracking-widest flex items-center justify-center gap-2">
@@ -1117,7 +1117,7 @@ export default function NFTLaunchpad() {
                         />
                         <div className="space-y-1">
                           <h4 className="font-black text-base uppercase tracking-tight">{drop.title}</h4>
-                          <p className="text-xs text-neutral-400 font-mono">By {drop.artist} • Price: {drop.priceTon} TON</p>
+                          <p className="text-xs text-neutral-400 font-mono">By {drop.artist} • Price: {drop.priceTon} GRAM</p>
                           <div className="inline-flex items-center gap-1.5 text-[9px] bg-emerald-400/10 text-emerald-400 font-bold px-2.5 py-0.5 rounded-full uppercase">
                             <CheckCircle2 className="h-3 w-3" /> Whitelist Confirmed
                           </div>
@@ -1238,7 +1238,7 @@ export default function NFTLaunchpad() {
 
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-[10px] font-black uppercase tracking-wider text-neutral-400 mb-1.5">Price in TON *</label>
+                    <label className="block text-[10px] font-black uppercase tracking-wider text-neutral-400 mb-1.5">Price in GRAM *</label>
                     <input
                       type="number"
                       required
@@ -1404,7 +1404,7 @@ export default function NFTLaunchpad() {
                           />
                           <div>
                             <h4 className="font-bold text-xs uppercase tracking-tight">{drop.title}</h4>
-                            <p className="text-[10px] text-neutral-400 font-mono">{drop.priceTon} TON • {drop.whitelist.length}/{drop.whitelistLimit} whitelisted</p>
+                            <p className="text-[10px] text-neutral-400 font-mono">{drop.priceTon} GRAM • {drop.whitelist.length}/{drop.whitelistLimit} whitelisted</p>
                           </div>
                         </div>
 
@@ -1564,7 +1564,7 @@ export default function NFTLaunchpad() {
                 <div>
                   <h4 className="font-bold text-sm uppercase tracking-tight text-white">{mintingDrop.title}</h4>
                   <p className="text-xs text-neutral-400">By {mintingDrop.artist}</p>
-                  <p className="text-xs font-mono font-bold text-[#00E5FF] mt-1">{mintingDrop.priceTon} TON each</p>
+                  <p className="text-xs font-mono font-bold text-[#00E5FF] mt-1">{mintingDrop.priceTon} GRAM each</p>
                 </div>
               </div>
 
@@ -1592,7 +1592,7 @@ export default function NFTLaunchpad() {
               <div className="bg-black/30 p-4 rounded-2xl space-y-2 text-xs font-mono">
                 <div className="flex justify-between text-neutral-400">
                   <span>Unit Price:</span>
-                  <span className="text-white">{mintingDrop.priceTon} TON</span>
+                  <span className="text-white">{mintingDrop.priceTon} GRAM</span>
                 </div>
                 <div className="flex justify-between text-neutral-400">
                   <span>Connected Wallet:</span>
@@ -1600,7 +1600,7 @@ export default function NFTLaunchpad() {
                 </div>
                 <div className="flex justify-between text-neutral-300 font-bold pt-2">
                   <span>Total Amount:</span>
-                  <span className="text-[#00E5FF] text-sm">{(mintingDrop.priceTon * mintQuantity).toFixed(2)} TON</span>
+                  <span className="text-[#00E5FF] text-sm">{(mintingDrop.priceTon * mintQuantity).toFixed(2)} GRAM</span>
                 </div>
               </div>
 
@@ -1619,7 +1619,7 @@ export default function NFTLaunchpad() {
                   ) : (
                     <>
                       <Zap className="w-4 h-4 fill-current" />
-                      Confirm & Mint {(mintingDrop.priceTon * mintQuantity).toFixed(2)} TON
+                      Confirm & Mint {(mintingDrop.priceTon * mintQuantity).toFixed(2)} GRAM
                     </>
                   )}
                 </button>

@@ -30,7 +30,7 @@ export const ArtistSummaryCard: React.FC<ArtistSummaryCardProps> = ({ artist }) 
           </div>
           <div>
             <p className="text-xs text-muted-foreground uppercase font-bold tracking-widest">Total Sales</p>
-            <p className="text-2xl font-black text-white">{artist.totalSales || '0'} TON</p>
+            <p className="text-2xl font-black text-white">{artist.totalSales || '0'} GRAM</p>
           </div>
         </CardContent>
       </Card>

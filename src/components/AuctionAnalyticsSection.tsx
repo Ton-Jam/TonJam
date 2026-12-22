@@ -99,7 +99,7 @@ export const AuctionAnalyticsSection: React.FC<AuctionAnalyticsSectionProps> = (
           <div className="mt-2 space-y-2">
             <div>
               <p className="text-[8px] font-bold text-blue-400 uppercase tracking-wider">Average Price</p>
-              <p className="text-sm font-black text-white font-mono">{data.avgPrice.toFixed(2)} TON</p>
+              <p className="text-sm font-black text-white font-mono">{data.avgPrice.toFixed(2)} GRAM</p>
             </div>
             <div>
               <p className="text-[8px] font-bold text-purple-400 uppercase tracking-wider">Bids Count (Volume)</p>
@@ -144,8 +144,8 @@ export const AuctionAnalyticsSection: React.FC<AuctionAnalyticsSectionProps> = (
       <div className="grid grid-cols-3 gap-3">
         {[
           { label: "Active bidding volume", value: stats.bidCount, unit: "BIDS", color: "text-purple-400" },
-          { label: "avg pricing tier", value: stats.avgPrice, unit: "TON", color: "text-blue-400" },
-          { label: "all-time premium bid", value: stats.peakBid, unit: "TON", color: "text-amber-400" }
+          { label: "avg pricing tier", value: stats.avgPrice, unit: "GRAM", color: "text-blue-400" },
+          { label: "all-time premium bid", value: stats.peakBid, unit: "GRAM", color: "text-amber-400" }
         ].map((stat, i) => (
           <div 
             key={i} 
@@ -224,7 +224,7 @@ export const AuctionAnalyticsSection: React.FC<AuctionAnalyticsSectionProps> = (
         <div className="flex items-center gap-4">
           <div className="flex items-center gap-1.55">
             <span className="w-2 h-2 rounded-full bg-blue-500 inline-block mr-1"></span>
-            <span>Price Trend (TON)</span>
+            <span>Price Trend (GRAM)</span>
           </div>
           <div className="flex items-center gap-1.55">
             <span className="w-2 h-2 rounded-full bg-purple-500 inline-block mr-1"></span>

@@ -285,9 +285,9 @@ export const useArtistProfile = () => {
         });
       }
 
-      toast.success(`Tip transaction submitted (${parsedAmount} TON to ${artist.name}).`);
+      toast.success(`Tip transaction submitted (${parsedAmount} GRAM to ${artist.name}).`);
       if (addNotification) {
-        addNotification(`Submitted ${parsedAmount} TON tip to ${artist.name}`, "success");
+        addNotification(`Submitted ${parsedAmount} GRAM tip to ${artist.name}`, "success");
       }
     } catch (error: any) {
       toast.error(error?.message || "Tip transaction could not be completed.");

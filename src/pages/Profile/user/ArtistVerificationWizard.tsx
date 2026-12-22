@@ -132,7 +132,7 @@ export const ArtistVerificationWizard: React.FC<ArtistVerificationWizardProps> =
                         <Wallet className="w-5 h-5" />
                       </div>
                       <div>
-                        <h4 className="text-xs font-bold text-slate-200 uppercase tracking-wide">Direct TON Royalties</h4>
+                        <h4 className="text-xs font-bold text-slate-200 uppercase tracking-wide">Direct GRAM Royalties</h4>
                         <p className="text-[11px] text-slate-400 mt-1 leading-relaxed">
                           Route NFT sales and listener payouts directly to your connected TON wallet address.
                         </p>

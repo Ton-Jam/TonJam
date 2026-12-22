@@ -74,7 +74,7 @@ export const TopSellers: React.FC<TopSellersProps> = ({
               <div className="flex items-center gap-2.5">
                 <div className="text-right">
                   <span className="text-[8px] font-medium text-white/50 uppercase tracking-wider block">Revenue</span>
-                  <span className="text-xs font-semibold text-[#0088CC] font-mono">{seller.revenueTON} TON</span>
+                  <span className="text-xs font-semibold text-[#0088CC] font-mono">{seller.revenueTON} GRAM</span>
                 </div>
 
                 <button

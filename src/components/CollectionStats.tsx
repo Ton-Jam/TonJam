@@ -49,7 +49,7 @@ export const CollectionStats = ({
     return isUSD ? (value * TON_TO_USD).toFixed(2) : value.toFixed(2);
   };
 
-  const currencyLabel = isUSD ? "USD" : "TON";
+  const currencyLabel = isUSD ? "USD" : "GRAM";
 
   return (
     <div className="relative grid grid-cols-2 md:grid-cols-3 gap-4 my-4 p-4 rounded-lg bg-muted/10 border border-white/5">

@@ -176,7 +176,7 @@ const StakingPanel: React.FC<StakingPanelProps> = ({ balance, onStake, onBuyTJ }
           className="px-2 py-2 rounded-lg bg-blue-600/10 text-blue-400 text-[10px] font-black uppercase tracking-widest hover:bg-blue-500/20 transition-all flex items-center gap-2"
         >
           <img src={TON_LOGO} className="w-3 h-3" alt="" />
-          Buy JAM with TON
+          Buy JAM with GRAM
         </button>
       </div>
 

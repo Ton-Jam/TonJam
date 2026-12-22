@@ -159,7 +159,7 @@ export const SupportArtist: React.FC<SupportArtistProps> = ({
                     }`}
                   >
                     <Zap className="w-3.5 h-3.5 fill-current" />
-                    <span>TON Token</span>
+                    <span>GRAM Token</span>
                   </button>
                   <button
                     type="button"
@@ -218,7 +218,7 @@ export const SupportArtist: React.FC<SupportArtistProps> = ({
                           }`}
                         >
                           {preset}
-                          {currency === 'TON' ? 'T' : 'J'}
+                          {currency === 'TON' ? ' GRAM' : 'J'}
                         </button>
                       );
                     })}

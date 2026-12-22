@@ -187,7 +187,7 @@ export const Swap: React.FC = () => {
         return {
           amount: nftValueTon.toFixed(2),
           amountUsd: (nftValueTon * tokensWithRealBalances[0].priceUsd).toFixed(2),
-          rateStr: selectedFromNFT ? `1 NFT ≈ ${nftValueTon} TON` : "No NFT selected"
+          rateStr: selectedFromNFT ? `1 NFT ≈ ${nftValueTon} GRAM` : "No NFT selected"
         };
       }
       const amount = (nftValueTon * tokensWithRealBalances[0].priceUsd) / selectedToToken.priceUsd;
@@ -203,7 +203,7 @@ export const Swap: React.FC = () => {
       return {
         amount: selectedToNFT ? "1" : "0",
         amountUsd: (targetNftValueTon * tokensWithRealBalances[0].priceUsd).toFixed(2),
-        rateStr: selectedToNFT ? `1 NFT ≈ ${targetNftValueTon} TON` : "No NFT selected"
+        rateStr: selectedToNFT ? `1 NFT ≈ ${targetNftValueTon} GRAM` : "No NFT selected"
       };
     }
 
@@ -274,7 +274,7 @@ export const Swap: React.FC = () => {
                   </span>
                 </h1>
                 <p className="text-xs text-[#9AA0AE] font-semibold">
-                  Instantly trade Music NFTs for TON/JAM tokens or barter directly with artists
+                  Instantly trade Music NFTs for GRAM/JAM tokens or barter directly with artists
                 </p>
               </div>
             </div>
@@ -412,7 +412,7 @@ export const Swap: React.FC = () => {
                         />
                         <div className="text-left min-w-0 truncate">
                           <p className="text-xs font-bold truncate">{selectedFromNFT.title}</p>
-                          <p className="text-[10px] text-[#0098EA] font-semibold">{selectedFromNFT.price || "12.5"} TON</p>
+                          <p className="text-[10px] text-[#0098EA] font-semibold">{selectedFromNFT.price || "12.5"} GRAM</p>
                         </div>
                       </>
                     ) : (
@@ -485,7 +485,7 @@ export const Swap: React.FC = () => {
                         />
                         <div className="text-left min-w-0 truncate">
                           <p className="text-xs font-bold truncate">{selectedToNFT.title}</p>
-                          <p className="text-[10px] text-[#0098EA] font-semibold">{selectedToNFT.price || "10.0"} TON</p>
+                          <p className="text-[10px] text-[#0098EA] font-semibold">{selectedToNFT.price || "10.0"} GRAM</p>
                         </div>
                       </>
                     ) : (
@@ -580,7 +580,7 @@ export const Swap: React.FC = () => {
                   <div className="flex items-center justify-between text-xs">
                     <span className="font-bold text-white flex items-center gap-1.5">
                       <img src={TON_LOGO} alt="" className="w-4 h-4 object-contain" />
-                      TON / JAM Pool
+                      GRAM / JAM Pool
                     </span>
                     <span className="text-[#9AA0AE] font-extrabold">-- APY</span>
                   </div>
@@ -610,7 +610,7 @@ export const Swap: React.FC = () => {
                       <div key={swap.id} className="p-2.5 rounded-xl bg-[#050A24] text-xs flex items-center justify-between hover:bg-[#070D30] transition-colors">
                         <div className="min-w-0 pr-2">
                           <p className="font-bold text-white text-[11px] truncate">{swap.description || swap.title || 'Swap transaction'}</p>
-                          <p className="text-[9px] text-[#9AA0AE] font-mono mt-0.5">{swap.amount} {swap.currency || 'TON'}</p>
+                          <p className="text-[9px] text-[#9AA0AE] font-mono mt-0.5">{swap.amount} {!swap.currency || swap.currency === 'TON' ? 'GRAM' : swap.currency}</p>
                         </div>
                         {swap.txHash && (
                           <a 
@@ -763,7 +763,7 @@ export const Swap: React.FC = () => {
                           <p className="text-[10px] text-[#9AA0AE]">{nft.artist}</p>
                         </div>
                       </div>
-                      <span className="text-xs font-black text-[#0098EA]">{nft.price || "12.5"} TON</span>
+                      <span className="text-xs font-black text-[#0098EA]">{nft.price || "12.5"} GRAM</span>
                     </div>
                   ))
                 ) : (

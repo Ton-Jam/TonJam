@@ -80,7 +80,7 @@ export const NFTActivity: React.FC<NFTActivityProps> = ({
               <Gavel className="w-4 h-4 text-amber-400" /> Bid History
             </h4>
             <span className="text-xs font-mono text-[var(--tj-color-brand-primary,#00B4D8)] font-bold tabular-nums">
-              Highest: {highestOfferPrice} TON
+              Highest: {highestOfferPrice} GRAM
             </span>
           </div>
           <RecentBidsList offers={nft.offers} highestOfferPrice={highestOfferPrice} />

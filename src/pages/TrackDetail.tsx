@@ -378,7 +378,7 @@ const TrackDetail: React.FC = () => {
       };
 
       await sendTransactionSafe(tonConnectUI, transaction);
-      addNotification(`Tipped ${amount} TON to ${track.artist}!`, "success");
+      addNotification(`Tipped ${amount} GRAM to ${track.artist}!`, "success");
       confetti({
         particleCount: 120,
         spread: 85,
@@ -1034,7 +1034,7 @@ const TrackDetail: React.FC = () => {
                             </div>
                             <div className="text-right shrink-0 ml-3">
                               <p className="text-xs font-bold font-mono text-[var(--tj-color-brand-primary,#00B4D8)]">
-                                {event.price ? `${event.price} TON` : "—"}
+                                {event.price ? `${event.price} GRAM` : "—"}
                               </p>
                               <p className="text-[11px] text-slate-500 font-mono">
                                 {event.date}
@@ -1098,7 +1098,7 @@ const TrackDetail: React.FC = () => {
                             <div className="flex items-center gap-2">
                               <img src={TON_LOGO} className="w-4 h-4" alt="TON" />
                               <span className="text-sm font-bold font-mono text-white">
-                                {nft.price} TON
+                                {nft.price} GRAM
                               </span>
                             </div>
                             <span className="inline-flex items-center gap-1 text-xs font-bold text-[var(--tj-color-brand-primary,#00B4D8)] group-hover/nft:translate-x-0.5 transition-transform">

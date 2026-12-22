@@ -106,7 +106,7 @@ export const NFTCard: React.FC<NFTCardProps> = ({ nft, variant = 'default', onAc
 
   const basePriceNum = React.useMemo(() => {
     if (!nft?.price) return 0;
-    const num = parseFloat(nft.price.replace(' TON', '').trim());
+    const num = parseFloat(nft.price.replace(/\s*(TON|GRAMS?)/gi, '').trim());
     return isNaN(num) ? 0 : num;
   }, [nft?.price]);
   const [isQuickViewOpen, setIsQuickViewOpen] = useState(false);
@@ -398,7 +398,7 @@ export const NFTCard: React.FC<NFTCardProps> = ({ nft, variant = 'default', onAc
       
       toast.success(`Successfully purchased "${nft.title}"!`, {
         id: toastId,
-        description: `Acquired for ${nft.price} TON. Added to your collection.`
+        description: `Acquired for ${nft.price} GRAM. Added to your collection.`
       });
       addNotification('Purchase successful!', 'success');
     } catch (err: any) {
@@ -721,7 +721,7 @@ export const NFTCard: React.FC<NFTCardProps> = ({ nft, variant = 'default', onAc
                   navigate(`/nft/${nft.id}`);
                 }}
                 disabled={!isOwner && isAuctionEnded}
-                aria-label={isOwner ? `Owned by you: ${nft.title}` : (nft.listingType === 'auction' ? (isAuctionEnded ? 'Auction ended' : `Place bid on ${nft.title}`) : `Buy ${nft.title} for ${formattedPrice} TON`)}
+                aria-label={isOwner ? `Owned by you: ${nft.title}` : (nft.listingType === 'auction' ? (isAuctionEnded ? 'Auction ended' : `Place bid on ${nft.title}`) : `Buy ${nft.title} for ${formattedPrice} GRAM`)}
                 className={cn(
                   "cursor-pointer transition-colors rounded-full min-h-[33px] h-[33px] px-3 py-0 text-xs font-semibold text-white border-0 focus:outline-none focus-visible:ring-1 focus-visible:ring-[var(--tj-color-border-focus,#00B4D8)]",
                   isOwner 
@@ -876,7 +876,7 @@ export const NFTCard: React.FC<NFTCardProps> = ({ nft, variant = 'default', onAc
                   ? `Sold out: ${nft.title}`
                   : nft.listingType === 'auction'
                   ? `Place bid on ${nft.title}`
-                  : `Buy ${nft.title} for ${formattedPrice} TON`
+                  : `Buy ${nft.title} for ${formattedPrice} GRAM`
               }
               style={{
                 height: '33px',

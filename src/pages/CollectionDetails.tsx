@@ -509,7 +509,7 @@ export const CollectionDetails: React.FC = () => {
                   <div className="p-3 rounded-lg bg-[#111F36]">
                     <span className="text-[10px] uppercase tracking-wider font-bold text-slate-400 block">Contract Balance</span>
                     <span className="text-sm font-mono font-bold text-white tabular-nums mt-1 block">
-                      {contractInspection?.balanceTon !== undefined ? `${contractInspection.balanceTon} TON` : '—'}
+                      {contractInspection?.balanceTon !== undefined ? `${contractInspection.balanceTon} GRAM` : '—'}
                     </span>
                   </div>
                   <div className="p-3 rounded-lg bg-[#111F36]">

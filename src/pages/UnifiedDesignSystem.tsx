@@ -581,7 +581,7 @@ export const UnifiedDesignSystem: React.FC = () => {
                     category: 'nft',
                     subType: 'sale',
                     title: 'Music NFT Sold',
-                    description: 'Sold for 42.0 TON ($231 USD)',
+                    description: 'Sold for 42.0 GRAM ($231 USD)',
                     senderName: 'TonJam Marketplace',
                     senderHandle: 'tonjam_market',
                     senderAvatar: getPlaceholderImage('artist'),

@@ -159,7 +159,7 @@ export const SideDrawer: React.FC<SideDrawerProps> = ({ isOpen, onClose }) => {
                       TonJam
                     </span>
                     <span className="text-[9px] font-mono font-bold text-[#00D4FF] bg-[#00A3FF]/15 border border-[#00D4FF]/30 px-1.5 py-0.5 rounded-md">
-                      TON
+                      GRAM
                     </span>
                   </div>
                 </button>
@@ -310,7 +310,7 @@ export const SideDrawer: React.FC<SideDrawerProps> = ({ isOpen, onClose }) => {
                     <DrawerNavigationItem
                       icon={Sparkles}
                       label="Become a Creator"
-                      subtitle="Mint tracks & earn TON"
+                      subtitle="Mint tracks & earn GRAM"
                       isActive={isCurrent('/artist-onboarding')}
                       onClick={() => handleNavigate('/artist-onboarding')}
                     />

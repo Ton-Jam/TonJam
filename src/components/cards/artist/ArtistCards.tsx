@@ -310,7 +310,7 @@ export const ArtistStatsCard: React.FC<{
         </div>
         <div>
           <span>Volume Sales</span>
-          <span className="block text-sm font-black text-emerald-400 mt-1">{artist.totalSalesVolume || '0.00'} TON</span>
+          <span className="block text-sm font-black text-emerald-400 mt-1">{artist.totalSalesVolume || '0.00'} GRAM</span>
         </div>
       </div>
     </div>

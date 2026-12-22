@@ -23,7 +23,7 @@ const BuyTJModal: React.FC<BuyTJModalProps> = ({ onClose, onSuccess }) => {
   const [isProcessing, setIsProcessing] = useState(false);
   const [step, setStep] = useState<'input' | 'success'>('input');
 
-  const tonToJamRate = 100; // 1 TON = 100 JAM (Example)
+  const tonToJamRate = 100; // 1 GRAM = 100 JAM (Example)
   const jamAmount = tonAmount ? parseFloat(tonAmount) * tonToJamRate : 0;
 
   const handleBuy = async () => {

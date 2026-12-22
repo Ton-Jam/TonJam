@@ -103,7 +103,7 @@ export const CollectionSummaryCards: React.FC<CollectionSummaryCardsProps> = ({
     {
       id: 'stat-volume',
       label: 'Traded Volume',
-      value: `${stats.volume} TON`,
+      value: `${stats.volume} GRAM`,
       icon: Coins,
       iconColor: 'text-amber-400',
       bgColor: 'bg-amber-500/10',

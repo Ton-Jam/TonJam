@@ -16,12 +16,12 @@ export const MOCK_SALES: RecentSale[] = [];
 export const GENRE_CATEGORIES: GenreCategory[] = [];
 
 export const MOCK_STATS: MarketplaceStats = {
-  volumeTotal: "0 TON",
+  volumeTotal: "0 GRAM",
   volumeChange24h: "0%",
   dailySalesCount: 0,
   weeklySalesCount: 0,
   monthlySalesCount: 0,
   totalOwners: 0,
-  floorPrice: "0 TON",
-  highestSale: "0 TON"
+  floorPrice: "0 GRAM",
+  highestSale: "0 GRAM"
 };

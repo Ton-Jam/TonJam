@@ -81,10 +81,10 @@ const TIMEFRAME_DATA: Record<Timeframe, { date: string; streams: number; nftSale
 };
 
 const TOP_TRACKS = [
-  { id: '1', title: 'Solar Pulse (TON Remix)', streams: '84,300', sales: '18.5 TON', growth: '+28.4%' },
-  { id: '2', title: 'Cyber Dream Horizon', streams: '62,100', sales: '12.0 TON', growth: '+19.2%' },
-  { id: '3', title: 'Late Night Synthesis', streams: '45,800', sales: '8.4 TON', growth: '+14.6%' },
-  { id: '4', title: 'DeFi Summer Rhythm', streams: '31,200', sales: '5.2 TON', growth: '+11.0%' },
+  { id: '1', title: 'Solar Pulse (TON Remix)', streams: '84,300', sales: '18.5 GRAM', growth: '+28.4%' },
+  { id: '2', title: 'Cyber Dream Horizon', streams: '62,100', sales: '12.0 GRAM', growth: '+19.2%' },
+  { id: '3', title: 'Late Night Synthesis', streams: '45,800', sales: '8.4 GRAM', growth: '+14.6%' },
+  { id: '4', title: 'DeFi Summer Rhythm', streams: '31,200', sales: '5.2 GRAM', growth: '+11.0%' },
 ];
 
 export const ArtistAnalyticsSection: React.FC<ArtistAnalyticsSectionProps> = ({ profile }) => {
@@ -171,7 +171,7 @@ export const ArtistAnalyticsSection: React.FC<ArtistAnalyticsSectionProps> = ({ 
           </div>
           <div className="space-y-1">
             <h4 className="text-2xl font-semibold font-mono tracking-tight text-emerald-400">
-              268.0 TON
+              268.0 GRAM
             </h4>
             <p className="text-[11px] text-slate-400 font-medium">
               ≈ $1,876 USD across 42 minted editions
@@ -239,7 +239,7 @@ export const ArtistAnalyticsSection: React.FC<ArtistAnalyticsSectionProps> = ({ 
               }`}
             >
               <span className="w-2 h-2 rounded-full bg-emerald-400" />
-              NFT Sales (TON)
+              NFT Sales (GRAM)
             </button>
 
             <button
@@ -323,7 +323,7 @@ export const ArtistAnalyticsSection: React.FC<ArtistAnalyticsSectionProps> = ({ 
                 <Bar 
                   yAxisId="right"
                   dataKey="nftSales" 
-                  name="NFT Sales (TON)" 
+                  name="NFT Sales (GRAM)" 
                   fill="#10B981" 
                   radius={[4, 4, 0, 0]} 
                   barSize={16} 

@@ -67,7 +67,7 @@ export const NFTCommunity: React.FC = () => {
                   <div>
                     <span className="text-[9px] text-zinc-400 uppercase font-bold tracking-wider block">PRICE</span>
                     <span className="text-sm font-extrabold text-white font-mono">
-                      {String(item.price || '0').includes('TON') ? item.price : `${item.price || 0} TON`}
+                      {/\b(TON|GRAMS?)\b/i.test(String(item.price || '')) ? String(item.price).replace(/\bTON\b/gi, 'GRAM') : `${item.price || 0} GRAM`}
                     </span>
                     <span className="text-[9px] text-zinc-500 block">
                       {Array.isArray((item as any).bids) ? (item as any).bids.length : 0} Bids

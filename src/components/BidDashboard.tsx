@@ -43,7 +43,7 @@ const AnimatedPrice: React.FC<{ price: string }> = ({ price }) => {
       transition={{ duration: 1.5, ease: "easeInOut" }}
       className="text-sm font-semibold text-white font-mono leading-none inline-block origin-left"
     >
-      {price} TON
+      {price} GRAM
     </motion.span>
   );
 };
@@ -109,7 +109,7 @@ const WinningBidsTicker: React.FC<{ auctions: NFTItem[] }> = ({ auctions }) => {
                   {item.title}
                 </span>
                 <span className="text-[8.5px] text-zinc-400 font-bold uppercase tracking-wider mt-0.5 leading-none">
-                  LEAD BID: <span className="text-emerald-400 font-bold">{item.price} TON</span> BY <span className="text-blue-400 font-mono font-bold">{formatAddress(item.winner)}</span>
+                  LEAD BID: <span className="text-emerald-400 font-bold">{item.price} GRAM</span> BY <span className="text-blue-400 font-mono font-bold">{formatAddress(item.winner)}</span>
                 </span>
               </div>
             </div>
@@ -237,7 +237,7 @@ export const BidDashboard: React.FC = () => {
                       processingAutoBids.current[nft.id] = true;
                       
                       // Notify that auto-bid rule matches
-                      addNotification(`[Auto-Bid Engine] Matching current price on "${nft.title}" ... placing next increment of ${nextBidAmountStr} TON`, "info");
+                      addNotification(`[Auto-Bid Engine] Matching current price on "${nft.title}" ... placing next increment of ${nextBidAmountStr} GRAM`, "info");
                       
                       // Execute placement
                       const autoOffer = {
@@ -254,7 +254,7 @@ export const BidDashboard: React.FC = () => {
                             price: nextBidAmountStr,
                             offers: [autoOffer, ...currentNFTOffers]
                           }, true);
-                          addNotification(`[Auto-Bid Engine] Bid registered successfully at ${nextBidAmountStr} TON!`, "success");
+                          addNotification(`[Auto-Bid Engine] Bid registered successfully at ${nextBidAmountStr} GRAM!`, "success");
                         } catch (err) {
                           console.error("[Auto-Bid Engine] failed:", err);
                         } finally {
@@ -380,7 +380,7 @@ export const BidDashboard: React.FC = () => {
               >
                 <TrendingUp className="w-3.5 h-3.5" />
                 <span>
-                  New bid of <span className="text-white font-semibold">{recentBidEvent.price} TON</span> placed on &quot;{recentBidEvent.title}&quot; by {formatAddress(recentBidEvent.bidder)}!
+                  New bid of <span className="text-white font-semibold">{recentBidEvent.price} GRAM</span> placed on &quot;{recentBidEvent.title}&quot; by {formatAddress(recentBidEvent.bidder)}!
                 </span>
               </motion.div>
             )}
@@ -528,12 +528,12 @@ export const BidDashboard: React.FC = () => {
                             <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[8px] font-black text-muted-foreground/50">MATCH LIMIT</span>
                             <input 
                               type="number" 
-                              placeholder="Max TON price"
+                              placeholder="Max GRAM price"
                               value={autoBids[nft.id]?.maxPrice || ''}
                               onChange={(ev) => handleMaxPriceChange(nft.id, ev.target.value)}
                               className="w-full bg-zinc-950/80 text-white placeholder-muted-foreground/30 rounded-lg py-1.5 pl-20 pr-3.5 text-[10px] font-mono font-black focus:outline-none focus:ring-1 focus:ring-emerald-500/20 text-right [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                             />
-                            <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[8px] font-black text-emerald-400/80">TON</span>
+                            <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[8px] font-black text-emerald-400/80">GRAM</span>
                           </div>
                         </div>
                       )}

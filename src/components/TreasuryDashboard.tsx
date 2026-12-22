@@ -46,7 +46,7 @@ const AllocationRow = ({ allocation }: { allocation: GrantAllocation }) => (
       </div>
     </div>
     <div className="text-right">
-      <p className="text-sm font-black text-foreground">-{allocation.amount} TON</p>
+      <p className="text-sm font-black text-foreground">-{allocation.amount} GRAM</p>
       <div className="flex items-center gap-1 text-green-500 text-[10px] font-bold uppercase">
         <ShieldCheck size={10} />
         Distributed
@@ -101,19 +101,19 @@ const TreasuryDashboard: React.FC = () => {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <StatCard 
           title="Treasury Balance" 
-          value={`${stats?.balance?.toFixed(2) || '0.00'} TON`} 
+          value={`${stats?.balance?.toFixed(2) || '0.00'} GRAM`} 
           icon={DollarSign} 
           color="primary" 
         />
         <StatCard 
           title="Total Fees Collected" 
-          value={`${stats?.totalFeesCollected?.toFixed(2) || '0.00'} TON`} 
+          value={`${stats?.totalFeesCollected?.toFixed(2) || '0.00'} GRAM`} 
           icon={ArrowUpRight} 
           color="green" 
         />
         <StatCard 
           title="Total Grants Allocated" 
-          value={`${stats?.totalGrantsAllocated?.toFixed(2) || '0.00'} TON`} 
+          value={`${stats?.totalGrantsAllocated?.toFixed(2) || '0.00'} GRAM`} 
           icon={ArrowDownLeft} 
           color="amber" 
         />

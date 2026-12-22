@@ -137,7 +137,7 @@ export const CollectionsListScreen: React.FC = () => {
                   id: col.id,
                   name: col.name,
                   creator: col.creatorName,
-                  floorPrice: `${col.floorPrice} TON`,
+                  floorPrice: `${col.floorPrice} GRAM`,
                   volume: col.volume,
                   imageUrl: col.coverUrl,
                   itemCount: col.itemCount,

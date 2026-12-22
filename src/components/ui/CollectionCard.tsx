@@ -20,7 +20,7 @@ export function CollectionCard({
   id = "",
   name = "Collection",
   creator = "Creator",
-  floorPrice = "0 TON",
+  floorPrice = "0 GRAM",
   itemCount = 0,
   image = getPlaceholderImage("album"),
   isVerified = false,

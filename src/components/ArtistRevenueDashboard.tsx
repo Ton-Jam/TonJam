@@ -217,7 +217,7 @@ const ArtistRevenueDashboard: React.FC = () => {
             <p className="text-[9px] font-bold text-slate-500 uppercase tracking-[0.2em] mb-1">NFT Revenue</p>
             <div className="flex items-end gap-2">
               <h3 className="text-3xl font-black text-white font-mono">
-                {stats.totalEarnings.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} TON
+                {stats.totalEarnings.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} GRAM
               </h3>
             </div>
           </div>
@@ -235,7 +235,7 @@ const ArtistRevenueDashboard: React.FC = () => {
             <p className="text-[9px] font-bold text-slate-500 uppercase tracking-[0.2em] mb-1">Active Royalty Pool</p>
             <div className="flex items-end gap-2">
               <h3 className="text-3xl font-black text-white font-mono">
-                {stats.totalRoyalties.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} TON
+                {stats.totalRoyalties.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} GRAM
               </h3>
             </div>
           </div>

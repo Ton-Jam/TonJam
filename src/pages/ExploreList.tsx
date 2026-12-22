@@ -533,7 +533,7 @@ const ExploreList: React.FC = () => {
                     artistVerified={Boolean(item.artistVerified)}
                     imageUrl={item.imageUrl || item.coverUrl || getPlaceholderImage(`nft-${item.id}`)}
                     price={item.price !== undefined ? item.price : '1.0'}
-                    currency="TON"
+                    currency="GRAM"
                     type="nft"
                     edition={item.edition || 'NFT'}
                     isPlaying={isThisPlaying}

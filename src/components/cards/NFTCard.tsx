@@ -7,8 +7,8 @@ export interface NFTData {
   title: string;
   creator: string;
   imageUrl: string;
-  price: string; // Floor Price in TON
-  highestBid?: string; // Highest Bid in TON
+  price: string; // Floor Price in GRAM
+  highestBid?: string; // Highest Bid in GRAM
   ownersCount?: number;
   supplyTotal?: number;
   supplyMinted?: number;
@@ -62,7 +62,7 @@ export const NFTCard: React.FC<NFTCardProps> = ({
     owner: (nft as any).owner || (nft as any).creator,
     creator: (nft as any).creator || (nft as any).artist || '',
     artist: (nft as any).artist || (nft as any).creator || '',
-    price: (nft as any).price || '0 TON',
+    price: (nft as any).price || '0 GRAM',
     imageUrl: (nft as any).imageUrl || (nft as any).coverUrl || '',
     coverUrl: (nft as any).coverUrl || (nft as any).imageUrl || '',
     edition: (nft as any).edition || 'Limited Edition',

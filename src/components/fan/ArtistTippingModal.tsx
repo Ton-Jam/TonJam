@@ -53,7 +53,7 @@ export const ArtistTippingModal: React.FC<ArtistTippingModalProps> = ({
 
     // Check balance
     if (tokenType === "TON" && (userProfile.tonBalance || 5.0) < numAmount) {
-      toast.error("Insufficient TON balance");
+      toast.error("Insufficient GRAM balance");
       return;
     }
     if (tokenType === "JAM" && (userProfile.jamBalance || 200) < numAmount) {
@@ -188,8 +188,8 @@ export const ArtistTippingModal: React.FC<ArtistTippingModalProps> = ({
                       : "bg-[#050A24] text-[#9AA0AE] hover:bg-white/5"
                   }`}
                 >
-                  <img src={TON_LOGO} alt="TON" className="w-4 h-4 object-contain" />
-                  TON Coin
+                  <img src={TON_LOGO} alt="GRAM" className="w-4 h-4 object-contain" />
+                  GRAM
                 </button>
                 <button
                   type="button"

@@ -278,7 +278,7 @@ export const FilterSection: React.FC<FilterSectionProps> = ({
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-1.5">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                    <Label className="text-[9px] font-black uppercase tracking-widest text-zinc-100">Price Range (TON)</Label>
+                    <Label className="text-[9px] font-black uppercase tracking-widest text-zinc-100">Price Range (GRAM)</Label>
                   </div>
                   <span className="text-[9px] font-mono text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded font-black tracking-wide">
                     {filters.priceRange[0]} - {filters.priceRange[1]}

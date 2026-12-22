@@ -339,12 +339,12 @@ export const ArtistProfile: React.FC = () => {
               </button>
             )}
 
-            {/* Tip Artist in TON */}
+            {/* Tip Artist in GRAM */}
             <button 
               type="button"
               onClick={() => setShowTipModal(true)}
               className="px-4 py-2.5 rounded-full bg-[#00A3FF]/15 hover:bg-[#00A3FF]/25 text-[#00A3FF] text-xs sm:text-sm font-bold transition-all cursor-pointer active:scale-95 flex items-center gap-1.5 border-none"
-              title="Tip Artist in TON"
+              title="Tip Artist in GRAM"
             >
               <Coins className="w-4 h-4 text-[#00A3FF]" />
               <span>Tip</span>

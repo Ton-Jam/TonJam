@@ -239,7 +239,7 @@ export const WalletPayoutsTab: React.FC<WalletPayoutsTabProps> = ({ artist }) =>
             </div>
             <div className="space-y-0.5">
               <div className="text-2xl sm:text-3xl font-black text-white font-mono">
-                {totalEarningsTON} <span className="text-sm font-sans font-bold text-[#0098EA]">TON</span>
+                {totalEarningsTON} <span className="text-sm font-sans font-bold text-[#0098EA]">GRAM</span>
               </div>
               <span className="text-xs text-neutral-400 font-mono">≈ ${totalEarningsUSD} USD</span>
             </div>
@@ -252,7 +252,7 @@ export const WalletPayoutsTab: React.FC<WalletPayoutsTabProps> = ({ artist }) =>
             </div>
             <div className="space-y-0.5">
               <div className="text-2xl sm:text-3xl font-black text-white font-mono">
-                {streamingEarnings.toFixed(1)} <span className="text-sm font-sans font-bold text-[#1DB954]">TON</span>
+                {streamingEarnings.toFixed(1)} <span className="text-sm font-sans font-bold text-[#1DB954]">GRAM</span>
               </div>
               <span className="text-xs text-neutral-400">Verified stream settlements</span>
             </div>
@@ -265,7 +265,7 @@ export const WalletPayoutsTab: React.FC<WalletPayoutsTabProps> = ({ artist }) =>
             </div>
             <div className="space-y-0.5">
               <div className="text-2xl sm:text-3xl font-black text-white font-mono">
-                {nftEarnings.toFixed(1)} <span className="text-sm font-sans font-bold text-purple-400">TON</span>
+                {nftEarnings.toFixed(1)} <span className="text-sm font-sans font-bold text-purple-400">GRAM</span>
               </div>
               <span className="text-xs text-neutral-400">Primary & secondary creator royalties</span>
             </div>
@@ -278,7 +278,7 @@ export const WalletPayoutsTab: React.FC<WalletPayoutsTabProps> = ({ artist }) =>
             </div>
             <div className="space-y-2">
               <div className="text-2xl sm:text-3xl font-black text-white font-mono">
-                {pendingBalance.toFixed(2)} <span className="text-sm font-sans font-bold text-amber-400">TON</span>
+                {pendingBalance.toFixed(2)} <span className="text-sm font-sans font-bold text-amber-400">GRAM</span>
               </div>
               <span className="text-xs text-neutral-500 block">
                 {pendingBalance > 0 ? "Available in creator pool" : "No pending settlement"}
@@ -389,7 +389,7 @@ export const WalletPayoutsTab: React.FC<WalletPayoutsTabProps> = ({ artist }) =>
                     <div className="text-left sm:text-right shrink-0">
                       <div className="text-sm sm:text-base font-black text-white font-mono flex items-center sm:justify-end gap-1">
                         <span className="text-[#1DB954]">+{tx.amountTON.toFixed(2)}</span>
-                        <span className="text-xs font-bold text-neutral-400">TON</span>
+                        <span className="text-xs font-bold text-neutral-400">GRAM</span>
                       </div>
                       <span className="text-[11px] text-neutral-400 font-mono block">
                         ≈ ${tx.amountUSD.toFixed(2)} USD

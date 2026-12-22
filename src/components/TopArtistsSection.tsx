@@ -415,7 +415,7 @@ export const TopArtistsSection: React.FC<TopArtistsSectionProps> = ({
                   </div>
                   <div className="flex items-center gap-1.5 text-xs font-semibold text-[#0088CC] font-mono">
                     <img src={TON_LOGO} alt="TON" className="w-3.5 h-3.5 shrink-0 opacity-80" />
-                    <span>{creator.volumeTON.toLocaleString()} TON</span>
+                    <span>{creator.volumeTON.toLocaleString()} GRAM</span>
                   </div>
                   <div className="flex items-center justify-between text-[8px] font-medium text-white/50 uppercase tracking-wider pt-0.5">
                     <span>{creator.activeNFTsCount} Listed</span>
@@ -477,7 +477,7 @@ export const TopArtistsSection: React.FC<TopArtistsSectionProps> = ({
                 <div className="w-full bg-[#101010] rounded-[5px] p-2 space-y-1 text-center border border-white/5">
                   <div className="text-xs font-semibold text-[#0088CC] font-mono flex items-center justify-center gap-1">
                     <img src={TON_LOGO} alt="TON" className="w-3 h-3 opacity-80" />
-                    <span>{creator.volumeTON.toLocaleString()} TON</span>
+                    <span>{creator.volumeTON.toLocaleString()} GRAM</span>
                   </div>
                   <div className="flex items-center justify-between text-[8px] font-medium text-white/50 uppercase tracking-wider px-0.5">
                     <span>{creator.activeNFTsCount} NFTs</span>

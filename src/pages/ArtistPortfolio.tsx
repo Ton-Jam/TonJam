@@ -520,7 +520,7 @@ export default function ArtistPortfolio() {
                         </span>
                         <div className="flex items-center gap-1">
                           <span className="text-xs font-black text-cyan-400">{nft.price}</span>
-                          <span className="text-[8px] font-black text-zinc-600 uppercase">TON</span>
+                          <span className="text-[8px] font-black text-zinc-600 uppercase">GRAM</span>
                         </div>
                       </div>
                     </div>

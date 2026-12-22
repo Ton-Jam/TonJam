@@ -34,14 +34,14 @@ const STREAMS_DATA = [
 ];
 
 const TOP_SONGS = [
-  { title: 'Supersonic Frequencies', streams: 124500, royalties: '124.5 TON' },
-  { title: 'Midnight Grid Runner', streams: 84300, royalties: '84.3 TON' },
-  { title: 'Deep Cyber Bass', streams: 32100, royalties: '32.1 TON' }
+  { title: 'Supersonic Frequencies', streams: 124500, royalties: '124.5 GRAM' },
+  { title: 'Midnight Grid Runner', streams: 84300, royalties: '84.3 GRAM' },
+  { title: 'Deep Cyber Bass', streams: 32100, royalties: '32.1 GRAM' }
 ];
 
 const RECENT_SALES = [
-  { nftName: 'Sonic Resonance #04', buyer: '@ton_whale', price: '15.0 TON', time: '2h ago' },
-  { nftName: 'Sonic Resonance #02', buyer: '@krupy_fan', price: '15.0 TON', time: '1d ago' },
+  { nftName: 'Sonic Resonance #04', buyer: '@ton_whale', price: '15.0 GRAM', time: '2h ago' },
+  { nftName: 'Sonic Resonance #02', buyer: '@krupy_fan', price: '15.0 GRAM', time: '1d ago' },
 ];
 
 export const ArtistDashboardCard: React.FC<ArtistDashboardCardProps> = ({
@@ -60,7 +60,7 @@ export const ArtistDashboardCard: React.FC<ArtistDashboardCardProps> = ({
               Total Revenue
             </p>
             <h4 className="text-lg font-bold font-mono tracking-tight text-[#0052FF]">
-              382.4 TON
+              382.4 GRAM
             </h4>
           </div>
           <span className="text-[9px] font-bold text-emerald-400 flex items-center gap-1 mt-2">
@@ -74,7 +74,7 @@ export const ArtistDashboardCard: React.FC<ArtistDashboardCardProps> = ({
               NFT Royalties
             </p>
             <h4 className="text-lg font-bold font-mono tracking-tight text-white">
-              145.2 TON
+              145.2 GRAM
             </h4>
           </div>
           <span className="text-[9px] font-bold text-emerald-400 flex items-center gap-1 mt-2">

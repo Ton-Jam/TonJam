@@ -358,8 +358,8 @@ export const UIKitShowcase: React.FC = () => {
                         title: getNftTrack(1).title,
                         creator: getNftTrack(1).artist || 'TonJam Artist',
                         imageUrl: getNftTrack(1).coverUrl || getPlaceholderImage('nft'),
-                        currentBid: '0 TON',
-                        floorPrice: '0 TON',
+                        currentBid: '0 GRAM',
+                        floorPrice: '0 GRAM',
                       }} 
                     />
                   </div>
@@ -659,7 +659,7 @@ export const UIKitShowcase: React.FC = () => {
             {activeTab === 'home' && (
               <div className="space-y-10">
                 <HeroBanner 
-                  title="Discover the Web3 Soundscape of TON" 
+                  title="Discover the Web3 Soundscape of GRAM" 
                   subtitle="Collect music NFTs, support creators directly, sync listen with friends on Telegram, and claim daily gas-back royalty promotions!" 
                 />
 
@@ -675,7 +675,7 @@ export const UIKitShowcase: React.FC = () => {
                   <div className="space-y-4">
                     <h4 className="text-xs font-black text-[#9AA0AE] uppercase tracking-widest">Quick Dashboard Actions</h4>
                     <TrendingBanner title="Future Funk Synthwave is Charting #1" tagline="Over 1.2M collective sync streams generated this week!" />
-                    <QuickActionCard title="Liquidity Exchange" description="Trade your $JAM tokens for $TON instantly using our low fee automated DEX swaps." actionText="SWAP TOKENS" />
+                    <QuickActionCard title="Liquidity Exchange" description="Trade your $JAM tokens for $GRAM instantly using our low fee automated DEX swaps." actionText="SWAP TOKENS" />
                   </div>
                 </div>
 

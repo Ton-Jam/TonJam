@@ -262,7 +262,7 @@ const NFTDetail: React.FC = () => {
       });
       import("sonner").then(({ toast }) => {
         toast.success("Price Alert Enabled", {
-          description: `Alert set if ${effectiveNft.title} drops ${priceAlertPercent}% (≤ ${targetPrice} TON).`,
+          description: `Alert set if ${effectiveNft.title} drops ${priceAlertPercent}% (≤ ${targetPrice} GRAM).`,
         });
       });
     } else {
@@ -303,7 +303,7 @@ const NFTDetail: React.FC = () => {
 
     import("sonner").then(({ toast }) => {
       toast.success(`Alert Threshold: -${percent}%`, {
-        description: `Target updated to ≤ ${targetPrice} TON.`,
+        description: `Target updated to ≤ ${targetPrice} GRAM.`,
       });
     });
   };
@@ -467,7 +467,7 @@ const NFTDetail: React.FC = () => {
 
   const handleTip = async (amount: number) => {
     if (!amount || amount <= 0 || isNaN(amount)) {
-      addNotification("Enter a valid TON tip amount.", "warning");
+      addNotification("Enter a valid GRAM tip amount.", "warning");
       return;
     }
 
@@ -1137,7 +1137,7 @@ const NFTDetail: React.FC = () => {
 
                         <div className="flex items-center gap-2 shrink-0">
                           <span className="text-sm font-black font-mono tabular-nums text-white">
-                            {o.price} TON
+                            {o.price} GRAM
                           </span>
                           {isOwner && (
                             <div className="flex items-center gap-1.5 ml-2">
@@ -1364,7 +1364,7 @@ const NFTDetail: React.FC = () => {
         )}
       </div>
 
-      {/* Tip Artist Modal (TON) */}
+      {/* Tip Artist Modal (GRAM) */}
       <AnimatePresence>
         {isTipping && (
           <motion.div
@@ -1391,7 +1391,7 @@ const NFTDetail: React.FC = () => {
                       Tip {effectiveNft.creator}
                     </h3>
                     <p className="text-xs text-[var(--tj-color-text-secondary,#C2C7CD)]">
-                      Send direct TON support to the creator
+                      Send direct GRAM support to the creator
                     </p>
                   </div>
                 </div>
@@ -1418,7 +1418,7 @@ const NFTDetail: React.FC = () => {
                         : "bg-[var(--tj-color-surface-elevated,#111F36)] text-slate-300 hover:text-white"
                     )}
                   >
-                    {preset} TON
+                    {preset} GRAM
                   </button>
                 ))}
               </div>
@@ -1434,7 +1434,7 @@ const NFTDetail: React.FC = () => {
                     onChange={(e) => setCustomTipAmount(e.target.value)}
                     className="w-full bg-transparent text-base font-mono font-bold text-white outline-none border-0"
                     placeholder="1.0"
-                    aria-label="Tip amount in TON"
+                    aria-label="Tip amount in GRAM"
                   />
                 </div>
                 {typeof tonUsdRate === "number" && tonUsdRate > 0 && (
@@ -1449,7 +1449,7 @@ const NFTDetail: React.FC = () => {
                 onClick={() => handleTip(parseFloat(customTipAmount))}
                 className="w-full py-3.5 rounded-[var(--tj-radius-md,8px)] bg-[var(--tj-color-brand-primary,#00B4D8)] hover:bg-[var(--tj-color-brand-hover,#21C2E8)] text-white text-xs font-bold uppercase tracking-wider transition-colors border-0 cursor-pointer"
               >
-                Send {customTipAmount || "0"} TON Tip
+                Send {customTipAmount || "0"} GRAM Tip
               </button>
             </motion.div>
           </motion.div>

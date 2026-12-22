@@ -62,7 +62,7 @@ export const ActivityCard: React.FC = () => {
           ? (tx.type as 'nft_purchase' | 'nft_sale')
           : 'share',
       title: tx.type.replace(/_/g, ' ').replace(/\b\w/g, (l) => l.toUpperCase()),
-      description: tx.trackTitle || `${tx.amount || 0} TON`,
+      description: tx.trackTitle || `${tx.amount || 0} GRAM`,
       timestamp: tx.timestamp ? new Date(tx.timestamp).toLocaleDateString() : 'Recent',
     }));
 

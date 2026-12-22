@@ -148,7 +148,7 @@ export const PriceSparkline: React.FC<PriceSparklineProps> = ({ basePrice, histo
           }`}
         >
           {hoveredPrice !== null ? (
-            `${hoveredPrice.toFixed(2)} TON`
+            `${hoveredPrice.toFixed(2)} GRAM`
           ) : (
             `${changePercent >= 0 ? "+" : ""}${changePercent}%`
           )}

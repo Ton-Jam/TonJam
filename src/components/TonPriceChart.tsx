@@ -19,7 +19,7 @@ export function TonPriceChart() {
         {currentPrice}
       </span>
       <span className="text-[10px] font-bold text-[#00D4FF] uppercase">
-        TON
+        GRAM
       </span>
     </div>
   );

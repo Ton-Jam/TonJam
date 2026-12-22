@@ -53,7 +53,7 @@ export const TrendingNFTSection: React.FC<TrendingNFTSectionProps> = ({ nfts, ti
                 <div className="flex justify-between items-center pt-2 mt-2">
                   <div className="space-y-0.5">
                     <p className="text-[7.5px] font-mono text-slate-500 uppercase tracking-wider">VALUE</p>
-                    <p className="text-[10px] font-mono font-extrabold text-white">{nft.price} TON</p>
+                    <p className="text-[10px] font-mono font-extrabold text-white">{nft.price} GRAM</p>
                   </div>
                   <div className="text-right space-y-0.5">
                     <p className="text-[7.5px] font-mono text-slate-500 uppercase tracking-wider">SUPPLY</p>

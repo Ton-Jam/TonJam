@@ -45,9 +45,9 @@ export interface SecondarySaleRecord {
   nftId: string;
   nftTitle: string;
   nftImageUrl: string;
-  resellPrice: number; // in TON
+  resellPrice: number; // in GRAM
   royaltyRate: number; // e.g. 0.075 for 7.5%
-  royaltyAmount: number; // in TON
+  royaltyAmount: number; // in GRAM
   seller: string;
   buyer: string;
   timestamp: string;
@@ -218,7 +218,7 @@ export const RoyaltyStatusCard: React.FC<RoyaltyStatusCardProps> = ({
         : userAddress;
 
       addNotification(
-        `Withdrawal of ${amountToWithdraw.toFixed(2)} TON secondary market royalties sent to wallet ${shortAddr}.`,
+        `Withdrawal of ${amountToWithdraw.toFixed(2)} GRAM secondary market royalties sent to wallet ${shortAddr}.`,
         'success'
       );
     } catch (err: any) {
@@ -243,9 +243,9 @@ export const RoyaltyStatusCard: React.FC<RoyaltyStatusCardProps> = ({
     const headers = [
       'Transaction ID',
       'NFT Title',
-      'Resell Price (TON)',
+      'Resell Price (GRAM)',
       'Royalty Rate (%)',
-      'Royalty Amount (TON)',
+      'Royalty Amount (GRAM)',
       'Royalty Amount (USD)',
       'Seller Address',
       'Buyer Address',
@@ -353,7 +353,7 @@ export const RoyaltyStatusCard: React.FC<RoyaltyStatusCardProps> = ({
             ) : (
               <>
                 <ArrowDownToLine className="w-3.5 h-3.5 text-black" />
-                <span>Withdraw All ({withdrawableAmountTON.toFixed(2)} TON)</span>
+                <span>Withdraw All ({withdrawableAmountTON.toFixed(2)} GRAM)</span>
               </>
             )}
           </Button>
@@ -379,7 +379,7 @@ export const RoyaltyStatusCard: React.FC<RoyaltyStatusCardProps> = ({
               <span className="text-3xl font-black font-mono text-emerald-300">
                 {pendingPayoutTON.toFixed(2)}
               </span>
-              <span className="text-xs font-bold text-emerald-400">TON</span>
+              <span className="text-xs font-bold text-emerald-400">GRAM</span>
             </div>
             <p className="text-[11px] font-mono text-white/50 mt-1">
               ≈ ${(pendingPayoutTON * tonPriceUsd).toFixed(2)} USD
@@ -399,7 +399,7 @@ export const RoyaltyStatusCard: React.FC<RoyaltyStatusCardProps> = ({
             ) : (
               <>
                 <ArrowDownToLine className="w-4 h-4 text-black font-bold" />
-                <span>Withdraw All ({pendingPayoutTON.toFixed(2)} TON)</span>
+                <span>Withdraw All ({pendingPayoutTON.toFixed(2)} GRAM)</span>
               </>
             )}
           </Button>
@@ -420,7 +420,7 @@ export const RoyaltyStatusCard: React.FC<RoyaltyStatusCardProps> = ({
               <span className="text-3xl font-black font-mono text-cyan-300">
                 {settledPayoutTON.toFixed(2)}
               </span>
-              <span className="text-xs font-bold text-cyan-400">TON</span>
+              <span className="text-xs font-bold text-cyan-400">GRAM</span>
             </div>
             <p className="text-[11px] font-mono text-white/50 mt-1">
               ≈ ${(settledPayoutTON * tonPriceUsd).toFixed(2)} USD
@@ -449,7 +449,7 @@ export const RoyaltyStatusCard: React.FC<RoyaltyStatusCardProps> = ({
               <span className="text-2xl font-black font-mono text-white">
                 {totalSecondaryVolumeTON.toFixed(1)}
               </span>
-              <span className="text-xs font-bold text-purple-400">TON Volume</span>
+              <span className="text-xs font-bold text-purple-400">GRAM Volume</span>
             </div>
             <p className="text-[11px] text-white/50 mt-1">
               {salesHistory.length} Total Secondary Resales Logged
@@ -614,12 +614,12 @@ export const RoyaltyStatusCard: React.FC<RoyaltyStatusCardProps> = ({
               <div className="flex items-center justify-between sm:justify-end gap-6 border-t sm:border-t-0 border-white/5 pt-2 sm:pt-0">
                 <div className="text-left sm:text-right">
                   <span className="text-[9px] font-black uppercase tracking-wider text-white/40 block">Resell Price</span>
-                  <span className="text-xs font-mono font-bold text-white">{sale.resellPrice} TON</span>
+                  <span className="text-xs font-mono font-bold text-white">{sale.resellPrice} GRAM</span>
                 </div>
 
                 <div className="text-left sm:text-right">
                   <span className="text-[9px] font-black uppercase tracking-wider text-emerald-400 block">Royalty ({sale.royaltyRate * 100}%)</span>
-                  <span className="text-xs font-mono font-black text-emerald-300">+{sale.royaltyAmount.toFixed(3)} TON</span>
+                  <span className="text-xs font-mono font-black text-emerald-300">+{sale.royaltyAmount.toFixed(3)} GRAM</span>
                 </div>
 
                 {/* Status Badge */}

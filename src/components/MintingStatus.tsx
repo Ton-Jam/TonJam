@@ -455,7 +455,7 @@ export const MintingStatus: React.FC<MintingStatusProps> = ({
 
                         <div className="flex items-center justify-between gap-2 text-zinc-400">
                           <span>Network Fee (Estimated):</span>
-                          <span className="text-white font-bold">~0.05 TON ($0.28 USD)</span>
+                          <span className="text-white font-bold">~0.05 GRAM ($0.28 USD)</span>
                         </div>
                       </div>
 

@@ -68,7 +68,7 @@ export const NFTPurchaseConfirmationDialog: React.FC<NFTPurchaseConfirmationDial
   const rawPriceNum = useMemo(() => {
     if (!nft.price) return 0;
     if (typeof nft.price === 'number') return nft.price;
-    const cleaned = String(nft.price).replace(/,/g, '').replace(/ TON/gi, '').trim();
+    const cleaned = String(nft.price).replace(/,/g, '').replace(/\s*(TON|GRAMS?)/gi, '').trim();
     const parsed = parseFloat(cleaned);
     return isNaN(parsed) ? 0 : parsed;
   }, [nft.price]);
@@ -139,7 +139,7 @@ export const NFTPurchaseConfirmationDialog: React.FC<NFTPurchaseConfirmationDial
             {/* Live TON Rate Badge */}
             <div className="flex items-center gap-1 px-2.5 py-0.5 rounded-[8px] bg-[#142036] border-2 border-[rgba(192,192,192,0.22)] text-[#C2C7CD] text-[10px] font-mono">
               <TrendingUp className="w-3 h-3 text-[#00B4D8]" />
-              <span>1 TON ≈ {formatFiat(1)}</span>
+              <span>1 GRAM ≈ {formatFiat(1)}</span>
             </div>
           </div>
 
@@ -190,7 +190,7 @@ export const NFTPurchaseConfirmationDialog: React.FC<NFTPurchaseConfirmationDial
           <div className="flex justify-between items-center text-xs">
             <span className="text-[#8C8C8C]">NFT Price</span>
             <div className="text-right">
-              <span className="font-mono text-[#FFFFFF] font-bold">{rawPriceNum.toFixed(2)} TON</span>
+              <span className="font-mono text-[#FFFFFF] font-bold">{rawPriceNum.toFixed(2)} GRAM</span>
               <span className="text-[10px] text-[#8C8C8C] block font-mono">≈ {formatFiat(rawPriceNum)}</span>
             </div>
           </div>
@@ -198,7 +198,7 @@ export const NFTPurchaseConfirmationDialog: React.FC<NFTPurchaseConfirmationDial
           <div className="flex justify-between items-center text-xs">
             <span className="text-[#8C8C8C]">Platform Fee (5%)</span>
             <div className="text-right">
-              <span className="font-mono text-[#C2C7CD]">+{platformFeeNum.toFixed(2)} TON</span>
+              <span className="font-mono text-[#C2C7CD]">+{platformFeeNum.toFixed(2)} GRAM</span>
               <span className="text-[10px] text-[#8C8C8C] block font-mono">≈ {formatFiat(platformFeeNum)}</span>
             </div>
           </div>
@@ -206,7 +206,7 @@ export const NFTPurchaseConfirmationDialog: React.FC<NFTPurchaseConfirmationDial
           <div className="flex justify-between items-center text-xs">
             <span className="text-[#8C8C8C]">Network Fee</span>
             <div className="text-right">
-              <span className="font-mono text-[#C2C7CD]">~{networkFeeNum.toFixed(2)} TON</span>
+              <span className="font-mono text-[#C2C7CD]">~{networkFeeNum.toFixed(2)} GRAM</span>
               <span className="text-[10px] text-[#8C8C8C] block font-mono">≈ {formatFiat(networkFeeNum)}</span>
             </div>
           </div>
@@ -245,7 +245,7 @@ export const NFTPurchaseConfirmationDialog: React.FC<NFTPurchaseConfirmationDial
               <div className="flex items-center justify-end gap-1.5">
                 <img src={TON_LOGO} alt="TON" className="w-4 h-4" />
                 <span className="font-mono text-[#FFFFFF] font-black text-lg sm:text-xl leading-none">
-                  {totalTon.toFixed(2)} TON
+                  {totalTon.toFixed(2)} GRAM
                 </span>
               </div>
               <div className="mt-1 text-xs font-mono font-bold text-[#00B4D8]">

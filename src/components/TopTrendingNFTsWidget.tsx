@@ -69,7 +69,7 @@ export const TopTrendingNFTsWidget: React.FC = () => {
         <div className="bg-[#1c1c1e]/90 backdrop-blur-md p-3 rounded-xl shadow-xl">
           <p className="font-bold text-white text-sm mb-1">{data.fullTitle}</p>
           <p className="text-[10px] text-slate-400 font-medium uppercase tracking-widest">
-            {payload[0].value.toLocaleString()} {hasSales ? 'TON Volume' : 'Views'}
+            {payload[0].value.toLocaleString()} {hasSales ? 'GRAM Volume' : 'Views'}
           </p>
         </div>
       );

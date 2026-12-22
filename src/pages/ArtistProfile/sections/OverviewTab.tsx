@@ -63,7 +63,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
   return (
     <div className="space-y-10 animate-in fade-in" id="tonjam-overview-tab">
       
-      {/* 0. TON ROYALTY & AUTOMATIC PAYOUT BANNER (Dark Glass, No Border Lines) */}
+      {/* 0. GRAM ROYALTY & AUTOMATIC PAYOUT BANNER (Dark Glass, No Border Lines) */}
       <div 
         onClick={() => onNavigateToTab("payouts")}
         className="bg-transparent hover:bg-white/[0.03] backdrop-blur-none rounded-[4px] py-4 px-1 cursor-pointer transition-all flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-none group border-0"
@@ -94,7 +94,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
         <div className="flex items-center gap-3 self-end md:self-center shrink-0">
           <div className="text-right hidden sm:block">
             <span className="text-xs font-bold text-white font-mono block">
-              {(artist?.earnings?.total || 0).toFixed(1)} TON Paid
+              {(artist?.earnings?.total || 0).toFixed(1)} GRAM Paid
             </span>
             <span className="text-[10px] text-neutral-400">View Royalty Splits & Ledger</span>
           </div>

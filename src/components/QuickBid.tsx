@@ -68,7 +68,7 @@ export const QuickBid: React.FC<QuickBidProps> = ({ nft, className, onBidPlaced 
 
     const value = parseFloat(selectedBid);
     if (isNaN(value) || value < parseFloat(minBid)) {
-      addNotification(`Bid is below acceptable minimum of ${minBid} TON.`, "warning");
+      addNotification(`Bid is below acceptable minimum of ${minBid} GRAM.`, "warning");
       return;
     }
 
@@ -83,7 +83,7 @@ export const QuickBid: React.FC<QuickBidProps> = ({ nft, className, onBidPlaced 
   const confirmBid = async () => {
     setIsConfirmOpen(false);
     setIsProcessing(true);
-    addNotification(`Initiating Quick Bid of ${selectedBid} TON via connected wallet...`, "info");
+    addNotification(`Initiating Quick Bid of ${selectedBid} GRAM via connected wallet...`, "info");
 
     try {
       // Execute simulated wallet call standard for TON network
@@ -103,7 +103,7 @@ export const QuickBid: React.FC<QuickBidProps> = ({ nft, className, onBidPlaced 
         offers: [newOffer, ...(nft.offers || [])],
       });
 
-      addNotification(`Quick Bid of ${selectedBid} TON successfully secured!`, "success");
+      addNotification(`Quick Bid of ${selectedBid} GRAM successfully secured!`, "success");
       
       if (onBidPlaced) {
         onBidPlaced();
@@ -127,7 +127,7 @@ export const QuickBid: React.FC<QuickBidProps> = ({ nft, className, onBidPlaced 
         </div>
         {userAddress && (
           <span className="text-[8px] font-bold text-zinc-500 font-mono">
-            BAL: {walletBalance.toFixed(2)} TON
+            BAL: {walletBalance.toFixed(2)} GRAM
           </span>
         )}
       </div>
@@ -160,7 +160,7 @@ export const QuickBid: React.FC<QuickBidProps> = ({ nft, className, onBidPlaced 
             SELECTED ACTION STREAM
           </span>
           <span className="text-lg font-black font-mono text-zinc-100">
-            {selectedBid} <span className="text-[10px] font-bold text-blue-400">TON</span>
+            {selectedBid} <span className="text-[10px] font-bold text-blue-400">GRAM</span>
           </span>
         </div>
 

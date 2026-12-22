@@ -276,7 +276,7 @@ export const ProfileHeader: React.FC<ProfileHeaderProps> = ({
                       className="min-h-[44px] px-5 py-2.5 bg-amber-400 hover:bg-amber-300 text-black font-black text-xs uppercase tracking-wider rounded-full transition-colors flex items-center gap-1.5 cursor-pointer"
                     >
                       <Zap className="w-4 h-4 fill-current" />
-                      <span>Tip TON</span>
+                      <span>Tip GRAM</span>
                     </motion.button>
                   )}
                 </>

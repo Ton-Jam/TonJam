@@ -171,7 +171,7 @@ export const LatestMarketActivity: React.FC = () => {
                         {tx.salePrice}
                       </span>
                       <span className="text-[9px] font-bold text-[#0098EA]">
-                        {tx.priceCurrency}
+                        {tx.priceCurrency === 'TON' ? 'GRAM' : tx.priceCurrency}
                       </span>
                     </div>
                   </div>

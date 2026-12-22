@@ -302,7 +302,7 @@ export const ArtistDashboardTab: React.FC<{ totalEarnings: number }> = ({ totalE
       const response = await authFetch(url);
       const result = await response.json();
       const records = result.data || [];
-      const headers = ['Date', 'Collaborator', 'Amount (TON)', 'TX Hash'];
+      const headers = ['Date', 'Collaborator', 'Amount (GRAM)', 'TX Hash'];
       const rows = records.map((entry: any) => [entry.date, entry.collaborator, entry.amount, entry.txHash]);
       const csvContent = [headers, ...rows].map(row => row.join(',')).join('\n');
       const blob = new Blob([csvContent], { type: 'text/csv' });
@@ -492,7 +492,7 @@ export const ArtistDashboardTab: React.FC<{ totalEarnings: number }> = ({ totalE
 
     setIsProcessingPayouts(true);
     setPayoutStatus('simulating');
-    setPayoutLogs(['[INFO] Initializing payout settlement sequence...', '[INFO] Total pending pool for settlement: ' + pendingBalance.toFixed(2) + ' TON']);
+    setPayoutLogs(['[INFO] Initializing payout settlement sequence...', '[INFO] Total pending pool for settlement: ' + pendingBalance.toFixed(2) + ' GRAM']);
 
     try {
       setPayoutStatus('broadcasting');
@@ -512,7 +512,7 @@ export const ArtistDashboardTab: React.FC<{ totalEarnings: number }> = ({ totalE
       });
 
       shares.forEach(s => {
-        setPayoutLogs(prev => [...prev, `  - ${s.name}: ${s.percentage}% -> allocating ${s.amount.toFixed(4)} TON to ${s.address.slice(0, 8)}...${s.address.slice(-6)}`]);
+        setPayoutLogs(prev => [...prev, `  - ${s.name}: ${s.percentage}% -> allocating ${s.amount.toFixed(4)} GRAM to ${s.address.slice(0, 8)}...${s.address.slice(-6)}`]);
       });
 
       setPayoutLogs(prev => [...prev, '[INFO] Executing atomic Firestore batch settlement...']);
@@ -550,7 +550,7 @@ export const ArtistDashboardTab: React.FC<{ totalEarnings: number }> = ({ totalE
         serverTimestamp: serverTimestamp(),
         participants,
         txHash: settlementId,
-        notes: `Batch Royalty Payout of ${pendingBalance.toFixed(2)} TON distributed to ${shares.length} stakeholders.`
+        notes: `Batch Royalty Payout of ${pendingBalance.toFixed(2)} GRAM distributed to ${shares.length} stakeholders.`
       };
       batch.set(txRef, txData);
 
@@ -560,7 +560,7 @@ export const ArtistDashboardTab: React.FC<{ totalEarnings: number }> = ({ totalE
       setPayoutLogs(prev => [...prev, '[SUCCESS] Settlement recorded!', `[SUCCESS] Reference ID: ${settlementId}`]);
       setPendingBalance(0);
       setNotifications(prev => [
-        { id: settlementId, message: `Settled ${pendingBalance.toFixed(2)} TON across ${shares.length} stakeholders`, timestamp: 'Just now' },
+        { id: settlementId, message: `Settled ${pendingBalance.toFixed(2)} GRAM across ${shares.length} stakeholders`, timestamp: 'Just now' },
         ...prev
       ]);
 
@@ -568,7 +568,7 @@ export const ArtistDashboardTab: React.FC<{ totalEarnings: number }> = ({ totalE
         userId: user?.uid || 'all',
         type: 'general',
         title: 'Payout Complete',
-        message: `Recorded payout settlement of ${pendingBalance.toFixed(2)} TON.`,
+        message: `Recorded payout settlement of ${pendingBalance.toFixed(2)} GRAM.`,
       });
 
       fetchRoyaltyAudit();
@@ -598,7 +598,7 @@ export const ArtistDashboardTab: React.FC<{ totalEarnings: number }> = ({ totalE
                         userId: user.uid,
                         type: 'general',
                         title: '⚠️ Royalty Outlier Detected',
-                        message: `Flagged: ${outlier.entry.amount} TON paid to ${outlier.entry.collaborator} deviates from mean by ${outlier.zScore}x standard deviations!`,
+                        message: `Flagged: ${outlier.entry.amount} GRAM paid to ${outlier.entry.collaborator} deviates from mean by ${outlier.zScore}x standard deviations!`,
                     });
                 }
             });
@@ -626,7 +626,7 @@ export const ArtistDashboardTab: React.FC<{ totalEarnings: number }> = ({ totalE
             userId: user.uid,
             type: 'general',
             title: 'Revenue Milestone!',
-            message: `Congratulations! Your monthly revenue has exceeded ${preferences.revenueThreshold} TON.`,
+            message: `Congratulations! Your monthly revenue has exceeded ${preferences.revenueThreshold} GRAM.`,
         });
         hasAlerted.current = true;
     }
@@ -792,7 +792,7 @@ export const ArtistDashboardTab: React.FC<{ totalEarnings: number }> = ({ totalE
         <>
           {/* Stats Grid */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-              <MetricCard title="Total Earnings" value={`${totalEarnings.toLocaleString()} TON`} sub={`${artistNFTs.length} NFTs published`} isPulsing={isEarningsPulsing} />
+              <MetricCard title="Total Earnings" value={`${totalEarnings.toLocaleString()} GRAM`} sub={`${artistNFTs.length} NFTs published`} isPulsing={isEarningsPulsing} />
               <MetricCard
                 title="Top Performing Track"
                 value={(() => {
@@ -852,7 +852,7 @@ export const ArtistDashboardTab: React.FC<{ totalEarnings: number }> = ({ totalE
                 <p className="text-[8px] font-black text-zinc-500 uppercase tracking-widest mb-1">Secondary Royalties Collected</p>
                 <div className="flex items-baseline gap-1.5">
                   <span className="text-2xl font-black text-white font-mono">{totalSecRoyalties.toFixed(2)}</span>
-                  <span className="text-xs font-bold text-blue-400 uppercase">TON</span>
+                  <span className="text-xs font-bold text-blue-400 uppercase">GRAM</span>
                 </div>
                 <p className="text-[9px] text-zinc-500/80 font-bold mt-1">~${(totalSecRoyalties * 7.5).toFixed(2)} USD</p>
               </div>
@@ -861,7 +861,7 @@ export const ArtistDashboardTab: React.FC<{ totalEarnings: number }> = ({ totalE
                 <p className="text-[8px] font-black text-zinc-500 uppercase tracking-widest mb-1">Total Secondary Volume</p>
                 <div className="flex items-baseline gap-1.5">
                   <span className="text-2xl font-black text-white font-mono">{totalSecVolume.toFixed(2)}</span>
-                  <span className="text-xs font-bold text-blue-400 uppercase">TON</span>
+                  <span className="text-xs font-bold text-blue-400 uppercase">GRAM</span>
                 </div>
                 <p className="text-[9px] text-zinc-500/80 font-bold mt-1">Across {filteredSecTransactions.length} unique resales</p>
               </div>
@@ -872,7 +872,7 @@ export const ArtistDashboardTab: React.FC<{ totalEarnings: number }> = ({ totalE
                   <span className="text-2xl font-black text-blue-400 font-mono">5.0%</span>
                   <span className="text-xs font-bold text-zinc-500 uppercase">SPLIT</span>
                 </div>
-                <p className="text-[9px] text-zinc-500/80 font-bold mt-1">Average Payout: {avgSecRoyalty.toFixed(2)} TON</p>
+                <p className="text-[9px] text-zinc-500/80 font-bold mt-1">Average Payout: {avgSecRoyalty.toFixed(2)} GRAM</p>
               </div>
             </div>
 
@@ -916,7 +916,7 @@ export const ArtistDashboardTab: React.FC<{ totalEarnings: number }> = ({ totalE
                           <h4 className="text-xs font-black uppercase tracking-wide text-white">{tx.nftName}</h4>
                           <p className="text-[9px] text-zinc-500 font-bold flex items-center gap-1.5 mt-0.5">
                             <Clock className="w-3 h-3 text-zinc-600" />
-                            {tx.date} • Sale Price: <span className="text-white font-mono">{tx.salePrice} TON</span>
+                            {tx.date} • Sale Price: <span className="text-white font-mono">{tx.salePrice} GRAM</span>
                           </p>
                         </div>
                       </div>
@@ -937,7 +937,7 @@ export const ArtistDashboardTab: React.FC<{ totalEarnings: number }> = ({ totalE
                         </div>
                         <div className="flex items-center gap-1.5 mt-0.5">
                           <span className="text-[9px] font-black text-emerald-500 uppercase tracking-widest bg-emerald-500/10 px-2 py-0.5 rounded-md">
-                            +{tx.royalty.toFixed(2)} TON Earned
+                            +{tx.royalty.toFixed(2)} GRAM Earned
                           </span>
                         </div>
                       </div>
@@ -1137,9 +1137,9 @@ export const ArtistDashboardTab: React.FC<{ totalEarnings: number }> = ({ totalE
                   </div>
                   {auditStats && (
                       <div className="flex items-center gap-4 text-[10px] font-black uppercase tracking-widest text-muted-foreground bg-white/5 py-1.5 px-3 rounded-full">
-                          <span>Mean: <span className="text-foreground">{auditStats.mean} TON</span></span>
+                          <span>Mean: <span className="text-foreground">{auditStats.mean} GRAM</span></span>
                           <span className="w-1.5 h-1.5 rounded-full bg-white/10" />
-                          <span>Std Dev: <span className="text-foreground">{auditStats.stdDev} TON</span></span>
+                          <span>Std Dev: <span className="text-foreground">{auditStats.stdDev} GRAM</span></span>
                       </div>
                   )}
               </div>
@@ -1190,7 +1190,7 @@ export const ArtistDashboardTab: React.FC<{ totalEarnings: number }> = ({ totalE
                                           <p className="text-[9px] font-bold text-muted-foreground uppercase">{outlier.entry.date}</p>
                                       </div>
                                       <div className="text-right">
-                                          <p className="text-xs font-black text-rose-500 font-mono">+{outlier.entry.amount} TON</p>
+                                          <p className="text-xs font-black text-rose-500 font-mono">+{outlier.entry.amount} GRAM</p>
                                           <p className="text-[9px] font-bold text-rose-500 uppercase font-mono">+{outlier.deviationPercent}% Dev</p>
                                       </div>
                                   </div>
@@ -1324,7 +1324,7 @@ export const ArtistDashboardTab: React.FC<{ totalEarnings: number }> = ({ totalE
                           <div className="bg-white/5 py-3 px-4 rounded-2xl flex items-center justify-between text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
                               <span>Total Selected Royalties:</span>
                               <span className="text-emerald-500 font-mono font-black text-xs">
-                                  {trendData.reduce((acc, c) => acc + c.amount, 0).toLocaleString()} TON
+                                  {trendData.reduce((acc, c) => acc + c.amount, 0).toLocaleString()} GRAM
                               </span>
                           </div>
                       )}
@@ -1455,9 +1455,9 @@ export const ArtistDashboardTab: React.FC<{ totalEarnings: number }> = ({ totalE
                                 </span>
                               </div>
                               <div className="flex items-center gap-4 text-[9px] font-bold uppercase tracking-widest text-[#888]">
-                                <span>Avg Payout: <span className="font-mono font-black text-white">{Number(auditStats.mean).toFixed(2)} TON</span></span>
+                                <span>Avg Payout: <span className="font-mono font-black text-white">{Number(auditStats.mean).toFixed(2)} GRAM</span></span>
                                 <span className="text-white/10">|</span>
-                                <span>Std Deviation: <span className="font-mono font-black text-white">{Number(auditStats.stdDev).toFixed(2)} TON</span></span>
+                                <span>Std Deviation: <span className="font-mono font-black text-white">{Number(auditStats.stdDev).toFixed(2)} GRAM</span></span>
                               </div>
                             </div>
                           )}
@@ -1519,7 +1519,7 @@ export const ArtistDashboardTab: React.FC<{ totalEarnings: number }> = ({ totalE
                                                                 {group.collaborator} <span className="text-zinc-500">({group.entries.length} {group.entries.length === 1 ? 'payment' : 'payments'})</span>
                                                             </span>
                                                             <span className="text-emerald-400 font-mono text-[11px] font-black bg-emerald-500/10 px-3 py-1 rounded-xl shadow-[inset_0_0_12px_rgba(16,185,129,0.05)]">
-                                                                Total: {group.total.toLocaleString()} TON
+                                                                Total: {group.total.toLocaleString()} GRAM
                                                             </span>
                                                         </div>
                                                     </td>
@@ -1549,7 +1549,7 @@ export const ArtistDashboardTab: React.FC<{ totalEarnings: number }> = ({ totalE
                                                                         </span>
                                                                     )}
                                                                 </td>
-                                                                <td className="py-4 px-4 font-mono text-[#10b981] font-black text-[12px] drop-shadow-[0_0_10px_rgba(16,185,129,0.1)]">{entry.amount} TON</td>
+                                                                <td className="py-4 px-4 font-mono text-[#10b981] font-black text-[12px] drop-shadow-[0_0_10px_rgba(16,185,129,0.1)]">{entry.amount} GRAM</td>
                                                                 <td className="py-4 px-4 font-mono text-zinc-500 hover:text-white transition-colors text-[10px] select-all max-w-[120px] truncate" title={entry.txHash}>{entry.txHash}</td>
                                                                 <td className="py-4 px-4">
                                                                     <div 
@@ -1645,7 +1645,7 @@ export const ArtistDashboardTab: React.FC<{ totalEarnings: number }> = ({ totalE
                                                                 </span>
                                                             )}
                                                         </td>
-                                                        <td className="py-4 px-4 font-mono text-[#10b981] font-black text-[12px] drop-shadow-[0_0_10px_rgba(16,185,129,0.1)]">{entry.amount} TON</td>
+                                                        <td className="py-4 px-4 font-mono text-[#10b981] font-black text-[12px] drop-shadow-[0_0_10px_rgba(16,185,129,0.1)]">{entry.amount} GRAM</td>
                                                         <td className="py-4 px-4 font-mono text-zinc-500 hover:text-white transition-colors text-[10px] select-all max-w-[120px] truncate" title={entry.txHash}>{entry.txHash}</td>
                                                         <td className="py-4 px-4">
                                                             <div className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[8.5px] font-extrabold uppercase tracking-widest ${
@@ -1746,7 +1746,7 @@ export const ArtistDashboardTab: React.FC<{ totalEarnings: number }> = ({ totalE
                   <div className="flex justify-between items-start">
                     <div>
                       <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Calculated Pending Pool</p>
-                      <p className="text-2xl font-black text-blue-400 font-mono mt-1">{pendingBalance.toFixed(2)} TON</p>
+                      <p className="text-2xl font-black text-blue-400 font-mono mt-1">{pendingBalance.toFixed(2)} GRAM</p>
                     </div>
                     <div className="bg-blue-600/10 px-3 py-1.5 rounded-full text-[9px] font-bold uppercase tracking-widest text-blue-400 flex items-center gap-1.5">
                       <ShieldCheck className="w-3.5 h-3.5 text-blue-400" /> Multi-sig Verified
@@ -1856,7 +1856,7 @@ export const ArtistDashboardTab: React.FC<{ totalEarnings: number }> = ({ totalE
 
                         <div className="text-right sm:text-right">
                           <p className="text-[8px] font-black uppercase tracking-widest text-muted-foreground font-semibold">Settlement Amount</p>
-                          <p className="text-xs font-black text-emerald-400 font-mono mt-0.5">+{projectedAmount.toFixed(4)} TON</p>
+                          <p className="text-xs font-black text-emerald-400 font-mono mt-0.5">+{projectedAmount.toFixed(4)} GRAM</p>
                         </div>
                       </div>
                     );
@@ -1881,7 +1881,7 @@ export const ArtistDashboardTab: React.FC<{ totalEarnings: number }> = ({ totalE
                     </div>
                     <div className="flex justify-between items-center">
                       <span className="font-bold text-muted-foreground uppercase tracking-wider text-[10px]">Gas Fee Estimate</span>
-                      <span className="text-[#999] font-mono font-bold">0.024 TON</span>
+                      <span className="text-[#999] font-mono font-bold">0.024 GRAM</span>
                     </div>
                     <div className="flex justify-between items-center">
                       <span className="font-bold text-muted-foreground uppercase tracking-wider text-[10px]">Batch Delivery Type</span>

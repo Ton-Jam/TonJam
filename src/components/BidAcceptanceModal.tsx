@@ -45,7 +45,7 @@ const BidAcceptanceModal: React.FC<BidAcceptanceModalProps> = ({ nft, offer, onC
 
     const offerPrice = parseFloat(offer.price);
     if (isNaN(offerPrice) || offerPrice <= 0) {
-      addNotification("Invalid offer amount. Must be greater than 0 TON.", "error");
+      addNotification("Invalid offer amount. Must be greater than 0 GRAM.", "error");
       setIsProcessing(false);
       return;
     }
@@ -141,7 +141,7 @@ const BidAcceptanceModal: React.FC<BidAcceptanceModalProps> = ({ nft, offer, onC
                 <span className="text-[10px] font-bold text-foreground/40 uppercase tracking-widest">Offer Amount</span>
                 <div className="flex items-center gap-2">
                   <img src={TON_LOGO} className="w-4 h-4" alt="" />
-                  <span className="text-xl font-bold text-foreground tracking-tighter">{offer.price} TON</span>
+                  <span className="text-xl font-bold text-foreground tracking-tighter">{offer.price} GRAM</span>
                 </div>
               </div>
               <div className="p-4 bg-blue-500/5 rounded-[12px]">
@@ -183,7 +183,7 @@ const BidAcceptanceModal: React.FC<BidAcceptanceModalProps> = ({ nft, offer, onC
         onClose={() => setIsConfirmOpen(false)}
         onConfirm={handleConfirm}
         title="Confirm Offer Acceptance"
-        description={`Are you sure you want to sell "${nft.title}" to @${offer.offerer} for ${offer.price} TON? This will initiate the blockchain ownership transfer.`}
+        description={`Are you sure you want to sell "${nft.title}" to @${offer.offerer} for ${offer.price} GRAM? This will initiate the blockchain ownership transfer.`}
         confirmText="Confirm & Sell NFT"
         assetName={nft.title}
         assetImage={nft.imageUrl || getPlaceholderImage(`nft-${nft.id}`)}

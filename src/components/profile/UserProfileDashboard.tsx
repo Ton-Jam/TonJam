@@ -448,7 +448,7 @@ export const UserProfileDashboard: React.FC = () => {
                   
                   <div className="text-right shrink-0">
                     <p className="text-xs font-mono font-black text-white">
-                      {tx.amount} TON
+                      {tx.amount} GRAM
                     </p>
                     <span className="text-[8px] font-black uppercase tracking-widest text-emerald-400 mt-0.5 block flex items-center gap-1 justify-end">
                       <ShieldCheck className="w-3 h-3" />

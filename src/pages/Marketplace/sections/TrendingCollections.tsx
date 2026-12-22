@@ -125,11 +125,11 @@ export const TrendingCollections: React.FC<TrendingCollectionsProps> = ({
             <div className="grid grid-cols-2 gap-2 mt-3 pt-2.5">
               <div>
                 <span className="text-[9px] font-medium text-[#8C8C8C] uppercase tracking-wider block">Floor Price</span>
-                <span className="text-xs font-bold text-[#00B4D8] font-mono">{convertPrice(col.floorPrice || "1.5 TON")}</span>
+                <span className="text-xs font-bold text-[#00B4D8] font-mono">{convertPrice(col.floorPrice || "1.5 GRAM")}</span>
               </div>
               <div className="text-right">
                 <span className="text-[9px] font-medium text-[#8C8C8C] uppercase tracking-wider block">Volume</span>
-                <span className="text-xs font-bold text-[#FFFFFF] font-mono">{convertPrice(col.volume || "0 TON")}</span>
+                <span className="text-xs font-bold text-[#FFFFFF] font-mono">{convertPrice(col.volume || "0 GRAM")}</span>
               </div>
             </div>
           </div>

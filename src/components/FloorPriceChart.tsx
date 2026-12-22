@@ -55,7 +55,7 @@ export function FloorPriceChart({ data, title = "Floor Price History", collectio
           </div>
           <div className="text-right">
             <div className="text-lg font-black tracking-tighter text-text-primary">
-              {latestPrice} <span className="text-[10px] text-text-muted font-bold">TON</span>
+              {latestPrice} <span className="text-[10px] text-text-muted font-bold">GRAM</span>
             </div>
             <div className={`text-[10px] font-bold flex items-center justify-end gap-1 ${isPositive ? 'text-success' : 'text-error'}`}>
               <TrendingUp className={`w-3 h-3 ${!isPositive && 'rotate-180'}`} />
@@ -100,7 +100,7 @@ export function FloorPriceChart({ data, title = "Floor Price History", collectio
                   className="bg-elevated border-border-subtle"
                   labelFormatter={(value) => `Date: ${value}`}
                   formatter={(value) => [
-                    <span className="font-mono">{value} TON</span>,
+                    <span className="font-mono">{value} GRAM</span>,
                     "Floor"
                   ]}
                 />

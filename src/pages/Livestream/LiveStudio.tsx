@@ -400,7 +400,7 @@ export const LiveStudio: React.FC = () => {
               <div className="flex items-center gap-2 bg-black/40 px-3 py-1.5 rounded-xl">
                 <Coins className="w-4 h-4 text-amber-400" />
                 <span className="text-xs font-bold text-amber-300">
-                  {streamSession?.totalTipsTon || 0} TON collected
+                  {streamSession?.totalTipsTon || 0} GRAM collected
                 </span>
               </div>
             </div>
@@ -641,7 +641,7 @@ export const LiveStudio: React.FC = () => {
                   <p className="text-lg font-black text-[#00B4D8]">
                     {streamSession?.totalTipsTon || 0}
                   </p>
-                  <p className="text-[10px] font-bold text-zinc-400 uppercase">TON Tips</p>
+                  <p className="text-[10px] font-bold text-zinc-400 uppercase">GRAM Tips</p>
                 </div>
                 <div className="p-3 rounded-xl bg-white/[0.03]">
                   <p className="text-lg font-black text-purple-400">

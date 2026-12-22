@@ -91,7 +91,7 @@ export const LiveAuctionSection: React.FC<LiveAuctionSectionProps> = ({ auctions
                     <p className="text-[7.5px] font-mono text-slate-500 uppercase tracking-wider">TOP BID</p>
                     <p className="text-xs font-mono font-extrabold text-white flex items-center gap-1">
                       <TrendingUp className="w-3.5 h-3.5 text-emerald-400" />
-                      <span>{auction.price} TON</span>
+                      <span>{auction.price} GRAM</span>
                     </p>
                   </div>
                   <div>

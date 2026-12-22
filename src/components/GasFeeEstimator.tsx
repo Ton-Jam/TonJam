@@ -108,7 +108,7 @@ export const GasFeeEstimator: React.FC<GasFeeEstimatorProps> = ({
     if (currencyMode === 'USD') {
       return `$${usdAmount.toFixed(2)}`;
     }
-    return `${tonAmount.toFixed(4)} TON`;
+    return `${tonAmount.toFixed(4)} GRAM`;
   };
 
   // Congestion styling tokens (without border lines)
@@ -166,7 +166,7 @@ export const GasFeeEstimator: React.FC<GasFeeEstimatorProps> = ({
           onClick={() => setCurrencyMode(prev => prev === 'TON' ? 'USD' : 'TON')}
           className="text-[10px] font-semibold text-[#0088CC] hover:text-white transition-colors bg-transparent border-none cursor-pointer outline-none"
         >
-          {currencyMode === 'TON' ? 'View USD' : 'View TON'}
+          {currencyMode === 'TON' ? 'View USD' : 'View GRAM'}
         </button>
       </div>
     );
@@ -276,7 +276,7 @@ export const GasFeeEstimator: React.FC<GasFeeEstimatorProps> = ({
             type="button"
             onClick={() => setCurrencyMode(prev => prev === 'TON' ? 'USD' : 'TON')}
             className="flex items-center gap-1 px-2.5 py-1 rounded-xl bg-white/[0.05] hover:bg-white/[0.09] text-xs font-mono font-bold text-zinc-300 hover:text-white transition-all border-none cursor-pointer"
-            title="Toggle TON / USD display"
+            title="Toggle GRAM / USD display"
           >
             <Coins className="w-3.5 h-3.5 text-cyan-400" />
             <span>{currencyMode}</span>
@@ -465,19 +465,19 @@ export const GasFeeEstimator: React.FC<GasFeeEstimatorProps> = ({
               >
                 <div className="flex justify-between items-center">
                   <span>• Smart Contract Compute (TVM execution):</span>
-                  <span className="font-mono text-zinc-300">{currentEstimate.computeFeeTON.toFixed(4)} TON</span>
+                  <span className="font-mono text-zinc-300">{currentEstimate.computeFeeTON.toFixed(4)} GRAM</span>
                 </div>
                 <div className="flex justify-between items-center">
                   <span>• NFT Item Storage Deposit (1-year prepay):</span>
-                  <span className="font-mono text-zinc-300">{currentEstimate.storageFeeTON.toFixed(4)} TON</span>
+                  <span className="font-mono text-zinc-300">{currentEstimate.storageFeeTON.toFixed(4)} GRAM</span>
                 </div>
                 <div className="flex justify-between items-center">
                   <span>• Forward & Message Routing:</span>
-                  <span className="font-mono text-zinc-300">{currentEstimate.forwardFeeTON.toFixed(4)} TON</span>
+                  <span className="font-mono text-zinc-300">{currentEstimate.forwardFeeTON.toFixed(4)} GRAM</span>
                 </div>
                 <div className="flex justify-between items-center">
                   <span>• Dynamic Out-of-Gas Buffer:</span>
-                  <span className="font-mono text-zinc-300">{currentEstimate.bufferFeeTON.toFixed(4)} TON</span>
+                  <span className="font-mono text-zinc-300">{currentEstimate.bufferFeeTON.toFixed(4)} GRAM</span>
                 </div>
                 <div className="p-2 rounded-lg bg-white/[0.02] text-[10px] text-zinc-400 mt-2 leading-relaxed">
                   <span className="font-bold text-zinc-300">How TON gas refunds work: </span>
@@ -531,7 +531,7 @@ export const GasFeeEstimator: React.FC<GasFeeEstimatorProps> = ({
                 <span className="text-white">~{data.congestion.estimatedTps} tx/s</span>
               </div>
               <div className="flex justify-between">
-                <span>Live TON Price:</span>
+                <span>Live GRAM Price:</span>
                 <span className="text-white">${data.tonPriceUSD.toFixed(2)} USD</span>
               </div>
               <div className="flex justify-between">

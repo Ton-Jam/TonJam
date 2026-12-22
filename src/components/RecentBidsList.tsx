@@ -65,7 +65,7 @@ export const RecentBidsList: React.FC<RecentBidsListProps> = ({ offers, highestO
               </div>
               <div className="text-right shrink-0">
                 <span className="text-sm font-black text-white font-mono tabular-nums">
-                  {offer.price} TON
+                  {offer.price} GRAM
                 </span>
                 <span className="block text-[10px] text-[var(--tj-color-text-secondary,#C2C7CD)] font-mono mt-0.5">
                   {new Date(offer.timestamp || Date.now()).toLocaleDateString()}

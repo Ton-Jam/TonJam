@@ -49,7 +49,7 @@ const RequestSongModal: React.FC<RequestSongModalProps> = ({ artistId, artistNam
         <form onSubmit={handleSubmit} className="space-y-4">
           <input type="text" placeholder="Song Title" value={songTitle} onChange={e => setSongTitle(e.target.value)} className="w-full bg-muted/50 p-3 rounded" required />
           <textarea placeholder="Description" value={description} onChange={e => setDescription(e.target.value)} className="w-full bg-muted/50 p-3 rounded" />
-          <input type="number" placeholder="Tip Amount (TON)" value={tipAmount} onChange={e => setTipAmount(e.target.value)} className="w-full bg-muted/50 p-3 rounded" />
+          <input type="number" placeholder="Tip Amount (GRAM)" value={tipAmount} onChange={e => setTipAmount(e.target.value)} className="w-full bg-muted/50 p-3 rounded" />
           <button type="submit" className="w-full py-3 bg-blue-600 text-white rounded font-bold">Submit Request</button>
         </form>
       </div>

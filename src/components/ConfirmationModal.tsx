@@ -60,7 +60,7 @@ const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
   transactionType,
   floorPrice,
   walletBalance,
-  currencySymbol = "TON",
+  currencySymbol = "GRAM",
 }) => {
   const { price: tonPriceUsd } = useTonPrice();
   const { fiatCurrency } = useGramPrice();
@@ -81,7 +81,7 @@ const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
 
   const formatLocalCurrency = (tonStr: string | undefined): string => {
     if (!tonStr) return '';
-    const clean = tonStr.replace(/,/g, '').replace(/ TON/gi, '').trim();
+    const clean = tonStr.replace(/,/g, '').replace(/\s*(TON|GRAMS?)/gi, '').trim();
     const num = parseFloat(clean);
     if (isNaN(num)) return '';
     const usd = num * currentTonRate;

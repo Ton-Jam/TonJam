@@ -24,7 +24,7 @@ export const NFTComparisonModal: React.FC<NFTComparisonModalProps> = ({ nfts, is
             <div key={nft.id} className="border border-border p-4 rounded-lg">
               <img src={nft.imageUrl} alt={nft.title} className="w-full h-48 object-cover rounded-md mb-4" />
               <h3 className="font-bold text-lg">{nft.title}</h3>
-              <p className="text-sm text-muted-foreground">Price: {nft.price} TON</p>
+              <p className="text-sm text-muted-foreground">Price: {nft.price} GRAM</p>
               <div className="mt-4 space-y-2">
                 <h4 className="font-semibold text-sm">Traits</h4>
                 <ul className="text-xs list-disc pl-4 space-y-1">

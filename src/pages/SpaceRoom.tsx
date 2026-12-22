@@ -663,14 +663,14 @@ export const SpaceRoom: React.FC = () => {
           userId: auth.currentUser.uid,
           userName,
           userAvatar,
-          text: `Sent ${amount} TON tip to ${selectedTipSpeaker.name}`,
+          text: `Sent ${amount} GRAM tip to ${selectedTipSpeaker.name}`,
           type: 'tip',
           tipAmount: amount,
           tipCurrency: 'TON',
         });
       }
 
-      addNotification(`Tip submitted: ${amount} TON to ${selectedTipSpeaker.name}`, 'success');
+      addNotification(`Tip submitted: ${amount} GRAM to ${selectedTipSpeaker.name}`, 'success');
       setShowTipModal(false);
     } catch (error: any) {
       toast.error(error?.message || 'Tip transaction could not be completed.');
@@ -1721,7 +1721,7 @@ export const SpaceRoom: React.FC = () => {
                   Tip {selectedTipSpeaker.name}
                 </h3>
                 <p className="text-xs text-[#94A3B8]">
-                  Send TON directly to <span className="font-semibold text-white">@{selectedTipSpeaker.handle}</span>.
+                  Send GRAM directly to <span className="font-semibold text-white">@{selectedTipSpeaker.handle}</span>.
                 </p>
               </div>
 
@@ -1737,7 +1737,7 @@ export const SpaceRoom: React.FC = () => {
                         : 'bg-white/[0.06] text-slate-200 hover:bg-white/[0.12]'
                     }`}
                   >
-                    {amt} TON
+                    {amt} GRAM
                   </button>
                 ))}
               </div>
@@ -1755,7 +1755,7 @@ export const SpaceRoom: React.FC = () => {
                     placeholder="Enter amount..."
                   />
                   <span className="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-bold text-[#00A3FF]">
-                    TON
+                    GRAM
                   </span>
                 </div>
               </div>

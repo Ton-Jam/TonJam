@@ -71,7 +71,7 @@ const ArtistTracksSection: React.FC<ArtistTracksSectionProps> = ({
               <div className="flex items-center justify-center md:justify-start gap-4">
                 <div className="flex items-center gap-4">
                   <img src={TON_LOGO} className="w-4 h-4" alt="" />
-                  <span className="text-xl font-bold text-foreground tracking-tighter">{featuredNFT.price} TON</span>
+                  <span className="text-xl font-bold text-foreground tracking-tighter">{featuredNFT.price} GRAM</span>
                 </div>
                 <button className="px-4 py-4 bg-amber-500 hover:bg-amber-400 text-background rounded-[4px] text-[10px] font-bold uppercase tracking-widest transition-all active:scale-95 shadow-lg shadow-amber-500/20">
                   {featuredNFT.listingType === 'auction' ? 'Place Bid' : 'Acquire Protocol'}

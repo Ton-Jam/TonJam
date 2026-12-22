@@ -165,7 +165,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
                 <div className="absolute inset-x-0 bottom-0 bg-black/60 p-2">
                   <h4 className="text-xs font-bold text-white uppercase tracking-wider truncate">{featuredNft.title}</h4>
                   <p className="text-[10px] text-slate-300">
-                    {featuredNft.price ? `${featuredNft.price} TON` : 'Vault Item'}
+                    {featuredNft.price ? `${featuredNft.price} GRAM` : 'Vault Item'}
                   </p>
                 </div>
               </div>

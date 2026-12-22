@@ -53,7 +53,7 @@ const SongRequests: React.FC<SongRequestsProps> = ({ artistId }) => {
                 <p className="font-bold">{req.songTitle}</p>
                 <p className="text-sm text-muted-foreground">From: {req.requesterName}</p>
                 <p className="text-xs text-blue-400">Status: {req.status}</p>
-                {req.tipAmount && <p className="text-xs text-amber-500 flex items-center gap-1"><Gift className="h-3 w-3"/> Tip: {req.tipAmount} TON</p>}
+                {req.tipAmount && <p className="text-xs text-amber-500 flex items-center gap-1"><Gift className="h-3 w-3"/> Tip: {req.tipAmount} GRAM</p>}
               </div>
               <div className="flex gap-2">
                 {req.status === 'pending' && (

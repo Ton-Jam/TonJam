@@ -214,7 +214,7 @@ export const JamTokenPriceTrendsWidget: React.FC<JamTokenPriceTrendsWidgetProps>
           </div>
           <div className="flex items-center gap-1 text-[11px] text-slate-400">
             <img src={TON_LOGO} alt="TON" className="w-3 h-3 object-contain inline" />
-            <span>≈ {jamInTon} TON</span>
+            <span>≈ {jamInTon} GRAM</span>
           </div>
         </div>
 

@@ -324,7 +324,7 @@ const VerifyArtistModal: React.FC<VerifyArtistModalProps> = ({ onClose, artistNa
                       Syncing Identity...
                     </>
                   ) : (
-                    'Finalize Verification (0.1 TON)'
+                    'Finalize Verification (0.1 GRAM)'
                   )}
                 </button>
                 <button 

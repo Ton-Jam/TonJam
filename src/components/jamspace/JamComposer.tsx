@@ -173,7 +173,7 @@ export const JamComposer: React.FC<JamComposerProps> = ({
       artist: nft.artist || nft.creator,
       coverUrl: nft.imageUrl || nft.coverUrl,
       url: `/nft/${nft.id}`,
-      price: nft.price ? `${nft.price} TON` : undefined
+      price: nft.price ? `${nft.price} GRAM` : undefined
     };
     setAttachments((prev) => [...prev.filter((a) => a.type !== 'nft'), newAttachment]);
     setShowNftPicker(false);
@@ -665,7 +665,7 @@ export const JamComposer: React.FC<JamComposerProps> = ({
                     </div>
                     <div className="min-w-0">
                       <p className="text-xs font-semibold text-white truncate">{nft.title}</p>
-                      <p className="text-[11px] text-[#24B8FF] font-mono tabular-nums truncate">{nft.price ? `${nft.price} TON` : 'NFT'}</p>
+                      <p className="text-[11px] text-[#24B8FF] font-mono tabular-nums truncate">{nft.price ? `${nft.price} GRAM` : 'NFT'}</p>
                     </div>
                   </div>
                   <span className="text-xs text-[#00A3FF] font-semibold shrink-0 pl-2">Attach</span>

@@ -29,7 +29,7 @@ export const EarningsCard: React.FC<EarningsCardProps> = ({
       setUnclaimed(0);
       toast.success(
         'Royalties Claimed Successfully',
-        `Transferred ${claimedValue} TON stream royalties into your active Web3 wallet node.`
+        `Transferred ${claimedValue} GRAM stream royalties into your active Web3 wallet node.`
       );
     }, 2000);
   };
@@ -57,7 +57,7 @@ export const EarningsCard: React.FC<EarningsCardProps> = ({
             <span className="text-2xl font-black font-mono tracking-tight text-white">
               {unclaimed.toFixed(2)}
             </span>
-            <span className="text-xs font-bold text-slate-400 font-mono">TON</span>
+            <span className="text-xs font-bold text-slate-400 font-mono">GRAM</span>
           </div>
         </div>
 
@@ -67,7 +67,7 @@ export const EarningsCard: React.FC<EarningsCardProps> = ({
             <span className="text-2xl font-black font-mono tracking-tight text-slate-300">
               {claimed.toFixed(2)}
             </span>
-            <span className="text-xs font-bold text-slate-500 font-mono">TON</span>
+            <span className="text-xs font-bold text-slate-500 font-mono">GRAM</span>
           </div>
         </div>
       </div>

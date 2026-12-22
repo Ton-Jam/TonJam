@@ -982,7 +982,7 @@ export const MintNFTModal: React.FC<MintNFTModalProps> = ({
                         </div>
 
                         <div>
-                          <label className="block text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1">Minting Price (TON)</label>
+                          <label className="block text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1">Minting Price (GRAM)</label>
                           <input 
                             type="number" 
                             step="0.1"

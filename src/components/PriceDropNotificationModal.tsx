@@ -116,7 +116,7 @@ export const PriceDropNotificationModal: React.FC<PriceDropNotificationModalProp
                 <span className="text-[10px] font-black uppercase tracking-wider text-white/60 flex items-center gap-1">
                   <BellRing className="w-3.5 h-3.5 text-cyan-400" /> Target Alert Price
                 </span>
-                <span className="font-mono font-bold text-white">{targetPriceNum.toFixed(2)} TON</span>
+                <span className="font-mono font-bold text-white">{targetPriceNum.toFixed(2)} GRAM</span>
               </div>
 
               <div className="flex items-center justify-between pt-1">
@@ -127,7 +127,7 @@ export const PriceDropNotificationModal: React.FC<PriceDropNotificationModalProp
                   <div className="flex items-baseline gap-1.5">
                     <Coins className="w-5 h-5 text-emerald-400 self-center" />
                     <span className="text-2xl font-black font-mono text-emerald-300">{currentPriceNum.toFixed(2)}</span>
-                    <span className="text-xs font-bold text-emerald-400">TON</span>
+                    <span className="text-xs font-bold text-emerald-400">GRAM</span>
                   </div>
                 </div>
 
@@ -142,7 +142,7 @@ export const PriceDropNotificationModal: React.FC<PriceDropNotificationModalProp
 
             {/* Helper Message */}
             <p className="text-[11px] text-white/60 text-center font-medium leading-relaxed px-1">
-              Floor price for <strong className="text-white">{nft.title}</strong> dropped to or below your target of <strong className="text-cyan-300">{targetPriceNum} TON</strong>. Grab it now!
+              Floor price for <strong className="text-white">{nft.title}</strong> dropped to or below your target of <strong className="text-cyan-300">{targetPriceNum} GRAM</strong>. Grab it now!
             </p>
 
             {/* Action Buttons */}
@@ -152,7 +152,7 @@ export const PriceDropNotificationModal: React.FC<PriceDropNotificationModalProp
                 className="w-full py-6 bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 text-black font-black uppercase tracking-widest rounded-2xl shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-2 active:scale-95 transition-all border-none cursor-pointer"
               >
                 <ShoppingBag className="w-4 h-4" />
-                <span>Buy Now for {currentPriceNum.toFixed(2)} TON</span>
+                <span>Buy Now for {currentPriceNum.toFixed(2)} GRAM</span>
               </Button>
 
               <div className="grid grid-cols-2 gap-2">

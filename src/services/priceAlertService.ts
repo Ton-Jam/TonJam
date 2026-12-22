@@ -143,7 +143,7 @@ export const priceAlertService = {
           userId: alert.userId,
           type: 'price_drop',
           title: `PRICE DROP ALERT: ${nftTitle}`,
-          message: `Floor price for "${nftTitle}" dropped to ${newPrice} TON (Your target: ${targetNum} TON). Tap to buy before it sells out!`,
+          message: `Floor price for "${nftTitle}" dropped to ${newPrice} GRAM (Your target: ${targetNum} GRAM). Tap to buy before it sells out!`,
           link: `/nft/${alert.nftId}`,
           metadata: {
             nftId: alert.nftId,

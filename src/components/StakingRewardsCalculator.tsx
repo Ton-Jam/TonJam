@@ -212,7 +212,7 @@ const StakingRewardsCalculator: React.FC<CalculatorProps> = ({
 
                <div className="bg-background/40 p-2 rounded-lg space-y-0.5">
                  <span className="text-[8px] text-muted-foreground uppercase tracking-wider block">Self Bonded</span>
-                 <p className="text-xs font-black text-foreground">{(selectedValidator as any).selfStake || '0 TON'}</p>
+                 <p className="text-xs font-black text-foreground">{(selectedValidator as any).selfStake || '0 GRAM'}</p>
                  <p className="text-[7px] text-blue-400 font-bold uppercase leading-none mt-1">Guaranteed stake</p>
                </div>
 

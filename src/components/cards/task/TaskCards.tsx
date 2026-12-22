@@ -11,7 +11,7 @@ export interface MissionData {
   id: string;
   title: string;
   description: string;
-  rewardText: string; // e.g. "+50 XP, +0.5 TON"
+  rewardText: string; // e.g. "+50 XP, +0.5 GRAM"
   progressValue: number; // e.g. 3
   progressMax: number; // e.g. 5
   isCompleted: boolean;

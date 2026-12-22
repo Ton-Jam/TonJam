@@ -188,7 +188,7 @@ export const TransactionCard: React.FC<{
           )}
         </div>
         <div className="min-w-0">
-          <h4 className="text-[13px] font-bold capitalize leading-none">{tx.type} TON</h4>
+          <h4 className="text-[13px] font-bold capitalize leading-none">{tx.type} GRAM</h4>
           <span className="text-[10px] text-[#9AA0AE] font-mono block mt-1">To: {tx.address}</span>
         </div>
       </div>
@@ -222,7 +222,7 @@ export const ActivityCard: React.FC<{
       {gasFeePaid && (
         <div className="text-right font-mono text-[10px] text-[#9AA0AE] shrink-0">
           <span>Fee paid</span>
-          <span className="block font-black text-white mt-0.5">{gasFeePaid} TON</span>
+          <span className="block font-black text-white mt-0.5">{gasFeePaid} GRAM</span>
         </div>
       )}
     </div>

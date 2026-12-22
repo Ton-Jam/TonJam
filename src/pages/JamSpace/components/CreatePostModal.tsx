@@ -310,7 +310,7 @@ export const CreatePostModal: React.FC<CreatePostModalProps> = ({
                   <div>
                     <input
                       type="text"
-                      placeholder="Floor Price (e.g. 15 TON)"
+                      placeholder="Floor Price (e.g. 15 GRAM)"
                       value={attachmentData.price}
                       onChange={(e) => setAttachmentData({ ...attachmentData, price: e.target.value })}
                       className="w-full bg-white/[0.05] rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:bg-white/[0.08] text-white placeholder:text-zinc-500 border-none transition-colors"

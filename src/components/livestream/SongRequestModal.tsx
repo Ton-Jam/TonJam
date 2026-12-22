@@ -140,7 +140,7 @@ export const SongRequestModal: React.FC<SongRequestModalProps> = ({
                         : 'bg-white/5 text-zinc-300 hover:bg-white/10'
                     }`}
                   >
-                    +{amt} TON
+                    +{amt} GRAM
                   </button>
                 ))}
               </div>

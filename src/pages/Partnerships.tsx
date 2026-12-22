@@ -479,7 +479,7 @@ export const Partnerships: React.FC = () => {
                 <>
                   <div className="flex items-center justify-between pb-2">
                     <span className="text-[#94A3B8] uppercase text-[10px]">Amount Contributed</span>
-                    <span className="font-bold text-emerald-400">{numAmount} TON (≈ ${usdEstimate} USD)</span>
+                    <span className="font-bold text-emerald-400">{numAmount} GRAM (≈ ${usdEstimate} USD)</span>
                   </div>
                   <div className="flex items-center justify-between pb-2">
                     <span className="text-[#94A3B8] uppercase text-[10px]">Treasury Vault</span>
@@ -546,7 +546,7 @@ export const Partnerships: React.FC = () => {
                       {/* Preset Amount Pills */}
                       <div className="space-y-2">
                         <label className="text-[10px] font-bold text-[#94A3B8] uppercase tracking-wider">
-                          Select Amount (TON)
+                          Select Amount (GRAM)
                         </label>
                         <div className="grid grid-cols-5 gap-2">
                           {presetAmounts.map((preset) => (
@@ -560,7 +560,7 @@ export const Partnerships: React.FC = () => {
                                   : 'bg-[#0B1424] text-zinc-300 hover:bg-[#162238]'
                               }`}
                             >
-                              {preset} TON
+                              {preset} GRAM
                             </button>
                           ))}
                         </div>
@@ -569,7 +569,7 @@ export const Partnerships: React.FC = () => {
                       {/* Custom Amount Input */}
                       <div className="space-y-1.5">
                         <label className="text-[10px] font-bold text-[#94A3B8] uppercase tracking-wider flex justify-between">
-                          <span>Custom Amount (TON)</span>
+                          <span>Custom Amount (GRAM)</span>
                           <span className="text-emerald-400 font-normal">≈ ${usdEstimate} USD</span>
                         </label>
                         <div className="relative">
@@ -582,13 +582,13 @@ export const Partnerships: React.FC = () => {
                               setContributionAmount(e.target.value);
                               setErrors((prev) => ({ ...prev, amount: undefined }));
                             }}
-                            placeholder="Enter TON amount..."
+                            placeholder="Enter GRAM amount..."
                             className={`w-full bg-[#0B1424] text-white text-base font-bold px-4 py-3.5 rounded-2xl outline-none focus:ring-2 transition-all ${
                               errors.amount ? 'ring-2 ring-rose-500' : 'focus:ring-[#229ED9]'
                             }`}
                           />
                           <span className="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-bold text-[#94A3B8]">
-                            TON
+                            GRAM
                           </span>
                         </div>
                         {errors.amount && (
@@ -694,7 +694,7 @@ export const Partnerships: React.FC = () => {
                         <div className="flex items-center justify-between pb-2">
                           <span className="text-[#94A3B8] uppercase text-[10px]">Contribution Amount</span>
                           <span className="text-base font-black text-emerald-400">
-                            {numAmount} TON <span className="text-xs font-normal text-zinc-400">(≈ ${usdEstimate} USD)</span>
+                            {numAmount} GRAM <span className="text-xs font-normal text-zinc-400">(≈ ${usdEstimate} USD)</span>
                           </span>
                         </div>
 
@@ -705,7 +705,7 @@ export const Partnerships: React.FC = () => {
 
                         <div className="flex items-center justify-between pb-2">
                           <span className="text-[#94A3B8] uppercase text-[10px]">Estimated Gas Fee</span>
-                          <span className="text-zinc-300">~0.005 TON</span>
+                          <span className="text-zinc-300">~0.005 GRAM</span>
                         </div>
 
                         <div className="flex items-center justify-between pb-2">
@@ -816,12 +816,12 @@ export const Partnerships: React.FC = () => {
                           {isSubmitting ? (
                             <>
                               <RefreshCw className="w-4 h-4 animate-spin" />
-                              <span>Authorizing TON Payment...</span>
+                              <span>Authorizing GRAM Payment...</span>
                             </>
                           ) : (
                             <>
                               <Send className="w-4 h-4" />
-                              <span>Confirm & Authorize {numAmount} TON</span>
+                              <span>Confirm & Authorize {numAmount} GRAM</span>
                             </>
                           )}
                         </button>
@@ -888,9 +888,9 @@ export const Partnerships: React.FC = () => {
                       onChange={(e) => setBudgetEstimate(e.target.value)}
                       className="w-full bg-[#0B1424] text-white text-xs font-semibold px-4 py-3 rounded-xl outline-none focus:ring-2 focus:ring-[#229ED9] transition-all cursor-pointer"
                     >
-                      <option value="1,000 - 5,000 TON">1,000 - 5,000 TON (≈ $5,300 - $26,500)</option>
-                      <option value="5,000 - 20,000 TON">5,000 - 20,000 TON (≈ $26,500 - $106,000)</option>
-                      <option value="20,000+ TON">20,000+ TON (≈ $106,000+ USD)</option>
+                      <option value="1,000 - 5,000 GRAM">1,000 - 5,000 GRAM (≈ $5,300 - $26,500)</option>
+                      <option value="5,000 - 20,000 GRAM">5,000 - 20,000 GRAM (≈ $26,500 - $106,000)</option>
+                      <option value="20,000+ GRAM">20,000+ GRAM (≈ $106,000+ USD)</option>
                       <option value="Custom / Flexible">Custom / Flexible Terms</option>
                     </select>
                   </div>
@@ -1302,7 +1302,7 @@ export const Partnerships: React.FC = () => {
                   {activeTab === 'support' && (
                     <div className="flex justify-between py-1.5">
                       <span className="text-[#94A3B8]">Contribution Amount:</span>
-                      <span className="text-emerald-400 font-bold">{numAmount} TON (≈ ${usdEstimate})</span>
+                      <span className="text-emerald-400 font-bold">{numAmount} GRAM (≈ ${usdEstimate})</span>
                     </div>
                   )}
 
@@ -1347,7 +1347,7 @@ export const Partnerships: React.FC = () => {
                     ) : (
                       <>
                         <Send className="w-4 h-4" />
-                        <span>Authorize & Transfer {numAmount} TON</span>
+                        <span>Authorize & Transfer {numAmount} GRAM</span>
                       </>
                     )}
                   </button>

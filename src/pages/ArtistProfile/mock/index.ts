@@ -22,8 +22,8 @@ export const getArtistStats = (_artistId: string): ArtistStats => ({
   playlistsCount: 0,
   nftCollectionsCount: 0,
   nftOwnersCount: 0,
-  floorPrice: "0 TON",
-  totalSales: "0 TON"
+  floorPrice: "0 GRAM",
+  totalSales: "0 GRAM"
 });
 
 export const getMockAlbums = (_artistId: string): AlbumData[] => [];

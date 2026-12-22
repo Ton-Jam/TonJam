@@ -41,7 +41,7 @@ export const LiveAuctions: React.FC<LiveAuctionsProps> = ({
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 w-full">
         {auctions.map((auc) => {
           const artwork = auc.nft.coverUrl || auc.nft.imageUrl || getPlaceholderImage(auc.nft.title);
-          const currentBidFormatted = auc.currentBid.includes("TON") ? auc.currentBid : `${auc.currentBid} TON`;
+          const currentBidFormatted = /\b(TON|GRAMS?)\b/i.test(auc.currentBid) ? auc.currentBid.replace(/\bTON\b/gi, "GRAM") : `${auc.currentBid} GRAM`;
 
           return (
             <div

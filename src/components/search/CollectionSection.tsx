@@ -62,11 +62,11 @@ export const CollectionSection: React.FC<CollectionSectionProps> = ({ collection
                 <div className="flex justify-between items-center text-[10px] font-mono font-bold pt-1.5 mt-1">
                   <div>
                     <span className="text-[8px] text-slate-500 font-normal">FLOOR</span>
-                    <span className="text-white block">{col.floorPrice} TON</span>
+                    <span className="text-white block">{col.floorPrice} GRAM</span>
                   </div>
                   <div className="text-right">
                     <span className="text-[8px] text-slate-500 font-normal">VOLUME</span>
-                    <span className="text-emerald-400 block">{col.totalVolume} TON</span>
+                    <span className="text-emerald-400 block">{col.totalVolume} GRAM</span>
                   </div>
                 </div>
               </div>

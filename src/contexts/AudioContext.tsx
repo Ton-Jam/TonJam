@@ -895,7 +895,7 @@ export const AudioProvider: React.FC<{ children: React.ReactNode }> = ({
           },
           {
             id: "6",
-            title: "Legend of TON",
+            title: "Legend of GRAM",
             description: "Stake 10,000 JAM for 30 days",
             reward: "500 TJ",
             points: 5000,
@@ -2010,7 +2010,7 @@ export const AudioProvider: React.FC<{ children: React.ReactNode }> = ({
 
       // Check if price was updated and trigger price alerts for subscribed collectors
       if (cleanUpdates.price) {
-        const numericNewPrice = parseFloat(String(cleanUpdates.price).replace(' TON', '').trim());
+        const numericNewPrice = parseFloat(String(cleanUpdates.price).replace(/\s*(TON|GRAMS?)/gi, '').trim());
         if (!isNaN(numericNewPrice) && numericNewPrice > 0) {
           const targetNft = allNFTs.find((n) => n.id === nftId) || (currentNftData as NFTItem);
           priceAlertService.checkAndTriggerPriceAlerts(nftId, numericNewPrice, targetNft).catch((err) => {

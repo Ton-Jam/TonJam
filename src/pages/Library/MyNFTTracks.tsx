@@ -39,7 +39,7 @@ export const MyNFTTracks: React.FC = () => {
         artistId: '',
         owner: '',
         creator: n.artist,
-        price: n.floorPriceTon ? `${n.floorPriceTon} TON` : '0 TON',
+        price: n.floorPriceTon ? `${n.floorPriceTon} GRAM` : '0 GRAM',
         imageUrl: n.coverUrl || getPlaceholderImage('nft'),
         coverUrl: n.coverUrl || getPlaceholderImage('nft'),
         audioUrl: '',

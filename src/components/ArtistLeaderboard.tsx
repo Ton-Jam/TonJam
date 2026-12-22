@@ -337,7 +337,7 @@ export const ArtistLeaderboard: React.FC<ArtistLeaderboardProps> = ({
                     <span className="text-[10px] uppercase tracking-wider text-zinc-500 font-bold block">NFT Volume</span>
                     <span className="text-xs font-black text-emerald-400 flex items-center gap-1">
                       <img src={TON_LOGO} alt="TON" className="w-3 h-3" />
-                      {artist.totalSalesTon.toLocaleString()} TON
+                      {artist.totalSalesTon.toLocaleString()} GRAM
                     </span>
                   </div>
                   <div>
@@ -434,7 +434,7 @@ export const ArtistLeaderboard: React.FC<ArtistLeaderboardProps> = ({
                     <div className="text-right hidden sm:block">
                       <div className="text-xs font-black text-emerald-400 flex items-center justify-end gap-1">
                         <img src={TON_LOGO} alt="TON" className="w-3 h-3" />
-                        <span>{artist.totalSalesTon.toLocaleString()} TON</span>
+                        <span>{artist.totalSalesTon.toLocaleString()} GRAM</span>
                       </div>
                       <div className="text-[10px] text-zinc-500 font-medium">NFT Sales</div>
                     </div>

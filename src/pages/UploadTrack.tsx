@@ -747,7 +747,7 @@ export default function UploadTrackScreen() {
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
                 <div className="space-y-3">
                   <label className="text-[10px] font-black text-white/40 uppercase tracking-widest flex items-center gap-2">
-                    <Coins className="w-3 h-3" /> Mint Price (GRAMS)
+                    <Coins className="w-3 h-3" /> Mint Price (GRAM)
                   </label>
                   <input
                     value={price}

@@ -36,9 +36,9 @@ export interface NFTCollection {
   name: string;
   creator: string;
   creatorId: string;
-  volume?: string; // in TON (optional if unavailable)
+  volume?: string; // in GRAM (optional if unavailable)
   owners: number;
-  floorPrice?: string; // in TON (optional if unavailable)
+  floorPrice?: string; // in GRAM (optional if unavailable)
   imageUrl: string;
   itemCount: number;
   verified: boolean;

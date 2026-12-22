@@ -56,9 +56,9 @@ const BASE_SORT_OPTIONS = [
 
 const PRICE_RANGE_OPTIONS = [
   { value: "all", label: "All Prices" },
-  { value: "under_5", label: "Under 5 TON" },
-  { value: "5_to_25", label: "5 – 25 TON" },
-  { value: "25_plus", label: "25+ TON" },
+  { value: "under_5", label: "Under 5 GRAM" },
+  { value: "5_to_25", label: "5 – 25 GRAM" },
+  { value: "25_plus", label: "25+ GRAM" },
 ];
 
 const EDITION_TYPE_OPTIONS = [
@@ -95,10 +95,10 @@ function mapNFTToCard(item: MarketplaceNFT): MusicNFTData {
     artist: item.artist || item.creator || "TonJam Artist",
     artistVerified: Boolean(item.artistVerified),
     price: item.price
-      ? String(item.price).includes("TON")
-        ? item.price
-        : `${item.price} TON`
-      : "0 TON",
+      ? /\b(TON|GRAMS?)\b/i.test(String(item.price))
+        ? String(item.price).replace(/\bTON\b/gi, "GRAM")
+        : `${item.price} GRAM`
+      : "0 GRAM",
     edition: item.edition || undefined,
     remainingEditions: item.remainingEditions,
     totalEditions: item.totalEditions || item.supply,
@@ -304,7 +304,7 @@ export default function MarketplacePage() {
         audioUrl: nft.audioUrl || "",
         duration: 180,
         isNFT: true,
-        price: typeof nft.price === "number" ? `${nft.price} TON` : nft.price,
+        price: typeof nft.price === "number" ? `${nft.price} GRAM` : nft.price,
       } as any);
     }
   };
@@ -423,7 +423,7 @@ export default function MarketplacePage() {
           </span>
           <div className="flex items-baseline justify-between gap-1.5 mt-1 min-w-0">
             <span className="text-sm sm:text-lg font-bold font-mono tabular-nums text-[var(--tj-color-brand-primary,#229ED9)] truncate">
-              {analyticsStats?.floorPrice ?? "0.0 TON"}
+              {analyticsStats?.floorPrice ?? "0.0 GRAM"}
             </span>
             <span className="text-[10px] font-mono tabular-nums text-[var(--tj-color-text-secondary,#A8B7CC)] shrink-0">
               ≈ ${floorUsd}
@@ -451,7 +451,7 @@ export default function MarketplacePage() {
           </span>
           <div className="flex items-baseline justify-between gap-1.5 mt-1 min-w-0">
             <span className="text-sm sm:text-lg font-bold font-mono tabular-nums text-[var(--tj-color-state-success,#34D399)] truncate">
-              {analyticsStats?.volumeTotal ?? "0.0 TON"}
+              {analyticsStats?.volumeTotal ?? "0.0 GRAM"}
             </span>
             <span className="text-[10px] text-[var(--tj-color-text-secondary,#A8B7CC)] font-mono tabular-nums shrink-0">
               {analyticsStats?.dailySalesCount ?? 0} trades
@@ -518,7 +518,7 @@ export default function MarketplacePage() {
               artist: featuredNFT.artist || featuredNFT.creator || "TonJam Artist",
               artistVerified: Boolean(featuredNFT.artistVerified),
               collectionName: featuredNFT.collectionName,
-              price: featuredNFT.price || "0 TON",
+              price: featuredNFT.price || "0 GRAM",
               edition: featuredNFT.edition,
               remainingEditions: featuredNFT.remainingEditions,
               totalEditions: featuredNFT.totalEditions || featuredNFT.supply,

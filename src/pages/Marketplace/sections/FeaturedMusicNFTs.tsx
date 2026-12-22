@@ -60,7 +60,7 @@ export const FeaturedMusicNFTs: React.FC<FeaturedMusicNFTsProps> = ({
           const isThisPlaying = currentTrack?.id === nft.id && isPlaying;
           const isFav = Boolean(favorites[nft.id]);
           const artwork = nft.coverUrl || nft.imageUrl || getPlaceholderImage(nft.title);
-          const priceFormatted = nft.price ? (nft.price.includes("TON") ? nft.price : `${nft.price} TON`) : "2.5 TON";
+          const priceFormatted = nft.price ? (/\b(TON|GRAMS?)\b/i.test(nft.price) ? nft.price.replace(/\bTON\b/gi, "GRAM") : `${nft.price} GRAM`) : "2.5 GRAM";
 
           return (
             <div

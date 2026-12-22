@@ -66,7 +66,7 @@ export const AnalyticsSection: React.FC<AnalyticsSectionProps> = ({ artist, anal
             <Award className="w-4 h-4 text-amber-400" />
           </div>
           <div className="space-y-1">
-            <div className="text-2xl font-bold tracking-tight">18.5K TON</div>
+            <div className="text-2xl font-bold tracking-tight">18.5K GRAM</div>
             <div className="text-[10px] text-emerald-400 flex items-center gap-1 font-medium">
               <TrendingUp className="w-3 h-3" /> +15.1% this month
             </div>

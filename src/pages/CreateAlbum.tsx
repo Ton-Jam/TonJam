@@ -1042,7 +1042,7 @@ export const CreateAlbum: React.FC = () => {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                   <div>
                     <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1.5">
-                      Album Primary Mint Price (TON)
+                      Album Primary Mint Price (GRAM)
                     </label>
                     <input
                       type="number"
@@ -1278,7 +1278,7 @@ export const CreateAlbum: React.FC = () => {
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4 font-mono text-[10px]">
                   <div className="p-2.5 bg-white/5 rounded-xl">
                     <span className="text-slate-400 block">Price</span>
-                    <span className="text-white font-bold">{albumData.price} TON</span>
+                    <span className="text-white font-bold">{albumData.price} GRAM</span>
                   </div>
                   <div className="p-2.5 bg-white/5 rounded-xl">
                     <span className="text-slate-400 block">Editions</span>

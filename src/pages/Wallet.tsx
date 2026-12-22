@@ -221,7 +221,7 @@ const Wallet: React.FC = () => {
                   : 'text-[#94A3B8] hover:text-white'
               }`}
             >
-              TON / TJ
+              GRAM / TJ
             </button>
             <button
               type="button"
@@ -337,20 +337,20 @@ const Wallet: React.FC = () => {
             </div>
           ) : (
             <div className="rounded-xl bg-[#0B1424] p-4 text-xs text-[#94A3B8] leading-relaxed">
-              Connect your TON wallet (Tonkeeper, MyTonWallet, Telegram Wallet) to hold native TON, purchase music NFTs, stream audio with real-time royalty mints, and collect TJ platform rewards.
+              Connect your TON wallet (Tonkeeper, MyTonWallet, Telegram Wallet) to hold native GRAM, purchase music NFTs, stream audio with real-time royalty mints, and collect TJ platform rewards.
             </div>
           )}
         </div>
 
         {/* B. BALANCES OVERVIEW (3 SEPARATE CARDS) */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {/* 1. TON Balance (Native Crypto) */}
+          {/* 1. GRAM Balance (Native Crypto) */}
           <div className="rounded-2xl bg-[#111C30] p-5 sm:p-6 shadow-xl shadow-black/25 flex flex-col justify-between space-y-4">
             <div className="space-y-2">
               <div className="flex items-center justify-between">
                 <span className="text-[10px] font-bold text-[#229ED9] uppercase tracking-widest flex items-center gap-1.5">
                   <Coins className="w-3.5 h-3.5" />
-                  <span>TON Native Crypto</span>
+                  <span>GRAM Native Crypto</span>
                 </span>
                 <span className="text-[9px] font-bold bg-[#229ED9]/10 text-[#229ED9] px-2 py-0.5 rounded-full">
                   On-Chain
@@ -365,13 +365,13 @@ const Wallet: React.FC = () => {
                       : `${rawTonVal.toFixed(2)}`}
                   </span>
                   <span className="text-sm font-bold text-[#94A3B8]">
-                    {currencyMode === 'USD' ? 'USD' : 'TON'}
+                    {currencyMode === 'USD' ? 'USD' : 'GRAM'}
                   </span>
                 </div>
                 <p className="text-[11px] text-[#94A3B8] font-medium mt-1">
                   {currencyMode === 'USD'
-                    ? `≈ ${rawTonVal.toFixed(2)} TON`
-                    : `≈ $${(rawTonVal * TON_PRICE_USD).toFixed(2)} USD (@ $${TON_PRICE_USD}/TON)`}
+                    ? `≈ ${rawTonVal.toFixed(2)} GRAM`
+                    : `≈ $${(rawTonVal * TON_PRICE_USD).toFixed(2)} USD (@ $${TON_PRICE_USD}/GRAM)`}
                 </p>
               </div>
             </div>
@@ -512,7 +512,7 @@ const Wallet: React.FC = () => {
                   Unclaimed Creator Royalties
                 </span>
                 <h4 className="text-lg font-bold text-white">
-                  {unclaimedRoyalty.toFixed(3)} TON available
+                  {unclaimedRoyalty.toFixed(3)} GRAM available
                 </h4>
                 <p className="text-[11px] text-[#94A3B8]">
                   Generated from secondary NFT trades and music streams.
@@ -689,7 +689,7 @@ const Wallet: React.FC = () => {
                       <span className={`text-xs font-bold font-mono ${
                         isPositive ? 'text-emerald-400' : 'text-white'
                       }`}>
-                        {isPositive ? '+' : '-'}{tx.amount} {tx.type === 'jam_purchase' ? 'TJ' : 'TON'}
+                        {isPositive ? '+' : '-'}{tx.amount} {tx.type === 'jam_purchase' ? 'TJ' : 'GRAM'}
                       </span>
                       <span className="text-[10px] text-[#94A3B8] mt-0.5">
                         {new Date(tx.timestamp).toLocaleDateString()} • {new Date(tx.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
@@ -732,7 +732,7 @@ const Wallet: React.FC = () => {
           <div className="relative w-full max-w-md bg-[#111C30] p-6 rounded-2xl shadow-2xl space-y-5 animate-in zoom-in-95 duration-200">
             <div className="flex items-center justify-between">
               <h3 className="text-lg font-bold text-white tracking-tight">
-                {modalType === 'deposit' ? 'Deposit' : 'Withdraw'} {modalCurrency}
+                {modalType === 'deposit' ? 'Deposit' : 'Withdraw'} {modalCurrency === 'TON' ? 'GRAM' : modalCurrency}
               </h3>
               <button
                 type="button"
@@ -746,7 +746,7 @@ const Wallet: React.FC = () => {
             <div className="space-y-4">
               <div className="space-y-1.5">
                 <label className="text-[11px] font-bold text-[#94A3B8] uppercase tracking-wider">
-                  Amount ({modalCurrency})
+                  Amount ({modalCurrency === 'TON' ? 'GRAM' : modalCurrency})
                 </label>
                 <input
                   type="number"

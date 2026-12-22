@@ -106,7 +106,7 @@ const SkeletonCard: React.FC<SkeletonCardProps> = ({ className = '', variant = '
           <div className="absolute inset-0 animate-shimmer" />
         </div>
 
-        {/* TON Price placeholder */}
+        {/* GRAM Price placeholder */}
         <div className="flex items-center gap-1.5 pt-0.5">
           <img src={TON_LOGO} className="w-3 h-3 opacity-40 shrink-0" alt="TON" />
           <div className="h-3 bg-neutral-800/80 rounded-[5px] w-12 overflow-hidden relative">

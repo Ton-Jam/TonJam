@@ -120,7 +120,7 @@ export const RoyaltyTrackingSection: React.FC = () => {
     if (currency === 'USD') {
       return `$${(tonVal * TON_TO_USD).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
     }
-    return `${tonVal.toFixed(2)} TON`;
+    return `${tonVal.toFixed(2)} GRAM`;
   };
 
   const filteredLogs = useMemo(() => {
@@ -247,7 +247,7 @@ export const RoyaltyTrackingSection: React.FC = () => {
                     : 'text-slate-400 hover:text-white'
                 }`}
               >
-                {curr}
+                {curr === 'TON' ? 'GRAM' : curr}
               </button>
             ))}
           </div>
@@ -411,7 +411,7 @@ export const RoyaltyTrackingSection: React.FC = () => {
                   <Tooltip 
                     contentStyle={{ backgroundColor: '#050A24', borderRadius: '16px', border: 'none', boxShadow: '0 10px 25px rgba(0,0,0,0.5)' }}
                     labelStyle={{ color: '#94A3B8', fontWeight: 'bold', fontSize: '12px' }}
-                    formatter={(value: any) => [`${value} TON`, '']}
+                    formatter={(value: any) => [`${value} GRAM`, '']}
                   />
                   <Area type="monotone" dataKey="primary" name="Primary Sales" stroke="#0052FF" strokeWidth={3} fillOpacity={1} fill="url(#colorPrimary)" isAnimationActive={false} />
                   <Area type="monotone" dataKey="secondary" name="Secondary Royalties" stroke="#A855F7" strokeWidth={3} fillOpacity={1} fill="url(#colorSecondary)" isAnimationActive={false} />

@@ -264,7 +264,7 @@ export async function distributeNFTRoyaltiesWithSeller(
  * Process a stream royalty (micro-payment)
  */
 export async function processStreamRoyalty(track: Track) {
-  const STREAM_PAYMENT = 0.001; // 0.001 TON per stream
+  const STREAM_PAYMENT = 0.001; // 0.001 GRAM per stream
   await distributeRoyalties(
     STREAM_PAYMENT,
     track.artistId,

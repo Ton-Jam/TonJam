@@ -16,10 +16,10 @@ const volumeData = [
 ];
 
 const trendingCollections = [
-  { name: 'Cyberpunk Beats', change: '+24.5%', volume: '145K TON', color: '#3b82f6' },
-  { name: 'Ethereal Synths', change: '+18.2%', volume: '98K TON', color: '#8b5cf6' },
-  { name: 'Neon Nights', change: '+12.4%', volume: '76K TON', color: '#ec4899' },
-  { name: 'Bass Drop Club', change: '+8.7%', volume: '45K TON', color: '#10b981' },
+  { name: 'Cyberpunk Beats', change: '+24.5%', volume: '145K GRAM', color: '#3b82f6' },
+  { name: 'Ethereal Synths', change: '+18.2%', volume: '98K GRAM', color: '#8b5cf6' },
+  { name: 'Neon Nights', change: '+12.4%', volume: '76K GRAM', color: '#ec4899' },
+  { name: 'Bass Drop Club', change: '+8.7%', volume: '45K GRAM', color: '#10b981' },
 ];
 
 export const MarketTrendsChart = ({ className }: { className?: string }) => {
@@ -92,7 +92,7 @@ export const MarketTrendsChart = ({ className }: { className?: string }) => {
                           <p className="text-[10px] font-bold text-muted-foreground uppercase mb-1">{payload[0].payload.date}</p>
                           <div className="flex items-baseline gap-1.5">
                             <span className="text-lg font-black text-white font-mono">{payload[0].value?.toLocaleString()}</span>
-                            <span className="text-[10px] font-bold text-blue-400">TON</span>
+                            <span className="text-[10px] font-bold text-blue-400">GRAM</span>
                           </div>
                         </div>
                       );
@@ -137,7 +137,7 @@ export const MarketTrendsChart = ({ className }: { className?: string }) => {
                           <p className="text-[10px] font-bold text-muted-foreground uppercase mb-1">{payload[0].payload.date}</p>
                           <div className="flex items-baseline gap-1.5">
                             <span className="text-lg font-black text-emerald-400 font-mono">{payload[0].value}</span>
-                            <span className="text-[10px] font-bold text-muted-foreground">TON Floor</span>
+                            <span className="text-[10px] font-bold text-muted-foreground">GRAM Floor</span>
                           </div>
                         </div>
                       );
