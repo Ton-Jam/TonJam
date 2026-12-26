@@ -34,9 +34,9 @@ jobs:
       - name: Run full Vitest suite
         run: npm test
 
-      - name: Run live Firestore Emulator security suite
+      - name: Run live Firestore & Storage Emulator security suite
         run: |
-          npx --yes firebase-tools emulators:exec --only firestore "FIRESTORE_EMULATOR_HOST=127.0.0.1:8080 npm run test:rules"
+          npx --yes firebase-tools emulators:exec --only firestore,storage --project tonjam-16d8f "FIRESTORE_EMULATOR_HOST=127.0.0.1:8080 FIREBASE_STORAGE_EMULATOR_HOST=127.0.0.1:9199 npm run test:rules"
 
       - name: Production build check
         run: npm run build

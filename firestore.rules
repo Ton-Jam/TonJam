@@ -1,38 +1,81 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    
-    // 🛡️ PILLAR 0: Global Safety Net
+
+    // Global Safety Net (Default Deny)
     match /{document=**} {
       allow read, write: if false;
     }
 
-    // 🔧 Phase 3: Primitives & Global Helpers
+    // Core Primitives & Identity Helpers
     function isSignedIn() { return request.auth != null; }
     function isOwner(userId) { return isSignedIn() && request.auth.uid == userId; }
     function incoming() { return request.resource.data; }
     function existing() { return resource.data; }
-    function isValidId(id) { return id is string && id.size() <= 128; }
-    
-    // Admin check strictly verifies presence in /admins/ collection
-    function isAdmin() { 
-      return isSignedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)); 
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+    function isValidTxHash(hash) {
+      return hash is string && hash.size() > 0 && hash.size() <= 128;
+    }
+    function isSafeUrl(url) {
+      return url is string
+        && url.size() <= 2048
+        && (
+          url.matches('^https://.*')
+          || url.matches('^/[^/].*')
+          || url == '/'
+        );
     }
 
-    // 🧪 PILLAR 2: Validation Blueprints
-    
+    // Admin check strictly verifies presence in /admins/{uid}
+    function isAdmin() {
+      return isSignedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    // Consistent admin check across livestream & platform resources
+    function isLiveStreamAdmin() {
+      return isAdmin();
+    }
+
+    function isLiveStreamCreator(data) {
+      return isSignedIn() && (
+        ('artistId' in data && isOwner(data.artistId)) ||
+        ('ownerId' in data && isOwner(data.ownerId)) ||
+        ('host' in data && data.host is map && 'id' in data.host && isOwner(data.host.id))
+      );
+    }
+
+    // Validation Blueprints
     function isValidUser(data) {
       return (!data.keys().contains('uid') || (data.uid is string && data.uid.size() <= 128))
         && (!data.keys().contains('name') || (data.name is string && data.name.size() <= 200))
+        && (!data.keys().contains('displayName') || (data.displayName is string && data.displayName.size() <= 200))
         && (!data.keys().contains('username') || (data.username is string && data.username.size() <= 100))
         && (!data.keys().contains('email') || (data.email is string && data.email.size() <= 256))
         && (!data.keys().contains('bio') || (data.bio is string && data.bio.size() <= 2000))
-        && (!data.keys().contains('avatar') || (data.avatar is string && data.avatar.size() <= 2048));
+        && (!data.keys().contains('avatar') || (data.avatar is string && data.avatar.size() <= 2048))
+        && (!data.keys().contains('photoURL') || (data.photoURL is string && data.photoURL.size() <= 2048));
     }
 
     function isValidTrack(data) {
       return (!data.keys().contains('id') || (data.id is string && data.id.size() <= 128))
-        && (!data.keys().contains('title') || (data.title is string && data.title.size() <= 300));
+        && (!data.keys().contains('title') || (data.title is string && data.title.size() <= 300))
+        && (!data.keys().contains('artistId') || (data.artistId is string && data.artistId.size() <= 128))
+        && (!data.keys().contains('description') || (data.description is string && data.description.size() <= 5000))
+        && (!data.keys().contains('plays') || (data.plays is number && data.plays >= 0))
+        && (!data.keys().contains('streams') || (data.streams is number && data.streams >= 0))
+        && (!data.keys().contains('likes') || (data.likes is number && data.likes >= 0))
+        && (!data.keys().contains('playCount') || (data.playCount is number && data.playCount >= 0))
+        && (!data.keys().contains('likeCount') || (data.likeCount is number && data.likeCount >= 0));
+    }
+
+    function isValidAlbum(data) {
+      return (!data.keys().contains('id') || (data.id is string && data.id.size() <= 128))
+        && (!data.keys().contains('title') || (data.title is string && data.title.size() <= 300))
+        && (!data.keys().contains('artistId') || (data.artistId is string && data.artistId.size() <= 128))
+        && (!data.keys().contains('description') || (data.description is string && data.description.size() <= 5000))
+        && (!data.keys().contains('coverUrl') || (data.coverUrl is string && data.coverUrl.size() <= 2048));
     }
 
     function isValidNFT(data) {
@@ -52,22 +95,38 @@ service cloud.firestore {
         && (!data.keys().contains('text') || (data.text is string && data.text.size() <= 5000));
     }
 
+    function isValidComment(data) {
+      return (!data.keys().contains('userId') || (data.userId is string && data.userId.size() <= 128))
+        && (!data.keys().contains('text') || (data.text is string && data.text.size() <= 2000))
+        && (!data.keys().contains('content') || (data.content is string && data.content.size() <= 2000));
+    }
+
     function isValidProposal(data) {
       return (!data.keys().contains('id') || (data.id is string && data.id.size() <= 128))
-        && (!data.keys().contains('title') || (data.title is string && data.title.size() <= 300));
+        && (!data.keys().contains('creatorId') || (data.creatorId is string && data.creatorId.size() <= 128))
+        && (!data.keys().contains('title') || (data.title is string && data.title.size() <= 300))
+        && (!data.keys().contains('description') || (data.description is string && data.description.size() <= 5000))
+        && (!data.keys().contains('status') || data.status in ['active', 'passed', 'rejected', 'executed'])
+        && (!data.keys().contains('forVotes') || (data.forVotes is number && data.forVotes >= 0))
+        && (!data.keys().contains('againstVotes') || (data.againstVotes is number && data.againstVotes >= 0))
+        && (!data.keys().contains('voters') || (data.voters is list && data.voters.size() <= 5000));
     }
 
     function isValidVote(data) {
-      return (!data.keys().contains('userId') || (data.userId is string && data.userId.size() <= 128));
+      return data.keys().contains('userId')
+        && data.userId is string
+        && data.userId.size() <= 128
+        && (!data.keys().contains('choice') || data.choice in ['for', 'against'])
+        && (!data.keys().contains('power') || (data.power is number && data.power > 0 && data.power <= 1000000));
     }
 
     function isValidEvent(data) {
       return (!data.keys().contains('id') || (data.id is string && data.id.size() <= 128))
-        && (!data.keys().contains('title') || (data.title is string && data.title.size() <= 300));
-    }
-
-    function isValidVerificationRequest(data) {
-      return (!data.keys().contains('id') || (data.id is string && data.id.size() <= 128));
+        && (!data.keys().contains('artistId') || (data.artistId is string && data.artistId.size() <= 128))
+        && (!data.keys().contains('title') || (data.title is string && data.title.size() <= 300))
+        && (!data.keys().contains('description') || (data.description is string && data.description.size() <= 3000))
+        && (!data.keys().contains('venue') || (data.venue is string && data.venue.size() <= 300))
+        && (!data.keys().contains('ticketUrl') || (data.ticketUrl is string && data.ticketUrl.size() <= 2048));
     }
 
     function isValidListing(data) {
@@ -78,88 +137,225 @@ service cloud.firestore {
         && (!data.keys().contains('highestBidder') || (data.highestBidder is string && data.highestBidder.size() <= 128));
     }
 
-    function isValidBidUpdate() {
-      return isSignedIn() &&
-        (!existing().keys().contains('sellerId') || incoming().sellerId == existing().sellerId) &&
-        (!existing().keys().contains('nftId') || incoming().nftId == existing().nftId) &&
-        (incoming().highestBidder == request.auth.uid || isAdmin()) &&
-        (!existing().keys().contains('sellerId') || request.auth.uid != existing().sellerId || isAdmin()) &&
-        (
-          !existing().keys().contains('highestBid') ||
-          !(existing().highestBid is number) ||
-          !(incoming().highestBid is number) ||
-          incoming().highestBid > existing().highestBid
-        );
-    }
-
     function isValidPlaylistFolder(data) {
-      return (!data.keys().contains('id') || (data.id is string && data.id.size() <= 128));
+      return (!data.keys().contains('id') || (data.id is string && data.id.size() <= 128))
+        && (!data.keys().contains('title') || (data.title is string && data.title.size() <= 160))
+        && (!data.keys().contains('creator') || (data.creator is string && data.creator.size() <= 128))
+        && (!data.keys().contains('userId') || (data.userId is string && data.userId.size() <= 128))
+        && (!data.keys().contains('playlistIds') || (data.playlistIds is list && data.playlistIds.size() <= 200));
     }
 
     function isValidNotification(data) {
-      return (!data.keys().contains('id') || (data.id is string && data.id.size() <= 128));
-    }
-
-    function isValidPriceAlert(data) {
-      return (!data.keys().contains('id') || (data.id is string && data.id.size() <= 128));
-    }
-
-    function isValidUserMissionProgress(data) {
-      return (!data.keys().contains('userId') || (data.userId is string && data.userId.size() <= 128));
+      return (!data.keys().contains('id') || (data.id is string && data.id.size() <= 128))
+        && (!data.keys().contains('title') || (data.title is string && data.title.size() <= 200))
+        && (!data.keys().contains('description') || (data.description is string && data.description.size() <= 1000))
+        && (!data.keys().contains('message') || (data.message is string && data.message.size() <= 1000))
+        && (!data.keys().contains('category') || (data.category is string && data.category.size() <= 60))
+        && (!data.keys().contains('read') || data.read is bool);
     }
 
     function isValidOffer(data) {
-      return (!data.keys().contains('id') || (data.id is string && data.id.size() <= 128));
+      return (!data.keys().contains('id') || (data.id is string && data.id.size() <= 128))
+        && (!data.keys().contains('nftId') || (data.nftId is string && data.nftId.size() <= 128))
+        && (!data.keys().contains('buyerId') || (data.buyerId is string && data.buyerId.size() <= 128))
+        && (!data.keys().contains('offerer') || (data.offerer is string && data.offerer.size() <= 200))
+        && (!data.keys().contains('price') || (data.price is string && data.price.size() <= 64) || (data.price is number && data.price > 0))
+        && (!data.keys().contains('status') || data.status in ['pending', 'accepted', 'rejected', 'cancelled']);
     }
 
     function isValidReport(data) {
-      return (!data.keys().contains('id') || (data.id is string && data.id.size() <= 128));
+      return (!data.keys().contains('id') || (data.id is string && data.id.size() <= 128))
+        && (!data.keys().contains('reporterId') || (data.reporterId is string && data.reporterId.size() <= 200))
+        && (!data.keys().contains('userId') || (data.userId is string && data.userId.size() <= 128))
+        && (!data.keys().contains('reason') || (data.reason is string && data.reason.size() <= 300))
+        && (!data.keys().contains('details') || (data.details is string && data.details.size() <= 2000))
+        && (!data.keys().contains('status') || data.status in ['pending', 'reviewed', 'resolved']);
     }
 
-    function isValidEqPreset(data) {
-      return (!data.keys().contains('name') || (data.name is string && data.name.size() <= 100));
+    function isValidSongRequest(data) {
+      return (!data.keys().contains('artistId') || (data.artistId is string && data.artistId.size() <= 128))
+        && (!data.keys().contains('requesterId') || (data.requesterId is string && data.requesterId.size() <= 128))
+        && (!data.keys().contains('songTitle') || (data.songTitle is string && data.songTitle.size() <= 200))
+        && (!data.keys().contains('description') || (data.description is string && data.description.size() <= 1000))
+        && (!data.keys().contains('status') || data.status in ['pending', 'accepted', 'playing', 'completed', 'fulfilled', 'declined', 'rejected'])
+        && (!data.keys().contains('hasTipped') || data.hasTipped is bool);
     }
 
-    function isValidJamMessage(data) {
-      return (!data.keys().contains('senderId') || (data.senderId is string && data.senderId.size() <= 128));
+    function isValidReaction(data) {
+      return data.keys().contains('userId')
+        && data.userId is string && data.userId.size() <= 128
+        && (!data.keys().contains('targetId') || (data.targetId is string && data.targetId.size() <= 128))
+        && (!data.keys().contains('targetType') || data.targetType in ['track', 'nft', 'post'])
+        && (!data.keys().contains('type') || data.type in ['fire', 'heart', 'rocket', 'mindblown', 'gem']);
+    }
+
+    function isValidFollow(data) {
+      return data.keys().hasAll(['followerId', 'followingId'])
+        && data.followerId is string && data.followerId.size() <= 128
+        && data.followingId is string && data.followingId.size() <= 128
+        && (!data.keys().contains('type') || data.type in ['user', 'artist', 'collection']);
+    }
+
+    function isValidLike(data) {
+      return data.keys().hasAll(['userId', 'targetId'])
+        && data.userId is string && data.userId.size() <= 128
+        && data.targetId is string && data.targetId.size() <= 128
+        && (!data.keys().contains('targetType') || data.targetType in ['track', 'artist', 'post', 'nft', 'album', 'playlist']);
+    }
+
+    function isValidRepost(data) {
+      return data.keys().hasAll(['userId', 'postId'])
+        && data.userId is string && data.userId.size() <= 128
+        && data.postId is string && data.postId.size() <= 128;
     }
 
     function isValidFanToken(data) {
-      return (!data.keys().contains('id') || (data.id is string && data.id.size() <= 128));
-    }
-
-    function isValidAchievement(data) {
-      return (!data.keys().contains('id') || (data.id is string && data.id.size() <= 128));
-    }
-
-    function isValidUserAchievement(data) {
-      return (!data.keys().contains('id') || (data.id is string && data.id.size() <= 128));
-    }
-
-    function isValidUnlockedExclusiveContent(data) {
-      return (!data.keys().contains('id') || (data.id is string && data.id.size() <= 128));
+      return (!data.keys().contains('id') || (data.id is string && data.id.size() <= 256))
+        && (!data.keys().contains('userId') || (data.userId is string && data.userId.size() <= 128))
+        && (!data.keys().contains('artistId') || (data.artistId is string && data.artistId.size() <= 128))
+        && (!data.keys().contains('balance') || (data.balance is number && data.balance >= 0));
     }
 
     function isValidArtistPoll(data) {
-      return (!data.keys().contains('artistId') || (data.artistId is string && data.artistId.size() <= 128));
+      return (!data.keys().contains('id') || (data.id is string && data.id.size() <= 128))
+        && (!data.keys().contains('artistId') || (data.artistId is string && data.artistId.size() <= 128))
+        && (!data.keys().contains('question') || (data.question is string && data.question.size() <= 400))
+        && (!data.keys().contains('options') || (data.options is list && data.options.size() <= 10))
+        && (!data.keys().contains('status') || data.status in ['active', 'closed', 'ended']);
     }
 
-    function isValidArtistPollVote(data) {
-      return (!data.keys().contains('pollId') || (data.pollId is string && data.pollId.size() <= 128));
+    function isValidMessage(data) {
+      return (!data.keys().contains('senderId') || (data.senderId is string && data.senderId.size() <= 128))
+        && (!data.keys().contains('receiverId') || (data.receiverId is string && data.receiverId.size() <= 128))
+        && (!data.keys().contains('content') || (data.content is string && data.content.size() <= 5000))
+        && (!data.keys().contains('read') || data.read is bool);
     }
 
-    function isValidRoyalty(data) {
-      return (!data.keys().contains('artistId') || (data.artistId is string && data.artistId.size() <= 128));
+    function isValidTrendingSearch(data) {
+      return (!data.keys().contains('term') || (data.term is string && data.term.size() >= 1 && data.term.size() <= 120))
+        && (!data.keys().contains('query') || (data.query is string && data.query.size() >= 1 && data.query.size() <= 120))
+        && (!data.keys().contains('count') || (data.count is number && data.count >= 0));
     }
 
-    function isValidCollection(data) {
-      return (!data.keys().contains('id') || (data.id is string && data.id.size() <= 128));
+    function isValidPinningRecord(data) {
+      return (!data.keys().contains('userId') || (data.userId is string && data.userId.size() <= 128))
+        && (!data.keys().contains('title') || (data.title is string && data.title.size() <= 300))
+        && (!data.keys().contains('cid') || (data.cid is string && data.cid.size() <= 200))
+        && (!data.keys().contains('gatewayUrl') || (data.gatewayUrl is string && data.gatewayUrl.size() <= 1024))
+        && (!data.keys().contains('sizeBytes') || (data.sizeBytes is number && data.sizeBytes >= 0 && data.sizeBytes <= 500 * 1024 * 1024))
+        && (!data.keys().contains('fileType') || data.fileType in ['audio', 'image', 'metadata'])
+        && (!data.keys().contains('provider') || data.provider in ['IPFS', 'Arweave', 'TonStorage'])
+        && (!data.keys().contains('status') || data.status in ['pinned', 'syncing', 'failed']);
     }
 
-    // 🏷 MARKETPLACE LISTINGS
+    function isValidSponsoredCampaign(data) {
+      return (!data.keys().contains('id') || (data.id is string && data.id.size() > 0 && data.id.size() <= 128))
+        && (!data.keys().contains('schemaVersion') || data.schemaVersion == 2)
+        && (!data.keys().contains('createdByUid') || (data.createdByUid is string && data.createdByUid.size() <= 128))
+        && (!data.keys().contains('createdByRole') || data.createdByRole in ['admin', 'artist', 'partner'])
+        && (!data.keys().contains('advertiserName') || (data.advertiserName is string && data.advertiserName.size() >= 1 && data.advertiserName.size() <= 100))
+        && (!data.keys().contains('type') || data.type in ['track', 'nft', 'announcement', 'partner', 'event'])
+        && (!data.keys().contains('title') || (data.title is string && data.title.size() >= 1 && data.title.size() <= 120))
+        && (!data.keys().contains('description') || (data.description is string && data.description.size() <= 400))
+        && (!data.keys().contains('ctaLabel') || (data.ctaLabel is string && data.ctaLabel.size() >= 1 && data.ctaLabel.size() <= 32))
+        && (!data.keys().contains('badgeLabel') || (data.badgeLabel is string && data.badgeLabel.size() >= 1 && data.badgeLabel.size() <= 20))
+        && (!data.keys().contains('bannerUrl') || (data.bannerUrl is string && data.bannerUrl.size() <= 2048 && (data.bannerUrl == '' || isSafeUrl(data.bannerUrl))))
+        && (!data.keys().contains('bannerStoragePath') || (data.bannerStoragePath is string && data.bannerStoragePath.size() <= 512))
+        && (!data.keys().contains('bannerContentType') || data.bannerContentType in ['image/jpeg', 'image/png', 'image/webp', 'image/avif'])
+        && (!data.keys().contains('bannerSizeBytes') || (data.bannerSizeBytes is number && data.bannerSizeBytes > 0 && data.bannerSizeBytes <= 5 * 1024 * 1024))
+        && (!data.keys().contains('destinationType') || data.destinationType in ['internal', 'external'])
+        && (!data.keys().contains('destinationUrl') || isSafeUrl(data.destinationUrl))
+        && (!data.keys().contains('placement') || data.placement in ['home_carousel', 'discover_feed', 'all'])
+        && (!data.keys().contains('priority') || (data.priority is number && data.priority >= 0 && data.priority <= 100))
+        && (!data.keys().contains('startAtMs') || data.startAtMs is number)
+        && (!data.keys().contains('endAtMs') || data.endAtMs is number)
+        && (!data.keys().contains('startAtMs') || !data.keys().contains('endAtMs') || data.endAtMs > data.startAtMs)
+        && (!data.keys().contains('durationDays') || (data.durationDays is number && data.durationDays >= 1 && data.durationDays <= 365))
+        && (!data.keys().contains('status') || data.status in ['draft', 'pending_review', 'approved', 'active', 'paused', 'expired', 'archived', 'rejected'])
+        && (!data.keys().contains('paymentRequired') || data.paymentRequired is bool)
+        && (!data.keys().contains('paymentStatus') || data.paymentStatus in ['unpaid', 'not_required', 'pending_verification', 'verified', 'failed', 'refunded'])
+        && (!data.keys().contains('paymentAmount') || (data.paymentAmount is string && data.paymentAmount.size() <= 40))
+        && (!data.keys().contains('paymentCurrency') || data.paymentCurrency in ['GRAM', 'JAM', 'TON'])
+        && (!data.keys().contains('paymentNetwork') || data.paymentNetwork in ['testnet', 'mainnet'])
+        && (!data.keys().contains('paymentReference') || (data.paymentReference is string && data.paymentReference.size() <= 128))
+        && (!data.keys().contains('paymentTxHash') || (data.paymentTxHash is string && data.paymentTxHash.size() <= 128))
+        && (!data.keys().contains('reviewNotes') || (data.reviewNotes is string && data.reviewNotes.size() <= 1000))
+        && (!data.keys().contains('impressionsCount') || (data.impressionsCount is number && data.impressionsCount >= 0))
+        && (!data.keys().contains('clicksCount') || (data.clicksCount is number && data.clicksCount >= 0));
+    }
+
+    function isValidAnnouncement(data) {
+      return (!data.keys().contains('id') || (data.id is string && data.id.size() <= 128))
+        && (!data.keys().contains('title') || (data.title is string && data.title.size() >= 1 && data.title.size() <= 160))
+        && (!data.keys().contains('body') || (data.body is string && data.body.size() >= 1 && data.body.size() <= 1500))
+        && (!data.keys().contains('category') || data.category in ['platform', 'feature', 'maintenance', 'partnership', 'promo'])
+        && (!data.keys().contains('severity') || data.severity in ['info', 'important', 'warning'])
+        && (!data.keys().contains('status') || data.status in ['draft', 'scheduled', 'published', 'archived'])
+        && (!data.keys().contains('ctaLabel') || (data.ctaLabel is string && data.ctaLabel.size() <= 40))
+        && (!data.keys().contains('destinationUrl') || (data.destinationUrl is string && (data.destinationUrl == '' || isSafeUrl(data.destinationUrl))))
+        && (!data.keys().contains('pinned') || data.pinned is bool)
+        && (!data.keys().contains('publishAtMs') || data.publishAtMs is number);
+    }
+
+    function isValidPlatformContent(data) {
+      return (!data.keys().contains('featuredTrackIds') || (data.featuredTrackIds is list && data.featuredTrackIds.size() <= 20))
+        && (!data.keys().contains('featuredArtistIds') || (data.featuredArtistIds is list && data.featuredArtistIds.size() <= 20))
+        && (!data.keys().contains('recommendedNftIds') || (data.recommendedNftIds is list && data.recommendedNftIds.size() <= 20))
+        && (!data.keys().contains('homepagePromos') || (data.homepagePromos is list && data.homepagePromos.size() <= 10));
+    }
+
+    function isValidTask(data) {
+      return (!data.keys().contains('id') || (data.id is string && data.id.size() <= 128))
+        && (!data.keys().contains('title') || (data.title is string && data.title.size() >= 1 && data.title.size() <= 160))
+        && (!data.keys().contains('description') || (data.description is string && data.description.size() <= 600))
+        && (!data.keys().contains('category') || data.category in ['Daily', 'Music', 'Community', 'Social'])
+        && (!data.keys().contains('rewardAmount') || (data.rewardAmount is number && data.rewardAmount >= 0))
+        && (!data.keys().contains('isFeatured') || data.isFeatured is bool)
+        && (!data.keys().contains('isActive') || data.isActive is bool);
+    }
+
+    function isValidAuditLog(data) {
+      return data.keys().hasAll(['actorUid', 'action', 'targetCollection', 'targetId', 'createdAt'])
+        && data.actorUid is string && data.actorUid == request.auth.uid
+        && data.action is string && data.action.size() <= 80
+        && data.targetCollection is string && data.targetCollection.size() <= 80
+        && data.targetId is string && data.targetId.size() <= 128
+        && (!data.keys().contains('note') || (data.note is string && data.note.size() <= 1000));
+    }
+
+    function isValidLiveStream(data) {
+      return (!data.keys().contains('id') || (data.id is string && data.id.size() <= 128))
+        && (!data.keys().contains('title') || (data.title is string && data.title.size() <= 200))
+        && (!data.keys().contains('name') || (data.name is string && data.name.size() <= 200))
+        && (!data.keys().contains('description') || (data.description is string && data.description.size() <= 2000))
+        && (!data.keys().contains('status') || data.status in ['live', 'ended', 'scheduled'])
+        && (!data.keys().contains('isLive') || data.isLive is bool)
+        && (!data.keys().contains('visibility') || data.visibility in ['public', 'private'])
+        && (!data.keys().contains('artistId') || (data.artistId is string && data.artistId.size() <= 128))
+        && (!data.keys().contains('ownerId') || (data.ownerId is string && data.ownerId.size() <= 128))
+        && (!data.keys().contains('endedBy') || (data.endedBy is string && data.endedBy.size() <= 128))
+        && (!data.keys().contains('endedAt') || (data.endedAt is string && data.endedAt.size() <= 64));
+    }
+
+    // Checks that a verifiedTonTransactions lock document matches this specific campaign
+    function hasBoundVerifiedCampaignPayment(campaignId, data) {
+      return ('paymentTxHash' in data)
+        && isValidTxHash(data.paymentTxHash)
+        && exists(/databases/$(database)/documents/verifiedTonTransactions/$(data.paymentTxHash))
+        && get(/databases/$(database)/documents/verifiedTonTransactions/$(data.paymentTxHash)).data.purpose == 'sponsored_campaign'
+        && get(/databases/$(database)/documents/verifiedTonTransactions/$(data.paymentTxHash)).data.campaignId == campaignId
+        && (
+          !('paymentNetwork' in data)
+          || !(data.paymentNetwork is string)
+          || !('network' in get(/databases/$(database)/documents/verifiedTonTransactions/$(data.paymentTxHash)).data)
+          || get(/databases/$(database)/documents/verifiedTonTransactions/$(data.paymentTxHash)).data.network == data.paymentNetwork
+        );
+    }
+
+    // MARKETPLACE LISTINGS
     match /listings/{listingId} {
       allow read: if true;
-      allow create: if isSignedIn() && isValidListing(incoming()) && (
+      allow create: if isSignedIn() && isValidId(listingId) && isValidListing(incoming()) && (
         isAdmin() || (
           (!incoming().keys().contains('sellerId') || incoming().sellerId == request.auth.uid) &&
           (!incoming().keys().contains('status') || incoming().status == 'active') &&
@@ -167,7 +363,7 @@ service cloud.firestore {
           !incoming().keys().contains('settlementStatus')
         )
       );
-      allow update: if isSignedIn() && isValidListing(incoming()) && (
+      allow update: if isSignedIn() && isValidId(listingId) && isValidListing(incoming()) && (
         isAdmin() ||
         request.resource.data.diff(resource.data).affectedKeys().hasOnly(['views', 'likes']) ||
         (
@@ -185,13 +381,13 @@ service cloud.firestore {
           ('sellerId' in existing() && isOwner(existing().sellerId))
         )
       );
-      allow delete: if isAdmin() || (isSignedIn() && 'sellerId' in existing() && isOwner(existing().sellerId));
+      allow delete: if isAdmin() || (isSignedIn() && isValidId(listingId) && 'sellerId' in existing() && isOwner(existing().sellerId));
     }
 
-    // 👤 USERS
+    // USERS
     match /users/{userId} {
       allow read: if true;
-      allow create: if isSignedIn() && (isOwner(userId) || isAdmin()) && (
+      allow create: if isSignedIn() && isValidId(userId) && isValidUser(incoming()) && (isOwner(userId) || isAdmin()) && (
         isAdmin() || (
           (!incoming().keys().contains('role') || incoming().role == 'collector' || incoming().role == 'listener') &&
           (!incoming().keys().contains('isAdmin') || incoming().isAdmin == false) &&
@@ -215,18 +411,17 @@ service cloud.firestore {
           !incoming().keys().contains('resolvedAt')
         )
       );
-      allow update: if isSignedIn() && (
+      allow update: if isSignedIn() && isValidId(userId) && isValidUser(incoming()) && (
         isAdmin() ||
         incoming().diff(existing()).affectedKeys().hasOnly(['followers']) ||
         (
           isOwner(userId) && (
-            // Non-admins CANNOT change role, isAdmin, verified flags, balances, or rewards
             !incoming().diff(existing()).affectedKeys().hasAny([
-              'role', 
-              'isAdmin', 
-              'isVerified', 
-              'isVerifiedArtist', 
-              'verified', 
+              'role',
+              'isAdmin',
+              'isVerified',
+              'isVerifiedArtist',
+              'verified',
               'isSpotifyVerified',
               'isTwitterVerified',
               'isInstagramVerified',
@@ -246,9 +441,8 @@ service cloud.firestore {
               'verificationDate',
               'verifiedAt'
             ]) &&
-            // Non-admins can only set verificationStatus to 'pending' or keep existing, NEVER directly to 'verified'
             (
-              !incoming().diff(existing()).affectedKeys().hasAny(['verificationStatus']) || 
+              !incoming().diff(existing()).affectedKeys().hasAny(['verificationStatus']) ||
               incoming().verificationStatus == existing().verificationStatus ||
               (incoming().verificationStatus == 'pending' && existing().verificationStatus != 'verified')
             )
@@ -273,12 +467,18 @@ service cloud.firestore {
       match /recentTracks/{docId} {
         allow read, write: if isOwner(userId) || isAdmin();
       }
+      match /recommendations/{docId} {
+        allow read, write: if isOwner(userId) || isAdmin();
+      }
+      match /recommendationImpressions/{docId} {
+        allow read, write: if isOwner(userId) || isAdmin();
+      }
     }
 
-    // 🎨 ARTISTS
+    // ARTISTS
     match /artists/{artistId} {
       allow read: if true;
-      allow create: if isSignedIn() && (
+      allow create: if isSignedIn() && isValidId(artistId) && (
         isAdmin() || (
           isOwner(artistId) &&
           (!incoming().keys().contains('verified') || incoming().verified == false) &&
@@ -288,7 +488,7 @@ service cloud.firestore {
           (!incoming().keys().contains('role') || incoming().role == 'artist')
         )
       );
-      allow update: if isSignedIn() && (
+      allow update: if isSignedIn() && isValidId(artistId) && (
         isAdmin() || (
           isOwner(artistId) &&
           !incoming().diff(existing()).affectedKeys().hasAny([
@@ -307,26 +507,40 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
-    // 🎵 TRACKS
-    match /tracks/{trackId} {
+    // ALBUMS
+    match /albums/{albumId} {
       allow read: if true;
-      allow create: if isSignedIn() && (
-        !incoming().keys().contains('artistId') || 
-        incoming().artistId == request.auth.uid || 
-        isAdmin()
+      allow create: if isSignedIn() && isValidId(albumId) && isValidAlbum(incoming()) && (
+        isAdmin() ||
+        ('artistId' in incoming() && incoming().artistId == request.auth.uid)
       );
-      allow update: if isSignedIn() && (
-        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['plays', 'streams', 'likes', 'playCount', 'likeCount']) ||
-        isAdmin() || 
-        ('artistId' in existing() && isOwner(existing().artistId))
+      allow update: if isSignedIn() && isValidId(albumId) && isValidAlbum(incoming()) && (
+        isAdmin() ||
+        ('artistId' in existing() && isOwner(existing().artistId) && incoming().artistId == existing().artistId)
       );
-      allow delete: if isAdmin() || (isSignedIn() && 'artistId' in existing() && isOwner(existing().artistId));
+      allow delete: if isAdmin() || (isSignedIn() && isValidId(albumId) && 'artistId' in existing() && isOwner(existing().artistId));
     }
 
-    // 🖼 NFTS
+    // TRACKS
+    match /tracks/{trackId} {
+      allow read: if true;
+      allow create: if isSignedIn() && isValidId(trackId) && isValidTrack(incoming()) && (
+        isAdmin() ||
+        ('artistId' in incoming() && incoming().artistId == request.auth.uid) ||
+        !incoming().keys().contains('artistId')
+      );
+      allow update: if isSignedIn() && isValidId(trackId) && isValidTrack(incoming()) && (
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['plays', 'streams', 'likes', 'playCount', 'likeCount']) ||
+        isAdmin() ||
+        ('artistId' in existing() && isOwner(existing().artistId) && (!('artistId' in incoming()) || incoming().artistId == existing().artistId))
+      );
+      allow delete: if isAdmin() || (isSignedIn() && isValidId(trackId) && 'artistId' in existing() && isOwner(existing().artistId));
+    }
+
+    // NFTS
     match /nfts/{nftId} {
       allow read: if true;
-      allow create: if isSignedIn() && isValidNFT(incoming()) && (
+      allow create: if isSignedIn() && isValidId(nftId) && isValidNFT(incoming()) && (
         isAdmin() || (
           (!incoming().keys().contains('creatorId') || incoming().creatorId == request.auth.uid) &&
           (!incoming().keys().contains('ownerId') || incoming().ownerId == request.auth.uid) &&
@@ -334,7 +548,7 @@ service cloud.firestore {
           (!incoming().keys().contains('isVerified') || incoming().isVerified == false)
         )
       );
-      allow update: if isSignedIn() && isValidNFT(incoming()) && (
+      allow update: if isSignedIn() && isValidId(nftId) && isValidNFT(incoming()) && (
         isAdmin() ||
         request.resource.data.diff(resource.data).affectedKeys().hasOnly(['views', 'likes']) ||
         (
@@ -365,156 +579,233 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
-    // 📅 EVENTS
+    // EVENTS
     match /events/{eventId} {
       allow read: if true;
-      allow create: if isSignedIn() && (
-        !incoming().keys().contains('artistId') || 
-        incoming().artistId == request.auth.uid || 
-        isAdmin()
+      allow create: if isSignedIn() && isValidId(eventId) && isValidEvent(incoming()) && (
+        isAdmin() ||
+        ('artistId' in incoming() && incoming().artistId == request.auth.uid)
       );
-      allow update: if isSignedIn() && (isOwner(existing().artistId) || isAdmin());
-      allow delete: if isAdmin() || (isSignedIn() && isOwner(existing().artistId));
+      allow update: if isSignedIn() && isValidId(eventId) && isValidEvent(incoming()) && (
+        isAdmin() ||
+        ('artistId' in existing() && isOwner(existing().artistId) && incoming().artistId == existing().artistId)
+      );
+      allow delete: if isAdmin() || (isSignedIn() && isValidId(eventId) && 'artistId' in existing() && isOwner(existing().artistId));
     }
 
-    // 🧠 POSTS & INTERACTIONS
+    // POSTS & INTERACTIONS
     match /posts/{postId} {
       allow read: if true;
-      allow create: if isSignedIn() && isValidPost(incoming()) && (
+      allow create: if isSignedIn() && isValidId(postId) && isValidPost(incoming()) && (
         isAdmin() || (
           (!incoming().keys().contains('userId') || incoming().userId == request.auth.uid) &&
           (!incoming().keys().contains('authorId') || incoming().authorId == request.auth.uid)
         )
       );
-      allow update: if isSignedIn() && (
-        ('userId' in resource.data && isOwner(resource.data.userId)) || 
-        ('authorId' in resource.data && isOwner(resource.data.authorId)) || 
-        isAdmin() || 
-        request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+      allow update: if isSignedIn() && isValidId(postId) && isValidPost(incoming()) && (
+        isAdmin() ||
+        (
+          ('userId' in existing() && isOwner(existing().userId)) &&
+          (!('userId' in incoming()) || incoming().userId == existing().userId)
+        ) ||
+        (
+          ('authorId' in existing() && isOwner(existing().authorId)) &&
+          (!('authorId' in incoming()) || incoming().authorId == existing().authorId)
+        ) ||
+        incoming().diff(existing()).affectedKeys().hasOnly([
           'likeCount',
           'replyCount',
           'repostCount',
           'bookmarkCount',
-          'likesCount', 
-          'repostsCount', 
-          'commentsCount', 
-          'sharesCount', 
-          'likes', 
-          'reposts', 
+          'likesCount',
+          'repostsCount',
+          'commentsCount',
+          'sharesCount',
+          'likes',
+          'reposts',
           'comments',
-          'bookmarks', 
+          'bookmarks',
           'updatedAt'
         ])
       );
-      allow delete: if isAdmin() || (isSignedIn() && (
-        ('userId' in resource.data && isOwner(resource.data.userId)) ||
-        ('authorId' in resource.data && isOwner(resource.data.authorId))
+      allow delete: if isAdmin() || (isSignedIn() && isValidId(postId) && (
+        ('userId' in existing() && isOwner(existing().userId)) ||
+        ('authorId' in existing() && isOwner(existing().authorId))
       ));
 
       match /likes/{likeId} {
         allow read: if true;
-        allow create: if isSignedIn() && (
+        allow create: if isSignedIn() && isValidId(likeId) && (
           likeId == request.auth.uid ||
           likeId == (request.auth.uid + '_' + postId) ||
           (incoming().keys().contains('userId') && incoming().userId == request.auth.uid) ||
           isAdmin()
         );
-        allow delete: if isSignedIn() && (
+        allow delete: if isSignedIn() && isValidId(likeId) && (
           likeId == request.auth.uid ||
           likeId == (request.auth.uid + '_' + postId) ||
-          ('userId' in resource.data && resource.data.userId == request.auth.uid) ||
+          ('userId' in existing() && isOwner(existing().userId)) ||
           isAdmin()
         );
       }
 
       match /comments/{commentId} {
         allow read: if true;
-        allow create: if isSignedIn() && (
-          !incoming().keys().contains('userId') || 
-          incoming().userId == request.auth.uid || 
+        allow create: if isSignedIn() && isValidId(commentId) && isValidComment(incoming()) && (
+          !incoming().keys().contains('userId') ||
+          incoming().userId == request.auth.uid ||
           isAdmin()
         );
-        allow update, delete: if isSignedIn() && (isOwner(existing().userId) || isAdmin());
+        allow update: if isSignedIn() && isValidId(commentId) && isValidComment(incoming()) && (
+          isAdmin() ||
+          ('userId' in existing() && isOwner(existing().userId) && incoming().userId == existing().userId)
+        );
+        allow delete: if isAdmin() || (isSignedIn() && isValidId(commentId) && 'userId' in existing() && isOwner(existing().userId));
       }
     }
 
     match /comments/{commentId} {
       allow read: if true;
-      allow create: if isSignedIn() && (
-        !incoming().keys().contains('userId') || 
-        incoming().userId == request.auth.uid || 
+      allow create: if isSignedIn() && isValidId(commentId) && isValidComment(incoming()) && (
+        !incoming().keys().contains('userId') ||
+        incoming().userId == request.auth.uid ||
         isAdmin()
       );
-      allow update, delete: if isSignedIn() && (isOwner(existing().userId) || isAdmin());
+      allow update: if isSignedIn() && isValidId(commentId) && isValidComment(incoming()) && (
+        isAdmin() ||
+        ('userId' in existing() && isOwner(existing().userId) && incoming().userId == existing().userId)
+      );
+      allow delete: if isAdmin() || (isSignedIn() && isValidId(commentId) && 'userId' in existing() && isOwner(existing().userId));
     }
 
     match /follows/{followId} {
       allow read: if true;
-      allow create, delete: if isSignedIn();
+      allow create: if isSignedIn() && isValidId(followId) && isValidFollow(incoming()) && (
+        isAdmin() || (
+          incoming().followerId == request.auth.uid &&
+          followId == (request.auth.uid + '_' + incoming().followingId)
+        )
+      );
+      allow update: if false;
+      allow delete: if isAdmin() || (isSignedIn() && isValidId(followId) && 'followerId' in existing() && isOwner(existing().followerId));
     }
 
     match /likes/{likeId} {
       allow read: if true;
-      allow create, delete: if isSignedIn();
+      allow create: if isSignedIn() && isValidId(likeId) && isValidLike(incoming()) && (
+        isAdmin() || incoming().userId == request.auth.uid
+      );
+      allow update: if false;
+      allow delete: if isAdmin() || (isSignedIn() && isValidId(likeId) && 'userId' in existing() && isOwner(existing().userId));
     }
 
     match /reposts/{repostId} {
       allow read: if true;
-      allow create: if isSignedIn() && (
-        isAdmin() ||
-        !incoming().keys().contains('userId') ||
-        incoming().userId == request.auth.uid
+      allow create: if isSignedIn() && isValidId(repostId) && isValidRepost(incoming()) && (
+        isAdmin() || incoming().userId == request.auth.uid
       );
-      allow delete: if isSignedIn() && (
-        isAdmin() ||
-        ('userId' in existing() && isOwner(existing().userId))
-      );
+      allow update: if false;
+      allow delete: if isAdmin() || (isSignedIn() && isValidId(repostId) && 'userId' in existing() && isOwner(existing().userId));
     }
 
     match /songRequests/{id} {
-      allow read: if true;
-      allow create, update: if isSignedIn();
-      allow delete: if isAdmin();
+      allow read: if isSignedIn() && (
+        isAdmin() ||
+        ('artistId' in resource.data && resource.data.artistId == request.auth.uid) ||
+        ('requesterId' in resource.data && resource.data.requesterId == request.auth.uid)
+      );
+      allow create: if isSignedIn() && isValidId(id) && isValidSongRequest(incoming()) && (
+        isAdmin() || (
+          'requesterId' in incoming() &&
+          incoming().requesterId == request.auth.uid &&
+          (!incoming().keys().contains('status') || incoming().status == 'pending')
+        )
+      );
+      allow update: if isSignedIn() && isValidId(id) && isValidSongRequest(incoming()) && (
+        isAdmin() || (
+          'artistId' in existing() &&
+          isOwner(existing().artistId) &&
+          (!('artistId' in incoming()) || incoming().artistId == existing().artistId) &&
+          (!('requesterId' in existing()) || incoming().requesterId == existing().requesterId) &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['status'])
+        ) || (
+          'requesterId' in existing() &&
+          isOwner(existing().requesterId) &&
+          (!('artistId' in existing()) || incoming().artistId == existing().artistId) &&
+          incoming().requesterId == existing().requesterId &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['hasTipped', 'description'])
+        )
+      );
+      allow delete: if isAdmin() || (isSignedIn() && isValidId(id) && 'requesterId' in existing() && isOwner(existing().requesterId));
     }
 
     match /collections/{collectionId} {
       allow read: if true;
-      allow create: if isSignedIn() && (
-        isAdmin() ||
-        (!incoming().keys().contains('creatorId') || incoming().creatorId == request.auth.uid) ||
-        (!incoming().keys().contains('ownerId') || incoming().ownerId == request.auth.uid)
+      allow create: if isSignedIn() && isValidId(collectionId) && (
+        isAdmin() || (
+          (!incoming().keys().contains('creatorId') || incoming().creatorId == request.auth.uid) &&
+          (!incoming().keys().contains('ownerId') || incoming().ownerId == request.auth.uid) &&
+          (!incoming().keys().contains('userId') || incoming().userId == request.auth.uid) &&
+          (
+            ('creatorId' in incoming() && incoming().creatorId == request.auth.uid) ||
+            ('ownerId' in incoming() && incoming().ownerId == request.auth.uid) ||
+            ('userId' in incoming() && incoming().userId == request.auth.uid)
+          )
+        )
       );
-      allow update: if isSignedIn() && (
-        isAdmin() ||
-        (existing().keys().contains('creatorId') && isOwner(existing().creatorId)) ||
-        (existing().keys().contains('ownerId') && isOwner(existing().ownerId)) ||
-        (existing().keys().contains('userId') && isOwner(existing().userId))
+      allow update: if isSignedIn() && isValidId(collectionId) && (
+        isAdmin() || (
+          (
+            ('creatorId' in existing() && isOwner(existing().creatorId)) ||
+            ('ownerId' in existing() && isOwner(existing().ownerId)) ||
+            ('userId' in existing() && isOwner(existing().userId))
+          ) &&
+          !incoming().diff(existing()).affectedKeys().hasAny(['creatorId', 'ownerId', 'userId'])
+        )
       );
       allow delete: if isAdmin() || (
-        isSignedIn() && (
-          (existing().keys().contains('creatorId') && isOwner(existing().creatorId)) ||
-          (existing().keys().contains('ownerId') && isOwner(existing().ownerId))
+        isSignedIn() && isValidId(collectionId) && (
+          ('creatorId' in existing() && isOwner(existing().creatorId)) ||
+          ('ownerId' in existing() && isOwner(existing().ownerId))
         )
       );
     }
 
     match /reactions/{id} {
       allow read: if true;
-      allow write: if isSignedIn();
+      allow create: if isSignedIn() && isValidId(id) && isValidReaction(incoming()) && (
+        isAdmin() || incoming().userId == request.auth.uid
+      );
+      allow update: if isSignedIn() && isValidId(id) && isValidReaction(incoming()) && (
+        isAdmin() || (
+          'userId' in existing() &&
+          isOwner(existing().userId) &&
+          incoming().userId == existing().userId
+        )
+      );
+      allow delete: if isAdmin() || (isSignedIn() && isValidId(id) && 'userId' in existing() && isOwner(existing().userId));
     }
 
     match /taskCompletions/{id} {
-      allow read: if isSignedIn();
-      allow create: if isSignedIn() && (!incoming().keys().contains('userId') || incoming().userId == request.auth.uid || isAdmin());
+      allow read: if isSignedIn() && (
+        isAdmin() ||
+        ('userId' in resource.data && resource.data.userId == request.auth.uid)
+      );
+      allow create: if isSignedIn() && isValidId(id) && (
+        isAdmin() || (
+          'userId' in incoming() &&
+          incoming().userId == request.auth.uid
+        )
+      );
       allow update, delete: if isAdmin();
     }
 
     match /verificationRequests/{requestId} {
       allow read: if isSignedIn() && (
         isAdmin() ||
-        (resource.data.keys().contains('userId') && resource.data.userId == request.auth.uid)
+        ('userId' in resource.data && resource.data.userId == request.auth.uid)
       );
-      allow create: if isSignedIn() && (
+      allow create: if isSignedIn() && isValidId(requestId) && (
         isAdmin() || (
           incoming().userId == request.auth.uid &&
           (!incoming().keys().contains('status') || incoming().status == 'pending') &&
@@ -528,71 +819,133 @@ service cloud.firestore {
     }
 
     match /task_completions/{id} {
-      allow read: if isSignedIn();
-      allow create: if isSignedIn() && (!incoming().keys().contains('userId') || incoming().userId == request.auth.uid || isAdmin());
+      allow read: if isSignedIn() && (
+        isAdmin() ||
+        ('userId' in resource.data && resource.data.userId == request.auth.uid)
+      );
+      allow create: if isSignedIn() && isValidId(id) && (
+        isAdmin() || (
+          'userId' in incoming() &&
+          incoming().userId == request.auth.uid
+        )
+      );
       allow update, delete: if isAdmin();
     }
 
     match /proposals/{id} {
       allow read: if true;
-      allow create, update: if isSignedIn();
+      allow create: if isSignedIn() && isValidId(id) && isValidProposal(incoming()) && (
+        isAdmin() || (
+          'creatorId' in incoming() &&
+          incoming().creatorId == request.auth.uid &&
+          (!incoming().keys().contains('status') || incoming().status == 'active') &&
+          (!incoming().keys().contains('forVotes') || incoming().forVotes == 0) &&
+          (!incoming().keys().contains('againstVotes') || incoming().againstVotes == 0)
+        )
+      );
+      allow update: if isSignedIn() && isValidId(id) && isValidProposal(incoming()) && (
+        isAdmin() ||
+        (
+          'creatorId' in existing() &&
+          isOwner(existing().creatorId) &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['id'])
+        ) ||
+        (
+          existing().status == 'active' &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['forVotes', 'againstVotes', 'voters']) &&
+          !exists(/databases/$(database)/documents/proposals/$(id)/votes/$(request.auth.uid)) &&
+          existsAfter(/databases/$(database)/documents/proposals/$(id)/votes/$(request.auth.uid))
+        )
+      );
       allow delete: if isAdmin();
 
       match /votes/{userId} {
         allow read: if true;
-        allow create: if isSignedIn() && (userId == request.auth.uid || isAdmin());
+        allow create: if isSignedIn() && isValidId(userId) && isValidVote(incoming()) && (
+          (userId == request.auth.uid && incoming().userId == request.auth.uid) ||
+          isAdmin()
+        ) && exists(/databases/$(database)/documents/proposals/$(id));
         allow update, delete: if false;
       }
     }
 
     match /playlists/{playlistId} {
       allow read: if true;
-      allow create: if isSignedIn() && (
-        !incoming().keys().contains('creatorId') || 
-        incoming().creatorId == request.auth.uid || 
-        !incoming().keys().contains('userId') || 
-        incoming().userId == request.auth.uid || 
-        isAdmin()
+      allow create: if isSignedIn() && isValidId(playlistId) && (
+        isAdmin() || (
+          (!incoming().keys().contains('creatorId') || incoming().creatorId == request.auth.uid) &&
+          (!incoming().keys().contains('userId') || incoming().userId == request.auth.uid) &&
+          (
+            ('creatorId' in incoming() && incoming().creatorId == request.auth.uid) ||
+            ('userId' in incoming() && incoming().userId == request.auth.uid)
+          )
+        )
       );
-      allow update: if isSignedIn() && (
-        isOwner(existing().creatorId) || 
-        isOwner(existing().userId) || 
+      allow update: if isSignedIn() && isValidId(playlistId) && (
         isAdmin() ||
-        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likes', 'plays', 'followers', 'tracks'])
+        (('creatorId' in existing() && isOwner(existing().creatorId)) && !incoming().diff(existing()).affectedKeys().hasAny(['creatorId', 'userId'])) ||
+        (('userId' in existing() && isOwner(existing().userId)) && !incoming().diff(existing()).affectedKeys().hasAny(['creatorId', 'userId'])) ||
+        incoming().diff(existing()).affectedKeys().hasOnly(['likes', 'plays', 'followers'])
       );
-      allow delete: if isAdmin() || (isSignedIn() && (isOwner(existing().creatorId) || isOwner(existing().userId)));
+      allow delete: if isAdmin() || (isSignedIn() && isValidId(playlistId) && (
+        ('creatorId' in existing() && isOwner(existing().creatorId)) ||
+        ('userId' in existing() && isOwner(existing().userId))
+      ));
     }
 
     match /playlistFolders/{folderId} {
-      allow read: if true;
-      allow create, update, delete: if isSignedIn();
+      allow read: if isSignedIn() && (
+        isAdmin() ||
+        ('creator' in resource.data && resource.data.creator == request.auth.uid) ||
+        ('userId' in resource.data && resource.data.userId == request.auth.uid)
+      );
+      allow create: if isSignedIn() && isValidId(folderId) && isValidPlaylistFolder(incoming()) && (
+        isAdmin() || (
+          ('creator' in incoming() && incoming().creator == request.auth.uid) ||
+          ('userId' in incoming() && incoming().userId == request.auth.uid)
+        )
+      );
+      allow update: if isSignedIn() && isValidId(folderId) && isValidPlaylistFolder(incoming()) && (
+        isAdmin() || (
+          (
+            ('creator' in existing() && isOwner(existing().creator)) ||
+            ('userId' in existing() && isOwner(existing().userId))
+          ) &&
+          !incoming().diff(existing()).affectedKeys().hasAny(['creator', 'userId'])
+        )
+      );
+      allow delete: if isAdmin() || (isSignedIn() && isValidId(folderId) && (
+        ('creator' in existing() && isOwner(existing().creator)) ||
+        ('userId' in existing() && isOwner(existing().userId))
+      ));
     }
 
-    // 💰 ROYALTIES - Creator & collaborator earnings (strictly server/admin-managed ledger)
+    // ROYALTIES - Creator & collaborator earnings (strictly server/admin-managed ledger)
     match /royalties/{royaltyId} {
       allow read: if isSignedIn() && (
         isAdmin() ||
         royaltyId == request.auth.uid ||
         (resource != null && resource.data != null && (
-          (resource.data.keys().contains('artistId') && resource.data.artistId == request.auth.uid) ||
-          (resource.data.keys().contains('userId') && resource.data.userId == request.auth.uid)
+          ('artistId' in resource.data && resource.data.artistId == request.auth.uid) ||
+          ('userId' in resource.data && resource.data.userId == request.auth.uid)
         ))
       );
       allow create, update, delete: if isAdmin();
     }
 
-    // 💸 TRANSACTIONS - Settlement and status transitions strictly managed by trusted backend
+    // TRANSACTIONS - Settlement and status transitions strictly managed by trusted backend
     match /transactions/{txId} {
       allow read: if isSignedIn() && (
         isAdmin() ||
-        (resource.data.keys().contains('userId') && resource.data.userId == request.auth.uid) ||
-        (resource.data.keys().contains('buyerId') && resource.data.buyerId == request.auth.uid) ||
-        (resource.data.keys().contains('sellerId') && resource.data.sellerId == request.auth.uid) ||
-        (resource.data.keys().contains('participants') && request.auth.uid in resource.data.participants)
+        ('userId' in resource.data && resource.data.userId == request.auth.uid) ||
+        ('buyerId' in resource.data && resource.data.buyerId == request.auth.uid) ||
+        ('sellerId' in resource.data && resource.data.sellerId == request.auth.uid) ||
+        ('participants' in resource.data && request.auth.uid in resource.data.participants)
       );
-      allow create: if isSignedIn() && (
+      allow create: if isSignedIn() && isValidId(txId) && (
         isAdmin() || (
-          (!incoming().keys().contains('userId') || incoming().userId == request.auth.uid) &&
+          'userId' in incoming() &&
+          incoming().userId == request.auth.uid &&
           (!incoming().keys().contains('status') || incoming().status == 'pending' || incoming().status == 'initiated')
         )
       );
@@ -600,11 +953,11 @@ service cloud.firestore {
       allow delete: if false;
     }
 
-    // 💎 REWARD LEDGER (ROOT) - Backend only
+    // REWARD LEDGER (ROOT) - Backend only
     match /rewardLedger/{entryId} {
       allow read: if isSignedIn() && (
         isAdmin() ||
-        (resource.data.keys().contains('userId') && resource.data.userId == request.auth.uid)
+        ('userId' in resource.data && resource.data.userId == request.auth.uid)
       );
       allow write: if isAdmin();
     }
@@ -614,37 +967,70 @@ service cloud.firestore {
       allow create, update, delete: if isAdmin();
     }
 
+    match /nft_sales/{id} {
+      allow read: if isSignedIn() && (
+        isAdmin() ||
+        ('artistId' in resource.data && resource.data.artistId == request.auth.uid) ||
+        ('buyerId' in resource.data && resource.data.buyerId == request.auth.uid) ||
+        ('sellerId' in resource.data && resource.data.sellerId == request.auth.uid)
+      );
+      allow create, update, delete: if isAdmin();
+    }
+
     match /verifiedTonTransactions/{txHash} {
       allow read: if isSignedIn() && (
         isAdmin() ||
-        (resource.data.keys().contains('uid') && resource.data.uid == request.auth.uid)
+        ('uid' in resource.data && resource.data.uid == request.auth.uid)
       );
       allow write: if isAdmin();
     }
-    
+
+    match /pinningRecords/{recordId} {
+      allow read: if isSignedIn() && (
+        isAdmin() ||
+        ('userId' in resource.data && resource.data.userId == request.auth.uid)
+      );
+      allow create: if isSignedIn() && isValidId(recordId) && isValidPinningRecord(incoming()) && (
+        isAdmin() || (
+          'userId' in incoming() &&
+          incoming().userId == request.auth.uid
+        )
+      );
+      allow update, delete: if isAdmin();
+    }
+
     match /messages/{id} {
       allow read: if isSignedIn() && (
         isAdmin() ||
         ('senderId' in resource.data && resource.data.senderId == request.auth.uid) ||
         ('receiverId' in resource.data && resource.data.receiverId == request.auth.uid)
       );
-      allow create: if isSignedIn() && (
+      allow create: if isSignedIn() && isValidId(id) && isValidMessage(incoming()) && (
         isAdmin() ||
         ('senderId' in incoming() && incoming().senderId == request.auth.uid)
       );
-      allow update, delete: if isAdmin() || (isSignedIn() && 'senderId' in existing() && isOwner(existing().senderId));
+      allow update: if isSignedIn() && isValidId(id) && isValidMessage(incoming()) && (
+        isAdmin() || (
+          (
+            ('senderId' in existing() && isOwner(existing().senderId)) ||
+            ('receiverId' in existing() && isOwner(existing().receiverId))
+          ) &&
+          !incoming().diff(existing()).affectedKeys().hasAny(['senderId', 'receiverId'])
+        )
+      );
+      allow delete: if isAdmin() || (isSignedIn() && isValidId(id) && 'senderId' in existing() && isOwner(existing().senderId));
     }
-    
+
     match /jamRooms/{roomId}/messages/{messageId} {
       allow read: if true;
-      allow create: if isSignedIn() && (
-        !incoming().keys().contains('senderId') || 
-        incoming().senderId == request.auth.uid || 
+      allow create: if isSignedIn() && isValidId(messageId) && (
+        !incoming().keys().contains('senderId') ||
+        incoming().senderId == request.auth.uid ||
         isAdmin()
       );
-      allow delete: if isAdmin() || (isSignedIn() && isOwner(existing().senderId));
+      allow delete: if isAdmin() || (isSignedIn() && isValidId(messageId) && 'senderId' in existing() && isOwner(existing().senderId));
     }
-    
+
     match /subscriptions/{id} {
       allow read: if isSignedIn() && (
         isAdmin() ||
@@ -652,16 +1038,35 @@ service cloud.firestore {
         ('subscriberId' in resource.data && resource.data.subscriberId == request.auth.uid) ||
         ('artistId' in resource.data && resource.data.artistId == request.auth.uid)
       );
-      allow create, update, delete: if isAdmin() || (
-        isSignedIn() &&
-        (!incoming().keys().contains('userId') || incoming().userId == request.auth.uid) &&
-        (!incoming().keys().contains('subscriberId') || incoming().subscriberId == request.auth.uid)
+      allow create: if isSignedIn() && isValidId(id) && (
+        isAdmin() || (
+          (!incoming().keys().contains('userId') || incoming().userId == request.auth.uid) &&
+          (!incoming().keys().contains('subscriberId') || incoming().subscriberId == request.auth.uid) &&
+          (
+            ('userId' in incoming() && incoming().userId == request.auth.uid) ||
+            ('subscriberId' in incoming() && incoming().subscriberId == request.auth.uid)
+          )
+        )
+      );
+      allow update: if isSignedIn() && isValidId(id) && (
+        isAdmin() || (
+          (
+            ('userId' in existing() && isOwner(existing().userId)) ||
+            ('subscriberId' in existing() && isOwner(existing().subscriberId))
+          ) &&
+          !incoming().diff(existing()).affectedKeys().hasAny(['userId', 'subscriberId', 'artistId'])
+        )
+      );
+      allow delete: if isAdmin() || (
+        isSignedIn() && isValidId(id) && (
+          ('userId' in existing() && isOwner(existing().userId)) ||
+          ('subscriberId' in existing() && isOwner(existing().subscriberId))
+        )
       );
     }
-    
+
     match /users/{userId}/tasks/{taskId} {
-      allow read: if isOwner(userId) || isAdmin();
-      allow write: if isOwner(userId) || isAdmin();
+      allow read, write: if isOwner(userId) || isAdmin();
     }
 
     match /users/{userId}/profile/{docId} {
@@ -712,24 +1117,22 @@ service cloud.firestore {
     }
 
     match /users/{userId}/eqPresets/{presetId} {
-      allow read: if isOwner(userId) || isAdmin();
-      allow write: if isOwner(userId) || isAdmin();
+      allow read, write: if isOwner(userId) || isAdmin();
     }
 
     match /users/{userId}/bookmarks/{bookmarkId} {
-      allow read: if isOwner(userId) || isAdmin();
-      allow write: if isOwner(userId) || isAdmin();
+      allow read, write: if isOwner(userId) || isAdmin();
     }
 
     match /users/{userId}/notifications/{notificationId} {
       allow read: if isOwner(userId) || isAdmin();
-      allow create: if isSignedIn();
+      allow create: if isSignedIn() && isValidId(notificationId) && isValidNotification(incoming())
+        && (!incoming().keys().contains('userId') || incoming().userId == userId);
       allow update, delete: if isOwner(userId) || isAdmin();
     }
 
     match /users/{userId}/priceAlerts/{alertId} {
-      allow read: if isOwner(userId) || isAdmin();
-      allow write: if isOwner(userId) || isAdmin();
+      allow read, write: if isOwner(userId) || isAdmin();
     }
 
     match /users/{userId}/searchHistory/{searchId} {
@@ -740,90 +1143,15 @@ service cloud.firestore {
       allow read, write: if isOwner(userId) || isAdmin();
     }
 
-    // Validations for Admin Control Center & Canonical Sponsored Campaigns
-    function isValidSponsoredCampaign(data) {
-      return (!data.keys().contains('id') || (data.id is string && data.id.size() > 0 && data.id.size() <= 128))
-        && (!data.keys().contains('schemaVersion') || data.schemaVersion == 2)
-        && (!data.keys().contains('createdByUid') || (data.createdByUid is string && data.createdByUid.size() <= 128))
-        && (!data.keys().contains('createdByRole') || data.createdByRole in ['admin', 'artist', 'partner'])
-        && (!data.keys().contains('advertiserName') || (data.advertiserName is string && data.advertiserName.size() >= 1 && data.advertiserName.size() <= 100))
-        && (!data.keys().contains('type') || data.type in ['track', 'nft', 'announcement', 'partner', 'event'])
-        && (!data.keys().contains('title') || (data.title is string && data.title.size() >= 1 && data.title.size() <= 120))
-        && (!data.keys().contains('description') || (data.description is string && data.description.size() <= 400))
-        && (!data.keys().contains('ctaLabel') || (data.ctaLabel is string && data.ctaLabel.size() >= 1 && data.ctaLabel.size() <= 32))
-        && (!data.keys().contains('badgeLabel') || (data.badgeLabel is string && data.badgeLabel.size() >= 1 && data.badgeLabel.size() <= 20))
-        && (!data.keys().contains('bannerUrl') || (data.bannerUrl is string && data.bannerUrl.size() <= 2048))
-        && (!data.keys().contains('bannerStoragePath') || (data.bannerStoragePath is string && data.bannerStoragePath.size() <= 512))
-        && (!data.keys().contains('bannerContentType') || data.bannerContentType in ['image/jpeg', 'image/png', 'image/webp', 'image/avif'])
-        && (!data.keys().contains('bannerSizeBytes') || (data.bannerSizeBytes is number && data.bannerSizeBytes > 0 && data.bannerSizeBytes <= 5 * 1024 * 1024))
-        && (!data.keys().contains('destinationType') || data.destinationType in ['internal', 'external'])
-        && (!data.keys().contains('destinationUrl') || (data.destinationUrl is string && data.destinationUrl.size() <= 2048))
-        && (!data.keys().contains('placement') || data.placement in ['home_carousel', 'discover_feed', 'all'])
-        && (!data.keys().contains('priority') || (data.priority is number && data.priority >= 0 && data.priority <= 100))
-        && (!data.keys().contains('startAtMs') || data.startAtMs is number)
-        && (!data.keys().contains('endAtMs') || data.endAtMs is number)
-        && (!data.keys().contains('durationDays') || (data.durationDays is number && data.durationDays >= 1 && data.durationDays <= 365))
-        && (!data.keys().contains('status') || data.status in ['draft', 'pending_review', 'approved', 'active', 'paused', 'expired', 'archived', 'rejected'])
-        && (!data.keys().contains('paymentRequired') || data.paymentRequired is bool)
-        && (!data.keys().contains('paymentStatus') || data.paymentStatus in ['unpaid', 'not_required', 'pending_verification', 'verified', 'failed', 'refunded'])
-        && (!data.keys().contains('paymentAmount') || (data.paymentAmount is string && data.paymentAmount.size() <= 40))
-        && (!data.keys().contains('paymentCurrency') || data.paymentCurrency in ['GRAM', 'JAM', 'TON'])
-        && (!data.keys().contains('paymentNetwork') || data.paymentNetwork in ['testnet', 'mainnet'])
-        && (!data.keys().contains('paymentReference') || (data.paymentReference is string && data.paymentReference.size() <= 128))
-        && (!data.keys().contains('paymentTxHash') || (data.paymentTxHash is string && data.paymentTxHash.size() <= 128))
-        && (!data.keys().contains('reviewNotes') || (data.reviewNotes is string && data.reviewNotes.size() <= 1000))
-        && (!data.keys().contains('impressionsCount') || (data.impressionsCount is number && data.impressionsCount >= 0))
-        && (!data.keys().contains('clicksCount') || (data.clicksCount is number && data.clicksCount >= 0));
-    }
-
-    function isValidAnnouncement(data) {
-      return (!data.keys().contains('id') || (data.id is string && data.id.size() <= 128))
-        && (!data.keys().contains('title') || (data.title is string && data.title.size() >= 1 && data.title.size() <= 160))
-        && (!data.keys().contains('body') || (data.body is string && data.body.size() >= 1 && data.body.size() <= 1500))
-        && (!data.keys().contains('category') || data.category in ['platform', 'feature', 'maintenance', 'partnership', 'promo'])
-        && (!data.keys().contains('severity') || data.severity in ['info', 'important', 'warning'])
-        && (!data.keys().contains('status') || data.status in ['draft', 'scheduled', 'published', 'archived'])
-        && (!data.keys().contains('ctaLabel') || (data.ctaLabel is string && data.ctaLabel.size() <= 40))
-        && (!data.keys().contains('destinationUrl') || (data.destinationUrl is string && data.destinationUrl.size() <= 2048))
-        && (!data.keys().contains('pinned') || data.pinned is bool)
-        && (!data.keys().contains('publishAtMs') || data.publishAtMs is number);
-    }
-
-    function isValidPlatformContent(data) {
-      return (!data.keys().contains('featuredTrackIds') || (data.featuredTrackIds is list && data.featuredTrackIds.size() <= 20))
-        && (!data.keys().contains('featuredArtistIds') || (data.featuredArtistIds is list && data.featuredArtistIds.size() <= 20))
-        && (!data.keys().contains('recommendedNftIds') || (data.recommendedNftIds is list && data.recommendedNftIds.size() <= 20))
-        && (!data.keys().contains('homepagePromos') || (data.homepagePromos is list && data.homepagePromos.size() <= 10));
-    }
-
-    function isValidTask(data) {
-      return (!data.keys().contains('id') || (data.id is string && data.id.size() <= 128))
-        && (!data.keys().contains('title') || (data.title is string && data.title.size() >= 1 && data.title.size() <= 160))
-        && (!data.keys().contains('description') || (data.description is string && data.description.size() <= 600))
-        && (!data.keys().contains('category') || data.category in ['Daily', 'Music', 'Community', 'Social'])
-        && (!data.keys().contains('rewardAmount') || (data.rewardAmount is number && data.rewardAmount >= 0))
-        && (!data.keys().contains('isFeatured') || data.isFeatured is bool)
-        && (!data.keys().contains('isActive') || data.isActive is bool);
-    }
-
-    function isValidAuditLog(data) {
-      return data.keys().hasAll(['actorUid', 'action', 'targetCollection', 'targetId', 'createdAt'])
-        && data.actorUid is string && data.actorUid == request.auth.uid
-        && data.action is string && data.action.size() <= 80
-        && data.targetCollection is string && data.targetCollection.size() <= 80
-        && data.targetId is string && data.targetId.size() <= 128
-        && (!data.keys().contains('note') || (data.note is string && data.note.size() <= 1000));
-    }
-
-    // 🚀 SPONSORED CONTENT (LEGACY — Frozen to Admin-only writes; read-only archive after migration)
+    // SPONSORED CONTENT (LEGACY — Frozen to Admin-only writes; read-only archive after migration)
     match /sponsoredContent/{id} {
       allow read: if isAdmin() || (
-        resource.data.keys().contains('status') && resource.data.status == 'approved'
+        'status' in resource.data && resource.data.status == 'approved'
       );
       allow create, update, delete: if isAdmin();
     }
 
-    // 🚀 SPONSORED CAMPAIGNS (CANONICAL)
+    // SPONSORED CAMPAIGNS (CANONICAL)
     match /sponsoredCampaigns/{campaignId} {
       allow read: if isAdmin()
         || (
@@ -855,22 +1183,19 @@ service cloud.firestore {
         )
       );
 
-      allow update: if isValidId(campaignId) && isValidSponsoredCampaign(incoming()) && isAdmin() && (
-        // Client updates cannot forge on-chain payment verification without an existing locked txHash;
-        // paymentStatus transitions to 'verified' must match a backend-verified record.
-        !incoming().diff(existing()).affectedKeys().hasAny(['paymentStatus', 'paymentTxHash', 'paymentVerifiedAt', 'paymentVerifiedBy']) ||
-        incoming().paymentStatus != 'verified' ||
-        (
-          incoming().keys().contains('paymentTxHash') &&
-          incoming().paymentTxHash is string &&
-          incoming().paymentTxHash.size() > 0 &&
-          exists(/databases/$(database)/documents/verifiedTonTransactions/$(incoming().paymentTxHash))
+      allow update: if isValidId(campaignId) && isValidSponsoredCampaign(incoming()) && isAdmin()
+        && !incoming().diff(existing()).affectedKeys().hasAny(['createdByUid', 'createdByRole', 'createdAt'])
+        && (
+          // paymentStatus transitions to 'verified' MUST match a backend-verified lock bound to THIS campaignId
+          !incoming().diff(existing()).affectedKeys().hasAny(['paymentStatus', 'paymentTxHash', 'paymentVerifiedAt', 'paymentVerifiedBy']) ||
+          incoming().paymentStatus != 'verified' ||
+          hasBoundVerifiedCampaignPayment(campaignId, incoming())
         )
-      ) && (
-        // Active campaigns must be verified-paid or explicitly waived ('not_required')
-        incoming().status != 'active' ||
-        incoming().paymentStatus in ['verified', 'not_required']
-      );
+        && (
+          // Active campaigns must be verified-paid or explicitly waived ('not_required')
+          incoming().status != 'active' ||
+          incoming().paymentStatus in ['verified', 'not_required']
+        );
 
       // Soft-delete only (archive via status: 'archived') to preserve audit & payment records
       allow delete: if false;
@@ -883,25 +1208,30 @@ service cloud.firestore {
           && incoming().type in ['impression', 'click']
           && (!incoming().keys().contains('placement') || (incoming().placement is string && incoming().placement.size() <= 40))
           && (!incoming().keys().contains('sessionHash') || (incoming().sessionHash is string && incoming().sessionHash.size() <= 128))
-          && exists(/databases/$(database)/documents/sponsoredCampaigns/$(campaignId));
+          && (incoming().createdAt is timestamp || (incoming().createdAt is string && incoming().createdAt.size() <= 64))
+          && exists(/databases/$(database)/documents/sponsoredCampaigns/$(campaignId))
+          && get(/databases/$(database)/documents/sponsoredCampaigns/$(campaignId)).data.status == 'active';
         allow update, delete: if false;
       }
     }
 
-    // 📣 ANNOUNCEMENTS
+    // ANNOUNCEMENTS
     match /announcements/{announcementId} {
       allow read: if isAdmin() || (resource != null && resource.data.status == 'published');
-      allow create, update: if isValidId(announcementId) && isAdmin() && isValidAnnouncement(incoming());
+      allow create: if isValidId(announcementId) && isAdmin() && isValidAnnouncement(incoming())
+        && (!incoming().keys().contains('createdByUid') || incoming().createdByUid == request.auth.uid);
+      allow update: if isValidId(announcementId) && isAdmin() && isValidAnnouncement(incoming())
+        && !incoming().diff(existing()).affectedKeys().hasAny(['createdByUid', 'createdAt']);
       allow delete: if isValidId(announcementId) && isAdmin();
     }
 
-    // ⭐ PLATFORM CURATED CONTENT (featured tracks, artists, NFTs, homepage promos)
+    // PLATFORM CURATED CONTENT (featured tracks, artists, NFTs, homepage promos)
     match /platformContent/{docId} {
       allow read: if true;
       allow create, update, delete: if isValidId(docId) && isAdmin() && isValidPlatformContent(incoming());
     }
 
-    // 📜 IMMUTABLE ADMIN AUDIT LOGS
+    // IMMUTABLE ADMIN AUDIT LOGS
     match /adminAuditLogs/{logId} {
       allow read: if isAdmin();
       allow create: if isValidId(logId) && isAdmin() && isValidAuditLog(incoming());
@@ -913,23 +1243,35 @@ service cloud.firestore {
       allow create, update: if isValidId(id) && isAdmin() && isValidTask(incoming());
       allow delete: if isValidId(id) && isAdmin();
     }
-    
+
     match /communities/{id} {
       allow read: if true;
-      allow create, update: if isSignedIn() && (
-        !incoming().keys().contains('creatorId') || 
-        incoming().creatorId == request.auth.uid || 
-        isAdmin()
+      allow create: if isSignedIn() && isValidId(id) && (
+        isAdmin() || (
+          ('creatorId' in incoming() && incoming().creatorId == request.auth.uid) ||
+          ('artistId' in incoming() && incoming().artistId == request.auth.uid)
+        )
+      );
+      allow update: if isSignedIn() && isValidId(id) && (
+        isAdmin() || (
+          (
+            ('creatorId' in existing() && isOwner(existing().creatorId)) ||
+            ('artistId' in existing() && isOwner(existing().artistId))
+          ) &&
+          !incoming().diff(existing()).affectedKeys().hasAny(['creatorId', 'artistId'])
+        )
       );
       allow delete: if isAdmin();
     }
 
+    // ADMINS (Self-deletion blocked to prevent accidental lockout)
     match /admins/{userId} {
       allow read: if isSignedIn() && (isOwner(userId) || isAdmin());
-      allow write: if isAdmin();
+      allow create, update: if isAdmin() && isValidId(userId) && (!incoming().keys().contains('uid') || incoming().uid == userId);
+      allow delete: if isAdmin() && userId != request.auth.uid;
     }
 
-    // 💰 TREASURY & GRANTS
+    // TREASURY & GRANTS
     match /system/treasury {
       allow read: if true;
       allow write: if isAdmin();
@@ -940,7 +1282,7 @@ service cloud.firestore {
       allow create, update, delete: if isAdmin();
     }
 
-    // 📡 VALIDATORS & MISSIONS
+    // VALIDATORS & MISSIONS
     match /validators/{validatorId} {
       allow read: if true;
       allow write: if isAdmin();
@@ -963,7 +1305,7 @@ service cloud.firestore {
 
     match /marketplaceListings/{listingId} {
       allow read: if true;
-      allow create: if isSignedIn() && isValidListing(incoming()) && (
+      allow create: if isSignedIn() && isValidId(listingId) && isValidListing(incoming()) && (
         isAdmin() || (
           (!incoming().keys().contains('sellerId') || incoming().sellerId == request.auth.uid) &&
           (!incoming().keys().contains('status') || incoming().status == 'active') &&
@@ -971,7 +1313,7 @@ service cloud.firestore {
           !incoming().keys().contains('settlementStatus')
         )
       );
-      allow update: if isSignedIn() && isValidListing(incoming()) && (
+      allow update: if isSignedIn() && isValidId(listingId) && isValidListing(incoming()) && (
         isAdmin() || (
           !incoming().diff(existing()).affectedKeys().hasAny([
             'sellerId',
@@ -984,12 +1326,12 @@ service cloud.firestore {
             'settledAt'
           ]) &&
           (!incoming().keys().contains('status') || incoming().status != 'sold') && (
-            isOwner(existing().sellerId) || 
+            ('sellerId' in existing() && isOwner(existing().sellerId)) ||
             request.resource.data.diff(resource.data).affectedKeys().hasOnly(['views', 'likes'])
           )
         )
       );
-      allow delete: if isAdmin() || (isSignedIn() && isOwner(existing().sellerId));
+      allow delete: if isAdmin() || (isSignedIn() && isValidId(listingId) && 'sellerId' in existing() && isOwner(existing().sellerId));
     }
 
     match /rewardConfig/{configId} {
@@ -998,58 +1340,94 @@ service cloud.firestore {
     }
 
     match /userMissionProgress/{trackingId} {
-      allow read: if true;
-      allow write: if isSignedIn() && (
-        !incoming().keys().contains('userId') || 
-        incoming().userId == request.auth.uid || 
-        isAdmin()
+      allow read: if isSignedIn() && (
+        isAdmin() ||
+        ('userId' in resource.data && resource.data.userId == request.auth.uid)
       );
+      allow create: if isSignedIn() && isValidId(trackingId) && (
+        isAdmin() || (
+          'userId' in incoming() &&
+          incoming().userId == request.auth.uid
+        )
+      );
+      allow update: if isSignedIn() && isValidId(trackingId) && (
+        isAdmin() || (
+          'userId' in existing() &&
+          isOwner(existing().userId) &&
+          incoming().userId == existing().userId
+        )
+      );
+      allow delete: if isAdmin();
     }
 
-    // 🧪 CONNECTION TEST
+    // CONNECTION TEST
     match /test/{docId} {
       allow read: if true;
       allow write: if isAdmin();
     }
 
-    // 📈 TRENDING SEARCHES
+    // TRENDING SEARCHES
     match /trendingSearches/{queryId} {
       allow read: if true;
-      allow create, update: if isSignedIn();
+      allow create, update: if isSignedIn() && isValidId(queryId) && isValidTrendingSearch(incoming());
       allow delete: if isAdmin();
     }
 
-    // 🤝 OFFERS
+    // OFFERS
     match /offers/{offerId} {
       allow read: if true;
-      allow create, update: if isSignedIn() && (
-        !incoming().keys().contains('buyerId') || 
-        incoming().buyerId == request.auth.uid || 
-        isAdmin()
+      allow create: if isSignedIn() && isValidId(offerId) && isValidOffer(incoming()) && (
+        isAdmin() || (
+          (!incoming().keys().contains('buyerId') || incoming().buyerId == request.auth.uid) &&
+          (!incoming().keys().contains('status') || incoming().status == 'pending')
+        )
       );
-      allow delete: if isAdmin();
+      allow update: if isSignedIn() && isValidId(offerId) && isValidOffer(incoming()) && (
+        isAdmin() || (
+          'buyerId' in existing() &&
+          isOwner(existing().buyerId) &&
+          incoming().buyerId == existing().buyerId
+        )
+      );
+      allow delete: if isAdmin() || (isSignedIn() && isValidId(offerId) && 'buyerId' in existing() && isOwner(existing().buyerId));
     }
 
-    // 🚩 REPORTS
+    // REPORTS (Restricted to reporter & admins — prevents leaking moderation reports)
     match /reports/{reportId} {
-      allow read: if true;
-      allow create: if isSignedIn() && (
-        !incoming().keys().contains('reporterId') || 
-        incoming().reporterId == request.auth.uid || 
-        isAdmin()
+      allow read: if isSignedIn() && (
+        isAdmin() ||
+        ('reporterId' in resource.data && resource.data.reporterId == request.auth.uid) ||
+        ('userId' in resource.data && resource.data.userId == request.auth.uid)
+      );
+      allow create: if isSignedIn() && isValidId(reportId) && isValidReport(incoming()) && (
+        isAdmin() || (
+          (!incoming().keys().contains('userId') || incoming().userId == request.auth.uid) &&
+          (!incoming().keys().contains('status') || incoming().status == 'pending')
+        )
       );
       allow update, delete: if isAdmin();
     }
 
-    // 🎫 FAN TOKENS & ARTIST GOVERNANCE
+    // FAN TOKENS & ARTIST GOVERNANCE
     match /fanTokens/{tokenId} {
-      allow read: if true;
-      allow create, update: if isAdmin() || (
-        isSignedIn() && (
-          !incoming().keys().contains('artistId') || 
-          incoming().artistId == request.auth.uid
+      allow read: if isSignedIn() && (
+        isAdmin() ||
+        ('userId' in resource.data && resource.data.userId == request.auth.uid) ||
+        ('artistId' in resource.data && resource.data.artistId == request.auth.uid)
+      );
+      allow create: if isValidId(tokenId) && isValidFanToken(incoming()) && isAdmin();
+      allow update: if isSignedIn() && isValidId(tokenId) && isValidFanToken(incoming()) && (
+        isAdmin() || (
+          'userId' in existing() &&
+          isOwner(existing().userId) &&
+          incoming().userId == existing().userId &&
+          (!('artistId' in existing()) || incoming().artistId == existing().artistId) &&
+          'balance' in existing() &&
+          'balance' in incoming() &&
+          incoming().balance <= existing().balance
         )
       );
+      allow delete: if isAdmin();
     }
 
     match /achievements/{achievementId} {
@@ -1064,63 +1442,49 @@ service cloud.firestore {
     }
 
     match /unlockedContents/{unlockedId} {
-      allow read: if true;
-      allow create: if isSignedIn() && (
-        !incoming().keys().contains('userId') || 
-        incoming().userId == request.auth.uid || 
-        isAdmin()
+      allow read: if isSignedIn() && (
+        isAdmin() ||
+        ('userId' in resource.data && resource.data.userId == request.auth.uid)
       );
+      allow create: if isSignedIn() && isValidId(unlockedId) && (
+        isAdmin() || (
+          'userId' in incoming() &&
+          incoming().userId == request.auth.uid
+        )
+      );
+      allow update, delete: if isAdmin();
     }
 
     match /artistPolls/{pollId} {
       allow read: if true;
-      allow create, update, delete: if isAdmin() || (
-        isSignedIn() && (
-          !incoming().keys().contains('artistId') || 
-          incoming().artistId == request.auth.uid ||
-          isOwner(existing().artistId)
+      allow create: if isSignedIn() && isValidId(pollId) && isValidArtistPoll(incoming()) && (
+        isAdmin() || (
+          'artistId' in incoming() &&
+          incoming().artistId == request.auth.uid
         )
+      );
+      allow update: if isSignedIn() && isValidId(pollId) && isValidArtistPoll(incoming()) && (
+        isAdmin() || (
+          'artistId' in existing() &&
+          isOwner(existing().artistId) &&
+          incoming().artistId == existing().artistId
+        )
+      );
+      allow delete: if isAdmin() || (
+        isSignedIn() && isValidId(pollId) && 'artistId' in existing() && isOwner(existing().artistId)
       );
 
       match /votes/{userId} {
         allow read: if true;
-        allow create: if isSignedIn() && (userId == request.auth.uid || isAdmin());
+        allow create: if isSignedIn() && isValidId(userId) && isValidVote(incoming()) && (
+          (userId == request.auth.uid && incoming().userId == request.auth.uid) ||
+          isAdmin()
+        ) && exists(/databases/$(database)/documents/artistPolls/$(pollId));
+        allow update, delete: if false;
       }
     }
 
-    function isValidLiveStream(data) {
-      return (!data.keys().contains('id') || (data.id is string && data.id.size() <= 128))
-        && (!data.keys().contains('title') || (data.title is string && data.title.size() <= 200))
-        && (!data.keys().contains('name') || (data.name is string && data.name.size() <= 200))
-        && (!data.keys().contains('description') || (data.description is string && data.description.size() <= 2000))
-        && (!data.keys().contains('status') || data.status in ['live', 'ended', 'scheduled'])
-        && (!data.keys().contains('isLive') || data.isLive is bool)
-        && (!data.keys().contains('visibility') || data.visibility in ['public', 'private'])
-        && (!data.keys().contains('artistId') || (data.artistId is string && data.artistId.size() <= 128))
-        && (!data.keys().contains('ownerId') || (data.ownerId is string && data.ownerId.size() <= 128))
-        && (!data.keys().contains('endedBy') || (data.endedBy is string && data.endedBy.size() <= 128))
-        && (!data.keys().contains('endedAt') || (data.endedAt is string && data.endedAt.size() <= 64));
-    }
-
-    function isLiveStreamAdmin() {
-      return isAdmin() || (
-        isSignedIn() &&
-        exists(/databases/$(database)/documents/users/$(request.auth.uid)) && (
-          get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin' ||
-          get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isAdmin == true
-        )
-      );
-    }
-
-    function isLiveStreamCreator(data) {
-      return isSignedIn() && (
-        ('artistId' in data && isOwner(data.artistId)) ||
-        ('ownerId' in data && isOwner(data.ownerId)) ||
-        ('host' in data && data.host is map && 'id' in data.host && isOwner(data.host.id))
-      );
-    }
-
-    // 📺 LIVE VIDEO STREAMS & REAL-TIME INTERACTION
+    // LIVE VIDEO STREAMS & REAL-TIME INTERACTION
     match /liveStreams/{streamId} {
       allow read: if true;
       allow create: if isSignedIn() && isValidId(streamId) && isValidLiveStream(incoming()) && (
@@ -1155,19 +1519,19 @@ service cloud.firestore {
 
       match /messages/{messageId} {
         allow read: if true;
-        allow create: if isSignedIn() && (
-          !incoming().keys().contains('userId') || 
-          incoming().userId == request.auth.uid || 
+        allow create: if isSignedIn() && isValidId(messageId) && (
+          !incoming().keys().contains('userId') ||
+          incoming().userId == request.auth.uid ||
           isAdmin()
         );
-        allow update, delete: if isAdmin() || (isSignedIn() && isOwner(existing().userId));
+        allow update, delete: if isAdmin() || (isSignedIn() && isValidId(messageId) && 'userId' in existing() && isOwner(existing().userId));
       }
 
       match /tips/{tipId} {
         allow read: if true;
-        allow create: if isSignedIn() && (
-          !incoming().keys().contains('senderId') || 
-          incoming().senderId == request.auth.uid || 
+        allow create: if isSignedIn() && isValidId(tipId) && (
+          !incoming().keys().contains('senderId') ||
+          incoming().senderId == request.auth.uid ||
           isAdmin()
         );
         allow update, delete: if isAdmin();
@@ -1175,22 +1539,26 @@ service cloud.firestore {
 
       match /songRequests/{requestId} {
         allow read: if true;
-        allow create: if isSignedIn() && (
-          !incoming().keys().contains('userId') || 
-          incoming().userId == request.auth.uid || 
+        allow create: if isSignedIn() && isValidId(requestId) && (
+          (!incoming().keys().contains('userId') || incoming().userId == request.auth.uid) &&
+          (!incoming().keys().contains('requesterId') || incoming().requesterId == request.auth.uid) ||
           isAdmin()
         );
-        allow update, delete: if isSignedIn() && (isOwner(existing().userId) || isAdmin());
+        allow update, delete: if isSignedIn() && isValidId(requestId) && (
+          ('userId' in existing() && isOwner(existing().userId)) ||
+          ('requesterId' in existing() && isOwner(existing().requesterId)) ||
+          isAdmin()
+        );
       }
     }
 
-    // 🤝 PARTNERSHIP CONTRIBUTIONS & TRANSACTIONS (TON Mainnet -239 & Testnet -3)
+    // PARTNERSHIP CONTRIBUTIONS & TRANSACTIONS (TON Mainnet -239 & Testnet -3)
     match /partnershipContributions/{contributionId} {
       allow read: if isSignedIn() && (
         isAdmin() ||
-        (resource.data.keys().contains('userId') && resource.data.userId == request.auth.uid)
+        ('userId' in resource.data && resource.data.userId == request.auth.uid)
       );
-      allow create: if isSignedIn() && (
+      allow create: if isSignedIn() && isValidId(contributionId) && (
         isAdmin() || (
           (!incoming().keys().contains('userId') || incoming().userId == request.auth.uid) &&
           (!incoming().keys().contains('status') || incoming().status == 'pending' || incoming().status == 'submitted') &&
@@ -1202,12 +1570,14 @@ service cloud.firestore {
           ))
         )
       );
-      allow update: if isAdmin();
-      allow delete: if isAdmin();
+      allow update, delete: if isAdmin();
     }
 
     match /partnershipTxHashes/{txHash} {
-      allow read: if isSignedIn();
+      allow read: if isSignedIn() && (
+        isAdmin() ||
+        ('uid' in resource.data && resource.data.uid == request.auth.uid)
+      );
       allow write: if isAdmin();
     }
   }

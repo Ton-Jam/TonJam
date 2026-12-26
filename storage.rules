@@ -1,7 +1,7 @@
 rules_version = '2';
 service firebase.storage {
   match /b/{bucket}/o {
-    
+
     // Default deny: All paths are locked unless explicitly granted below
     match /{allPaths=**} {
       allow read, write: if false;
@@ -15,12 +15,10 @@ service firebase.storage {
       return isSignedIn() && request.auth.uid == userId;
     }
 
+    // Admin check strictly verifies presence in /admins/{uid} to match firestore.rules
     function isAdmin() {
-      return isSignedIn() && (
-        request.auth.token.admin == true ||
-        request.auth.token.role == 'admin' ||
-        firestore.exists(/databases/ai-studio-800dcbae-04f3-48d9-a67a-f46db160ac91/documents/admins/$(request.auth.uid))
-      );
+      return isSignedIn() &&
+        firestore.exists(/databases/ai-studio-800dcbae-04f3-48d9-a67a-f46db160ac91/documents/admins/$(request.auth.uid));
     }
 
     function isValidCampaignBannerMime() {
@@ -48,6 +46,7 @@ service firebase.storage {
                'audio/ogg',
                'audio/aac',
                'audio/x-m4a',
+               'audio/m4a',
                'audio/mp4',
                'audio/webm'
              ];
@@ -64,84 +63,93 @@ service firebase.storage {
              ];
     }
 
+    function isValidVideoMime() {
+      return request.resource.contentType in [
+               'video/mp4',
+               'video/webm',
+               'video/quicktime'
+             ];
+    }
+
     function isValidAudioSize() {
-      return request.resource.size <= 50 * 1024 * 1024; // Maximum 50 MB
+      return request.resource.size > 0 && request.resource.size <= 50 * 1024 * 1024; // Maximum 50 MB
     }
 
     function isValidImageSize() {
-      return request.resource.size <= 10 * 1024 * 1024; // Maximum 10 MB
+      return request.resource.size > 0 && request.resource.size <= 10 * 1024 * 1024; // Maximum 10 MB
     }
 
     function isValidPostMediaSize() {
-      return request.resource.size <= 50 * 1024 * 1024; // Maximum 50 MB for post audio/video/image
+      return request.resource.size > 0 && request.resource.size <= 50 * 1024 * 1024; // Maximum 50 MB for post audio/video/image
     }
 
-    // 👤 User Avatars
+    // User Avatars
     match /users/{userId}/avatars/{fileName} {
       allow read: if true;
       allow create, update: if isOwner(userId) && isValidImageMime() && isValidImageSize();
-      allow delete: if isOwner(userId);
+      allow delete: if isOwner(userId) || isAdmin();
     }
 
-    // 👤 User Profile Covers / Banners
+    // User Profile Covers / Banners
     match /users/{userId}/covers/{fileName} {
       allow read: if true;
       allow create, update: if isOwner(userId) && isValidImageMime() && isValidImageSize();
-      allow delete: if isOwner(userId);
+      allow delete: if isOwner(userId) || isAdmin();
     }
 
-    // 👤 Legacy Avatar path
+    // Legacy Avatar path
     match /avatars/{userId}/{fileName} {
       allow read: if true;
       allow create, update: if isOwner(userId) && isValidImageMime() && isValidImageSize();
-      allow delete: if isOwner(userId);
+      allow delete: if isOwner(userId) || isAdmin();
     }
 
-    // 🎵 Music Tracks Audio Masters
+    // Music Tracks Audio Masters
     match /audio/{userId}/{fileName} {
       allow read: if true;
       allow create, update: if isOwner(userId) && isValidAudioMime() && isValidAudioSize();
-      allow delete: if isOwner(userId);
+      allow delete: if isOwner(userId) || isAdmin();
     }
 
-    // 🖼 Track Cover Artworks
+    // Track Cover Artworks
     match /images/{userId}/{fileName} {
       allow read: if true;
       allow create, update: if isOwner(userId) && isValidImageMime() && isValidImageSize();
-      allow delete: if isOwner(userId);
+      allow delete: if isOwner(userId) || isAdmin();
     }
 
-    // 💎 Music NFT Media & Artwork
+    // Music NFT Media & Artwork
     match /nfts/{userId}/{fileName} {
       allow read: if true;
       allow create, update: if isOwner(userId) && (
-        (isValidImageMime() && isValidImageSize()) || 
+        (isValidImageMime() && isValidImageSize()) ||
         (isValidAudioMime() && isValidAudioSize())
       );
-      allow delete: if isOwner(userId);
+      allow delete: if isOwner(userId) || isAdmin();
     }
 
-    // 💬 JamSpace Community Posts Media (Images, Short Audio/Video clips)
+    // JamSpace Community Posts Media (Images, Short Audio/Video clips)
     match /posts/{userId}/{fileName} {
       allow read: if true;
       allow create, update: if isOwner(userId) && (
         (isValidImageMime() && isValidImageSize()) ||
-        (request.resource.contentType in ['video/mp4', 'video/webm', 'video/quicktime'] && isValidPostMediaSize()) ||
+        (isValidVideoMime() && isValidPostMediaSize()) ||
         (isValidAudioMime() && isValidAudioSize())
       );
-      allow delete: if isOwner(userId);
+      allow delete: if isOwner(userId) || isAdmin();
     }
 
-    // 📜 NFT JSON metadata
+    // NFT JSON metadata
     match /nft/{userId}/{fileName} {
       allow read: if true;
-      allow create, update: if isOwner(userId) && 
+      allow create, update: if isOwner(userId) &&
+        request.resource.size > 0 &&
         request.resource.size <= 2 * 1024 * 1024 &&
         request.resource.contentType == 'application/json';
-      allow delete: if isOwner(userId);
+      allow delete: if isOwner(userId) || isAdmin();
     }
 
-    // 📢 Sponsored Campaign Banners (Admin-only writes, strict MIME & <= 5 MB)
+    // Sponsored Campaign Banners (Admin-only writes, strict MIME & <= 5 MB)
     match /campaigns/{campaignId}/{fileName} {
       allow read: if true;
       allow create, update: if isAdmin() && isValidCampaignBannerMime() && isValidCampaignBannerSize();

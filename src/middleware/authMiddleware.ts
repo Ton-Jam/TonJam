@@ -8,11 +8,61 @@ export interface AuthRequest extends Request {
   user?: any;
 }
 
-// Per-process ephemeral fallback secret if OAUTH_STATE_SECRET is not provided in environment
+// Per-process ephemeral fallback secret for development and automated testing only.
+// Production MUST provide a persistent cryptographically secure OAUTH_STATE_SECRET.
 const EPHEMERAL_HMAC_SECRET = crypto.randomBytes(32).toString('hex');
+const MIN_OAUTH_STATE_SECRET_LENGTH = 32;
+const WEAK_PLACEHOLDER_SECRETS = new Set([
+  'changeme',
+  'secret',
+  'dev-secret',
+  'test-secret',
+  'oauth-state-secret',
+  'replace-me',
+  'your-secret-here',
+]);
+
+function validateOAuthStateSecret(secret: string): { valid: boolean; reason?: string } {
+  if (!secret) {
+    return { valid: false, reason: 'OAUTH_STATE_SECRET is missing' };
+  }
+  if (secret.length < MIN_OAUTH_STATE_SECRET_LENGTH) {
+    return {
+      valid: false,
+      reason: `OAUTH_STATE_SECRET must be at least ${MIN_OAUTH_STATE_SECRET_LENGTH} characters`,
+    };
+  }
+  if (WEAK_PLACEHOLDER_SECRETS.has(secret.toLowerCase())) {
+    return { valid: false, reason: 'OAUTH_STATE_SECRET uses a weak placeholder value' };
+  }
+  if (/^(.)\1+$/.test(secret)) {
+    return { valid: false, reason: 'OAUTH_STATE_SECRET lacks sufficient entropy' };
+  }
+  return { valid: true };
+}
+
+/**
+ * Validates OAUTH_STATE_SECRET configuration.
+ * In production (NODE_ENV === 'production'), throws an error without revealing the secret value.
+ * In development and test environments, returns the configured secret or an ephemeral fallback.
+ */
+export function assertOAuthStateSecretConfigured(): string {
+  const configured = (process.env.OAUTH_STATE_SECRET || '').trim();
+  if (process.env.NODE_ENV === 'production') {
+    const check = validateOAuthStateSecret(configured);
+    if (!check.valid) {
+      throw new Error(
+        `[AuthMiddleware] Fatal production configuration error: ${check.reason}. ` +
+          'Configure a persistent, cryptographically random OAUTH_STATE_SECRET via your hosting secret manager.'
+      );
+    }
+    return configured;
+  }
+  return configured || EPHEMERAL_HMAC_SECRET;
+}
 
 function getHmacSecret(): string {
-  return (process.env.OAUTH_STATE_SECRET || '').trim() || EPHEMERAL_HMAC_SECRET;
+  return assertOAuthStateSecretConfigured();
 }
 
 /**
@@ -189,7 +239,9 @@ export function createRateLimiter({
   if (typeof interval.unref === 'function') interval.unref();
 
   return (req: AuthRequest, res: Response, next: NextFunction) => {
-    const identifier = req.user?.uid || req.ip || req.headers['x-forwarded-for'] || 'global';
+    const forwarded = req.headers?.['x-forwarded-for'];
+    const firstForwarded = typeof forwarded === 'string' ? forwarded.split(',')[0].trim() : undefined;
+    const identifier = req.user?.uid || req.ip || firstForwarded || 'global';
     const key = String(identifier);
     const now = Date.now();
 

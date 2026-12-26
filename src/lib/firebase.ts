@@ -4,9 +4,7 @@ import {
   getFirestore, 
   initializeFirestore, 
   doc, 
-  getDoc,
   getDocFromServer,
-  CACHE_SIZE_UNLIMITED,
   setLogLevel,
   Firestore
 } from 'firebase/firestore';
@@ -59,16 +57,13 @@ export const twitterProvider = new TwitterAuthProvider();
 async function testConnection() {
   if (typeof window === 'undefined') return;
   try {
-    const testDocRef = doc(db, 'test', 'connectivity');
-    await getDoc(testDocRef);
-    console.log("[Firebase] Firestore connectivity initialized.");
-  } catch (error: any) {
-    const errorMessage = error?.message || String(error);
-    const errorCode = error?.code;
-    if (errorMessage.includes('Insufficient permissions') || errorCode === 'permission-denied') {
-      console.log("[Firebase] Firestore connectivity verified.");
+    await getDocFromServer(doc(db, 'test', 'connection'));
+    console.log("[Firebase] Firestore connectivity verified.");
+  } catch (error) {
+    if (error instanceof Error && error.message.includes('the client is offline')) {
+      console.error("Please check your Firebase configuration.");
     } else {
-      console.info("[Firebase] Firestore operating in offline/client mode:", errorCode || errorMessage);
+      console.info("[Firebase] Firestore connectivity check skipped/offline:", error instanceof Error ? error.message : String(error));
     }
   }
 }

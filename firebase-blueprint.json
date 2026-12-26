@@ -823,6 +823,75 @@
         "createdAt": { "type": "string", "format": "date-time" }
       },
       "required": ["id", "actorUid", "action", "targetCollection", "targetId", "createdAt"]
+    },
+    "Album": {
+      "title": "Album",
+      "description": "Music album created by an artist",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 300 },
+        "artistId": { "type": "string", "maxLength": 128 },
+        "description": { "type": "string", "maxLength": 5000 },
+        "coverUrl": { "type": "string", "maxLength": 2048 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "title", "artistId"]
+    },
+    "NftSale": {
+      "title": "NftSale",
+      "description": "Server-settled NFT sale ledger record",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "nftId": { "type": "string", "maxLength": 128 },
+        "artistId": { "type": "string", "maxLength": 128 },
+        "buyerId": { "type": "string", "maxLength": 128 },
+        "sellerId": { "type": "string", "maxLength": 128 },
+        "price": { "type": "string" },
+        "txHash": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "nftId"]
+    },
+    "PinningRecord": {
+      "title": "PinningRecord",
+      "description": "Owner-scoped decentralized storage pinning record",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 300 },
+        "cid": { "type": "string", "maxLength": 200 },
+        "gatewayUrl": { "type": "string", "maxLength": 1024 },
+        "sizeBytes": { "type": "number" },
+        "fileType": { "type": "string", "enum": ["audio", "image", "metadata"] },
+        "provider": { "type": "string", "enum": ["IPFS", "Arweave", "TonStorage"] },
+        "status": { "type": "string", "enum": ["pinned", "syncing", "failed"] },
+        "pinnedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "cid", "fileType", "provider", "status"]
+    },
+    "Recommendation": {
+      "title": "Recommendation",
+      "description": "User-scoped music and content recommendation record",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "itemId": { "type": "string" },
+        "itemType": { "type": "string" },
+        "score": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "RecommendationImpression": {
+      "title": "RecommendationImpression",
+      "description": "User-scoped recommendation impression event",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "itemId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      }
     }
   },
   "firestore": {
@@ -1041,6 +1110,26 @@
     "/adminAuditLogs/{logId}": {
       "schema": "AdminAuditLog",
       "description": "Immutable administrative audit log entries"
+    },
+    "/albums/{albumId}": {
+      "schema": "Album",
+      "description": "Artist albums collection"
+    },
+    "/nft_sales/{id}": {
+      "schema": "NftSale",
+      "description": "Private server-settled NFT sales ledger"
+    },
+    "/pinningRecords/{recordId}": {
+      "schema": "PinningRecord",
+      "description": "Owner-scoped decentralized asset pinning records"
+    },
+    "/users/{userId}/recommendations/{docId}": {
+      "schema": "Recommendation",
+      "description": "Owner-scoped personalized recommendations"
+    },
+    "/users/{userId}/recommendationImpressions/{docId}": {
+      "schema": "RecommendationImpression",
+      "description": "Owner-scoped recommendation impression tracking"
     }
   }
 }

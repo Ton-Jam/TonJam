@@ -133,6 +133,14 @@ export function sanitizeCampaignDestinationUrl(rawUrl: string): DestinationValid
   }
 
   if (trimmed.startsWith('/')) {
+    if (trimmed.includes('\\')) {
+      return {
+        isValid: false,
+        destinationType: 'internal',
+        normalizedUrl: '',
+        error: 'Internal destination paths cannot contain backslashes.',
+      };
+    }
     return {
       isValid: true,
       destinationType: 'internal',
@@ -142,12 +150,12 @@ export function sanitizeCampaignDestinationUrl(rawUrl: string): DestinationValid
 
   try {
     const parsed = new URL(trimmed);
-    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
+    if (parsed.protocol !== 'https:') {
       return {
         isValid: false,
         destinationType: 'external',
         normalizedUrl: '',
-        error: 'External destination URL must use https:// or http://.',
+        error: 'External destination URL must use https://.',
       };
     }
     return {

@@ -36,10 +36,15 @@ export const DecentralizedPinningPanel: React.FC<DecentralizedPinningPanelProps>
       return;
     }
     setIsPinning(true);
-    await pinAssetToDecentralizedStorage(titleInput.trim(), 'audio', Math.floor(Math.random() * 30000000) + 5000000, provider);
-    setTitleInput('');
-    setIsPinning(false);
-    loadRecords();
+    try {
+      await pinAssetToDecentralizedStorage(titleInput.trim(), 'audio', Math.floor(Math.random() * 30000000) + 5000000, provider);
+      setTitleInput('');
+      await loadRecords();
+    } catch {
+      // Error toast is already displayed by pinningService
+    } finally {
+      setIsPinning(false);
+    }
   };
 
   if (!isOpen) return null;
@@ -147,19 +152,29 @@ export const DecentralizedPinningPanel: React.FC<DecentralizedPinningPanelProps>
                       </div>
 
                       <div className="flex items-center gap-2 shrink-0">
-                        <span className="text-[10px] font-bold text-emerald-400 flex items-center gap-1">
-                          <CheckCircle2 className="w-3.5 h-3.5" />
-                          Pinned
-                        </span>
-                        <a
-                          href={rec.gatewayUrl}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-slate-300 hover:text-white"
-                          title="View on Decentralized Gateway"
+                        <span
+                          className={`text-[10px] font-bold flex items-center gap-1 ${
+                            rec.status === 'pinned'
+                              ? 'text-emerald-400'
+                              : rec.status === 'syncing'
+                              ? 'text-amber-400'
+                              : 'text-rose-400'
+                          }`}
                         >
-                          <ExternalLink className="w-3.5 h-3.5" />
-                        </a>
+                          <CheckCircle2 className="w-3.5 h-3.5" />
+                          {rec.status === 'pinned' ? 'Pinned' : rec.status === 'syncing' ? 'Pending' : 'Failed'}
+                        </span>
+                        {rec.gatewayUrl?.startsWith('https://') && (
+                          <a
+                            href={rec.gatewayUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-slate-300 hover:text-white"
+                            title="View on Decentralized Gateway"
+                          >
+                            <ExternalLink className="w-3.5 h-3.5" />
+                          </a>
+                        )}
                       </div>
                     </div>
                   ))}

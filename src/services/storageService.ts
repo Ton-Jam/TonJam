@@ -57,14 +57,61 @@ export const ALLOWED_IMAGE_MIMES = [
 export const ALLOWED_IMAGE_EXTENSIONS = ['.jpg', '.jpeg', '.png', '.webp', '.gif', '.avif'];
 export const MAX_IMAGE_SIZE_BYTES = 10 * 1024 * 1024; // 10 MB
 
+// Supported video formats & constraints for JamSpace posts
+export const ALLOWED_VIDEO_MIMES = [
+  'video/mp4',
+  'video/webm',
+  'video/quicktime'
+];
+
+export const ALLOWED_VIDEO_EXTENSIONS = ['.mp4', '.webm', '.mov'];
+export const MAX_POST_MEDIA_SIZE_BYTES = 50 * 1024 * 1024; // 50 MB
+
+const BLOCKED_UPLOAD_EXTENSIONS = new Set([
+  '.svg', '.svgz', '.html', '.htm', '.xhtml', '.xml', '.js', '.mjs', '.cjs', '.ts',
+  '.php', '.exe', '.dll', '.bat', '.cmd', '.sh', '.ps1', '.msi', '.jar'
+]);
+
+function hasValidFormat(
+  file: File | Blob,
+  allowedExts: string[],
+  allowedMimes: string[]
+): boolean {
+  const mime = (file.type || '').toLowerCase().trim();
+  const isGenericMime = !mime || mime === 'application/octet-stream';
+  if (mime.includes('svg') || mime.includes('html') || mime.includes('xml') || mime.includes('javascript')) {
+    return false;
+  }
+  if (!isGenericMime && !allowedMimes.includes(mime)) {
+    return false;
+  }
+  if (file instanceof File) {
+    const fileName = (file.name || '').toLowerCase().trim();
+    const dotIdx = fileName.lastIndexOf('.');
+    const ext = dotIdx !== -1 ? fileName.slice(dotIdx) : '';
+    if (BLOCKED_UPLOAD_EXTENSIONS.has(ext)) {
+      return false;
+    }
+    if (ext) {
+      return allowedExts.includes(ext);
+    }
+    return !isGenericMime && allowedMimes.includes(mime);
+  }
+  return !isGenericMime && allowedMimes.includes(mime);
+}
+
 /**
- * Validates audio or artwork file format, mime type, and byte size
+ * Validates audio, artwork, or post media file format, mime type, and byte size
  */
 export function validateStorageFile(
   file: File | Blob, 
-  type: 'audio' | 'image' | 'any'
+  type: 'audio' | 'image' | 'video' | 'any'
 ): { isValid: boolean; error?: string } {
   const size = file.size;
+
+  if (!size || size <= 0) {
+    return { isValid: false, error: 'Uploaded file is empty.' };
+  }
 
   if (type === 'audio') {
     if (size > MAX_AUDIO_SIZE_BYTES) {
@@ -75,16 +122,11 @@ export function validateStorageFile(
       };
     }
 
-    if (file instanceof File) {
-      const fileName = file.name.toLowerCase();
-      const hasValidExt = ALLOWED_AUDIO_EXTENSIONS.some(ext => fileName.endsWith(ext));
-      const hasValidMime = file.type ? ALLOWED_AUDIO_MIMES.includes(file.type.toLowerCase()) : true;
-      if (!hasValidExt && !hasValidMime) {
-        return { 
-          isValid: false, 
-          error: `Unsupported audio format. Allowed: MP3, WAV, FLAC, OGG, AAC, M4A.` 
-        };
-      }
+    if (!hasValidFormat(file, ALLOWED_AUDIO_EXTENSIONS, ALLOWED_AUDIO_MIMES)) {
+      return { 
+        isValid: false, 
+        error: 'Unsupported audio format. Allowed: MP3, WAV, FLAC, OGG, AAC, M4A, WEBM.' 
+      };
     }
   }
 
@@ -97,16 +139,40 @@ export function validateStorageFile(
       };
     }
 
-    if (file instanceof File) {
-      const fileName = file.name.toLowerCase();
-      const hasValidExt = ALLOWED_IMAGE_EXTENSIONS.some(ext => fileName.endsWith(ext));
-      const hasValidMime = file.type ? ALLOWED_IMAGE_MIMES.includes(file.type.toLowerCase()) : true;
-      if (!hasValidExt && !hasValidMime) {
-        return { 
-          isValid: false, 
-          error: `Unsupported artwork format. Allowed: JPG, JPEG, PNG, WEBP, GIF.` 
-        };
-      }
+    if (!hasValidFormat(file, ALLOWED_IMAGE_EXTENSIONS, ALLOWED_IMAGE_MIMES)) {
+      return { 
+        isValid: false, 
+        error: 'Unsupported artwork format. Allowed: JPG, JPEG, PNG, WEBP, GIF, AVIF.' 
+      };
+    }
+  }
+
+  if (type === 'video') {
+    if (size > MAX_POST_MEDIA_SIZE_BYTES) {
+      const sizeMb = (size / (1024 * 1024)).toFixed(1);
+      return {
+        isValid: false,
+        error: `Video file exceeds maximum size limit of 50 MB (Current: ${sizeMb} MB).`
+      };
+    }
+
+    if (!hasValidFormat(file, ALLOWED_VIDEO_EXTENSIONS, ALLOWED_VIDEO_MIMES)) {
+      return {
+        isValid: false,
+        error: 'Unsupported video format. Allowed: MP4, WEBM, MOV.'
+      };
+    }
+  }
+
+  if (type === 'any') {
+    const isImage = size <= MAX_IMAGE_SIZE_BYTES && hasValidFormat(file, ALLOWED_IMAGE_EXTENSIONS, ALLOWED_IMAGE_MIMES);
+    const isAudio = size <= MAX_AUDIO_SIZE_BYTES && hasValidFormat(file, ALLOWED_AUDIO_EXTENSIONS, ALLOWED_AUDIO_MIMES);
+    const isVideo = size <= MAX_POST_MEDIA_SIZE_BYTES && hasValidFormat(file, ALLOWED_VIDEO_EXTENSIONS, ALLOWED_VIDEO_MIMES);
+    if (!isImage && !isAudio && !isVideo) {
+      return {
+        isValid: false,
+        error: 'Unsupported file format or size. Allowed: images (<=10MB), audio/video (<=50MB), no SVG/HTML.'
+      };
     }
   }
 
@@ -519,6 +585,11 @@ export const uploadPostMedia = async (
   file: File, 
   onProgress?: (progress: number) => void
 ): Promise<StorageUploadResponse> => {
+  const validation = validateStorageFile(file, 'any');
+  if (!validation.isValid) {
+    throw new Error(validation.error);
+  }
+
   const userId = auth.currentUser?.uid || 'anonymous';
   const cleanName = sanitizeStorageFileName(file.name);
   const storagePath = `posts/${userId}/${cleanName}`;

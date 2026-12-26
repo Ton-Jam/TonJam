@@ -19,15 +19,25 @@ const SongRequestsTab: React.FC<SongRequestsTabProps> = ({ artistId, isOwnProfil
   const [newRequest, setNewRequest] = useState({ title: '', description: '', tip: '1.0' });
 
   useEffect(() => {
-    if (!artistId) return;
-    const q = query(collection(db, 'songRequests'), where('artistId', '==', artistId));
+    if (!artistId || !userProfile?.uid) {
+      setLoading(false);
+      return;
+    }
+    const q = isOwnProfile
+      ? query(collection(db, 'songRequests'), where('artistId', '==', artistId))
+      : query(
+          collection(db, 'songRequests'),
+          where('artistId', '==', artistId),
+          where('requesterId', '==', userProfile.uid)
+        );
     let isMounted = true;
+    let unsubscribe: (() => void) | undefined;
 
     // Use setTimeout to avoid strict mode double mount rapid disconnects
     const timer = setTimeout(() => {
       if (!isMounted) return;
       
-      const unsubscribe = onSnapshot(q, (snapshot) => {
+      unsubscribe = onSnapshot(q, (snapshot) => {
         const reqs = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as SongRequest));
         // Sort by timestamp if available
         reqs.sort((a, b) => {
@@ -41,15 +51,14 @@ const SongRequestsTab: React.FC<SongRequestsTabProps> = ({ artistId, isOwnProfil
         handleFirestoreError(error, OperationType.GET, 'songRequests');
         setLoading(false);
       });
-
-      return () => unsubscribe();
     }, 150);
 
     return () => {
       isMounted = false;
       clearTimeout(timer);
+      if (unsubscribe) unsubscribe();
     };
-  }, [artistId]);
+  }, [artistId, isOwnProfile, userProfile?.uid]);
 
   const handleStatusChange = async (id: string, newStatus: SongRequest['status']) => {
     try {

@@ -21,6 +21,7 @@ import {
     signOAuthState,
     verifyOAuthState,
     signOAuthProof,
+    assertOAuthStateSecretConfigured,
     AuthRequest 
 } from './src/middleware/authMiddleware';
 import { getAuthAdmin, getFirestoreAdmin } from './src/lib/firebase-admin';
@@ -225,7 +226,10 @@ const corsOriginValidator = (origin: string | undefined, callback: (err: Error |
 };
 
 async function startServer() {
+    assertOAuthStateSecretConfigured();
     const app = express();
+    app.disable('x-powered-by');
+    app.set('trust proxy', 1);
     const httpServer = createServer(app);
     const io = new Server(httpServer, {
         cors: {
@@ -233,6 +237,13 @@ async function startServer() {
             methods: ["GET", "POST"],
             credentials: true
         }
+    });
+
+    app.use((_req, res, next) => {
+        res.setHeader('X-Content-Type-Options', 'nosniff');
+        res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+        res.setHeader('Permissions-Policy', 'camera=(self), microphone=(self), geolocation=()');
+        next();
     });
 
     app.use((req, res, next) => {
@@ -243,8 +254,8 @@ async function startServer() {
         return cors({ origin: corsOriginValidator, credentials: true })(req, res, next);
     });
     app.use(cookieParser());
-    app.use(express.json({ limit: '50mb' }));
-    app.use(express.urlencoded({ limit: '50mb', extended: true }));
+    app.use(express.json({ limit: '2mb' }));
+    app.use(express.urlencoded({ limit: '2mb', extended: true }));
 
     app.get('/api/health', (_req, res) => {
         res.json({
@@ -2508,9 +2519,15 @@ async function startServer() {
         if (!firestoreAdmin) return res.status(503).json({ error: 'Database unavailable' });
 
         const targetUid = Array.isArray(req.params.uid) ? req.params.uid[0] : String(req.params.uid || '');
+        if (!/^[a-zA-Z0-9_-]{1,128}$/.test(targetUid)) {
+            return res.status(400).json({ error: 'Invalid user ID' });
+        }
         const { role } = req.body || {};
         if (!['listener', 'artist', 'admin'].includes(role)) {
             return res.status(400).json({ error: 'Role must be listener, artist, or admin' });
+        }
+        if (targetUid === req.user.uid && role !== 'admin') {
+            return res.status(409).json({ error: 'Administrators cannot revoke their own admin access.' });
         }
 
         try {
@@ -2535,6 +2552,21 @@ async function startServer() {
             if (authAdmin) {
                 await authAdmin.setCustomUserClaims(targetUid, { role, admin: role === 'admin' }).catch(() => {});
             }
+
+            try {
+                const logRef = firestoreAdmin.collection('adminAuditLogs').doc();
+                await logRef.set({
+                    id: logRef.id,
+                    actorUid: req.user.uid,
+                    action: 'user.role.update',
+                    targetType: 'user',
+                    targetCollection: 'users',
+                    targetId: targetUid,
+                    details: { role },
+                    createdAt: nowIso,
+                    createdAtMs: Date.now(),
+                });
+            } catch {}
 
             return res.json({ success: true, uid: targetUid, role });
         } catch (err) {
@@ -4058,8 +4090,10 @@ async function startServer() {
     const VALID_ANNOUNCEMENT_STATUSES = new Set(['draft', 'scheduled', 'published', 'archived']);
     const VALID_TASK_CATEGORIES = new Set(['Daily', 'Music', 'Community', 'Social']);
 
+    const SAFE_DOC_ID_REGEX = /^[a-zA-Z0-9_-]{1,128}$/;
+
     const sanitizeServerDestinationUrl = (rawUrl: unknown, destinationType: string): string => {
-        const trimmed = String(rawUrl || '').trim().slice(0, 512);
+        const trimmed = String(rawUrl || '').trim().slice(0, 2048);
         if (!trimmed) return '';
         if (destinationType === 'internal') {
             if (trimmed.startsWith('/') && !trimmed.startsWith('//') && !trimmed.includes('\\')) {
@@ -4069,13 +4103,22 @@ async function startServer() {
         }
         try {
             const parsed = new URL(trimmed);
-            if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+            if (parsed.protocol === 'https:') {
                 return parsed.toString();
             }
         } catch {
             return '';
         }
         return '';
+    };
+
+    const TARGET_TYPE_TO_COLLECTION: Record<string, string> = {
+        campaign: 'sponsoredCampaigns',
+        announcement: 'announcements',
+        featured: 'platformContent',
+        task: 'tasks',
+        user: 'users',
+        verification: 'verificationRequests',
     };
 
     const writeAdminAuditLog = async (
@@ -4095,9 +4138,10 @@ async function startServer() {
             actorUid,
             action,
             targetType,
+            targetCollection: TARGET_TYPE_TO_COLLECTION[targetType] || targetType,
             targetId,
             details,
-            ...(reason ? { reason: reason.slice(0, 500) } : {}),
+            ...(reason ? { reason: reason.slice(0, 500), note: reason.slice(0, 1000) } : {}),
             createdAt: nowIso,
             createdAtMs: Date.now(),
         });
@@ -4228,11 +4272,13 @@ async function startServer() {
         if (!firestoreAdmin) return res.status(503).json({ error: 'Database unavailable' });
 
         const id = Array.isArray(req.params.id) ? req.params.id[0] : String(req.params.id || '');
+        if (!SAFE_DOC_ID_REGEX.test(id)) return res.status(400).json({ error: 'Invalid campaign ID' });
         const body = req.body || {};
         try {
             const ref = firestoreAdmin.collection('sponsoredCampaigns').doc(id);
             const snap = await ref.get();
             if (!snap.exists) return res.status(404).json({ error: 'Campaign not found' });
+            const currentData = snap.data() || {};
 
             const updates: Record<string, unknown> = {
                 updatedAt: new Date().toISOString(),
@@ -4279,6 +4325,9 @@ async function startServer() {
                 updates.endAt = new Date(eMs).toISOString();
             }
             if (body.paymentAmountGram !== undefined) {
+                if (currentData.paymentStatus === 'verified') {
+                    return res.status(409).json({ error: 'Cannot change payment amount after payment is verified.' });
+                }
                 updates.paymentAmountGram = Math.max(0, Number(body.paymentAmountGram) || 0);
             }
 
@@ -4300,6 +4349,7 @@ async function startServer() {
         if (!firestoreAdmin) return res.status(503).json({ error: 'Database unavailable' });
 
         const id = Array.isArray(req.params.id) ? req.params.id[0] : String(req.params.id || '');
+        if (!SAFE_DOC_ID_REGEX.test(id)) return res.status(400).json({ error: 'Invalid campaign ID' });
         const nextStatus = String(req.body?.status || '').trim();
         const reason = String(req.body?.reason || '').trim().slice(0, 500);
 
@@ -4377,6 +4427,7 @@ async function startServer() {
         if (!firestoreAdmin) return res.status(503).json({ error: 'Database unavailable' });
 
         const id = Array.isArray(req.params.id) ? req.params.id[0] : String(req.params.id || '');
+        if (!SAFE_DOC_ID_REGEX.test(id)) return res.status(400).json({ error: 'Invalid campaign ID' });
         const reason = String(req.body?.reason || '').trim().slice(0, 500);
         if (reason.length < 5) {
             return res.status(400).json({ error: 'A clear audit reason (minimum 5 characters) is required to waive payment.' });
@@ -4386,6 +4437,10 @@ async function startServer() {
             const ref = firestoreAdmin.collection('sponsoredCampaigns').doc(id);
             const snap = await ref.get();
             if (!snap.exists) return res.status(404).json({ error: 'Campaign not found' });
+            const existing = snap.data() || {};
+            if (existing.paymentStatus === 'verified') {
+                return res.status(409).json({ error: 'Cannot waive payment on a campaign with a verified on-chain payment.' });
+            }
 
             const nowIso = new Date().toISOString();
             await ref.update({
@@ -4420,10 +4475,11 @@ async function startServer() {
         if (!firestoreAdmin) return res.status(503).json({ error: 'Database unavailable' });
 
         const id = Array.isArray(req.params.id) ? req.params.id[0] : String(req.params.id || '');
+        if (!SAFE_DOC_ID_REGEX.test(id)) return res.status(400).json({ error: 'Invalid campaign ID' });
         const txHash = String(req.body?.txHash || '').trim();
         const requestedNetwork = req.body?.network || 'testnet';
 
-        if (!txHash || txHash.length < 16) {
+        if (!txHash || txHash.length < 16 || txHash.length > 128) {
             return res.status(400).json({ error: 'A valid transaction hash is required.' });
         }
 
@@ -4443,7 +4499,10 @@ async function startServer() {
             if (!campaignSnap.exists) return res.status(404).json({ error: 'Campaign not found' });
 
             const campaign = campaignSnap.data() || {};
-            const expectedAmountGram = Math.max(0, Number(campaign.paymentAmountGram) || 0);
+            if (campaign.paymentStatus === 'verified') {
+                return res.status(409).json({ error: 'Payment has already been verified for this campaign.' });
+            }
+            const expectedAmountGram = Math.max(0, Number(campaign.paymentAmountGram ?? campaign.paymentAmount) || 0);
             if (expectedAmountGram <= 0) {
                 return res.status(400).json({ error: 'Campaign has no payment amount configured. Use a house waiver if free.' });
             }
@@ -4460,7 +4519,7 @@ async function startServer() {
             const result = await verifyTonTransfer({
                 txHash,
                 recipientAddress: testnetCfg.treasuryAddress,
-                senderAddress: campaign.payerWallet || undefined,
+                senderAddress: campaign.payerWallet || campaign.paymentSenderWallet || undefined,
                 expectedNanotons: expectedNanotons.toString(),
                 paymentReference: campaign.paymentReference || id,
                 network: testnetNetwork,

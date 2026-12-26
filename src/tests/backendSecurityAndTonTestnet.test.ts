@@ -40,6 +40,7 @@ import {
   validateSafeRemoteUrl,
   signOAuthState,
   verifyOAuthState,
+  assertOAuthStateSecretConfigured,
   AuthRequest,
 } from '../middleware/authMiddleware';
 
@@ -176,6 +177,66 @@ describe('Production Security & TON Mainnet (-239) / Testnet (-3) Audit Suite', 
       const tampered = `${parts[0]}X.${parts[1]}`;
       expect(verifyOAuthState(tampered).valid).toBe(false);
       expect(verifyOAuthState(null).valid).toBe(false);
+    });
+
+    it('fails closed in production when OAUTH_STATE_SECRET is missing or weak without leaking its value', () => {
+      const origNodeEnv = process.env.NODE_ENV;
+      const origSecret = process.env.OAUTH_STATE_SECRET;
+      try {
+        process.env.NODE_ENV = 'production';
+        delete process.env.OAUTH_STATE_SECRET;
+        expect(() => assertOAuthStateSecretConfigured()).toThrow(/OAUTH_STATE_SECRET is missing/);
+        expect(() => signOAuthState({ provider: 'spotify' })).toThrow(/OAUTH_STATE_SECRET is missing/);
+
+        const shortSecret = 'too-short-secret-value';
+        process.env.OAUTH_STATE_SECRET = shortSecret;
+        let caughtMsg = '';
+        try {
+          assertOAuthStateSecretConfigured();
+        } catch (err: any) {
+          caughtMsg = err?.message || '';
+        }
+        expect(caughtMsg).toMatch(/at least 32 characters/);
+        expect(caughtMsg).not.toContain(shortSecret);
+
+        process.env.OAUTH_STATE_SECRET = 'a'.repeat(40);
+        expect(() => assertOAuthStateSecretConfigured()).toThrow(/entropy/);
+      } finally {
+        if (origNodeEnv === undefined) delete process.env.NODE_ENV;
+        else process.env.NODE_ENV = origNodeEnv;
+        if (origSecret === undefined) delete process.env.OAUTH_STATE_SECRET;
+        else process.env.OAUTH_STATE_SECRET = origSecret;
+      }
+    });
+
+    it('verifies OAuth state consistently across simulated server restarts/instances with a persistent secret', async () => {
+      const origNodeEnv = process.env.NODE_ENV;
+      const origSecret = process.env.OAUTH_STATE_SECRET;
+      const persistentSecret = '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef';
+      try {
+        process.env.NODE_ENV = 'production';
+        process.env.OAUTH_STATE_SECRET = persistentSecret;
+
+        expect(assertOAuthStateSecretConfigured()).toBe(persistentSecret);
+        const tokenFromInstanceA = signOAuthState({ provider: 'twitter', userId: 'uid_abc' });
+
+        // Simulate fresh module load on another server instance / post-restart
+        vi.resetModules();
+        const freshModule = await import('../middleware/authMiddleware');
+        const verifiedOnInstanceB = freshModule.verifyOAuthState(tokenFromInstanceA);
+        expect(verifiedOnInstanceB.valid).toBe(true);
+        expect(verifiedOnInstanceB.payload?.provider).toBe('twitter');
+        expect(verifiedOnInstanceB.payload?.userId).toBe('uid_abc');
+
+        // Different secret must reject
+        process.env.OAUTH_STATE_SECRET = 'fedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210';
+        expect(freshModule.verifyOAuthState(tokenFromInstanceA).valid).toBe(false);
+      } finally {
+        if (origNodeEnv === undefined) delete process.env.NODE_ENV;
+        else process.env.NODE_ENV = origNodeEnv;
+        if (origSecret === undefined) delete process.env.OAUTH_STATE_SECRET;
+        else process.env.OAUTH_STATE_SECRET = origSecret;
+      }
     });
 
     it('escapes HTML script injection payloads cleanly', () => {

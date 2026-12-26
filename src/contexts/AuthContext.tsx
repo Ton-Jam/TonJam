@@ -75,7 +75,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [loading, setLoading] = useState(true);
   const [hasAdminRecord, setHasAdminRecord] = useState(false);
 
-  const isAdmin = Boolean(userProfile?.role === 'admin' || userProfile?.isAdmin === true || hasAdminRecord);
+  const isAdmin = Boolean(hasAdminRecord);
   const isArtist = Boolean(userProfile?.role === 'artist' && (userProfile?.isVerifiedArtist || userProfile?.verificationStatus === 'verified' || userProfile?.isVerified));
   const isCollector = !isAdmin && !isArtist;
 
@@ -116,6 +116,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
 
     try {
+      setHasAdminRecord(false);
       console.log(`[AuthContext] Fetching user profile for UID: ${userId}`);
       try {
         const adminSnap = await getDoc(doc(db, 'admins', userId));
@@ -296,11 +297,17 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         await new Promise<void>((resolve, reject) => {
           let checkClosed: any = null;
           const handleMessage = async (event: MessageEvent) => {
+            if (event.origin !== window.location.origin || event.source !== popup) {
+              return;
+            }
             if (event.data?.type === 'GOOGLE_AUTH_SUCCESS') {
               if (checkClosed) clearInterval(checkClosed);
               window.removeEventListener('message', handleMessage);
               try {
                 const { idToken } = event.data;
+                if (!idToken || typeof idToken !== 'string') {
+                  throw new Error('Missing ID token from authentication popup.');
+                }
                 const credential = GoogleAuthProvider.credential(idToken);
                 await signInWithCredential(auth, credential);
                 resolve();
@@ -323,26 +330,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         return;
       }
 
-      // 4. Try standard Firebase Identity Provider sign in with popup
-      try {
-        await signInWithPopup(auth, googleProvider);
-        return;
-      } catch (popupError: any) {
-        console.warn('Direct Firebase Google Auth failed, trying sandbox fallback:', popupError);
-        
-        // 5. Ultimate elegant fallback for development/sandbox: Anonymous environment session login
-        // This ensures the application built can still be explored seamlessly!
-        const result = await signInAnonymously(auth);
-        
-        // Let user have a friendly generic nickname or display profile 
-        if (result.user) {
-          await updateProfile(result.user, {
-            displayName: "TONJam Explorer"
-          });
-          // Also initialize their profile
-          await fetchProfile(result.user.uid);
-        }
-      }
+      // 4. Standard Firebase Identity Provider sign in with popup (no anonymous fallback)
+      await signInWithPopup(auth, googleProvider);
+      return;
     } catch (error: any) {
       console.error('Error signing in with Google:', error);
       throw error;
